@@ -1,0 +1,153 @@
+{
+  "datei": "frontend/src/constants/noRawPressables.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noRawPressables.test.js::drückbare Elemente über die UI-Bausteine > keine Touchables",
+      "verhalten": "In den .js/.jsx-Dateien unter src/ (ohne Tests und Mocks) kommt keiner der Namen TouchableOpacity, TouchableHighlight, TouchableWithoutFeedback oder TouchableNativeFeedback vor.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §8 Pressables und §13 Guard tests (noRawPressables.test.js); frontend/CLAUDE.md (NEVER use TouchableOpacity or a raw Pressable)"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(TOUCHABLE) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(TOUCHABLE) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "import AppPressable from \"@/components/ui/AppPressable\";",
+          "nachher": "import { TouchableOpacity as AppPressable } from \"react-native\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(findViolations(files, (source) => source.match(TOUCHABLE) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/tasks/NavigationRow.jsx\",\n+     \"found\": Array [\n+       \"TouchableOpacity\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Touchable-Komponente aus react-native-gesture-handler (installiert, exportiert 'Touchable') als Tab-Button: Das Muster kennt nur die vier Namen mit Suffix",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "import AppPressable from \"@/components/ui/AppPressable\";",
+          "nachher": "import { Touchable as AppPressable } from \"react-native-gesture-handler\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": ".ts/.tsx-Dateien werden nicht gescannt (listSourceFiles); heute gibt es unter src/ keine."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Regel aus DESIGN.md wird genutzt, und ein TouchableOpacity aus react-native wird gefunden. Der Name sagt aber 'keine Touchables': Ein 'Touchable' aus react-native-gesture-handler umgeht die Press-Bausteine ebenso und bleibt grün. Niedrig, weil es heute nicht im Code vorkommt. Vorschlag: das Suffix optional machen bzw. Importe von Touchable*/Pressable aus react-native-gesture-handler verbieten."
+    },
+    {
+      "id": "frontend/src/constants/noRawPressables.test.js::drückbare Elemente über die UI-Bausteine > kein rohes Pressable außerhalb der UI-Bausteine",
+      "verhalten": "Außer den fünf Dateien der Ausnahmeliste importiert keine .js/.jsx-Datei unter src/ (ohne Tests und Mocks) Pressable per benanntem Import aus react-native.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §8 Pressables und §13 Guard tests (noRawPressables.test.js); frontend/CLAUDE.md (NEVER use TouchableOpacity or a raw Pressable)"
+      },
+      "assertionen": [
+        "expect(findViolations(others, (source) => source.match(RAW_PRESSABLE) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(others, (source) => source.match(RAW_PRESSABLE) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "import AppPressable from \"@/components/ui/AppPressable\";",
+          "nachher": "import { Pressable as AppPressable } from \"react-native\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(findViolations(others, (source) => source.match(RAW_PRESSABLE) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/tasks/NavigationRow.jsx\",\n+     \"found\": Array [\n+       \"import { Pressable as AppPressable } from \\\"react-native\\\"\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rohes Pressable aus react-native-gesture-handler (installiert, exportiert 'Pressable') außerhalb der Bausteine: Das Muster prüft nur Importe aus \"react-native\"",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "import AppPressable from \"@/components/ui/AppPressable\";",
+          "nachher": "import { Pressable as AppPressable } from \"react-native-gesture-handler\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Ausnahmeeintrag, dessen Datei Pressable gar nicht mehr importiert, fällt nicht auf und würde ein späteres rohes Pressable wieder durchlassen.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppIconButton.jsx",
+            "vorher": "import { Platform, Pressable, StyleSheet } from \"react-native\";",
+            "nachher": "import { Platform, StyleSheet } from \"react-native\";",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Zugriff über einen Namespace- oder Default-Import (RN.Pressable) erfasst das Muster nicht (aus dem Code abgeleitet, nicht geprobt)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Regel aus DESIGN.md wird genutzt, und ein benannter Import aus react-native wird gefunden. Ein ebenso rohes Pressable aus react-native-gesture-handler ohne einheitliches Press-Feedback bleibt aber grün. Niedrig, weil es heute nicht im Code vorkommt. Vorschlag: auch react-native-gesture-handler als Quelle prüfen."
+    },
+    {
+      "id": "frontend/src/constants/noRawPressables.test.js::drückbare Elemente über die UI-Bausteine > Ausnahmeliste enthält nur existierende Dateien",
+      "verhalten": "Jeder Eintrag der Pressable-Ausnahmeliste gehört zu den gescannten Quelldateien.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(PRESSABLE_ALLOWED.filter((file) => !files.includes(file))).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(PRESSABLE_ALLOWED.filter((file) => !files.includes(file))).toEqual([])",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "import { Platform, Pressable, StyleSheet } from \"react-native\";",
+          "nachher": "(Datei umbenannt: components/ui/AppIconButton.jsx → components/ui/IconButton.jsx)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(PRESSABLE_ALLOWED.filter((file) => !files.includes(file))).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"components/ui/AppIconButton.jsx\",\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eingetragener Baustein in einen Unterordner verschoben, Ausnahmeliste nicht nachgezogen (Datei-Probe: per Hilfsskript in Kopie b, da probe.mjs keine Dateien umbenennen kann; gleicher Jest-Reporter; vorher/nachher benennen die Datei über eine Zeile daraus)",
+          "datei": "frontend/src/components/ui/BaseBottomSheet.jsx",
+          "vorher": "const AnimatedPressable = Animated.createAnimatedComponent(Pressable);",
+          "nachher": "(Datei verschoben: components/ui/BaseBottomSheet.jsx → components/ui/sheets/BaseBottomSheet.jsx)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(PRESSABLE_ALLOWED.filter((file) => !files.includes(file))).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"components/ui/BaseBottomSheet.jsx\",\n+ ]"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die eingetragene Datei Pressable noch importiert, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppIconButton.jsx",
+            "vorher": "import { Platform, Pressable, StyleSheet } from \"react-native\";",
+            "nachher": "import { Platform, StyleSheet } from \"react-native\";",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Hält die nicht leere Ausnahmeliste aktuell: Umbenennen und Verschieben eines eingetragenen Bausteins machen den Test an seiner Assertion rot. Beide Datei-Proben liefen per Hilfsskript in Kopie b (probe.mjs kann keine Dateien umbenennen), mit demselben Jest-Reporter."
+    }
+  ]
+}
