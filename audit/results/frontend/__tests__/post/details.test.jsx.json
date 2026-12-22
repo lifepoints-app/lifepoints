@@ -1,0 +1,1177 @@
+{
+  "datei": "frontend/__tests__/post/details.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the image with a chip for the chosen task",
+      "verhalten": "Mit Entwurf für t-2 zeigt der Screen die Bildkarte, Titel und „+40 LP“ dieses Tasks (nicht den anderen) und den Benutzernamen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"post-image\")).toBeTruthy()",
+        "expect(screen.getByText(\"Müll sammeln\")).toBeTruthy()",
+        "expect(screen.getByText(\"+40 LP\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Joggen\")).toBeNull()",
+        "expect(screen.getByText(\"mira.lp\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"post-image\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "testID=\"post-image\" ",
+          "nachher": "testID=\"post-image-x\" ",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: expect(screen.getByTestId(\"post-image\")).toBeTruthy();\nError: Unable to find an element with testID: post-image\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n        "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Müll sammeln\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "          {task.title}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(screen.getByText(\"Müll sammeln\")).toBeTruthy();\nError: Unable to find an element with text: Müll sammeln\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n        "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"+40 LP\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "label={`+${task.points} LP`}",
+          "nachher": "label={`${task.points} LP`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 95: expect(screen.getByText(\"+40 LP\")).toBeTruthy();\nError: Unable to find an element with text: +40 LP\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            im"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Joggen\")).toBeNull()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      <AppBadge label={`+${task.points} LP`}",
+          "nachher": "      <AppText>{doneRuns[0]?.title}</AppText>\n      <AppBadge label={`+${task.points} LP`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 96: expect(screen.queryByText(\"Joggen\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Joggen</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"mira.lp\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "<AppText bold>{profile?.username}</AppText>",
+          "nachher": "<AppText bold>{profile?.name}</AppText>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(screen.getByText(\"mira.lp\")).toBeTruthy();\nError: Unable to find an element with text: mira.lp\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Bildkarte bekommt nicht die URI des gewählten Bildes (Bild bleibt leer)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "<Image testID=\"post-image\" source={{ uri: postDraft.media.uri }}",
+          "nachher": "<Image testID=\"post-image\" source={{ uri: undefined }}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zeitangabe im Chip („Completed today/yesterday, HH:MM“) und das Task-Icon prüft der Test nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Chip und Benutzername sind abgesichert, „shows the image“ aber nur über die testID: Ohne Bildquelle (leere Bildkarte) bleibt der Test grün. Zusätzlich die Quelle von post-image gegen die URI des Entwurfs prüfen."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > counts the caption characters up to 500",
+      "verhalten": "Der Zähler zeigt die Zeichenzahl „x / 500“, getippter Text landet im Entwurf und das Feld begrenzt auf 500 Zeichen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"0 / 500\")).toBeTruthy()",
+        "expect(screen.getByText(\"5 / 500\")).toBeTruthy()",
+        "expect(useStore.getState().postDraft.caption).toBe(\"Hallo\")",
+        "expect(screen.getByPlaceholderText(\"Write a caption...\")).toHaveProp(\"maxLength\", 500)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"0 / 500\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "{`${postDraft.caption.length} / ${CAPTION_MAX_LENGTH}`}",
+          "nachher": "{`${postDraft.caption.length + 1} / ${CAPTION_MAX_LENGTH}`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(screen.getByText(\"0 / 500\")).toBeTruthy();\nError: Unable to find an element with text: 0 / 500\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"5 / 500\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "{`${postDraft.caption.length} / ${CAPTION_MAX_LENGTH}`}",
+          "nachher": "{`${Math.min(postDraft.caption.length, 1)} / ${CAPTION_MAX_LENGTH}`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(screen.getByText(\"5 / 500\")).toBeTruthy();\nError: Unable to find an element with text: 5 / 500\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.caption).toBe(\"Hallo\")",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "(caption ?? \"\").slice(",
+          "nachher": "(caption ?? \"\").toUpperCase().slice(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(useStore.getState().postDraft.caption).toBe(\"Hallo\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Hallo\"\nReceived: \"HALLO\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByPlaceholderText(\"Write a caption...\")).toHaveProp(\"maxLength\", 500)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "maxLength={CAPTION_MAX_LENGTH}",
+          "nachher": "maxLength={CAPTION_MAX_LENGTH + 1}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 110: expect(screen.getByPlaceholderText(\"Write a caption...\")).toHaveProp(\"maxLength\", 500);\nError: expect(instance).toHaveProp(\"maxLength\", 500)\n\nExpected instance to have prop:\n  maxLength={500}\nReceived:\n  maxLength={501}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Zähler zählt Wörter statt Zeichen",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "{`${postDraft.caption.length} / ${CAPTION_MAX_LENGTH}`}",
+          "nachher": "{`${postDraft.caption.split(/\\s+/).filter(Boolean).length} / ${CAPTION_MAX_LENGTH}`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(screen.getByText(\"5 / 500\")).toBeTruthy();\nError: Unable to find an element with text: 5 / 500\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (setPostDraftCaption) am TextInput in post/details",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "onChangeText={setPostDraftCaption}",
+          "nachher": "onChangeText={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(screen.getByText(\"5 / 500\")).toBeTruthy();\nError: Unable to find an element with text: 5 / 500\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Leerzeichen kommen in der Eingabe nicht vor: Ein Zähler, der sie nicht mitzählt, bleibt hier grün (der Test „keeps a caption“ findet es).",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "{`${postDraft.caption.length} / ${CAPTION_MAX_LENGTH}`}",
+            "nachher": "{`${postDraft.caption.replace(/\\s/g, \"\").length} / ${CAPTION_MAX_LENGTH}`}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eingaben über 500 Zeichen tippt der Test nicht; das Abschneiden im Store prüft createPostDraftSlice.test.js."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions, der naheliegende Fehler und die Handler-Weitergabe am TextInput scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > keeps a caption that was already written",
+      "verhalten": "Eine Beschreibung aus dem Entwurf steht beim Öffnen im Feld, mit passendem Zähler.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByDisplayValue(\"Schon da\")).toBeTruthy()",
+        "expect(screen.getByText(\"8 / 500\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Schon da\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "value={postDraft.caption}",
+          "nachher": "value={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(screen.getByDisplayValue(\"Schon da\")).toBeTruthy();\nError: Unable to find an element with displayValue: Schon da\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n    "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"8 / 500\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "{`${postDraft.caption.length} / ${CAPTION_MAX_LENGTH}`}",
+          "nachher": "{`${postDraft.caption.replace(/\\s/g, \"\").length} / ${CAPTION_MAX_LENGTH}`}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(screen.getByText(\"8 / 500\")).toBeTruthy();\nError: Unable to find an element with text: 8 / 500\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n            i"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Screen leert die Beschreibung beim Öffnen",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "  // Weiter nach dem Posten über das Promise",
+          "nachher": "  useEffect(() => {\n    setPostDraftCaption(\"\");\n  }, [setPostDraftCaption]);\n\n  // Weiter nach dem Posten über das Promise",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(screen.getByDisplayValue(\"Schon da\")).toBeTruthy();\nError: Unable to find an element with displayValue: Schon da\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n    "
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Feldinhalt und Zähler sind abgesichert, auch ein Zurücksetzen der Beschreibung beim Öffnen wird erkannt."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "verhalten": "„Share“ postet genau einmal Bild, runId des gewählten Tasks und Beschreibung, leert den Entwurf, schließt den Stack, geht zu /home und fragt bei Dialog-Bildern nicht die Mediathek ab.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“, und Abschnitt „Eigene Posts liegen auf dem Server“ (POST /posts mit taskRunId); frontend/CLAUDE.md, „Posts and feed“ (Bilder aus dem System-Dialog bleiben unverändert)"
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/home\")",
+        "expect(mockCreatePost).toHaveBeenCalledTimes(1)",
+        "expect(mockCreatePost).toHaveBeenCalledWith({ image: DRAFT.media, taskRunId: \"r2\", caption: \"  5 kg Müll gesammelt  \" })",
+        "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+        "expect(router.dismissAll).toHaveBeenCalled()",
+        "expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > uploads a gallery photo converted to JPEG",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/home\")",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "router.replace(\"/home\");",
+          "nachher": "router.replace(\"/\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: await waitFor(() => expect(router.replace).toHaveBeenCalledWith(\"/home\"));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/home\"\nReceived: \"/\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "await createPost({ image, taskRunId: task.runId, caption: postDraft.caption });",
+          "nachher": "await createPost({ image, taskRunId: task.runId, caption: postDraft.caption });\n      await createPost({ image, taskRunId: task.runId, caption: postDraft.caption });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect(mockCreatePost).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost).toHaveBeenCalledWith({ image: DRAFT.media, taskRunId: \"r2\", caption: \"  5 kg Müll gesammelt  \" })",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "caption: postDraft.caption });",
+          "nachher": "caption: postDraft.caption.trim() });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: expect(mockCreatePost).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"caption\": \"  5 kg Müll gesammelt  \",\n+   \"caption\": \"5 kg Müll gesammelt\",\n    \"image\": Object {\n      \"fileSize\": 2048,\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\",,\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      clearPostDraft();\n      router",
+          "nachher": "      router",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 138: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 9\n\n  Object {\n-   \"caption\": \"\",\n-   \"media\": null,\n-   \"taskId\": null,\n+   \"caption\": \"  5 kg Müll gesammelt  \",\n+   \"media\": Object {\n+     \"fileSize\": 2048,\n+     \"height\": 1350,\n+     \"mimeType\": \"image/jpeg\",\n+     \"uri\": \"file://photos/p1.jpg\",\n+     \"width\": 1080,\n+   },\n+   \"taskId\": \"t-2\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.dismissAll).toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      router.dismissAll();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: expect(router.dismissAll).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (!media?.id || Platform.OS === \"web\") {\n    await MediaLibrary.getAssetInfoAsync(media?.id);\n    return media;\n  }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 140: expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gepostet wird der neueste Durchlauf statt der des gewählten Tasks",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "taskRunId: task.runId",
+          "nachher": "taskRunId: doneRuns[0].runId",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: expect(mockCreatePost).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n@@ -5,7 +5,7 @@\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\",\n      \"width\": 1080,\n    },\n-   \"taskRunId\": \"r2\",\n+   \"taskRunId\": \"r1\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Gibt AppButton onPress nicht an das Pressable weiter, bleibt der Test grün (fireEvent findet den Handler an AppButton): Der Button wäre in der App tot.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppButton.jsx",
+            "vorher": "onPress={onPress}\n",
+            "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions, die entfernte Mediathek-Sperre und der naheliegende Fehler sind rot. Weil der Test als Negativtest gilt (not.toHaveBeenCalled), zählt die grüne Handler-Probe nach Rubrik nicht, obwohl ein toter „Share“-Button unbemerkt bliebe (siehe Lücke)."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > uploads a gallery photo converted to JPEG",
+      "verhalten": "Bei einem Galerie-Foto fragt „Share“ die Mediathek mit der Asset-id ab und postet die JPEG-Datei statt des Originals.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Posts and feed“: resolvePostImage (localUri, dann als JPEG neu gespeichert)"
+      },
+      "assertionen": [
+        "expect(mockCreatePost).toHaveBeenCalled()",
+        "expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\")",
+        "expect(mockCreatePost.mock.calls[0][0].image).toEqual( expect.objectContaining({ id: \"p1\", uri: \"file:///cache/IMG_0001.jpg\", mimeType: \"image/jpeg\" }) )"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost).toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "await createPost({ image, taskRunId: task.runId, caption: postDraft.caption });",
+          "nachher": "await Promise.resolve(image);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 155: await waitFor(() => expect(mockCreatePost).toHaveBeenCalled());\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\")",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "getAssetInfoAsync(media.id)",
+          "nachher": "getAssetInfoAsync(media.uri)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 156: expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"p1\"\nReceived: \"ph://p1\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost.mock.calls[0][0].image).toEqual( expect.objectContaining({ id: \"p1\", uri: \"file:///cache/IMG_0001.jpg\", mimeType: \"image/jpeg\" }) )",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "mimeType: \"image/jpeg\", width",
+          "nachher": "mimeType: media.mimeType, width",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 157: expect(mockCreatePost.mock.calls[0][0].image).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 4\n\n- ObjectContaining {\n+ Object {\n+   \"height\": 2048,\n    \"id\": \"p1\",\n-   \"mimeType\": \"image/jpeg\",\n+   \"mimeType\": \"image/heic\",\n    \"uri\": \"file:///cache/IMG_0001.jpg\",\n+   \"width\": 1536,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Umgewandelt wird die ph://-URI statt der lokalen Datei (localUri)",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "info?.localUri || media.uri",
+          "nachher": "media.uri",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Ist onPress am Pressable unterbrochen, bleibt der Test grün: Teilen wäre in der App unmöglich (AppButton.test.jsx bleibt bei dieser Unterbrechung ebenfalls grün). Außerdem prüft er nicht, dass die localUri umgewandelt wird; das fängt postImage.test.js ab."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > allows posting without a caption",
+      "verhalten": "Ohne Text kann geteilt werden, gepostet wird eine leere Beschreibung.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockCreatePost).toHaveBeenCalled()",
+        "expect(mockCreatePost.mock.calls[0][0].caption).toBe(\"\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost).toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "await createPost({ image, taskRunId: task.runId, caption: postDraft.caption });",
+          "nachher": "await Promise.resolve(image);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 169: await waitFor(() => expect(mockCreatePost).toHaveBeenCalled());\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCreatePost.mock.calls[0][0].caption).toBe(\"\")",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "caption: postDraft.caption });",
+          "nachher": "caption: postDraft.caption || undefined });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 170: expect(mockCreatePost.mock.calls[0][0].caption).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Button ist ohne Beschreibung gesperrt",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "disabled={isSharing}",
+          "nachher": "disabled={isSharing || !postDraft.caption}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 169: await waitFor(() => expect(mockCreatePost).toHaveBeenCalled());\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Assertions greifen, aber bei unterbrochenem onPress am Pressable bleibt der Test grün: Der „Share“-Button wäre in der App tot, ohne dass es auffällt. Den Handler am Pressable absichern."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the error for run_already_posted and keeps the draft",
+      "verhalten": "Schlägt das Posten mit dem Code run_already_posted fehl, erscheint „You have already posted this task.“, der Entwurf bleibt, es wird nicht zum Feed gewechselt und der Button ist wieder aktiv.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, „API & error contract“: Fehler nach `code` behandeln, nie nach Meldungstext (die Texte selbst stammen aus dem Code)"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "  run_already_posted: \"You have already posted this task.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 186: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: You have already posted this task.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            acces"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      setPostDraftCaption(\"x\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 187: expect(useStore.getState().postDraft).toEqual(DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"caption\": \"\",\n+   \"caption\": \"x\",\n    \"media\": Object {\n      \"fileSize\": 2048,\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\","
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled();\nError: expect(instance).not.toBeDisabled()\n\nReceived instance is disabled:\n  <View\n    accessibilityLabel=\"Share\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": true,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 188: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Text wird über err.message statt err.code gewählt",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "t(POST_ERRORS[err?.code] ||",
+          "nachher": "t(POST_ERRORS[err?.message] ||",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Erneutes Teilen wird nicht ausgelöst: Sperrt der Screen nach einem Fehler jeden weiteren Versuch bei aktivem Button, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "if (isSharing || !task) return;\n    setError(null);",
+            "nachher": "if (isSharing || !task || error) return;\n    setError(null);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Wertet der Screen err.message statt err.code aus, bleibt der Test grün, weil der Mock message = code setzt. apiRequest liefert aber „API error: <status> (<code>)“, der Nutzer sähe nur die allgemeine Meldung. Den Mock-Fehler mit abweichender message bauen."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the error for unsupported_image_type and keeps the draft",
+      "verhalten": "Schlägt das Posten mit dem Code unsupported_image_type fehl, erscheint „This image format is not supported. Please use JPG, PNG or WebP.“, der Entwurf bleibt, es wird nicht zum Feed gewechselt und der Button ist wieder aktiv.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, „API & error contract“: Fehler nach `code` behandeln, nie nach Meldungstext (die Texte selbst stammen aus dem Code)"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "  unsupported_image_type: \"This image format is not supported. Please use JPG, PNG or WebP.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 186: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: This image format is not supported. Please use JPG, PNG or WebP.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsH"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      setPostDraftCaption(\"x\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 187: expect(useStore.getState().postDraft).toEqual(DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"caption\": \"\",\n+   \"caption\": \"x\",\n    \"media\": Object {\n      \"fileSize\": 2048,\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\","
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled();\nError: expect(instance).not.toBeDisabled()\n\nReceived instance is disabled:\n  <View\n    accessibilityLabel=\"Share\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": true,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 188: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Text wird über err.message statt err.code gewählt",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "t(POST_ERRORS[err?.code] ||",
+          "nachher": "t(POST_ERRORS[err?.message] ||",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Erneutes Teilen wird nicht ausgelöst: Sperrt der Screen nach einem Fehler jeden weiteren Versuch bei aktivem Button, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "if (isSharing || !task) return;\n    setError(null);",
+            "nachher": "if (isSharing || !task || error) return;\n    setError(null);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Wertet der Screen err.message statt err.code aus, bleibt der Test grün, weil der Mock message = code setzt. apiRequest liefert aber „API error: <status> (<code>)“, der Nutzer sähe nur die allgemeine Meldung. Den Mock-Fehler mit abweichender message bauen."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the error for something_else and keeps the draft",
+      "verhalten": "Schlägt das Posten mit dem Code something_else fehl, erscheint „Your post could not be published. Please try again.“, der Entwurf bleibt, es wird nicht zum Feed gewechselt und der Button ist wieder aktiv.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, „API & error contract“: Fehler nach `code` behandeln, nie nach Meldungstext (die Texte selbst stammen aus dem Code)"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "|| \"Your post could not be published. Please try again.\"));",
+          "nachher": "|| err?.code));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 186: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: Your post could not be published. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(DRAFT)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      setPostDraftCaption(\"x\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 187: expect(useStore.getState().postDraft).toEqual(DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"caption\": \"\",\n+   \"caption\": \"x\",\n    \"media\": Object {\n      \"fileSize\": 2048,\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\","
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(screen.getByRole(\"button\", { name: \"Share\" })).not.toBeDisabled();\nError: expect(instance).not.toBeDisabled()\n\nReceived instance is disabled:\n  <View\n    accessibilityLabel=\"Share\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": true,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "      setIsSharing(false);\n",
+          "nachher": "      setIsSharing(false);\n      router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 188: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bei unbekanntem Code wird die rohe Fehlermeldung angezeigt",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "|| \"Your post could not be published. Please try again.\"));",
+          "nachher": "|| err?.message));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 186: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: Your post could not be published. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleShare) am Pressable in AppButton, nur für den Button „Share“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Share\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Erneutes Teilen wird nicht ausgelöst: Sperrt der Screen nach einem Fehler jeden weiteren Versuch bei aktivem Button, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "if (isSharing || !task) return;\n    setError(null);",
+            "nachher": "if (isSharing || !task || error) return;\n    setError(null);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fallback-Text, Entwurf, ausbleibender Wechsel und aktiver Button sind rot belegt. Die grüne Handler-Probe zählt beim Negativtest nicht."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > goes back to the image selection and keeps image, task and caption",
+      "verhalten": "„Back“ ruft einmal router.back auf, lässt den Entwurf unverändert und postet nicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(router.back).toHaveBeenCalledTimes(1)",
+        "expect(useStore.getState().postDraft).toEqual({ ...DRAFT, caption: \"Entwurf\" })",
+        "expect(mockCreatePost).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "onPress={() => router.back()}",
+          "nachher": "onPress={() => {\n            router.back();\n            router.back();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual({ ...DRAFT, caption: \"Entwurf\" })",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "onPress={() => router.back()}",
+          "nachher": "onPress={() => {\n            setPostDraftCaption(\"\");\n            router.back();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 202: expect(useStore.getState().postDraft).toEqual({ ...DRAFT, caption: \"Entwurf\" });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"caption\": \"Entwurf\",\n+   \"caption\": \"\",\n    \"media\": Object {\n      \"fileSize\": 2048,\n      \"height\": 1350,\n      \"mimeType\": \"image/jpeg\",\n      \"uri\": \"file://photos/p1.jpg\","
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockCreatePost).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "onPress={() => router.back()}",
+          "nachher": "onPress={() => {\n            createPost({});\n            router.back();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 203: expect(mockCreatePost).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zurück ersetzt den Screen durch /post/create statt router.back",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "onPress={() => router.back()}",
+          "nachher": "onPress={() => router.replace(\"/post/create\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (router.back) am Pressable in AppIconButton, nur für „Back“",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={accessibilityLabel === \"Back\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Gibt AppIconButton onPress nicht an das Pressable weiter, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppIconButton.jsx",
+            "vorher": "onPress={onPress}\n",
+            "nachher": "onPress={accessibilityLabel === \"Back\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Router ist gemockt, der Screen wird nicht abgebaut: Ein Leeren des Entwurfs beim Unmount bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "  // Weiter nach dem Posten über das Promise",
+            "nachher": "  useEffect(() => () => clearPostDraft(), [clearPostDraft]);\n\n  // Weiter nach dem Posten über das Promise",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions und der naheliegende Fehler sind rot. Die grüne Handler-Probe zählt beim Negativtest nicht."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shrinks the image next to the text while the keyboard is open and keeps the share button",
+      "verhalten": "Bei offener Tastatur gibt es statt der großen Bildkarte das kompakte Bild, und „Share“ bleibt vorhanden.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"post-image-compact\")).toBeTruthy()",
+        "expect(screen.queryByTestId(\"post-image\")).toBeNull()",
+        "expect(screen.getByRole(\"button\", { name: \"Share\" })).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"post-image-compact\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "testID=\"post-image-compact\"",
+          "nachher": "testID=\"post-image-compact-x\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 212: expect(screen.getByTestId(\"post-image-compact\")).toBeTruthy();\nError: Unable to find an element with testID: post-image-compact\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"post-image\")).toBeNull()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "{!isKeyboardVisible && (",
+          "nachher": "{(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(screen.queryByTestId(\"post-image\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <ViewManagerAdapter_ExpoImage bottom={0} containerViewRef={\"[React.ref]\"} contentFit=\"cover\" contentPosition={{\"left\": \"50%\", \"top\": \"50%\"}} left={0} nativeViewRef={\"[React.ref]\"} onError={[Function anonymous]} onLoad={[Function anonymous]} onLoadStart={[Function anonymous]} onProgress={[Function anonymous]} placeholder={[]} position=\"absolute\" right={0} sfEffect={null} source={[{\"uri\": \"file://photos/p1.jpg\"}]} style={{\"bottom\": 0, \"left\": 0, \"position\": \"absolute\", \"right\": 0, \"top\": 0}} svgVariables={null} symbolSize={null} symbolWeight={null} t"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Share\" })).toBeTruthy()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "        <AppButton\n          title={t(\"Share\")}\n          icon={<Icon name=\"globe\" size={20} color={isSharing ? MyTheme.textMuted : MyTheme.textOnAccent} />}\n          variant=\"primary\"\n          size=\"lg\"\n          loading={isSharing}\n          disabled={isSharing}\n          onPress={handleShare}\n          style={[styles.shareBar, { marginBottom: isKeyboardVisible ? Spacing.sm : SHARE_BAR_OFFSET + insets.bottom }]}\n        />\n",
+          "nachher": "        {!isKeyboardVisible && (\n        <AppButton\n          title={t(\"Share\")}\n          icon={<Icon name=\"globe\" size={20} color={isSharing ? MyTheme.textMuted : MyTheme.textOnAccent} />}\n          variant=\"primary\"\n          size=\"lg\"\n          loading={isSharing}\n          disabled={isSharing}\n          onPress={handleShare}\n          style={[styles.shareBar, { marginBottom: isKeyboardVisible ? Spacing.sm : SHARE_BAR_OFFSET + insets.bottom }]}\n        />\n        )}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(screen.getByRole(\"button\", { name: \"Share\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Share\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Back\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            accessibilityElementsHidden={true}\n            accessible={false}\n "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das kompakte Bild wird nicht verkleinert, sondern füllt die Fläche",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "style={styles.compactImage}",
+          "nachher": "style={styles.image}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „shrinks the image“ zu, geprüft wird nur die testID: Mit dem Stil des großen Bildes (absoluteFill, überdeckt das Textfeld) bleibt der Test grün. Zusätzlich die Größe des kompakten Bildes prüfen."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > sends the user back to the selection when opened without an image",
+      "verhalten": "Mit unvollständigem Entwurf leitet der Screen zu /post/create um und zeigt keinen „Share“-Button.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+        "expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "router.replace(\"/post/create\");",
+          "nachher": "router.replace(\"/post\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 226: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\nReceived: \"/post\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "if (!isDraftValid) return null;",
+          "nachher": "if (!isDraftValid) return <AppButton title={t(\"Share\")} />;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 227: expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Share\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRe"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Effekt prüft nur den Task, ein fehlendes Bild führt nicht zurück",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "if (!isDraftValid && !isSharing",
+          "nachher": "if (!task && !isSharing",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 226: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\n\nNumber of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Umleitung und fehlender Button sind rot belegt, auch die einseitige Bedingung wird erkannt."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > sends the user back to the selection when opened without a task",
+      "verhalten": "Mit unvollständigem Entwurf leitet der Screen zu /post/create um und zeigt keinen „Share“-Button.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+        "expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "router.replace(\"/post/create\");",
+          "nachher": "router.replace(\"/post\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 226: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\nReceived: \"/post\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "if (!isDraftValid) return null;",
+          "nachher": "if (!isDraftValid) return <AppButton title={t(\"Share\")} />;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 227: expect(screen.queryByRole(\"button\", { name: \"Share\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Share\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRe"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Effekt prüft nur das Bild, ein fehlender Task führt nicht zurück",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "if (!isDraftValid && !isSharing",
+          "nachher": "if (!postDraft.media && !isSharing",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 226: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\n\nNumber of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Umleitung und fehlender Button sind rot belegt, auch die einseitige Bedingung wird erkannt."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > waits for the journal before sending the user back",
+      "verhalten": "Solange das Journal lädt, wird nicht umgeleitet.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > sends the user back to the selection when opened without a task",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": " && !isJournalLoading) router",
+          "nachher": ") router",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 237: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/post/create\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt isLoading wird geprüft, ob die Liste existiert (beim Laden leer, aber vorhanden)",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": " && !isJournalLoading) router",
+          "nachher": " && Array.isArray(doneRuns)) router",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 237: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/post/create\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Verhalten nach dem Laden prüft der Test nicht: Wartet der Screen auf mindestens einen Eintrag statt auf das Ende des Ladens, bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": " && !isJournalLoading) router",
+            "nachher": " && doneRuns.length > 0) router",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ohne die Loading-Sperre und mit falschem Lade-Kriterium scheitert der Test an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > does not post a task that is no longer within the last 24 h",
+      "verhalten": "Ist der gewählte Task beim Öffnen älter als 24 h, leitet der Screen zu /post/create um und postet nicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“: ein in den letzten 24 h erledigter Task"
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+        "expect(mockCreatePost).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shares the post with the run of the chosen task and goes back to the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/post/create\")",
+          "datei": "frontend/src/app/post/details.jsx",
+          "vorher": "router.replace(\"/post/create\");",
+          "nachher": "router.replace(\"/post\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 246: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\nReceived: \"/post\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockCreatePost).not.toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": " || age > POST_TASK_WINDOW_MS",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 246: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Fenster ist 48 statt 24 Stunden",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "POST_TASK_WINDOW_MS = 24 * 60",
+          "nachher": "POST_TASK_WINDOW_MS = 48 * 60",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 246: expect(router.replace).toHaveBeenCalledWith(\"/post/create\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/create\"\n\nNumber of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "„Share“ wird nie ausgelöst: Ohne die Task-Prüfung in handleShare bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/post/details.jsx",
+            "vorher": "if (isSharing || !task) return;",
+            "nachher": "if (isSharing) return;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Wird der Task erst bei offenem Screen älter als 24 h, prüft weder Test noch Screen erneut: Ein eigener Lauf in der Kopie (Date.now um 2 h vorgestellt, dann „Share“) rief createPost trotzdem auf."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ohne 24-h-Filter oder mit 48-h-Fenster wird der Test rot. Einschränkung: Die Probe ohne Sperre scheitert schon an der Umleitung (Zeile 246); die Assertion zu createPost kann allein nie scheitern, weil der Test nichts auslöst (siehe Lücke)."
+    }
+  ]
+}
