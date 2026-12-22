@@ -1,0 +1,281 @@
+{
+  "datei": "frontend/src/constants/reanimatedEasing.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > findet Dateien mit Reanimated",
+      "verhalten": "Die Quelltextsuche des Guards findet mindestens eine Datei, die react-native-reanimated importiert, damit die Prüfung je Datei nicht ins Leere läuft.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(reanimatedFiles.length).toBeGreaterThan(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(reanimatedFiles.length).toBeGreaterThan(0)",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "from \"react-native-reanimated\"",
+          "nachher": "from \"reanimated-entfernt\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(reanimatedFiles.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+          "begruendung": "Vorbereitung in Kopie b (Hilfsschritt per sed, da probe.mjs nur eine Datei je Probe ändert): dieselbe Importänderung vorher in AppSkeleton.jsx, LpLoadingAnimation.jsx, ProfileHeader.jsx und StartupLoader.jsx; die Probe ändert die letzte der fünf Dateien."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Suche erkennt keinen Reanimated-Import mehr, weil alle Importe anders geschrieben sind (einfache Anführungszeichen)",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "from \"react-native-reanimated\"",
+          "nachher": "from 'react-native-reanimated'",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(reanimatedFiles.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+          "begruendung": "Vorbereitung in Kopie b (Hilfsschritt per sed, da probe.mjs nur eine Datei je Probe ändert): dieselbe Importänderung vorher in AppSkeleton.jsx, LpLoadingAnimation.jsx, ProfileHeader.jsx und StartupLoader.jsx; die Probe ändert die letzte der fünf Dateien."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Verliert die Suche nur einzelne Dateien, bleibt der Test grün (verlangt nur mehr als 0); die Datei fällt dann still aus der Prüfung.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "} from \"react-native-reanimated\";",
+            "nachher": "} from 'react-native-reanimated';",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Schützt den Guard davor, ohne geprüfte Dateien grün zu sein. Findet die Suche nichts, scheitert der Test an seiner Assertion. Mehr als „findet Dateien“ sagt der Name nicht zu."
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/home/FeedItemHeader.jsx nutzt kein react-native-Easing aus Curve",
+      "verhalten": "components/home/FeedItemHeader.jsx übergibt an Reanimated keine react-native-Kurve aus Curve (standard, anticipate), weil die App sonst beim Rendern abstürzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Motion, Absatz „Curve“: „Reanimated animations (withTiming) must never get standard or anticipate, they are not worklets and crash at render“"
+      },
+      "assertionen": [
+        "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "const MyTheme = useAppTheme();",
+          "nachher": "const MyTheme = useAppTheme();\n  const easing = Curve.standard;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/);\nError: expect(received).not.toMatch(expected)\n\nExpected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/\nReceived string:      \"import { memo, useMemo } from \\\"react\\\";\nimport { StyleSheet, View } from \\\"react-native\\\";\nimport Animated from \\\"react-native-reanimated\\\";\n\nimport AppPressable from \\\"@/components/ui/AppPressable\\\";\nimport { Radius } from \\\"@/constants/Radius\\\";\nimport { Spacing } from \\\"@/constants/Spacing\\\";\nimport { useAppTheme } from \\\"@/hooks/useAppTheme\\\";\nimport { addOpacity } from \\\"@/utils/colorHelpers\\\";\n\nimport { Icon } from \\\"../icons/Icon\\\";\nimport AppText from"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die react-native-Kurve wird per Destrukturierung aus Curve geholt (const { standard } = Curve) statt als Curve.standard geschrieben",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "const MyTheme = useAppTheme();",
+          "nachher": "const MyTheme = useAppTheme();\n  const { standard: easing } = Curve;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die direkte Schreibweise Curve.standard wird gefunden, die Destrukturierung aus Curve nicht. Niedrig, weil die Datei heute keine Kurve aus Curve nutzt und die Schreibweise im Code für Curve nicht vorkommt. Vorschlag: Zugriffe auf Curve erlauben nur als Curve.<Name>Worklet."
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/layout/StartupLoader.jsx nutzt kein react-native-Easing aus Curve",
+      "verhalten": "components/layout/StartupLoader.jsx übergibt an Reanimated keine react-native-Kurve aus Curve (standard, anticipate), weil die App sonst beim Rendern abstürzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Motion, Absatz „Curve“: „Reanimated animations (withTiming) must never get standard or anticipate, they are not worklets and crash at render“"
+      },
+      "assertionen": [
+        "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "opacity.value = withTiming(0, { duration: Duration.normal, easing: Curve.standardWorklet }",
+          "nachher": "opacity.value = withTiming(0, { duration: Duration.normal, easing: Curve.standard }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/);\nError: expect(received).not.toMatch(expected)\n\nExpected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/\nReceived string:      \"import React, { memo, useCallback, useEffect, useState } from \\\"react\\\";\nimport { StyleSheet } from \\\"react-native\\\";\nimport Animated, { useAnimatedStyle, useSharedValue, withTiming } from \\\"react-native-reanimated\\\";\nimport { scheduleOnRN } from \\\"react-native-worklets\\\";\n\nimport LpLoadingAnimation from \\\"@/components/ui/LpLoadingAnimation\\\";\nimport { Curve, Duration } from \\\"@/constants/Motion\\\";\nimport { Spacing } from \\\"@/constants/Spacing\\\";\nimport { useA"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Curve.standardWorklet, das diese Datei an withTiming übergibt, wird in Motion.js mit Easing aus react-native statt ReanimatedEasing gebaut",
+          "datei": "frontend/src/constants/Motion.js",
+          "vorher": "standardWorklet: ReanimatedEasing.bezier(0.4, 0, 0.2, 1)",
+          "nachher": "standardWorklet: Easing.bezier(0.4, 0, 0.2, 1)",
+          "ergebnis": "gruen",
+          "begruendung": "Dieselbe Probe mit dem ganzen Frontend-Testlauf in Kopie c: 96 Suites und 855 Tests grün, der Fehler wird auch sonst nirgends abgefangen."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die react-native-Kurve wird per Destrukturierung aus Curve geholt (const { standard } = Curve) statt als Curve.standard geschrieben",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "opacity.value = withTiming(0, { duration: Duration.normal, easing: Curve.standardWorklet }",
+          "nachher": "const { standard } = Curve;\n    opacity.value = withTiming(0, { duration: Duration.normal, easing: standard }",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Datei animiert mit Curve.standardWorklet. Der Test sucht nur nach den Schreibweisen Curve.standard und Curve.anticipate: Wird standardWorklet in Motion.js versehentlich mit dem react-native-Easing gebaut, bleibt er (und der ganze Testlauf) grün, obwohl der Start-Loader bzw. die Ladeanimation laut Vorgabe abstürzt. Vorschlag: zusätzlich prüfen, dass jede von Reanimated-Dateien genutzte Curve in Motion.js aus ReanimatedEasing stammt."
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/profile/ProfileHeader.jsx nutzt kein react-native-Easing aus Curve",
+      "verhalten": "components/profile/ProfileHeader.jsx übergibt an Reanimated keine react-native-Kurve aus Curve (standard, anticipate), weil die App sonst beim Rendern abstürzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Motion, Absatz „Curve“: „Reanimated animations (withTiming) must never get standard or anticipate, they are not worklets and crash at render“"
+      },
+      "assertionen": [
+        "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+          "datei": "frontend/src/components/profile/ProfileHeader.jsx",
+          "vorher": "const AvatarWrapper = isExternUser ? Animated.View : View;",
+          "nachher": "const AvatarWrapper = isExternUser ? Animated.View : View;\n  const easing = Curve.standard;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/);\nError: expect(received).not.toMatch(expected)\n\nExpected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/\nReceived string:      \"import React, { memo, useCallback, useMemo } from \\\"react\\\";\nimport { useTranslation } from \\\"react-i18next\\\";\nimport { StyleSheet, View } from \\\"react-native\\\";\nimport Animated from \\\"react-native-reanimated\\\";\n\nimport { router } from \\\"expo-router\\\";\n\nimport { Icon } from \\\"@/components/icons/Icon\\\";\nimport AppButton from \\\"@/components/ui/AppButton\\\";\nimport AppText from \\\"@/components/ui/AppText\\\";\nimport { getLeagueData } from \\\"@/constants/Progression\\\";"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die react-native-Kurve wird per Destrukturierung aus Curve geholt (const { standard } = Curve) statt als Curve.standard geschrieben",
+          "datei": "frontend/src/components/profile/ProfileHeader.jsx",
+          "vorher": "const AvatarWrapper = isExternUser ? Animated.View : View;",
+          "nachher": "const AvatarWrapper = isExternUser ? Animated.View : View;\n  const { standard: easing } = Curve;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die direkte Schreibweise Curve.standard wird gefunden, die Destrukturierung aus Curve nicht. Niedrig, weil die Datei heute keine Kurve aus Curve nutzt und die Schreibweise im Code für Curve nicht vorkommt. Vorschlag: Zugriffe auf Curve erlauben nur als Curve.<Name>Worklet."
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/ui/AppSkeleton.jsx nutzt kein react-native-Easing aus Curve",
+      "verhalten": "components/ui/AppSkeleton.jsx übergibt an Reanimated keine react-native-Kurve aus Curve (standard, anticipate), weil die App sonst beim Rendern abstürzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Motion, Absatz „Curve“: „Reanimated animations (withTiming) must never get standard or anticipate, they are not worklets and crash at render“"
+      },
+      "assertionen": [
+        "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "opacity.value = withRepeat(withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2 }), -1, true);",
+          "nachher": "opacity.value = withRepeat(withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2, easing: Curve.standard }), -1, true);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/);\nError: expect(received).not.toMatch(expected)\n\nExpected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/\nReceived string:      \"import { memo, useEffect } from \\\"react\\\";\nimport Animated, {\n  cancelAnimation,\n  useAnimatedStyle,\n  useSharedValue,\n  withRepeat,\n  withTiming\n} from \\\"react-native-reanimated\\\";\n\nimport { Duration, Pulse } from \\\"@/constants/Motion\\\";\nimport { Radius } from \\\"@/constants/Radius\\\";\nimport { useAppTheme } from \\\"@/hooks/useAppTheme\\\";\nimport { useReducedMotion } from \\\"@/hooks/useReducedMotion\\\";\n\n// Platzhalter während des Ladens: Fläche in surfaceRaised, d"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die react-native-Kurve wird per Destrukturierung aus Curve geholt (const { standard } = Curve) statt als Curve.standard geschrieben",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "opacity.value = withRepeat(withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2 }), -1, true);",
+          "nachher": "const { standard: easing } = Curve;\n    opacity.value = withRepeat(withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2, easing }), -1, true);",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Easing direkt aus react-native (nicht über Curve) prüft der Test nicht; das gilt für jede geprüfte Datei.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2 })",
+            "nachher": "withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2, easing: require(\"react-native\").Easing.ease })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die direkte Schreibweise Curve.standard wird gefunden, die Destrukturierung aus Curve nicht. Niedrig, weil die Datei heute keine Kurve aus Curve nutzt und die Schreibweise im Code für Curve nicht vorkommt. Vorschlag: Zugriffe auf Curve erlauben nur als Curve.<Name>Worklet."
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/ui/LpLoadingAnimation.jsx nutzt kein react-native-Easing aus Curve",
+      "verhalten": "components/ui/LpLoadingAnimation.jsx übergibt an Reanimated keine react-native-Kurve aus Curve (standard, anticipate), weil die App sonst beim Rendern abstürzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Motion, Absatz „Curve“: „Reanimated animations (withTiming) must never get standard or anticipate, they are not worklets and crash at render“"
+      },
+      "assertionen": [
+        "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+          "datei": "frontend/src/components/ui/LpLoadingAnimation.jsx",
+          "vorher": "progress.value = withTiming(1, { duration: Duration.draw, easing: Curve.standardWorklet }",
+          "nachher": "progress.value = withTiming(1, { duration: Duration.draw, easing: Curve.standard }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/);\nError: expect(received).not.toMatch(expected)\n\nExpected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/\nReceived string:      \"import React, { memo, useCallback, useEffect, useRef, useState } from \\\"react\\\";\nimport { useTranslation } from \\\"react-i18next\\\";\nimport { StyleSheet, View } from \\\"react-native\\\";\nimport Animated, {\n  cancelAnimation,\n  useAnimatedProps,\n  useAnimatedStyle,\n  useSharedValue,\n  withRepeat,\n  withSequence,\n  withTiming\n} from \\\"react-native-reanimated\\\";\nimport Svg, { Defs, Image, Mask, Path } from \\\"react-native-svg\\\";\nimport { scheduleOnRN } from \\\"react-nat"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Curve.standardWorklet, das diese Datei an withTiming übergibt, wird in Motion.js mit Easing aus react-native statt ReanimatedEasing gebaut",
+          "datei": "frontend/src/constants/Motion.js",
+          "vorher": "standardWorklet: ReanimatedEasing.bezier(0.4, 0, 0.2, 1)",
+          "nachher": "standardWorklet: Easing.bezier(0.4, 0, 0.2, 1)",
+          "ergebnis": "gruen",
+          "begruendung": "Dieselbe Probe mit dem ganzen Frontend-Testlauf in Kopie c: 96 Suites und 855 Tests grün, der Fehler wird auch sonst nirgends abgefangen."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die react-native-Kurve wird per Destrukturierung aus Curve geholt (const { standard } = Curve) statt als Curve.standard geschrieben",
+          "datei": "frontend/src/components/ui/LpLoadingAnimation.jsx",
+          "vorher": "progress.value = withTiming(1, { duration: Duration.draw, easing: Curve.standardWorklet }",
+          "nachher": "const { standard } = Curve;\n    progress.value = withTiming(1, { duration: Duration.draw, easing: standard }",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Datei animiert mit Curve.standardWorklet. Der Test sucht nur nach den Schreibweisen Curve.standard und Curve.anticipate: Wird standardWorklet in Motion.js versehentlich mit dem react-native-Easing gebaut, bleibt er (und der ganze Testlauf) grün, obwohl der Start-Loader bzw. die Ladeanimation laut Vorgabe abstürzt. Vorschlag: zusätzlich prüfen, dass jede von Reanimated-Dateien genutzte Curve in Motion.js aus ReanimatedEasing stammt."
+    }
+  ]
+}
