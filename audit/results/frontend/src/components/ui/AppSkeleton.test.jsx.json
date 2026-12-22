@@ -1,0 +1,214 @@
+{
+  "datei": "frontend/src/components/ui/AppSkeleton.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/AppSkeleton.test.jsx::AppSkeleton > draws a surfaceRaised placeholder with the given size and radius",
+      "verhalten": "AppSkeleton zeichnet eine Fläche in surfaceRaised mit der übergebenen Breite und Höhe, und radius=\"round\" wird zu Radius.full.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle Components, Zeile `AppSkeleton`: „`surfaceRaised` fill“; Abschnitt Radius: Kreise und Pillen nutzen `full`"
+      },
+      "assertionen": [
+        "expect(skeletonStyle(screen)).toMatchObject({\n      width: 80,\n      height: 20,\n      borderRadius: Radius.full,\n      backgroundColor: Colors.surfaceRaised\n    })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(skeletonStyle(screen)).toMatchObject({\n      width: 80,\n      height: 20,\n      borderRadius: Radius.full,\n      backgroundColor: Colors.surfaceRaised\n    })",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "backgroundColor: MyTheme.surfaceRaised",
+          "nachher": "backgroundColor: MyTheme.surface",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(skeletonStyle(screen)).toMatchObject({\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"backgroundColor\": \"rgb(36, 53, 82)\",\n+   \"backgroundColor\": \"rgb(26, 34, 53)\",\n    \"borderRadius\": 9999,\n    \"height\": 20,\n    \"width\": 80,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "radius=\"round\" wird auf den falschen Radius abgebildet",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "borderRadius: radius === \"round\" ? Radius.full : radius,",
+          "nachher": "borderRadius: radius === \"round\" ? Radius.lg : radius,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(skeletonStyle(screen)).toMatchObject({\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"backgroundColor\": \"rgb(36, 53, 82)\",\n-   \"borderRadius\": 9999,\n+   \"borderRadius\": 20,\n    \"height\": 20,\n    \"width\": 80,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Breite und Höhe sind vertauscht",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "          width,\n          height,\n",
+          "nachher": "          width: height,\n          height: width,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(skeletonStyle(screen)).toMatchObject({\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"backgroundColor\": \"rgb(36, 53, 82)\",\n    \"borderRadius\": 9999,\n-   \"height\": 20,\n-   \"width\": 80,\n+   \"height\": 80,\n+   \"width\": 20,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein numerischer radius (z. B. Radius.full, Radius.xs, 0) wird nicht geprüft; würde er ignoriert, bliebe die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "borderRadius: radius === \"round\" ? Radius.full : radius,",
+            "nachher": "borderRadius: radius === \"round\" ? Radius.full : Radius.sm,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Standardbreite \"100%\" ohne width prüft kein Test.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "width = \"100%\", height",
+            "nachher": "width = 0, height",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Weiterreichen des style-Props prüft kein Test.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "        pulseStyle,\n        style\n",
+            "nachher": "        pulseStyle\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Pulsieren der Deckkraft (DESIGN.md: bis Pulse.dimOpacity) prüft kein Test; ohne Animation bleibt die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+            "vorher": "    opacity.value = withRepeat(withTiming(Pulse.dimOpacity, { duration: Duration.pulse / 2 }), -1, true);\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fläche, Größe und der Radius \"round\" sind abgesichert: Alle Proben scheitern an der Assertion. Der Puls steht weder im Namen noch in der Assertion und ist eine Lücke."
+    },
+    {
+      "id": "frontend/src/components/ui/AppSkeleton.test.jsx::AppSkeleton > stays fully visible with Reduce Motion",
+      "verhalten": "Mit „Bewegung reduzieren“ bleibt das Skeleton voll deckend (opacity 1, kein Puls) und hat ohne radius den Standardradius Radius.sm.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle Components, Zeile `AppSkeleton`: „static with Reduce Motion“; Tabelle Radius, Zeile `sm` (8): skeleton"
+      },
+      "assertionen": [
+        "expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm })",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "if (reduceMotion) {",
+          "nachher": "if (false) {",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm })",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "radius = Radius.sm, style",
+          "nachher": "radius = Radius.md, style",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"borderRadius\": 8,\n+   \"borderRadius\": 12,\n    \"opacity\": 1,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm })",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "useSharedValue(1)",
+          "nachher": "useSharedValue(Pulse.dimOpacity)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(skeletonStyle(screen)).toMatchObject({ opacity: 1, borderRadius: Radius.sm });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"borderRadius\": 8,\n-   \"opacity\": 1,\n+   \"opacity\": 0.5,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Mit Reduce Motion bleibt die Fläche abgedunkelt (dimOpacity) statt voll sichtbar",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "opacity.value = 1;\n",
+          "nachher": "opacity.value = Pulse.dimOpacity;\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass ohne Reduce Motion die Deckkraft tatsächlich pulsiert."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Test sieht nur den Startwert des ersten Renderns: Ohne die Reduce-Motion-Sperre und auch mit abgedunkelter Fläche bleibt er grün, weil der Reanimated-Mock nach dem Effekt nicht neu rendert (und useSharedValue bei jedem Rendern neu anlegt). reducedMotionCoverage.test.js prüft nur, dass useReducedMotion aufgerufen wird. Vorschlag (nicht erprobt): withRepeat bzw. den Wert des SharedValue nach dem Effekt prüfen, mit Gegenprobe ohne Reduce Motion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppSkeleton.test.jsx::AppSkeleton > is hidden from screen readers",
+      "verhalten": "Das Skeleton ist samt Unterelementen vor Screenreadern verborgen (accessibilityElementsHidden und importantForAccessibility=\"no-hide-descendants\").",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(props.accessibilityElementsHidden).toBe(true)",
+        "expect(props.importantForAccessibility).toBe(\"no-hide-descendants\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(props.accessibilityElementsHidden).toBe(true)",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "      accessibilityElementsHidden\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(props.accessibilityElementsHidden).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(props.importantForAccessibility).toBe(\"no-hide-descendants\")",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "      importantForAccessibility=\"no-hide-descendants\"\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(props.importantForAccessibility).toBe(\"no-hide-descendants\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"no-hide-descendants\"\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Android verbirgt nur das Element selbst, nicht seine Unterelemente (\"no\")",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "importantForAccessibility=\"no-hide-descendants\"",
+          "nachher": "importantForAccessibility=\"no\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(props.importantForAccessibility).toBe(\"no-hide-descendants\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"no-hide-descendants\"\nReceived: \"no\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur die nativen Props werden geprüft; ob das Skeleton im Web vor Screenreadern verborgen ist (aria-hidden), prüft kein Test."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Props sind einzeln abgesichert, jede Probe scheitert an ihrer Assertion."
+    }
+  ]
+}
