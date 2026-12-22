@@ -1,0 +1,355 @@
+[
+  {
+    "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Duration > progress",
+    "verhalten": "Der in DESIGN.md (Abschnitt Motion and haptics, Tabelle Duration) dokumentierte Wert von `progress` stimmt mit Duration.progress im Code überein.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 57 (jede Token-Änderung muss in den Tabellen von DESIGN.md nachgezogen werden, designDocCoverage prüft Namen und Werte); frontend/DESIGN.md, Einleitung"
+    },
+    "assertionen": [
+      "expect(pick(row[spec.column])).toBe(spec.expected(value));"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(pick(row[spec.column])).toBe(spec.expected(value));",
+        "datei": "frontend/src/constants/Motion.js",
+        "vorher": "progress: 1800,",
+        "nachher": "progress: 1700,",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: \"1700\" / Received: \"1800\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "In DESIGN.md steht versehentlich der Wert der Nachbarzeile `pulse` (1500) bei `progress`",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `progress` | 1800 | Level bar fill |",
+        "nachher": "| `progress` | 1500 | Level bar fill |",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: \"1800\" / Received: \"1500\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Duration > progress"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Die Einheit in der Überschrift „Duration (ms)“ wird nicht geprüft.",
+        "beweis": {
+          "datei": "frontend/DESIGN.md",
+          "vorher": "`Duration` (ms):",
+          "nachher": "`Duration` (s):",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Eine zweite, widersprüchliche Zeile für denselben Token fällt nicht auf, weil findRow nur die erste nimmt.",
+        "beweis": {
+          "datei": "frontend/DESIGN.md",
+          "vorher": "| `progress` | 1800 | Level bar fill |",
+          "nachher": "| `progress` | 1800 | Level bar fill |\n| `progress` | 900 | Level bar fill |",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass der Level-Balken (LevelProgress.jsx) den Token wirklich nutzt, prüft der Test nicht."
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Die Übereinstimmung von Code und DESIGN.md ist ausdrücklich gefordert, und der Token wird in LevelProgress.jsx genutzt. Abweichungen auf beiden Seiten machen den Test an der Assertion rot. Der Namenstest für denselben Token ist nur eine schwächere Teilmenge; dieser Test ist der stärkere und kein Duplikat."
+  },
+  {
+    "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Typography (Größe) > bodySmall",
+    "verhalten": "Schriftgröße und Zeilenhöhe von `bodySmall` in der Tabelle Typography von DESIGN.md stimmen mit Typography.bodySmall im Code überein.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 57 (jede Token-Änderung muss in den Tabellen von DESIGN.md nachgezogen werden, designDocCoverage prüft Namen und Werte); frontend/DESIGN.md, Einleitung"
+    },
+    "assertionen": [
+      "expect(pick(row[spec.column])).toBe(spec.expected(value));"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(pick(row[spec.column])).toBe(spec.expected(value));",
+        "datei": "frontend/src/constants/Typography.js",
+        "vorher": "bodySmall: { fontSize: 14, lineHeight: 20,",
+        "nachher": "bodySmall: { fontSize: 15, lineHeight: 20,",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: \"15 / 20\" / Received: \"14 / 20\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Nur die Zeilenhöhe wird im Code geändert, DESIGN.md nicht nachgezogen",
+        "datei": "frontend/src/constants/Typography.js",
+        "vorher": "bodySmall: { fontSize: 14, lineHeight: 20,",
+        "nachher": "bodySmall: { fontSize: 14, lineHeight: 22,",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: \"14 / 22\" / Received: \"14 / 20\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "In DESIGN.md steht bei bodySmall die Zeilenhöhe von body (22)",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `bodySmall` | 14 / 20 |",
+        "nachher": "| `bodySmall` | 14 / 22 |",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: \"14 / 20\" / Received: \"14 / 22\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Typography > bodySmall"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Weitere Eigenschaften der Schriftstufe (z. B. letterSpacing) müssten nicht dokumentiert werden; der Schriftschnitt hat einen eigenen Test (Typography (Schnitt) > bodySmall).",
+        "beweis": {
+          "datei": "frontend/src/constants/Typography.js",
+          "vorher": "bodySmall: { fontSize: 14, lineHeight: 20,",
+          "nachher": "bodySmall: { fontSize: 14, lineHeight: 20, letterSpacing: 1,",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Gefordertes Verhalten, bodySmall wird in vielen Komponenten genutzt. Änderungen an Größe, Zeilenhöhe oder Dokument machen genau diesen Test an der Assertion rot. Der Schnitt-Test prüft ein anderes Feld, der Namenstest ist nur eine schwächere Teilmenge."
+  },
+  {
+    "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 422 nicht",
+    "verhalten": "Eine mit HTTP 422 fehlgeschlagene Anfrage wird nach dem ersten Fehlschlag nicht wiederholt.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich",
+      "quelle": "Keine ausdrückliche Retry-Anforderung in den Dokumenten; 422 heißt laut CLAUDE.md (API & error contract) und backend/src/http/errors.ts „fachlich abgelehnt“, dieselbe Anfrage scheitert also erneut."
+    },
+    "assertionen": [
+      "expect(shouldRetryQuery(0, httpError(status))).toBe(false);"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 500 bis zu dreimal",
+    "beweise": [
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false);",
+        "datei": "frontend/src/api/client/queryClient.js",
+        "vorher": "  if (status >= 400 && status < 500) return false;\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 9: expect(shouldRetryQuery(0, httpError(status))).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: false / Received: true"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false);",
+        "datei": "frontend/src/api/client/queryClient.js",
+        "vorher": "if (status >= 400 && status < 500) return false;",
+        "nachher": "if (status >= 400 && status < 500 && status !== 422) return false;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 9: expect(shouldRetryQuery(0, httpError(status))).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: false / Received: true"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Bereichsprüfung wird durch eine Statusliste ersetzt, in der 422 vergessen wurde",
+        "datei": "frontend/src/api/client/queryClient.js",
+        "vorher": "if (status >= 400 && status < 500) return false;",
+        "nachher": "if ([400, 401, 403, 404, 409, 429].includes(status)) return false;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 9: expect(shouldRetryQuery(0, httpError(status))).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: false / Received: true"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Nur failureCount 0 wird geprüft, und für 422 gibt es keinen Test der echten Anzahl Anfragen über den QueryClient (nur 401, 403, 404). Praktisch reicht 0, weil danach kein weiterer Versuch folgt.",
+        "beweis": {
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (failureCount === 0 && status >= 400 && status < 500) return false;",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "shouldRetryQuery ist die Standardregel des app-weiten QueryClient und wird in useCompleteOnboarding genutzt; 422 ist der Standardstatus des Backends für fachliche Ablehnungen. Alle entscheidenden Proben sind rot. Fehlt nur 422 in der Regel, wird allein dieser Test rot, er ist also kein Duplikat der übrigen Statuscodes."
+  },
+  {
+    "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Radius > full",
+    "verhalten": "Der Token-Name `full` aus Radius kommt irgendwo in DESIGN.md als Code-Begriff vor.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/DESIGN.md, Einleitung (designDocCoverage schlägt fehl, wenn ein Token fehlt); frontend/CLAUDE.md, Zeile 57"
+    },
+    "assertionen": [
+      "expect(documented(key)).toBe(true);"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(documented(key)).toBe(true);",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `full` | 9999 | Buttons, badges, chips, avatars, navbar, every circle |\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 114: expect(documented(key)).toBe(true); … Error: expect(received).toBe(expected) // Object.is equality /  / Expected: true / Received: false"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Die Tabellenzeile fehlt, der Name steht nur noch im Fließtext",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `full` | 9999 | Buttons, badges, chips, avatars, navbar, every circle |\n\nCircles and pills always use `Radius.full`",
+        "nachher": "\nCircles and pills always use `full`",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Radius > full"
+    ],
+    "luecken": [],
+    "urteil": "löschen",
+    "loeschgrund": "duplikat",
+    "begruendung": "Vollständig enthalten in „DESIGN.md nennt die Werte wie im Code > Radius > full“: Der Werttest verlangt eine Tabellenzeile, deren erste Zelle `full` ist, und wird ohne sie rot (Fehler „Keine Tabellenzeile für `full`“, Zeile 125). Wird er grün, ist der Name zwingend dokumentiert. In allen Proben mit fehlender oder umbenannter Zeile war auch der Werttest rot; steht der Name nur im Fließtext, merkt es allein der Werttest. Beim Aufräumen den Namenstest für Tokens behalten, die der Werttest nicht abdeckt (Curve und Funktionswerte wie glow)."
+  },
+  {
+    "id": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show the confirmation on the screen after sending",
+    "verhalten": "Nach erfolgreichem Senden (E-Mail ohne Leerzeichen am Rand) bleibt der Nutzer auf dem Screen und sieht die neutrale Bestätigung; erst „Back to login“ führt zum Login.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich",
+      "quelle": "MVP-SCOPE.md, Zeile Einstieg, nennt nur „Passwort vergessen“; Bestätigung und Rückweg sind fachlich offensichtlich."
+    },
+    "assertionen": [
+      "expect(await findByText(\"If an account exists for this email, we sent you a link.\")).toBeTruthy();",
+      "expect(authClient.requestPasswordReset).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" }));",
+      "expect(router.replace).not.toHaveBeenCalled();",
+      "expect(router.replace).toHaveBeenCalledWith(\"/auth/login\");"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show the confirmation on the screen after sending",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await findByText(\"If an account exists for this email, we sent you a link.\")).toBeTruthy();",
+        "datei": "frontend/src/app/auth/forgot-password.jsx",
+        "vorher": "      setIsSent(true);\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 38: expect(await findByText(\"If an account exists for this email, we sent you a link.\")).toBeTruthy(); … Error: Unable to find an element with text: If an account exists for this email, we sent you a link. /  / <View> /   <View> /     <View> /       <ViewManagerAdapter_ExpoLinearGradient /> /       <RCTScrollView> /         <View> /           <View> /            "
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(authClient.requestPasswordReset).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" }));",
+        "datei": "frontend/src/app/auth/forgot-password.jsx",
+        "vorher": "email: emailInput.trim(),",
+        "nachher": "email: emailInput,",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 39: expect(authClient.requestPasswordReset).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" })); … Error: expect(jest.fn()).toHaveBeenCalledWith(...expected) /  / Expected: ObjectContaining {\"email\": \"test@test.test\"} / Received: {\"email\": \" test@test.test \", \"redirectTo\": \"lifepoints://auth/reset-password\"} /  / Number of calls: 1"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.replace).not.toHaveBeenCalled();",
+        "datei": "frontend/src/app/auth/forgot-password.jsx",
+        "vorher": "      setIsSent(true);\n",
+        "nachher": "      setIsSent(true);\n      router.replace(\"/auth/login\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 40: expect(router.replace).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() /  / Expected number of calls: 0 / Received number of calls: 1 /  / 1: \"/auth/login\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/auth/login\");",
+        "datei": "frontend/src/app/auth/forgot-password.jsx",
+        "vorher": "onPress={() => router.replace(\"/auth/login\")}",
+        "nachher": "onPress={() => router.replace(\"/auth/register\")}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 43: expect(router.replace).toHaveBeenCalledWith(\"/auth/login\"); … Error: expect(jest.fn()).toHaveBeenCalledWith(...expected) /  / Expected: \"/auth/login\" / Received: \"/auth/register\" /  / Number of calls: 1"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Nach Erfolg leitet der Screen mit router.push statt router.replace sofort zum Login weiter, der Nutzer sieht die Bestätigung nicht",
+        "datei": "frontend/src/app/auth/forgot-password.jsx",
+        "vorher": "      setIsSent(true);\n",
+        "nachher": "      setIsSent(true);\n      router.push(\"/auth/login\");\n",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton (Send link, Back to login)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText am TextInput in AppInput",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "redirectTo wird wegen objectContaining nicht geprüft; ohne ihn führt der Link aus der Mail nicht in die App.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/forgot-password.jsx",
+          "vorher": "        redirectTo: appLink(\"/auth/reset-password\")\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Ob das Formular nach dem Senden verschwindet, prüft der Test nicht.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/forgot-password.jsx",
+          "vorher": "            ) : (\n              <>\n                <AppInput",
+          "nachher": "            ) : null}\n            {(\n              <>\n                <AppInput",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass die Bestätigung erst nach der Antwort des Backends erscheint, prüft dieser Test nicht; die beiden Fehlertests der Datei fangen das ab.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/forgot-password.jsx",
+          "vorher": "    setIsLoading(true);\n",
+          "nachher": "    setIsLoading(true);\n    setIsSent(true);\n",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Der Test sagt zu, dass die Bestätigung auf dem Screen stehen bleibt, schließt aber nur router.replace aus. Leitet der Code nach Erfolg mit router.push weiter (so navigieren Login und AuthFooter), bleibt der Test grün, obwohl der Nutzer die Bestätigung nicht sieht. Vorschlag: auch router.push (und back/dismissAll) ausschließen, dazu redirectTo prüfen. Alle vier Assertions selbst sind wirksam. Zusätzlich blieben beide Proben zur Handler-Weitergabe grün; sie zählen beim Negativtest nicht für das Urteil. Die Gegenprobe steckt im Test selbst: „Back to login“ löst router.replace aus."
+  }
+]
