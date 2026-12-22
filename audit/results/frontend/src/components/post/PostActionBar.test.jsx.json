@@ -1,0 +1,265 @@
+{
+  "datei": "frontend/src/components/post/PostActionBar.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > asks for a task while none is selected",
+      "verhalten": "Ohne gewählten Task fordert die Task-Auswahl mit „Select task“ zur Auswahl auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByRole(\"button\", { name: \"Select task\" })).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Select task\" })).toBeTruthy()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "taskTitle || t(\"Select task\")",
+          "nachher": "taskTitle || t(\"Task\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(getByRole(\"button\", { name: \"Select task\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Select task\n\n<View>\n  <View\n    accessibilityLabel=\"Task\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sichtbare Beschriftung nutzt taskTitle statt label: ohne Task bleibt die Pille leer, nur das accessibilityLabel stimmt",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "              {label}\n",
+          "nachher": "              {taskTitle}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Geprüft wird nur das accessibilityLabel. Bleibt die sichtbare Beschriftung leer, bleibt der Test grün. Zusätzlich den sichtbaren Text prüfen (getByText(\"Select task\"))."
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > shows the title of the selected task",
+      "verhalten": "Ist ein Task gewählt, heißt die Task-Auswahl wie der Task und „Select task“ ist nicht mehr da.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByRole(\"button\", { name: \"Müll sammeln\" })).toBeTruthy()",
+        "expect(queryByRole(\"button\", { name: \"Select task\" })).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Müll sammeln\" })).toBeTruthy()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "taskTitle || t(\"Select task\")",
+          "nachher": "t(\"Select task\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(getByRole(\"button\", { name: \"Müll sammeln\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Müll sammeln\n\n<View>\n  <View\n    accessibilityLabel=\"Select task\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"button\", { name: \"Select task\" })).toBeNull()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "        <AppButton\n",
+          "nachher": "        {taskTitle && (\n          <AppPressable onPress={onPressTask} accessibilityRole=\"button\" accessibilityLabel={t(\"Select task\")} />\n        )}\n        <AppButton\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(queryByRole(\"button\", { name: \"Select task\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Select task\" accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Functi"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sichtbarer Text bleibt trotz gewähltem Task „Select task“, nur das accessibilityLabel zeigt den Titel",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "              {label}\n",
+          "nachher": "              {t(\"Select task\")}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > has the task bar with the arrow as its header"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Name sagt „zeigt den Titel“, geprüft wird nur das accessibilityLabel: Sichtbar kann weiter „Select task“ stehen. getByText(\"Müll sammeln\") und queryByText(\"Select task\") ergänzen. Der Header-Test in TaskPickerSheet überschneidet sich nur teilweise (ebenfalls nur Rollenname)."
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > opens the task menu when the task selection is pressed",
+      "verhalten": "Antippen der Task-Auswahl ruft onPressTask genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(onPressTask).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onPressTask).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "onPress={onPressTask}",
+          "nachher": "onPress={() => {\n            onPressTask();\n            onPressTask();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(onPressTask).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Handler hängt am langen statt am normalen Tippen",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onLongPress={onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppPressable an Pressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn das native Pressable gar kein oder nur ein Long-Press-onPress bekommt: fireEvent ruft dann onPress an AppPressable auf. Die Task-Auswahl und damit das Posten wäre kaputt. Den Handler am nativen Element prüfen (z. B. mit userEvent, vorher per Probe bestätigen)."
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > disables the arrow until it can continue",
+      "verhalten": "Kann noch nicht fortgefahren werden, ist „→“ deaktiviert und Tippen ruft onContinue nicht auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (Bild und erledigter Task, dann Beschreibung); frontend/DESIGN.md, Buttons (xl = Weiter-Button in „create post“)"
+      },
+      "assertionen": [
+        "expect(arrow).toBeDisabled()",
+        "expect(onContinue).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > continues when image and task are set",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(arrow).toBeDisabled()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "disabled={!canContinue}",
+          "nachher": "disabled={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(arrow).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onContinue).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(onContinue).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"pageX\": 0, \"pageY\": 0, \"target\": 0, \"timestamp\": 1797949405397, \"touches\": []}, \"persist\": [Function"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Pressable wird nur beim Laden gesperrt statt bei disabled: Pfeil bleibt tippbar",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "          disabled={loading}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(arrow).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > disables the arrow in the header while it cannot continue"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur der Fall ohne Task ist aufgebaut. Mit gewähltem Task, aber ohne Bild (canContinue false) wird die Sperre nicht geprüft: Hängt sie an taskTitle statt an canContinue, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/post/PostActionBar.jsx",
+            "vorher": "disabled={!canContinue}",
+            "nachher": "disabled={!taskTitle}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Sperre und fehlender Disabled-Zustand werden an den Assertions erkannt. Der Header-Test in TaskPickerSheet prüft dasselbe im Sheet-Kopf, also über einen anderen Aufrufer."
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > continues when image and task are set",
+      "verhalten": "Bei canContinue ist „→“ aktiv und Tippen ruft onContinue genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (Bild und erledigter Task, dann Beschreibung); frontend/DESIGN.md, Buttons (xl = Weiter-Button in „create post“)"
+      },
+      "assertionen": [
+        "expect(arrow).toBeEnabled()",
+        "expect(onContinue).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(arrow).toBeEnabled()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "disabled={!canContinue}",
+          "nachher": "disabled",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(arrow).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onContinue).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "onPress={onContinue}",
+          "nachher": "onPress={() => {\n            onContinue();\n            onContinue();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(onContinue).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Handler hängt am langen statt am normalen Tippen",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onLongPress={onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > has the task bar with the arrow as its header"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn AppButton onPress nicht oder nur als onLongPress an das Pressable gibt: fireEvent ruft onPress an AppButton auf. Der Weiter-Button beim Posten wäre tot. Den Handler am nativen Element prüfen (z. B. mit userEvent, vorher per Probe bestätigen)."
+    }
+  ]
+}
