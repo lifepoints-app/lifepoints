@@ -1,0 +1,800 @@
+{
+  "datei": "frontend/src/utils/colorHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return 'transparent' if no color is provided",
+      "verhalten": "addOpacity liefert \"transparent\", wenn die Farbe undefined, null oder leer ist.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(addOpacity(undefined, 0.5)).toBe(\"transparent\")",
+        "expect(addOpacity(null, 0.5)).toBe(\"transparent\")",
+        "expect(addOpacity(\"\", 0.5)).toBe(\"transparent\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(undefined, 0.5)).toBe(\"transparent\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!color) return \"transparent\";",
+          "nachher": "if (!color && color !== undefined) return \"transparent\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(addOpacity(undefined, 0.5)).toBe(\"transparent\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"transparent\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(null, 0.5)).toBe(\"transparent\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!color) return \"transparent\";",
+          "nachher": "if (!color && color !== null) return \"transparent\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 6: expect(addOpacity(null, 0.5)).toBe(\"transparent\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"transparent\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"\", 0.5)).toBe(\"transparent\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!color) return \"transparent\";",
+          "nachher": "if (color === undefined || color === null) return \"transparent\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(addOpacity(\"\", 0.5)).toBe(\"transparent\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"transparent\"\nReceived: \"\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Typprüfung läuft vor der Leerprüfung, undefined und null werden durchgereicht",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!color) return \"transparent\";\n  if (typeof color !== \"string\") return color;",
+          "nachher": "if (typeof color !== \"string\") return color;\n  if (!color) return \"transparent\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(addOpacity(undefined, 0.5)).toBe(\"transparent\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"transparent\"\nReceived: undefined"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an den Assertions. Ermessen: Die heutigen Aufrufer übergeben nur Theme-Farben; gewertet als Robustheit der genutzten Funktion."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return color on invalid color value",
+      "verhalten": "addOpacity reicht unbekannte Strings und Nicht-Strings unverändert zurück.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\")",
+        "expect(addOpacity(1, 0.5)).toBe(1)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "  }\n\n  return color;\n};",
+          "nachher": "  }\n\n  return \"transparent\";\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"noColor\"\nReceived: \"transparent\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(1, 0.5)).toBe(1)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (typeof color !== \"string\") return color;",
+          "nachher": "if (typeof color !== \"string\") return \"transparent\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: expect(addOpacity(1, 0.5)).toBe(1);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: \"transparent\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unbekannte Farbe kommt normalisiert (kleingeschrieben) statt unverändert zurück",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "  }\n\n  return color;\n};",
+          "nachher": "  }\n\n  return processedColor;\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"noColor\"\nReceived: \"nocolor\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an den Assertions. Ermessen: defensiver Fall, die heutigen Aufrufer übergeben nur Theme-Farben; gewertet als Robustheit der genutzten Funktion."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return formated color for hex values",
+      "verhalten": "addOpacity hängt an #rrggbb und #rgb die Deckkraft als zweistelligen Hex-Wert an.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(addOpacity(\"#000000\", 0)).toBe(\"#00000000\")",
+        "expect(addOpacity(\"#000000\", 0.5)).toBe(\"#00000080\")",
+        "expect(addOpacity(\"#000000\", 1)).toBe(\"#000000ff\")",
+        "expect(addOpacity(\"#000\", 0)).toBe(\"#00000000\")",
+        "expect(addOpacity(\"#000\", 0.5)).toBe(\"#00000080\")",
+        "expect(addOpacity(\"#000\", 1)).toBe(\"#000000ff\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000000\", 0)).toBe(\"#00000000\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "Math.round(opacity * 255)",
+          "nachher": "Math.round((opacity || 1) * 255)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(addOpacity(\"#000000\", 0)).toBe(\"#00000000\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000000\"\nReceived: \"#000000ff\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000000\", 0.5)).toBe(\"#00000080\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "Math.round(opacity * 255)",
+          "nachher": "Math.floor(opacity * 255)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: expect(addOpacity(\"#000000\", 0.5)).toBe(\"#00000080\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000080\"\nReceived: \"#0000007f\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000000\", 1)).toBe(\"#000000ff\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "Math.round(opacity * 255)",
+          "nachher": "Math.min(Math.round(opacity * 255), 254)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(addOpacity(\"#000000\", 1)).toBe(\"#000000ff\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000000ff\"\nReceived: \"#000000fe\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000\", 0)).toBe(\"#00000000\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 4) {",
+          "nachher": "if (hex.length === 4 && opacity !== 0) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(addOpacity(\"#000\", 0)).toBe(\"#00000000\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000000\"\nReceived: \"#00000\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000\", 0.5)).toBe(\"#00000080\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 4) {",
+          "nachher": "if (hex.length === 4 && opacity !== 0.5) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: expect(addOpacity(\"#000\", 0.5)).toBe(\"#00000080\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000080\"\nReceived: \"#00080\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#000\", 1)).toBe(\"#000000ff\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 4) {",
+          "nachher": "if (hex.length === 4 && opacity !== 1) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(addOpacity(\"#000\", 1)).toBe(\"#000000ff\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000000ff\"\nReceived: \"#000ff\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Alpha wird nicht auf zwei Stellen aufgefüllt",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "      .toString(16)\n      .padStart(2, \"0\");",
+          "nachher": "      .toString(16);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(addOpacity(\"#000000\", 0)).toBe(\"#00000000\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000000\"\nReceived: \"#0000000\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Schwarz: Eine falsche Erweiterung der Kurzform (#abc → #abcabc) bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "hex = `#${hex[1]}${hex[1]}${hex[2]}${hex[2]}${hex[3]}${hex[3]}`;",
+            "nachher": "hex = `#${hex.slice(1)}${hex.slice(1)}`;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Unklar: Die App übergibt addOpacity heute nur rgb/rgba. Ob Hex zur Schnittstelle gehören soll, ist eine Produktentscheidung. Bisherige Einschätzung: Kein Aufrufer im Produktivcode übergibt addOpacity eine Hex-Farbe: Alle Aufrufe in frontend/src übergeben rgb()- oder rgba()-Werte aus Colors.js (auch iconColor in EmptyView); die einzigen Hex-Werte (Colors.gold, LEAGUE_SYSTEM) erreichen addOpacity nicht. Ermessen wie beim ungenutzten Zweig in AppPressable.test.jsx: Die Funktion wird genutzt, der geprüfte Zweig nicht. Soll Hex bewusst Teil der Schnittstelle bleiben (z. B. für gold), wäre das Urteil \"behalten\". Die Proben selbst sind rot an den Assertions."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should overwrite current opacity with new one for hex values",
+      "verhalten": "addOpacity ersetzt bei #rrggbbaa die vorhandene Deckkraft durch die neue.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(addOpacity(\"#00000080\", 0)).toBe(\"#00000000\")",
+        "expect(addOpacity(\"#00000080\", 0.7)).toBe(\"#000000b3\")",
+        "expect(addOpacity(\"#00000080\", 1)).toBe(\"#000000ff\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#00000080\", 0)).toBe(\"#00000000\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 9) {",
+          "nachher": "if (hex.length === 9 && opacity !== 0) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(addOpacity(\"#00000080\", 0)).toBe(\"#00000000\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#00000000\"\nReceived: \"#0000008000\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#00000080\", 0.7)).toBe(\"#000000b3\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 9) {",
+          "nachher": "if (hex.length === 9 && opacity !== 0.7) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(addOpacity(\"#00000080\", 0.7)).toBe(\"#000000b3\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000000b3\"\nReceived: \"#00000080b3\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"#00000080\", 1)).toBe(\"#000000ff\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (hex.length === 9) {",
+          "nachher": "if (hex.length === 9 && opacity !== 1) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(addOpacity(\"#00000080\", 1)).toBe(\"#000000ff\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000000ff\"\nReceived: \"#00000080ff\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Neue Deckkraft wird mit der alten verrechnet statt sie zu ersetzen",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const alpha = Math.round(opacity * 255)",
+          "nachher": "const alpha = Math.round(opacity * (processedColor.length === 9 ? parseInt(processedColor.slice(7), 16) : 255))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(addOpacity(\"#00000080\", 0.7)).toBe(\"#000000b3\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"#000000b3\"\nReceived: \"#0000005a\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die vierstellige Kurzform #rgba wird weder geprüft noch im Code behandelt."
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Unklar: Die App übergibt addOpacity heute nur rgb/rgba. Ob Hex zur Schnittstelle gehören soll, ist eine Produktentscheidung. Bisherige Einschätzung: Kein Aufrufer im Produktivcode übergibt addOpacity eine Hex-Farbe: Alle Aufrufe in frontend/src übergeben rgb()- oder rgba()-Werte aus Colors.js (auch iconColor in EmptyView); die einzigen Hex-Werte (Colors.gold, LEAGUE_SYSTEM) erreichen addOpacity nicht. Ermessen wie beim ungenutzten Zweig in AppPressable.test.jsx: Die Funktion wird genutzt, der geprüfte Zweig nicht. Soll Hex bewusst Teil der Schnittstelle bleiben (z. B. für gold), wäre das Urteil \"behalten\". Die Proben selbst sind rot an den Assertions."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return formated color for rgb values",
+      "verhalten": "addOpacity macht aus rgb() ein rgba() mit der übergebenen Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(addOpacity(\"rgb(0, 0, 0)\", 0.5)).toBe(\"rgba(0, 0, 0, 0.5)\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"rgb(0, 0, 0)\", 0.5)).toBe(\"rgba(0, 0, 0, 0.5)\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return processedColor.replace(\"rgb\", \"rgba\").replace(\")\", `, ${opacity})`);",
+          "nachher": "return processedColor.replace(\")\", `, ${opacity})`);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(addOpacity(\"rgb(0, 0, 0)\", 0.5)).toBe(\"rgba(0, 0, 0, 0.5)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(0, 0, 0, 0.5)\"\nReceived: \"rgb(0, 0, 0, 0.5)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Deckkraft wird wie beim Hex-Zweig auf 0–255 skaliert",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return processedColor.replace(\"rgb\", \"rgba\").replace(\")\", `, ${opacity})`);",
+          "nachher": "return processedColor.replace(\"rgb\", \"rgba\").replace(\")\", `, ${Math.round(opacity * 255)})`);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(addOpacity(\"rgb(0, 0, 0)\", 0.5)).toBe(\"rgba(0, 0, 0, 0.5)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(0, 0, 0, 0.5)\"\nReceived: \"rgba(0, 0, 0, 128)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Deckkraft 0.5: Ein fest eingesetztes 0.5 bliebe unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "return processedColor.replace(\"rgb\", \"rgba\").replace(\")\", `, ${opacity})`);",
+            "nachher": "return processedColor.replace(\"rgb\", \"rgba\").replace(\")\", `, 0.5)`);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernfall fast aller Aufrufer (Theme-Farben als rgb()); beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should overwrite current opacity with new one for rgba values",
+      "verhalten": "addOpacity ersetzt bei rgba() die vorhandene Deckkraft durch die neue.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(addOpacity(\"rgba(0, 0, 0, 0.5)\", 0.7)).toBe(\"rgba(0, 0, 0, 0.7)\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(addOpacity(\"rgba(0, 0, 0, 0.5)\", 0.7)).toBe(\"rgba(0, 0, 0, 0.7)\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return processedColor.replace(/,\\s*[\\d.]+\\s*\\)/, `, ${opacity})`);",
+          "nachher": "return processedColor;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(addOpacity(\"rgba(0, 0, 0, 0.5)\", 0.7)).toBe(\"rgba(0, 0, 0, 0.7)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(0, 0, 0, 0.7)\"\nReceived: \"rgba(0, 0, 0, 0.5)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Deckkraft wird angehängt statt ersetzt",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return processedColor.replace(/,\\s*[\\d.]+\\s*\\)/, `, ${opacity})`);",
+          "nachher": "return processedColor.replace(\")\", `, ${opacity})`);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(addOpacity(\"rgba(0, 0, 0, 0.5)\", 0.7)).toBe(\"rgba(0, 0, 0, 0.7)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(0, 0, 0, 0.7)\"\nReceived: \"rgba(0, 0, 0, 0.5, 0.7)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur eine alte Deckkraft mit Nachkommastelle: ganzzahlige Werte (0 oder 1) sind nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "return processedColor.replace(/,\\s*[\\d.]+\\s*\\)/, `, ${opacity})`);",
+            "nachher": "return processedColor.replace(/,\\s*0\\.\\d+\\s*\\)/, `, ${opacity})`);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Genutzt für textMuted (rgba) in AppIconButton und email-verification; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::getContrastRatio > liefert 21 für Schwarz auf Weiß und 1 für gleiche Farben",
+      "verhalten": "getContrastRatio liefert 21 für Schwarz auf Weiß und 1 für identische Farben.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(\"#000000\", \"#ffffff\")).toBeCloseTo(21, 1)",
+        "expect(getContrastRatio(\"rgb(10, 20, 30)\", \"rgb(10, 20, 30)\")).toBeCloseTo(1, 5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(\"#000000\", \"#ffffff\")).toBeCloseTo(21, 1)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);",
+          "nachher": "return (Math.max(l1, l2) + 0.06) / (Math.min(l1, l2) + 0.06);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 41: expect(getContrastRatio(\"#000000\", \"#ffffff\")).toBeCloseTo(21, 1);\nError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 21\nReceived: 17.666666666666668\n\nExpected precision:    1\nExpected difference: < 0.05\nReceived difference:   3.333333333333332"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(\"rgb(10, 20, 30)\", \"rgb(10, 20, 30)\")).toBeCloseTo(1, 5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);",
+          "nachher": "return l1 === l2 ? 0 : (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(getContrastRatio(\"rgb(10, 20, 30)\", \"rgb(10, 20, 30)\")).toBeCloseTo(1, 5);\nError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 1\nReceived: 0\n\nExpected precision:    5\nExpected difference: < 0.000005\nReceived difference:   1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hellere und dunklere Farbe werden nicht sortiert (Vordergrund immer im Zähler)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);",
+          "nachher": "return (l1 + 0.05) / (l2 + 0.05);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 41: expect(getContrastRatio(\"#000000\", \"#ffffff\")).toBeCloseTo(21, 1);\nError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 21\nReceived: 0.047619047619047616\n\nExpected precision:    1\nExpected difference: < 0.05\nReceived difference:   20.952380952380953"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Mit Schwarz, Weiß und gleichen Farben bleiben vertauschte Luminanz-Gewichte (Rot/Grün) unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);",
+            "nachher": "return 0.7152 * channel(r) + 0.2126 * channel(g) + 0.0722 * channel(b);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ermessen: getContrastRatio hat im Laufzeitcode nur den Aufrufer ensureContrast (selbst tot), ist aber das Messwerkzeug des Guards Colors.test.js für die Kontrastvorgabe aus frontend/DESIGN.md §12 und deshalb nicht als toter Code gewertet; es darf beim Löschen von ensureContrast nicht mitgelöscht werden. Alle Proben sind rot an den Assertions."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::getContrastRatio > mischt transparente Vordergründe auf den Hintergrund",
+      "verhalten": "getContrastRatio mischt einen voll transparenten Vordergrund auf den Hintergrund (Verhältnis 1).",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(\"rgba(0, 0, 0, 0)\", \"#ffffff\")).toBeCloseTo(1, 5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(\"rgba(0, 0, 0, 0)\", \"#ffffff\")).toBeCloseTo(1, 5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "relativeLuminance(flatten(fg, bg))",
+          "nachher": "relativeLuminance(fg.slice(0, 3))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(getContrastRatio(\"rgba(0, 0, 0, 0)\", \"#ffffff\")).toBeCloseTo(1, 5);\nError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 1\nReceived: 21\n\nExpected precision:    5\nExpected difference: < 0.000005\nReceived difference:   20"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Alpha 0 wird wegen || statt ?? als deckend behandelt",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "parts[3] ?? 1",
+          "nachher": "parts[3] || 1",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(getContrastRatio(\"rgba(0, 0, 0, 0)\", \"#ffffff\")).toBeCloseTo(1, 5);\nError: expect(received).toBeCloseTo(expected, precision)\n\nExpected: 1\nReceived: 21\n\nExpected precision:    5\nExpected difference: < 0.000005\nReceived difference:   20"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Alpha 0: Halbtransparente Werte wie textMuted (0.5) werden nicht geprüft; „alles außer 0 ist deckend“ bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "const [r, g, b, a] = fg;",
+            "nachher": "const [r, g, b, alpha] = fg;\n  const a = alpha === 0 ? 0 : 1;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ermessen: getContrastRatio hat im Laufzeitcode nur den Aufrufer ensureContrast (selbst tot), ist aber das Messwerkzeug des Guards Colors.test.js für die Kontrastvorgabe aus frontend/DESIGN.md §12 und deshalb nicht als toter Code gewertet; es darf beim Löschen von ensureContrast nicht mitgelöscht werden. Beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::getContrastRatio > gibt null für unbekannte Farben zurück",
+      "verhalten": "getContrastRatio liefert null, wenn eine Farbe nicht lesbar ist (geprüft: Vordergrund).",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getContrastRatio(\"noColor\", \"#fff\")).toBeNull()"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(\"noColor\", \"#fff\")).toBeNull()",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!bg || !fg) return null;",
+          "nachher": "if (!bg || !fg) return 1;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 50: expect(getContrastRatio(\"noColor\", \"#fff\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "parseColor fällt bei unbekannten Farben auf Schwarz zurück",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (!match) return null;",
+          "nachher": "if (!match) return [0, 0, 0, 1];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 50: expect(getContrastRatio(\"noColor\", \"#fff\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: 21"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Unbekannter Hintergrund ist nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "if (!bg || !fg) return null;",
+            "nachher": "if (!fg) return null;\n  if (!bg) return 1;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ermessen: getContrastRatio hat im Laufzeitcode nur den Aufrufer ensureContrast (selbst tot), ist aber das Messwerkzeug des Guards Colors.test.js für die Kontrastvorgabe aus frontend/DESIGN.md §12 und deshalb nicht als toter Code gewertet; es darf beim Löschen von ensureContrast nicht mitgelöscht werden. Beide Proben sind rot an der Assertion; null lässt den Guard bei unlesbaren Farben scheitern."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > lässt ausreichend kontrastreiche Farben unverändert",
+      "verhalten": "ensureContrast gibt eine Farbe mit ausreichendem Kontrast unverändert zurück.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(ensureContrast(\"rgb(47, 196, 146)\", \"rgb(15, 23, 41)\")).toBe(\"rgb(47, 196, 146)\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(ensureContrast(\"rgb(47, 196, 146)\", \"rgb(15, 23, 41)\")).toBe(\"rgb(47, 196, 146)\")",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(color, background) >= minRatio) return color;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(ensureContrast(\"rgb(47, 196, 146)\", \"rgb(15, 23, 41)\")).toBe(\"rgb(47, 196, 146)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(47, 196, 146)\"\nReceived: \"rgb(57, 199, 151)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die frühe Rückgabe gilt nur auf hellem Hintergrund",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(color, background) >= minRatio) return color;",
+          "nachher": "if (relativeLuminance(bg) > 0.5 && getContrastRatio(color, background) >= minRatio) return color;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(ensureContrast(\"rgb(47, 196, 146)\", \"rgb(15, 23, 41)\")).toBe(\"rgb(47, 196, 146)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(47, 196, 146)\"\nReceived: \"rgb(57, 199, 151)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Schwelle ist nicht abgegrenzt: Ein Standardwert von 7 statt 4.5 bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "minRatio = 4.5",
+            "nachher": "minRatio = 7",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > dunkelt rgb(47, 196, 146) auf hellem Hintergrund bis 4.5:1 ab",
+      "verhalten": "ensureContrast passt rgb(47, 196, 146) auf hellem Hintergrund so an, dass mindestens 4.5:1 erreicht werden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12 (Kontrast 4.5:1 für Textfarben)"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(candidate, background) >= minRatio) return candidate;",
+          "nachher": "if (getContrastRatio(candidate, background) >= minRatio - 1) return candidate;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5);\nError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4.5\nReceived:    3.669247786640785"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt schrittweise bis 4.5:1 abzudunkeln wird sofort Schwarz geliefert (Farbton verloren)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const darken = relativeLuminance(bg) > 0.5;",
+          "nachher": "const darken = relativeLuminance(bg) > 0.5;\n  if (darken) return \"rgb(0, 0, 0)\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen. Zudem sieht der Test nicht, wenn statt „bis 4.5:1“ gleich Schwarz geliefert wird."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > dunkelt #F97316 auf hellem Hintergrund bis 4.5:1 ab",
+      "verhalten": "ensureContrast passt #F97316 auf hellem Hintergrund so an, dass mindestens 4.5:1 erreicht werden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12 (Kontrast 4.5:1 für Textfarben)"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(candidate, background) >= minRatio) return candidate;",
+          "nachher": "if (getContrastRatio(candidate, background) >= minRatio - 1) return candidate;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5);\nError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4.5\nReceived:    3.6125991265497728"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt schrittweise bis 4.5:1 abzudunkeln wird sofort Schwarz geliefert (Farbton verloren)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const darken = relativeLuminance(bg) > 0.5;",
+          "nachher": "const darken = relativeLuminance(bg) > 0.5;\n  if (darken) return \"rgb(0, 0, 0)\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen. Zudem sieht der Test nicht, wenn statt „bis 4.5:1“ gleich Schwarz geliefert wird."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > dunkelt #3B82F6 auf hellem Hintergrund bis 4.5:1 ab",
+      "verhalten": "ensureContrast passt #3B82F6 auf hellem Hintergrund so an, dass mindestens 4.5:1 erreicht werden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12 (Kontrast 4.5:1 für Textfarben)"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(candidate, background) >= minRatio) return candidate;",
+          "nachher": "if (getContrastRatio(candidate, background) >= minRatio - 1) return candidate;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5);\nError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4.5\nReceived:    3.830881301744631"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt schrittweise bis 4.5:1 abzudunkeln wird sofort Schwarz geliefert (Farbton verloren)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const darken = relativeLuminance(bg) > 0.5;",
+          "nachher": "const darken = relativeLuminance(bg) > 0.5;\n  if (darken) return \"rgb(0, 0, 0)\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen. Zudem sieht der Test nicht, wenn statt „bis 4.5:1“ gleich Schwarz geliefert wird."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > dunkelt #A855F7 auf hellem Hintergrund bis 4.5:1 ab",
+      "verhalten": "ensureContrast passt #A855F7 auf hellem Hintergrund so an, dass mindestens 4.5:1 erreicht werden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12 (Kontrast 4.5:1 für Textfarben)"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(candidate, background) >= minRatio) return candidate;",
+          "nachher": "if (getContrastRatio(candidate, background) >= minRatio - 1) return candidate;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5);\nError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4.5\nReceived:    4.1202772371612"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt schrittweise bis 4.5:1 abzudunkeln wird sofort Schwarz geliefert (Farbton verloren)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const darken = relativeLuminance(bg) > 0.5;",
+          "nachher": "const darken = relativeLuminance(bg) > 0.5;\n  if (darken) return \"rgb(0, 0, 0)\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen. Zudem sieht der Test nicht, wenn statt „bis 4.5:1“ gleich Schwarz geliefert wird."
+    },
+    {
+      "id": "frontend/src/utils/colorHelpers.test.js::ensureContrast > dunkelt rgb(255, 0, 255) auf hellem Hintergrund bis 4.5:1 ab",
+      "verhalten": "ensureContrast passt rgb(255, 0, 255) auf hellem Hintergrund so an, dass mindestens 4.5:1 erreicht werden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12 (Kontrast 4.5:1 für Textfarben)"
+      },
+      "assertionen": [
+        "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "if (getContrastRatio(candidate, background) >= minRatio) return candidate;",
+          "nachher": "if (getContrastRatio(candidate, background) >= minRatio - 1) return candidate;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getContrastRatio(result, \"rgb(248, 250, 252)\")).toBeGreaterThanOrEqual(4.5);\nError: expect(received).toBeGreaterThanOrEqual(expected)\n\nExpected: >= 4.5\nReceived:    3.6445142802743753"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Statt schrittweise bis 4.5:1 abzudunkeln wird sofort Schwarz geliefert (Farbton verloren)",
+          "datei": "frontend/src/utils/colorHelpers.js",
+          "vorher": "const darken = relativeLuminance(bg) > 0.5;",
+          "nachher": "const darken = relativeLuminance(bg) > 0.5;\n  if (darken) return \"rgb(0, 0, 0)\";",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: ensureContrast hat im Produktivcode keinen Aufrufer (Suche im ganzen Repo ohne node_modules trifft nur colorHelpers.js, diesen Test und die Helferliste in frontend/DESIGN.md Zeile 28). Zusammen mit der Funktion löschen und DESIGN.md anpassen. Zudem sieht der Test nicht, wenn statt „bis 4.5:1“ gleich Schwarz geliefert wird."
+    }
+  ]
+}
