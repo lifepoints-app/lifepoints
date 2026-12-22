@@ -1,0 +1,326 @@
+{
+  "datei": "frontend/__tests__/screens/profile.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > passes the journal from GET /runs to the preview",
+      "verhalten": "Der Profil-Screen gibt die Einträge aus useJournal (GET /runs?status=done) an die Journal-Vorschau weiter.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Core-Loop-Fixes in diesem Branch“: Journal-Vorschau kommt aus GET /runs?status=done"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"journal-preview\")).toHaveTextContent(\"Bed Boost\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"journal-preview\")).toHaveTextContent(\"Bed Boost\")",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "activities={journalEntries}",
+          "nachher": "activities={[]}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.getByTestId(\"journal-preview\")).toHaveTextContent(\"Bed Boost\");\nError: expect(instance).toHaveTextContent()\n\nExpected instance to have text content:\n  Bed Boost\nReceived:"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen liest data statt der zusammengeführten entries aus useJournal",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "entries: journalEntries,",
+          "nachher": "data: journalEntries,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.getByTestId(\"journal-preview\")).toHaveTextContent(\"Bed Boost\");\nError: expect(instance).toHaveTextContent()\n\nExpected instance to have text content:\n  Bed Boost\nReceived:"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen mischt zusätzliche lokale Einträge unter die Server-Einträge",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "activities={journalEntries}",
+          "nachher": "activities={[...journalEntries, { id: \"local\", title: \"Lokal\" }]}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.getByTestId(\"journal-preview\")).toHaveTextContent(\"Bed Boost\");\nError: expect(instance).toHaveTextContent()\n\nExpected instance to have text content:\n  Bed Boost\nReceived:\n  Bed Boost,Lokal"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Mock der Vorschau gibt nur die Titel aus: Reicht der Screen time und points nicht weiter, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/profile.jsx",
+            "vorher": "activities={journalEntries}",
+            "nachher": "activities={journalEntries.map(({ id, title }) => ({ id, title }))}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Daten, die erst nach dem ersten Render eintreffen, prüft der Test nicht: Ein beim ersten Render eingefrorener Stand bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/profile.jsx",
+            "vorher": "import { StyleSheet } from \"react-native\";\n\nimport { useJournal } from \"@/api/runs/useRuns\";\nimport JournalPreview from \"@/components/journal/JournalPreview\";\nimport ScreenWrapper from \"@/components/layout/ScreenWrapper\";\nimport AvatarRejectedNotice from \"@/components/profile/AvatarRejectedNotice\";\nimport ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />\n      <AvatarRejectedNotice dismissible />\n\n      <JournalPreview\n        activities={journalEntries}",
+            "nachher": "import { useState } from \"react\";\nimport { StyleSheet } from \"react-native\";\n\nimport { useJournal } from \"@/api/runs/useRuns\";\nimport JournalPreview from \"@/components/journal/JournalPreview\";\nimport ScreenWrapper from \"@/components/layout/ScreenWrapper\";\nimport AvatarRejectedNotice from \"@/components/profile/AvatarRejectedNotice\";\nimport ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  const [shownEntries] = useState(journalEntries);\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />\n      <AvatarRejectedNotice dismissible />\n\n      <JournalPreview\n        activities={shownEntries}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Zugesagt ist, dass das Journal vom Server in der Vorschau ankommt; alle entscheidenden Proben sind rot an der Assertion. Weitere Felder und spätere Aktualisierungen nennt und prüft der Test nicht (Lücken)."
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > passes a journal load error and the retry to the preview",
+      "verhalten": "Bei einem Journal-Ladefehler bekommt die Vorschau isError und als onRetry das refetch des Journals.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Core-Loop-Fixes in diesem Branch“: kann GET /runs nicht laden, zeigen Today und Journal einen Fehler mit „Erneut versuchen“ statt des Leerzustands"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"journal-preview\")).toHaveProp(\"accessibilityState\", { busy: false, disabled: true })",
+        "expect(mockJournal.refetch).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"journal-preview\")).toHaveProp(\"accessibilityState\", { busy: false, disabled: true })",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "isError={isJournalError}",
+          "nachher": "isError={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 92: expect(screen.getByTestId(\"journal-preview\")).toHaveProp(\"accessibilityState\", { busy: false, disabled: true });\nError: expect(instance).toHaveProp(\"accessibilityState\", {\"busy\": false, \"disabled\": true})\n\nExpected instance to have prop:\n  accessibilityState={{\"busy\": false, \"disabled\": true}}\nReceived:\n  accessibilityState={{\"busy\": false, \"disabled\": false}}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockJournal.refetch).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "onRetry={refetchJournal}",
+          "nachher": "onRetry={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(mockJournal.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onRetry (refetchJournal) vom Screen an JournalPreview. Die Vorschau ist gemockt, ihr natives Element (Text mit onPress={onRetry}) liegt in der Testdatei; die Weitergabe im Produktivcode ist allein dieses Prop. Kein fireEvent-Ersatzweg, da die umgebende Komponente kein onPress hat",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "onRetry={refetchJournal}",
+          "nachher": "onRetry={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(mockJournal.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "isError kommt vom Profil statt vom Journal",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "isError={isJournalError}",
+          "nachher": "isError={profileData.isError}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 92: expect(screen.getByTestId(\"journal-preview\")).toHaveProp(\"accessibilityState\", { busy: false, disabled: true });\nError: expect(instance).toHaveProp(\"accessibilityState\", {\"busy\": false, \"disabled\": true})\n\nExpected instance to have prop:\n  accessibilityState={{\"busy\": false, \"disabled\": true}}\nReceived:\n  accessibilityState={{\"busy\": false, \"disabled\": false}}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "onRetry liefert refetch nur zurück, statt es aufzurufen",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "onRetry={refetchJournal}",
+          "nachher": "onRetry={() => refetchJournal}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(mockJournal.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Weitergabe innerhalb der echten JournalPreview bis zum Pressable in AppButton liegt außerhalb dieses Tests (Vorschau gemockt).",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppButton.jsx",
+            "vorher": "onPress={onPress}\n",
+            "nachher": "onPress={title === \"Try again\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Ladezustand des Journals wird mit keinem Test dieser Datei geprüft: isLoading vom Profil statt vom Journal bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/profile.jsx",
+            "vorher": "isLoading={isJournalLoading}",
+            "nachher": "isLoading={isLoading}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fehler und Retry sind die Zusage des Namens; beide Assertions, die Handler-Weitergabe des Screens und die naheliegenden Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > should render loading state when profile data is being fetched",
+      "verhalten": "Während GET /me lädt, rendert der Profil-Screen weiterhin ScreenWrapper und ProfileHeader.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Core-Loop-Fixes in diesem Branch“: Solange GET /me lädt, zeigen Toolbar und Profil einen Ladezustand"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy()",
+        "expect(screen.getByTestId(\"profile-header\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>",
+          "nachher": "  if (isLoading) return <ProfileHeader isLoading={isLoading} />;\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy();\nError: Unable to find an element with testID: screen-wrapper\n\n<View\n  accessibilityState={\n    {\n      \"busy\": true,\n    }\n  }\n  testID=\"profile-header\"\n/>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"profile-header\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "{!isLoading && <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 103: expect(screen.getByTestId(\"profile-header\")).toBeTruthy();\nError: Unable to find an element with testID: profile-header\n\n<View\n  testID=\"screen-wrapper\"\n>\n  <Text\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    testID=\"journal-preview\"\n  />\n</View>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen reicht den Ladezustand nicht an den ProfileHeader (isLoading={false})",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "<ProfileHeader isLoading={false} isExternUser={false} profileData={profileData} />",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt einen Ladezustand zu, geprüft wird nur das Vorhandensein von Wrapper und Header. Mit isLoading={false} bleibt der Test grün, obwohl der Header dann keinen Ladezustand zeigt. Der Mock bietet accessibilityState.busy schon an; Vorschlag: busy: true prüfen."
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > should render all profile child components with correct data when profile data is loaded",
+      "verhalten": "Nach dem Laden rendert der Profil-Screen ProfileHeader und JournalPreview.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Profil“: Header (Avatar, Name, Level/XP), Journal"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(testId)).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(testId)).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "{isLoading && <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: expect(screen.getByTestId(testId)).toBeTruthy();\nError: Unable to find an element with testID: profile-header\n\n<View\n  testID=\"screen-wrapper\"\n>\n  <Text\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    testID=\"journal-preview\"\n  />\n</View>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(testId)).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "\n      <JournalPreview\n        activities={journalEntries}\n        isLoading={isJournalLoading}\n        isError={isJournalError}\n        onRetry={refetchJournal}\n      />",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: expect(screen.getByTestId(testId)).toBeTruthy();\nError: Unable to find an element with testID: journal-preview\n\n<View\n  testID=\"screen-wrapper\"\n>\n  <View\n    accessibilityState={\n      {\n        \"busy\": false,\n      }\n    }\n    testID=\"profile-header\"\n  />\n</View>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "ProfileHeader bekommt die Profildaten nicht (profileData={undefined})",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={undefined} />",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "ProfileHeader bleibt nach dem Laden im Ladezustand (isLoading={true})",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "<ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "<ProfileHeader isLoading={true} isExternUser={false} profileData={profileData} />",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Name sagt „with correct data“ zu, geprüft werden nur die testIDs der Mocks. Ohne Profildaten oder mit dauerhaftem Skeleton bleibt der Test grün, obwohl der Profil-Header unbrauchbar ist. Vorschlag: im Header-Mock Daten und busy ausgeben und prüfen."
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > should not render the invite friend card (it lives on /social)",
+      "verhalten": "Der Profil-Screen rendert keine Einladen-Karte.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Social“: Einladen-Karte (nur hier, nicht im Profil)"
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"invite-friend-card\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"invite-friend-card\")).toBeNull()",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "import ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "import ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport InviteFriendCard from \"@/components/profile/InviteFriendCard\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />\n      <InviteFriendCard referralCode={profileData.username} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect(screen.queryByTestId(\"invite-friend-card\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View testID=\"invite-friend-card\"><Text testID=\"referral-code\">TestUser</Text></View>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Einladen-Karte erscheint im Profil, sobald die Daten geladen sind",
+          "datei": "frontend/src/app/(tabs)/profile.jsx",
+          "vorher": "import ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />",
+          "nachher": "import ProfileHeader from \"@/components/profile/ProfileHeader\";\nimport InviteFriendCard from \"@/components/profile/InviteFriendCard\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useProfileView } from \"@/hooks/useProfileView\";\n\nexport default function ProfileScreen() {\n  const { data: profileData, isLoading } = useProfileView();\n  // Journal aus GET /runs?status=done: nach Logout und auf jedem Gerät gleich\n  const {\n    entries: journalEntries,\n    isLoading: isJournalLoading,\n    isError: isJournalError,\n    refetch: refetchJournal\n  } = useJournal();\n\n  return (\n    <ScreenWrapper variant=\"tab\" style={styles.sections}>\n      <ProfileHeader isLoading={isLoading} isExternUser={false} profileData={profileData} />\n      {!isLoading && profileData.username && <InviteFriendCard referralCode={profileData.username} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect(screen.queryByTestId(\"invite-friend-card\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View testID=\"invite-friend-card\"><Text testID=\"referral-code\">TestUser</Text></View>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "ProfileHeader ist gemockt: Eine Einladen-Karte innerhalb des Headers bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/profile/ProfileHeader.jsx",
+            "vorher": "import AppButton from \"@/components/ui/AppButton\";\nimport AppText from \"@/components/ui/AppText\";\nimport { getLeagueData } from \"@/constants/Progression\";\nimport { Radius } from \"@/constants/Radius\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\nimport useStore from \"@/store/useStore\";\n\nimport ProfileHeaderSkeleton from \"./ProfileHeaderSkeleton\";\nimport LevelProgress from \"../LevelProgress\";\nimport AppBadge from \"../ui/AppBadge\";\nimport Avatar from \"../ui/Avatar\";\n\nconst ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileData }) => {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const { t } = useTranslation(\"profile\");\n  const profile = profileData || {};\n  const addFriend = useStore((state) => state.addFriend);\n  const removeFriend = useStore((state) => state.removeFriend);\n  const friendList = useStore((state) => state.profile?.friends);\n  const isFriend = isExternUser ? friendList?.includes(profile.id) : false;\n  const leagueName = profile?.leagueName || \"Unranked\";\n  const rankName = profile?.rankName || \"Newbie\";\n  const league = getLeagueData(leagueName);\n\n  // Ohne eigenes Bild zeigt Avatar die Initiale des Displaynamens\n  const avatarSource = useMemo(() => (profile.avatar ? { uri: profile.avatar } : null), [profile.avatar]);\n\n  const transitionTag = sourceId ? `avatar-${profile.username}-${sourceId}` : `avatar-${profile.username}`;\n\n  const handlePrimaryAction = useCallback(() => {\n    if (isExternUser) {\n      // Einseitiges Folgen (Toggle)\n      if (isFriend) {\n        removeFriend(profile.id);\n      } else {\n        addFriend(profile.id);\n      }\n    } else {\n      router.push(\"/setting/edit-profile\");\n    }\n  }, [isExternUser, isFriend, addFriend, removeFriend, profile.id]);\n\n  const AvatarWrapper = isExternUser ? Animated.View : View;\n  const wrapperProps = isExternUser ? { sharedTransitionTag: transitionTag } : {};\n  return (\n    <View style={styles.profileHeader}>\n      <View style={styles.avatarContainer}>\n        <AvatarWrapper {...wrapperProps} style={styles.avatarWrapper}>\n          <Avatar source={avatarSource} name={profile.name || profile.username} size=\"big\" />\n        </AvatarWrapper>\n\n        {!isLoading && profile.level && (\n          <AppBadge label={`LVL ${profile.level}`} style={styles.levelBadge} textStyle={{ color: MyTheme.text }} />\n        )}\n      </View>\n\n      {isLoading ? (\n        <ProfileHeaderSkeleton styles={styles} />\n      ) : (\n        <>\n          <AppText type=\"caption\">@{profile.username}</AppText>\n\n          <AppText type=\"h1\">{profile.name}</AppText>\n\n          <AppText type=\"caption\" bold style={styles.leagueText}>\n            {t(leagueName)} •{\" \"}\n            <AppText bold type=\"caption\" style={{ color: league?.color }}>\n              {t(rankName)}\n            </AppText>\n          </AppText>\n\n          <View style={{ height: Spacing.lg }}></View>\n\n          <AppText type=\"body\" style={styles.descriptionText}>\n            {profile.description}\n          </AppText>\n\n          {/* Fortschritt nur mit Daten aus GET /me, nie ein geratener Stand */}\n          {!isExternUser && profile.maxXp != null && (\n            <LevelProgress\n              currentXp={profile?.profileXp || 0}\n              maxXp={profile?.maxXp}\n              isLoading={isLoading}\n              style={styles.levelProgress}\n            />\n          )}",
+            "nachher": "import AppButton from \"@/components/ui/AppButton\";\nimport InviteFriendCard from \"@/components/profile/InviteFriendCard\";\nimport AppText from \"@/components/ui/AppText\";\nimport { getLeagueData } from \"@/constants/Progression\";\nimport { Radius } from \"@/constants/Radius\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\nimport useStore from \"@/store/useStore\";\n\nimport ProfileHeaderSkeleton from \"./ProfileHeaderSkeleton\";\nimport LevelProgress from \"../LevelProgress\";\nimport AppBadge from \"../ui/AppBadge\";\nimport Avatar from \"../ui/Avatar\";\n\nconst ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileData }) => {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const { t } = useTranslation(\"profile\");\n  const profile = profileData || {};\n  const addFriend = useStore((state) => state.addFriend);\n  const removeFriend = useStore((state) => state.removeFriend);\n  const friendList = useStore((state) => state.profile?.friends);\n  const isFriend = isExternUser ? friendList?.includes(profile.id) : false;\n  const leagueName = profile?.leagueName || \"Unranked\";\n  const rankName = profile?.rankName || \"Newbie\";\n  const league = getLeagueData(leagueName);\n\n  // Ohne eigenes Bild zeigt Avatar die Initiale des Displaynamens\n  const avatarSource = useMemo(() => (profile.avatar ? { uri: profile.avatar } : null), [profile.avatar]);\n\n  const transitionTag = sourceId ? `avatar-${profile.username}-${sourceId}` : `avatar-${profile.username}`;\n\n  const handlePrimaryAction = useCallback(() => {\n    if (isExternUser) {\n      // Einseitiges Folgen (Toggle)\n      if (isFriend) {\n        removeFriend(profile.id);\n      } else {\n        addFriend(profile.id);\n      }\n    } else {\n      router.push(\"/setting/edit-profile\");\n    }\n  }, [isExternUser, isFriend, addFriend, removeFriend, profile.id]);\n\n  const AvatarWrapper = isExternUser ? Animated.View : View;\n  const wrapperProps = isExternUser ? { sharedTransitionTag: transitionTag } : {};\n  return (\n    <View style={styles.profileHeader}>\n      <View style={styles.avatarContainer}>\n        <AvatarWrapper {...wrapperProps} style={styles.avatarWrapper}>\n          <Avatar source={avatarSource} name={profile.name || profile.username} size=\"big\" />\n        </AvatarWrapper>\n\n        {!isLoading && profile.level && (\n          <AppBadge label={`LVL ${profile.level}`} style={styles.levelBadge} textStyle={{ color: MyTheme.text }} />\n        )}\n      </View>\n\n      {isLoading ? (\n        <ProfileHeaderSkeleton styles={styles} />\n      ) : (\n        <>\n          <AppText type=\"caption\">@{profile.username}</AppText>\n\n          <AppText type=\"h1\">{profile.name}</AppText>\n\n          <AppText type=\"caption\" bold style={styles.leagueText}>\n            {t(leagueName)} •{\" \"}\n            <AppText bold type=\"caption\" style={{ color: league?.color }}>\n              {t(rankName)}\n            </AppText>\n          </AppText>\n\n          <View style={{ height: Spacing.lg }}></View>\n\n          <AppText type=\"body\" style={styles.descriptionText}>\n            {profile.description}\n          </AppText>\n\n          {/* Fortschritt nur mit Daten aus GET /me, nie ein geratener Stand */}\n          {!isExternUser && profile.maxXp != null && (\n            <LevelProgress\n              currentXp={profile?.profileXp || 0}\n              maxXp={profile?.maxXp}\n              isLoading={isLoading}\n              style={styles.levelProgress}\n            />\n          )}\n\n          <InviteFriendCard referralCode={profile.username} />",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Anforderung ist belegt, beide Proben am Screen sind rot an der Assertion. Kein Negativtest im Sinn der Rubrik: Geprüft wird fehlende Darstellung, es gibt keine Sperre im Produktivcode. Inhalte gemockter Kinder sind eine Lücke."
+    }
+  ]
+}
