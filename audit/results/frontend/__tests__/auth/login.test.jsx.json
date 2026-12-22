@@ -1,0 +1,648 @@
+{
+  "datei": "frontend/__tests__/auth/login.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should render the elements correctly",
+      "verhalten": "Beim Öffnen gibt es ein Feld mit E-Mail-Platzhalter, eines mit Passwort-Platzhalter und einen gesperrten Login-Button.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mailInput).toBeTruthy()",
+        "expect(passwordInput).toBeTruthy()",
+        "expect(loginButton).toBeDisabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mailInput).toBeTruthy()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "placeholder={t(\"Email\")}",
+          "nachher": "placeholder={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: mailInput: utils.getByPlaceholderText(/mail/i),\nError: Unable to find an element with placeholder: /mail/i"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(passwordInput).toBeTruthy()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "placeholder={t(\"Password\")}",
+          "nachher": "placeholder={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: passwordInput: utils.getByPlaceholderText(/password/i),\nError: Unable to find an element with placeholder: /password/i"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(loginButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "disabled={isLoginDisabled}",
+          "nachher": "disabled={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: expect(loginButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Log in\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Platzhalter von E-Mail- und Passwortfeld sind vertauscht (Felder falsch beschriftet)",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "placeholder={t(\"Email\")}\n              error={!!loginError}\n              bottomMargin={false}\n              keyboardType=\"email-address\"\n              autoCapitalize=\"none\"\n            />\n            <AppInput\n              value={passwordInput}\n              onChangeText={handlePasswordChange}\n              placeholder={t(\"Password\")}",
+          "nachher": "placeholder={t(\"Password\")}\n              error={!!loginError}\n              bottomMargin={false}\n              keyboardType=\"email-address\"\n              autoCapitalize=\"none\"\n            />\n            <AppInput\n              value={passwordInput}\n              onChangeText={handlePasswordChange}\n              placeholder={t(\"Email\")}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob das Passwortfeld verdeckt ist (secureTextEntry), Augen-Icon, „Forgot password?“ und Register-Link werden nicht geprüft."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt korrekt gerenderte Elemente zu, die Assertions prüfen aber nur, dass es irgendein Element mit passendem Platzhalter gibt: Vertauschte Platzhalter bleiben grün. Niedrig, weil der Erfolgs-Login-Test und der Verifikations-Test das bemerken. Zusätzlich je Feld z. B. keyboardType bzw. secureTextEntry prüfen."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should enable login button if the inputs contain text",
+      "verhalten": "Der Login-Button bleibt nach Eingabe nur der E-Mail gesperrt und wird nach Eingabe des Passworts freigegeben.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(loginButton).toBeDisabled()",
+        "expect(loginButton).toBeEnabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(loginButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "!emailInput || !passwordInput || isLoading",
+          "nachher": "(!emailInput && !passwordInput) || isLoading",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: expect(loginButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Log in\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(loginButton).toBeEnabled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "!emailInput || !passwordInput || isLoading",
+          "nachher": "true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(loginButton).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Log in\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "passwordInput fehlt in den useMemo-Abhängigkeiten, der Button wird nach der Passworteingabe nicht freigegeben",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "[emailInput, passwordInput, isLoading]",
+          "nachher": "[emailInput, isLoading]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(loginButton).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Log in\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (handleEmailChange/handlePasswordChange) von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Passwort ohne E-Mail (bzw. umgekehrte Reihenfolge) wird nicht aufgebaut: Der Button kann dann freigegeben sein, obwohl die E-Mail fehlt.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "!emailInput || !passwordInput || isLoading",
+            "nachher": "!passwordInput || isLoading",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn AppInput onChangeText nicht an das TextInput weitergibt, man also in der App nichts eingeben könnte: fireEvent findet den Handler an AppInput. Den Handler am TextInput selbst absichern (z. B. den angezeigten Wert prüfen oder am AppInput-Test)."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should successfully log in with valid credentials",
+      "verhalten": "Gültige Eingaben werden an signIn.email geschickt, die Session startet genau einmal und der Screen navigiert nicht selbst (kein replace/push).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Architecture: „Screens set status only (startLocalSession(user), …), they never navigate after it“"
+      },
+      "assertionen": [
+        "expect(authClient.signIn.email).toHaveBeenCalledWith({ email: \"test@test.test\", password: \"Password123!\" })",
+        "expect(mockLogin).toHaveBeenCalledTimes(1)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should open the email verification screen if the email is not confirmed yet",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.signIn.email).toHaveBeenCalledWith({ email: \"test@test.test\", password: \"Password123!\" })",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "signIn.email({ email, password: passwordInput })",
+          "nachher": "signIn.email({ email, password: email })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"email\": \"test@test.test\",\n-   \"password\": \"Password123!\",\n+   \"password\": \"test@test.test\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockLogin).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      startLocalSession(data?.user);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      startLocalSession(data?.user);\n",
+          "nachher": "      startLocalSession(data?.user);\n      router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      startLocalSession(data?.user);\n",
+          "nachher": "      startLocalSession(data?.user);\n      router.push(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen navigiert nach dem Login selbst per router.navigate(\"/home\") (doppelte Navigation neben dem Guard)",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      startLocalSession(data?.user);\n",
+          "nachher": "      startLocalSession(data?.user);\n      router.navigate(\"/home\");\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "E-Mail mit Leerzeichen (trim) wird nicht aufgebaut."
+        },
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Für router.replace gibt es in der Datei keinen Test, in dem es ausgelöst wird; die Gegenprobe deckt nur router.push ab."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Navigation per router.navigate bleibt unbemerkt: Geprüft werden nur replace und push, und der Router-Mock kennt navigate nicht; der entstehende TypeError wird vom catch in handleLogin geschluckt. Niedrig, weil ein solcher Aufruf unwahrscheinlich ist. Zusätzlich prüfen, dass keine Fehlermeldung erscheint, oder navigate in den Mock aufnehmen und prüfen."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (neues Konto)",
+      "verhalten": "Beim Login eines neuen Kontos (onboardingCompletedAt null) erhält der Store needsOnboarding true.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Einstieg“ (Onboarding einmal nach dem ersten Login eines neuen Kontos); frontend/CLAUDE.md, „Onboarding belongs to the account“"
+      },
+      "assertionen": [
+        "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"needsOnboarding\": true,\n+   \"needsOnboarding\": false,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach startLocalSession(user) folgt ein zweiter Aufruf ohne User, der needsOnboarding wieder auf false setzt",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      startLocalSession(data?.user);\n",
+          "nachher": "      startLocalSession(data?.user);\n      startLocalSession();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn der Button „Log in“ handleLogin nicht an den Pressable weitergibt (fireEvent ruft onPress an AppButton auf). Außerdem genügt toHaveBeenCalledWith irgendein Aufruf, ein späteres Überschreiben bleibt unbemerkt: toHaveBeenLastCalledWith verwenden und den Handler am Pressable absichern."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (Onboarding erledigt)",
+      "verhalten": "Beim Login eines Kontos mit erledigtem Onboarding erhält der Store needsOnboarding false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Einstieg“ (Onboarding einmal nach dem ersten Login eines neuen Kontos); frontend/CLAUDE.md, „Onboarding belongs to the account“"
+      },
+      "assertionen": [
+        "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"needsOnboarding\": false,\n+   \"needsOnboarding\": true,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüfung auf !== undefined statt === null: auch bestehende Konten landen im Onboarding",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "user?.onboardingCompletedAt !== undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"needsOnboarding\": false,\n+   \"needsOnboarding\": true,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Wird der User gar nicht an startLocalSession übergeben, bleibt dieser Fall grün (false ist der Standard); das fängt nur der Fall „neues Konto“.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "      startLocalSession(data?.user);\n",
+            "nachher": "      startLocalSession();\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn der Button „Log in“ handleLogin nicht an den Pressable weitergibt, ein Login in der App also nicht möglich wäre. Den Handler am Pressable absichern."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should open the email verification screen if the email is not confirmed yet",
+      "verhalten": "Meldet der Login EMAIL_NOT_VERIFIED, öffnet der Screen per push die E-Mail-Bestätigung mit der Adresse und startet keine Session.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Auth: „email verification required“; MVP-SCOPE.md, Tabelle DRIN, Zeile „Einstieg“ (E-Mail-Verifikation)"
+      },
+      "assertionen": [
+        "expect(router.push).toHaveBeenCalledWith({\n        pathname: \"/auth/email-verification\",\n        params: { email: \"test@test.test\" }\n      })",
+        "expect(mockLogin).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should successfully log in with valid credentials",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith({\n        pathname: \"/auth/email-verification\",\n        params: { email: \"test@test.test\" }\n      })",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "pathname: \"/auth/email-verification\"",
+          "nachher": "pathname: \"/auth/login\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"params\": Object {\n      \"email\": \"test@test.test\",\n    },\n-   \"pathname\": \"/auth/email-verification\",\n+   \"pathname\": \"/auth/login\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockLogin).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "          router.push({ pathname: \"/auth/email-verification\", params: { email } });\n          return;\n        }\n        setLoginError(t(authErrorKey(error)));\n        return;\n",
+          "nachher": "          router.push({ pathname: \"/auth/email-verification\", params: { email } });\n        }\n        setLoginError(t(authErrorKey(error)));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: await waitFor(() => {\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"needsOnboarding\": false}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "router.replace statt router.push: kein Zurück zum Login",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "router.push({ pathname: \"/auth/email-verification\"",
+          "nachher": "router.replace({ pathname: \"/auth/email-verification\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"params\": {\"email\": \"test@test.test\"}, \"pathname\": \"/auth/email-verification\"}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein doppelter push (Screen zweimal geöffnet) bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "          router.push({ pathname: \"/auth/email-verification\", params: { email } });\n",
+            "nachher": "          router.push({ pathname: \"/auth/email-verification\", params: { email } });\n          router.push({ pathname: \"/auth/email-verification\", params: { email } });\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlt nur das return nach dem push, setzt der Screen zusätzlich eine Fehlermeldung auf dem Login; der Test prüft das nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "params: { email } });\n          return;\n",
+            "nachher": "params: { email } });\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Ziel, Parameter und ausbleibende Session sind abgesichert, alle entscheidenden Proben scheitern an der Assertion. Die Handler-Weitergabe zählt beim Negativtest nicht."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error on wrong credentials",
+      "verhalten": "Bei falschen Zugangsdaten steht die übersetzte Fehlermeldung im Screen, ohne Session-Start und ohne replace.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, API & error contract: better-auth-Codes werden im Frontend über authErrorKey abgebildet"
+      },
+      "assertionen": [
+        "expect(await findByText(\"Invalid email or password.\")).toBeTruthy()",
+        "expect(mockLogin).not.toHaveBeenCalled()",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should successfully log in with valid credentials",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"Invalid email or password.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "        setLoginError(t(authErrorKey(error)));\n        return;\n",
+          "nachher": "        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: expect(await findByText(\"Invalid email or password.\")).toBeTruthy();\nError: Unable to find an element with text: Invalid email or password."
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockLogin).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "        setLoginError(t(authErrorKey(error)));\n        return;\n",
+          "nachher": "        setLoginError(t(authErrorKey(error)));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: expect(mockLogin).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"needsOnboarding\": false}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "        setLoginError(t(authErrorKey(error)));\n        return;\n",
+          "nachher": "        setLoginError(t(authErrorKey(error)));\n        router.replace(\"/home\");\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "authErrorKey bekommt den Fehler nicht: in der App erschiene immer die allgemeine Meldung",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "t(authErrorKey(error))",
+          "nachher": "t(authErrorKey())",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlt t() um den Schlüssel, bleibt der Test grün (der i18n-Mock gibt den Schlüssel zurück).",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "t(authErrorKey(error))",
+            "nachher": "authErrorKey(error)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Für router.replace gibt es in der Datei keine Gegenprobe; die genannte Gegenprobe zeigt nur den Session-Start."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Mock authErrorKey.mockReturnValueOnce liefert den Text unabhängig vom Argument: Wird der Fehler nicht übergeben, sieht der Nutzer nur „Something went wrong“ und der Test bleibt grün. Zusätzlich toHaveBeenCalledWith auf authErrorKey prüfen."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error if the request fails",
+      "verhalten": "Schlägt die Login-Anfrage fehl, zeigt der Screen die allgemeine Fehlermeldung.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      setLoginError(t(\"Something went wrong. Please try again.\"));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Something went wrong. Please try again."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die technische Fehlermeldung (error.message) wird angezeigt",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "      setLoginError(t(\"Something went wrong. Please try again.\"));\n",
+          "nachher": "      setLoginError(error.message);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Something went wrong. Please try again."
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleLogin) von AppButton an Pressable (Button „Log in“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der Button nach dem Fehler wieder bedienbar ist (setIsLoading(false)), prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "      setIsLoading(false);\n    }",
+            "nachher": "    }",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine nicht übersetzte, fest eingetragene Meldung bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "      setLoginError(t(\"Something went wrong. Please try again.\"));\n",
+            "nachher": "      setLoginError(\"Something went wrong. Please try again.\");\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn der Button „Log in“ handleLogin nicht an den Pressable weitergibt, ein Login in der App also nicht möglich wäre. Den Handler am Pressable absichern."
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should clear the error once the user edits the input",
+      "verhalten": "Ändert der Nutzer nach einem Fehler das Passwort, verschwindet die Fehlermeldung.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryByText(\"Invalid email or password.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Invalid email or password.\")).toBeNull()",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "    setPasswordInput(text);\n    setLoginError(null);\n",
+          "nachher": "    setPasswordInput(text);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(queryByText(\"Invalid email or password.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>Invalid email or password.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler wird nur beim Leeren des Felds zurückgesetzt, nicht bei jeder Änderung",
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "    setPasswordInput(text);\n    setLoginError(null);\n",
+          "nachher": "    setPasswordInput(text);\n    if (!text) setLoginError(null);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(queryByText(\"Invalid email or password.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>Invalid email or password.</Text>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (handleEmailChange/handlePasswordChange) von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ändern der E-Mail wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "    setEmailInput(text);\n    setLoginError(null);\n",
+            "nachher": "    setEmailInput(text);\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die rote Fehler-Markierung der Felder verschwindet, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/login.jsx",
+            "vorher": "    setPasswordInput(text);\n    setLoginError(null);\n",
+            "nachher": "    setPasswordInput(text);\n    setLoginError((previous) => (previous ? \" \" : null));\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn AppInput onChangeText nicht an das TextInput weitergibt: In der App käme keine Eingabe an, fireEvent findet den Handler aber an AppInput. Den Handler am TextInput selbst absichern."
+    }
+  ]
+}
