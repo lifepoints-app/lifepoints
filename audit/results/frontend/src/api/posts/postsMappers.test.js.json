@@ -1,0 +1,160 @@
+{
+  "datei": "frontend/src/api/posts/postsMappers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/posts/postsMappers.test.js::postsMappers > maps a PostDto to the shape of a feed item",
+      "verhalten": "mapPost bildet ein veröffentlichtes PostDto mit Bild auf genau die Felder eines Feed-Eintrags ab (u. a. username, avatar, image, initialLikes, taskId, taskName, taskPoints).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Feed: … Task-Zeile und LP kommen aus dem Post.“"
+      },
+      "assertionen": [
+        "expect(mapPost(postDto())).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapPost(postDto())).toEqual({",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "initialLikes: post.likeCount,",
+          "nachher": "initialLikes: 0,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -2,11 +2,11 @@\n    \"avatar\": \"http://localhost:9000/m/avatar.webp\",\n    \"createdAt\": \"2026-12-10T09:00:00.000Z\",\n    \"description\": \"Bett gemacht\",\n    \"id\": \"0190a5c4-0000-7000-8000-000000000001\",\n    \"image\": \"http://localhost:9000/m/post.webp\",\n-   \"initialLikes\": 4,\n+   \"initialLikes\": 0,\n    \"status\": \"published\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"taskName\": \"Bed Boost\",\n    \"taskPoints\": 50,\n    \"type\": \"image\","
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "taskId nimmt die ID des Durchlaufs (task.runId) statt die des Tasks: Die Task-Zeile im Feed würde auf einen falschen Task verlinken",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "taskId: post.task.id,",
+          "nachher": "taskId: post.task.runId,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -4,11 +4,11 @@\n    \"description\": \"Bett gemacht\",\n    \"id\": \"0190a5c4-0000-7000-8000-000000000001\",\n    \"image\": \"http://localhost:9000/m/post.webp\",\n    \"initialLikes\": 4,\n    \"status\": \"published\",\n-   \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"taskId\": \"0190a5c4-0000-7000-8000-0000000000aa\",\n    \"taskName\": \"Bed Boost\",\n    \"taskPoints\": 50,\n    \"type\": \"image\",\n    \"username\": \"mira.lp\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "mapPost wird von GET /feed (postsOptions.js) und POST /posts (usePosts.js) genutzt. Der toEqual-Vergleich aller Felder wird bei beiden Proben an der Assertion rot; usePosts.test.js prüft diese Feldabbildung nicht."
+    },
+    {
+      "id": "frontend/src/api/posts/postsMappers.test.js::postsMappers > handles a post without processed image and an author without username",
+      "verhalten": "Ein noch verarbeiteter Post ohne Bild behält status processing und image null; ohne Benutzernamen steht der Name als username, ohne Profilbild ist avatar undefined.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Eigene Posts liegen auf dem Server … Bis der worker das Bild geprüft hat“ (status processing ohne Bild); Name als Ersatz für den fehlenden Benutzernamen ist fachlich offensichtlich"
+      },
+      "assertionen": [
+        "expect(post).toMatchObject({ status: \"processing\", image: null, username: \"Mira\", avatar: undefined })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(post).toMatchObject({ status: \"processing\", image: null, username: \"Mira\", avatar: undefined })",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "post.author.username || post.author.name",
+          "nachher": "post.author.username",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"avatar\": undefined,\n    \"image\": null,\n    \"status\": \"processing\",\n-   \"username\": \"Mira\",\n+   \"username\": null,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlendes Profilbild wird als null statt undefined durchgereicht",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "post.author.image || undefined",
+          "nachher": "post.author.image",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"avatar\": undefined,\n+   \"avatar\": null,\n    \"image\": null,\n    \"status\": \"processing\",\n    \"username\": \"Mira\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Leerer Benutzername (\"\") wird nicht aufgebaut: Mit ?? statt || bliebe er leer, der Test bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsMappers.js",
+            "vorher": "post.author.username || post.author.name",
+            "nachher": "post.author.username ?? post.author.name",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion. usePosts.test.js prüft status und image null nur nebenbei, nicht den Ersatz für username und avatar."
+    },
+    {
+      "id": "frontend/src/api/posts/postsMappers.test.js::postsMappers > builds the body for POST /posts with a trimmed caption",
+      "verhalten": "toCreatePostBody liefert für POST /posts mediaId, taskRunId und die vorn und hinten getrimmte Beschreibung.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Project“ („Shared contract: zod schemas in backend/src/contracts/“), backend/src/contracts/posts.ts, CreatePostBody: caption z.string().trim()"
+      },
+      "assertionen": [
+        "expect(toCreatePostBody({ mediaId: \"media-1\", taskRunId: \"run-1\", caption: \"  Bett gemacht  \" })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(toCreatePostBody({ mediaId: \"media-1\", taskRunId: \"run-1\", caption: \"  Bett gemacht  \" })).toEqual({",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "caption?.trim() ?? \"\"",
+          "nachher": "caption ?? \"\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"caption\": \"Bett gemacht\",\n+   \"caption\": \"  Bett gemacht  \",\n    \"mediaId\": \"media-1\",\n    \"taskRunId\": \"run-1\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur der Anfang wird getrimmt (trimStart statt trim)",
+          "datei": "frontend/src/api/posts/postsMappers.js",
+          "vorher": "caption?.trim() ?? \"\"",
+          "nachher": "caption?.trimStart() ?? \"\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"caption\": \"Bett gemacht\",\n+   \"caption\": \"Bett gemacht  \",\n    \"mediaId\": \"media-1\",\n    \"taskRunId\": \"run-1\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/posts/usePosts.test.js::usePosts > useCreatePost > uploads the image, creates the post and puts it on top of the feed"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Zeilenumbrüche und doppelte Leerzeichen im Inneren der Beschreibung werden nicht geprüft: Werden sie zusammengezogen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsMappers.js",
+            "vorher": "caption?.trim() ?? \"\"",
+            "nachher": "caption?.replace(/\\s+/g, \" \").trim() ?? \"\"",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlende caption (undefined → \"\") wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsMappers.js",
+            "vorher": "caption?.trim() ?? \"\"",
+            "nachher": "caption?.trim()",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständiges Duplikat: Der Hook-Test ruft dieselbe Funktion ungemockt auf und vergleicht den Body von POST /posts exakt (mediaId, taskRunId, caption mit Leerzeichen vorn und hinten). Beide Proben und zusätzlich die Vertauschung von mediaId und taskRunId wurden in diesem Test wie im Hook-Test rot."
+    }
+  ]
+}
