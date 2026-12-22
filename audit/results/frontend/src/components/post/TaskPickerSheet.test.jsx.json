@@ -1,0 +1,673 @@
+{
+  "datei": "frontend/src/components/post/TaskPickerSheet.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > lists recently completed tasks on top and all other tasks below",
+      "verhalten": "Das Task-Menü zeigt beide Abschnittsüberschriften und für jeden erledigten und übrigen Task eine Zeile.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "docs/mockups/create-post/screen1-bild-task.png, „Screen 1 · Task-Menü geöffnet“ (erledigte Tasks stehen oben, darunter „Alle Tasks“)"
+      },
+      "assertionen": [
+        "expect(getByText(\"Recently completed · 24 h\")).toBeTruthy()",
+        "expect(getByText(\"All tasks\")).toBeTruthy()",
+        "expect(getByRole(\"button\", { name: task.title })).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Recently completed · 24 h\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "t(\"Recently completed · 24 h\")",
+          "nachher": "t(\"Recently completed\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(getByText(\"Recently completed · 24 h\")).toBeTruthy();\nError: Unable to find an element with text: Recently completed · 24 h\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"All tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "t(\"All tasks\")",
+          "nachher": "t(\"All\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(getByText(\"All tasks\")).toBeTruthy();\nError: Unable to find an element with text: All tasks\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-picker-head"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: task.title })).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "{visibleAll.map((task) => (",
+          "nachher": "{visibleAll.slice(1).map((task) => (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(getByRole(\"button\", { name: task.title })).toBeTruthy();\nError: Unable to find an element with role: button, name: Fahrrad statt Auto\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        t"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Reihenfolge vertauscht: „Alle Tasks“ steht über „Zuletzt erledigt · 24 h“",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "              {showRecentSection && (\n                <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                  {t(\"Recently completed · 24 h\")}\n                </AppText>\n              )}\n              {recent.length === 0 ? (\n                <View style={styles.empty}>\n                  <AppText style={styles.hint}>{t(\"You haven't completed a task in the last 24 hours.\")}</AppText>\n                  <AppButton title={t(\"Go to catalog\")} variant=\"outline\" size=\"sm\" onPress={onBrowseCatalog} />\n                </View>\n              ) : (\n                visibleRecent.map((task) => (\n                  <TaskRow\n                    key={`recent-${task.id}`}\n                    task={task}\n                    isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}\n                    theme={MyTheme}\n                  />\n                ))\n              )}\n\n              {visibleAll.length > 0 && (\n                <>\n                  <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                    {t(\"All tasks\")}\n                  </AppText>\n                  {visibleAll.map((task) => (\n                    <TaskRow\n                      key={`all-${task.id}`}\n                      task={task}\n                      isSelected={false}\n                      onPress={() => onSelectTask(task.id)}\n                      styles={styles}\n                      theme={MyTheme}\n                    />\n                  ))}\n                </>\n              )}\n",
+          "nachher": "              {visibleAll.length > 0 && (\n                <>\n                  <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                    {t(\"All tasks\")}\n                  </AppText>\n                  {visibleAll.map((task) => (\n                    <TaskRow\n                      key={`all-${task.id}`}\n                      task={task}\n                      isSelected={false}\n                      onPress={() => onSelectTask(task.id)}\n                      styles={styles}\n                      theme={MyTheme}\n                    />\n                  ))}\n                </>\n              )}\n\n              {showRecentSection && (\n                <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                  {t(\"Recently completed · 24 h\")}\n                </AppText>\n              )}\n              {recent.length === 0 ? (\n                <View style={styles.empty}>\n                  <AppText style={styles.hint}>{t(\"You haven't completed a task in the last 24 hours.\")}</AppText>\n                  <AppButton title={t(\"Go to catalog\")} variant=\"outline\" size=\"sm\" onPress={onBrowseCatalog} />\n                </View>\n              ) : (\n                visibleRecent.map((task) => (\n                  <TaskRow\n                    key={`recent-${task.id}`}\n                    task={task}\n                    isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}\n                    theme={MyTheme}\n                  />\n                ))\n              )}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Titel sagt „on top“ und „below“, geprüft wird nur das Vorhandensein. Mit vertauschten Abschnitten bleibt der Test grün; auch die Zuordnung der Tasks zu den Abschnitten ist ungeprüft. Die Reihenfolge von Überschriften und Zeilen prüfen."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > shows the earned LP of a completed task",
+      "verhalten": "Die Zeile eines erledigten Tasks zeigt die verdienten LP als „+40 LP“.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "docs/mockups/create-post/screen1-bild-task.png, „Screen 1 · Task-Menü geöffnet“ (Zeilen unter „Zuletzt erledigt“ mit „+40 LP“)"
+      },
+      "assertionen": [
+        "expect(within(getByRole(\"button\", { name: \"Müll sammeln\" })).getByText(\"+40 LP\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(within(getByRole(\"button\", { name: \"Müll sammeln\" })).getByText(\"+40 LP\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "`+${task.points} LP`",
+          "nachher": "`${task.points} LP`",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(within(getByRole(\"button\", { name: \"Müll sammeln\" })).getByText(\"+40 LP\")).toBeTruthy();\nError: Unable to find an element with text: +40 LP\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-picker-header\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Erledigte und nicht erledigte Tasks verwechselt: erledigte zeigen die LP ohne Plus",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "label={task.disabled ?",
+          "nachher": "label={!task.disabled ?",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(within(getByRole(\"button\", { name: \"Müll sammeln\" })).getByText(\"+40 LP\")).toBeTruthy();\nError: Unable to find an element with text: +40 LP\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-picker-header\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "LP-Anzeige nicht erledigter Tasks („30 LP“ ohne Plus) und einer gewählten Zeile prüft der Test nicht."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fehlendes Plus und verwechselte Varianten werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > selects a completed task and stays open",
+      "verhalten": "Antippen eines erledigten Tasks meldet dessen ID an onSelectTask, ohne das Sheet zu schließen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(onSelectTask).toHaveBeenCalledWith(\"t-2\")",
+        "expect(onClose).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onSelectTask).toHaveBeenCalledWith(\"t-2\")",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}",
+          "nachher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.title)}\n                    styles={styles}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(onSelectTask).toHaveBeenCalledWith(\"t-2\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"t-2\"\nReceived: \"Müll sammeln\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onClose).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}",
+          "nachher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => {\n                      onSelectTask(task.id);\n                      onClose();\n                    }}\n                    styles={styles}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 78: expect(onClose).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sheet schließt kurz nach der Auswahl (verzögertes onClose, damit das Häkchen noch sichtbar ist), bleibt also nicht offen",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}",
+          "nachher": "isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => {\n                      onSelectTask(task.id);\n                      setTimeout(onClose, 250);\n                    }}\n                    styles={styles}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppPressable an Pressable (zählt beim Negativtest nicht für das Urteil)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass onClose ausgelöst werden kann (Tippen auf die Task-Auswahl im Kopf)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Ein verzögertes onClose bleibt unbemerkt, weil direkt nach dem Tippen geprüft wird (Fake-Timer vorlaufen lassen). Der Fehler ist wenig wahrscheinlich, daher niedrig. Außerdem bleibt der Test grün, wenn das native Pressable kein onPress bekommt: Laut Rubrik zählt das beim Negativtest nicht, obwohl der Test auch die Auswahl selbst zusagt. Beim Überarbeiten mit abdecken."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > greys out tasks that were not completed and does not select them",
+      "verhalten": "Die Zeile eines nicht erledigten Tasks ist deaktiviert und Tippen wählt ihn nicht aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (nur ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(row).toBeDisabled()",
+        "expect(onSelectTask).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > selects a completed task and stays open",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(row).toBeDisabled()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "    disabled={task.disabled}\n    accessibilityRole=\"button\"\n    accessibilityLabel={task.title}\n    accessibilityState={{ selected: isSelected, disabled: task.disabled }}",
+          "nachher": "      accessibilityRole=\"button\"\n      accessibilityLabel={task.title}\n      accessibilityState={{ selected: isSelected }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(row).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Fahrrad statt Auto\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onSelectTask).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          disabled={disabled}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(onSelectTask).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"t-3\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nicht erledigte Zeilen werden nicht mehr ausgegraut (Deckkraft, Icon- und Textfarbe), bleiben aber gesperrt",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "    style={[styles.row, isSelected && styles.rowSelected, task.disabled && styles.rowDisabled]}\n  >\n    <Icon name={task.icon || \"tasks\"} size={22} color={task.disabled ? theme.textMuted : theme.accent} />\n    <View style={styles.rowText}>\n      <AppText bold numberOfLines={1} style={task.disabled && { color: theme.textMuted }}>",
+          "nachher": "    style={[styles.row, isSelected && styles.rowSelected]}\n  >\n    <Icon name={task.icon || \"tasks\"} size={22} color={theme.accent} />\n    <View style={styles.rowText}>\n      <AppText bold numberOfLines={1}>",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Sperre ist gut abgesichert, das im Titel zugesagte „greys out“ aber nicht: Ohne jedes Ausgrauen bleibt der Test grün. Den Stil der Zeile (Press.disabledOpacity) prüfen."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > marks the selected task",
+      "verhalten": "Nur die Zeile des gewählten Tasks hat den Zustand „selected“.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "docs/mockups/create-post/screen1-bild-task.png, „Screen 1 · Task-Menü geöffnet“ (gewählte Zeile mit Rahmen und Häkchen)"
+      },
+      "assertionen": [
+        "expect(list.getByRole(\"button\", { name: \"Joggen\" })).toBeSelected()",
+        "expect(list.getByRole(\"button\", { name: \"Müll sammeln\" })).not.toBeSelected()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(list.getByRole(\"button\", { name: \"Joggen\" })).toBeSelected()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "selected: isSelected,",
+          "nachher": "selected: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(list.getByRole(\"button\", { name: \"Joggen\" })).toBeSelected();\nError: expect(instance).toBeSelected()\n\nReceived instance is not selected\n  <View\n    accessibilityLabel=\"Joggen\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(list.getByRole(\"button\", { name: \"Müll sammeln\" })).not.toBeSelected()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "selected: isSelected,",
+          "nachher": "selected: true,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(list.getByRole(\"button\", { name: \"Müll sammeln\" })).not.toBeSelected();\nError: expect(instance).not.toBeSelected()\n\nReceived instance is selected\n  <View\n    accessibilityLabel=\"Müll sammeln\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sichtbare Markierung fehlt (weder Hervorhebung noch Häkchen), nur der accessibilityState stimmt",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "    style={[styles.row, isSelected && styles.rowSelected, task.disabled && styles.rowDisabled]}\n  >\n    <Icon name={task.icon || \"tasks\"} size={22} color={task.disabled ? theme.textMuted : theme.accent} />\n    <View style={styles.rowText}>\n      <AppText bold numberOfLines={1} style={task.disabled && { color: theme.textMuted }}>\n        {task.title}\n      </AppText>\n      {task.completedAt ? (\n        <AppText type=\"caption\" style={styles.rowMeta}>\n          {formatClockTime(task.completedAt)}\n        </AppText>\n      ) : null}\n    </View>\n    {typeof task.points === \"number\" ? (\n      // Erledigt: verdiente LP (glass, mint); noch nicht erledigt: mögliche LP (outline, grau)\n      <AppBadge\n        label={task.disabled ? `${task.points} LP` : `+${task.points} LP`}\n        variant={task.disabled ? \"outline\" : \"glass\"}\n        style={styles.points}\n      />\n    ) : null}\n    {isSelected ? <Icon name=\"checkmark\" size={20} color={theme.accent} /> : null}",
+          "nachher": "    style={[styles.row, task.disabled && styles.rowDisabled]}\n  >\n    <Icon name={task.icon || \"tasks\"} size={22} color={task.disabled ? theme.textMuted : theme.accent} />\n    <View style={styles.rowText}>\n      <AppText bold numberOfLines={1} style={task.disabled && { color: theme.textMuted }}>\n        {task.title}\n      </AppText>\n      {task.completedAt ? (\n        <AppText type=\"caption\" style={styles.rowMeta}>\n          {formatClockTime(task.completedAt)}\n        </AppText>\n      ) : null}\n    </View>\n    {typeof task.points === \"number\" ? (\n      // Erledigt: verdiente LP (glass, mint); noch nicht erledigt: mögliche LP (outline, grau)\n      <AppBadge\n        label={task.disabled ? `${task.points} LP` : `+${task.points} LP`}\n        variant={task.disabled ? \"outline\" : \"glass\"}\n        style={styles.points}\n      />\n    ) : null}\n    ",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„marks the selected task“ wird nur über den accessibilityState geprüft. Ohne Häkchen und Hervorhebung bleibt der Test grün. Zusätzlich die sichtbare Markierung prüfen."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > filters both sections with the search field",
+      "verhalten": "Eine Eingabe im Suchfeld zeigt in beiden Abschnitten nur die Tasks mit passendem Titel.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "docs/mockups/create-post/screen1-bild-task.png, „Screen 1 · Task-Menü geöffnet“ (Suchfeld „Task suchen“ über beiden Abschnitten)"
+      },
+      "assertionen": [
+        "expect(getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy()",
+        "expect(getByRole(\"button\", { name: \"Joga am Morgen\" })).toBeTruthy()",
+        "expect(queryByRole(\"button\", { name: \"Müll sammeln\" })).toBeNull()",
+        "expect(queryByRole(\"button\", { name: \"Fahrrad statt Auto\" })).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "filterTasksByQuery(recent, query), [recent, query]",
+          "nachher": "(query ? [] : recent), [recent, query]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Joggen\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Joga am Morgen\" })).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "filterTasksByQuery(all, query), [all, query]",
+          "nachher": "(query ? [] : all), [all, query]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 110: expect(getByRole(\"button\", { name: \"Joga am Morgen\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Joga am Morgen\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testI"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"button\", { name: \"Müll sammeln\" })).toBeNull()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "filterTasksByQuery(recent, query), [recent, query]",
+          "nachher": "recent, [recent]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: expect(queryByRole(\"button\", { name: \"Müll sammeln\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Müll sammeln\" accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": false}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClic"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"button\", { name: \"Fahrrad statt Auto\" })).toBeNull()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "filterTasksByQuery(all, query), [all, query]",
+          "nachher": "all, [all]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: expect(queryByRole(\"button\", { name: \"Fahrrad statt Auto\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Fahrrad statt Auto\" accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": true, \"expanded\": undefined, \"selected\": false}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} o"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Suche beachtet Groß-/Kleinschreibung",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "(task.title ?? \"\").toLocaleLowerCase().includes(needle)",
+          "nachher": "(task.title ?? \"\").includes(needle)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Joggen\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            onBlur={handleBlur}\n",
+          "nachher": "            onBlur={handleBlur}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Filterung selbst ist abgesichert. Bekommt das native TextInput kein onChangeText, bleibt der Test aber grün: fireEvent ruft den Handler an AppInput auf. Die Suche wäre in der App tot."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > hides the recent heading when the search matches only other tasks",
+      "verhalten": "Trifft die Suche nur übrige Tasks, verschwindet die Überschrift „Recently completed · 24 h“ und „All tasks“ bleibt.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryByText(\"Recently completed · 24 h\")).toBeNull()",
+        "expect(getByText(\"All tasks\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Recently completed · 24 h\")).toBeNull()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "const showRecentSection = recent.length === 0 || !isSearching || visibleRecent.length > 0;",
+          "nachher": "const showRecentSection = true;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 122: expect(queryByText(\"Recently completed · 24 h\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgba(248, 250, 252, 0.5)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 13, \"lineHeight\": 18}, {\"color\": \"rgba(248, 250, 252, 0.5)\", \"marginBottom\": 4, \"marginTop\": 16, \"textTransform\": \"uppercase\"}]}>Recently completed · 24 h</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"All tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "{visibleAll.length > 0 && (",
+          "nachher": "{visibleAll.length > 0 && !isSearching && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 123: expect(getByText(\"All tasks\")).toBeTruthy();\nError: Unable to find an element with text: All tasks\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-picker-head"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bedingung prüft, ob es überhaupt erledigte Tasks gibt, statt ob welche zur Suche passen",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "!isSearching || visibleRecent.length > 0;",
+          "nachher": "!isSearching || recent.length > 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 122: expect(queryByText(\"Recently completed · 24 h\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgba(248, 250, 252, 0.5)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 13, \"lineHeight\": 18}, {\"color\": \"rgba(248, 250, 252, 0.5)\", \"marginBottom\": 4, \"marginTop\": 16, \"textTransform\": \"uppercase\"}]}>Recently completed · 24 h</Text>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            onBlur={handleBlur}\n",
+          "nachher": "            onBlur={handleBlur}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Überschrift bei Treffern unter den erledigten Tasks stehen bleibt, prüft der Test nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Bedingung der Überschrift ist abgesichert, die Weitergabe der Eingabe nicht: Ohne onChangeText am TextInput bleibt der Test grün."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > says so when the search finds nothing",
+      "verhalten": "Findet die Suche keinen Task, erscheint „No matching tasks“.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"No matching tasks\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"No matching tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "<AppText style={styles.hint}>{t(\"No matching tasks\")}</AppText>",
+          "nachher": "null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: expect(getByText(\"No matching tasks\")).toBeTruthy();\nError: Unable to find an element with text: No matching tasks\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-pic"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hinweis hängt an der Gesamtzahl erledigter Tasks statt an den Treffern",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "isSearching && visibleRecent.length === 0 && visibleAll.length === 0",
+          "nachher": "isSearching && recent.length === 0 && visibleAll.length === 0",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: expect(getByText(\"No matching tasks\")).toBeTruthy();\nError: Unable to find an element with text: No matching tasks\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-pic"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            onBlur={handleBlur}\n",
+          "nachher": "            onBlur={handleBlur}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Hinweis bei Treffern in nur einem Abschnitt nicht erscheint, prüft der Test nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Hinweis ist abgesichert, die Weitergabe der Eingabe nicht: Ohne onChangeText am TextInput bleibt der Test grün."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > points to the catalog when nothing was completed in the last 24 h",
+      "verhalten": "Ohne erledigten Task erscheint ein Hinweis, und „Go to catalog“ ruft onBrowseCatalog genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getByText(\"You haven't completed a task in the last 24 hours.\")).toBeTruthy()",
+        "expect(onBrowseCatalog).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"You haven't completed a task in the last 24 hours.\")).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "<AppText style={styles.hint}>{t(\"You haven't completed a task in the last 24 hours.\")}</AppText>",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: expect(getByText(\"You haven't completed a task in the last 24 hours.\")).toBeTruthy();\nError: Unable to find an element with text: You haven't completed a task in the last 24 hours.\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n   "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onBrowseCatalog).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "onPress={onBrowseCatalog}",
+          "nachher": "onPress={() => {\n                    onBrowseCatalog();\n                    onBrowseCatalog();\n                  }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(onBrowseCatalog).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leerzustand erscheint nur, wenn auch der übrige Katalog leer ist",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "{recent.length === 0 ? (",
+          "nachher": "{recent.length === 0 && all.length === 0 ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: expect(getByText(\"You haven't completed a task in the last 24 hours.\")).toBeTruthy();\nError: Unable to find an element with text: You haven't completed a task in the last 24 hours.\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n   "
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppButton „Go to catalog“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Go to catalog\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn das native Pressable von „Go to catalog“ kein onPress bekommt: Der Weg aus dem Leerzustand zum Katalog wäre tot."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > has the task bar with the arrow as its header",
+      "verhalten": "Der Kopf des Sheets zeigt den gewählten Task und „Continue“, das onContinue genau einmal aufruft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "docs/mockups/create-post/screen1-bild-task.png, „Screen 1 · Task-Menü geöffnet“ (Task-Auswahl und Weiter werden zum Kopf des Sheets)"
+      },
+      "assertionen": [
+        "expect(within(header).getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy()",
+        "expect(onContinue).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(within(header).getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "taskTitle={selectedTask?.title}",
+          "nachher": "taskTitle={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 150: expect(within(header).getByRole(\"button\", { name: \"Joggen\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Joggen\n\n<Modal>\n  <View>\n    <View\n      accessibilityLabel=\"close\"\n      accessibilityRole=\"button\"\n      accessible={true}\n      style={\n        {\n          \"opacity\": 0,\n        }\n      }\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <View>\n        <View>\n          <View />\n        </View>\n      </View>\n      <View\n        testID=\"task-"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onContinue).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "onContinue={onContinue}",
+          "nachher": "onContinue={() => {\n              onContinue();\n              onContinue();\n            }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 152: expect(onContinue).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leiste steht unter Suchfeld und Liste statt als Kopf des Sheets",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "        <View testID=\"task-picker-header\" style={styles.header}>\n          <PostActionBar\n            taskTitle={selectedTask?.title}\n            taskIcon={selectedTask?.icon}\n            canContinue={canContinue}\n            onPressTask={onClose}\n            onContinue={onContinue}\n            isOpen\n          />\n        </View>\n\n        <View style={styles.search}>\n          <AppInput\n            icon=\"search\"\n            placeholder={t(\"Search tasks\")}\n            value={query}\n            onChangeText={setQuery}\n            bottomMargin={false}\n            autoCorrect={false}\n          />\n        </View>\n\n        <ScrollView\n          testID=\"task-picker-list\"\n          contentContainerStyle={styles.content}\n          keyboardShouldPersistTaps=\"handled\"\n        >\n          {hasNoMatch ? (\n            <AppText style={styles.hint}>{t(\"No matching tasks\")}</AppText>\n          ) : (\n            <>\n              {showRecentSection && (\n                <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                  {t(\"Recently completed · 24 h\")}\n                </AppText>\n              )}\n              {recent.length === 0 ? (\n                <View style={styles.empty}>\n                  <AppText style={styles.hint}>{t(\"You haven't completed a task in the last 24 hours.\")}</AppText>\n                  <AppButton title={t(\"Go to catalog\")} variant=\"outline\" size=\"sm\" onPress={onBrowseCatalog} />\n                </View>\n              ) : (\n                visibleRecent.map((task) => (\n                  <TaskRow\n                    key={`recent-${task.id}`}\n                    task={task}\n                    isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}\n                    theme={MyTheme}\n                  />\n                ))\n              )}\n\n              {visibleAll.length > 0 && (\n                <>\n                  <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                    {t(\"All tasks\")}\n                  </AppText>\n                  {visibleAll.map((task) => (\n                    <TaskRow\n                      key={`all-${task.id}`}\n                      task={task}\n                      isSelected={false}\n                      onPress={() => onSelectTask(task.id)}\n                      styles={styles}\n                      theme={MyTheme}\n                    />\n                  ))}\n                </>\n              )}\n            </>\n          )}\n        </ScrollView>\n",
+          "nachher": "        <View style={styles.search}>\n          <AppInput\n            icon=\"search\"\n            placeholder={t(\"Search tasks\")}\n            value={query}\n            onChangeText={setQuery}\n            bottomMargin={false}\n            autoCorrect={false}\n          />\n        </View>\n\n        <ScrollView\n          testID=\"task-picker-list\"\n          contentContainerStyle={styles.content}\n          keyboardShouldPersistTaps=\"handled\"\n        >\n          {hasNoMatch ? (\n            <AppText style={styles.hint}>{t(\"No matching tasks\")}</AppText>\n          ) : (\n            <>\n              {showRecentSection && (\n                <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                  {t(\"Recently completed · 24 h\")}\n                </AppText>\n              )}\n              {recent.length === 0 ? (\n                <View style={styles.empty}>\n                  <AppText style={styles.hint}>{t(\"You haven't completed a task in the last 24 hours.\")}</AppText>\n                  <AppButton title={t(\"Go to catalog\")} variant=\"outline\" size=\"sm\" onPress={onBrowseCatalog} />\n                </View>\n              ) : (\n                visibleRecent.map((task) => (\n                  <TaskRow\n                    key={`recent-${task.id}`}\n                    task={task}\n                    isSelected={String(task.id) === String(selectedTaskId)}\n                    onPress={() => onSelectTask(task.id)}\n                    styles={styles}\n                    theme={MyTheme}\n                  />\n                ))\n              )}\n\n              {visibleAll.length > 0 && (\n                <>\n                  <AppText type=\"caption\" bold style={styles.sectionTitle}>\n                    {t(\"All tasks\")}\n                  </AppText>\n                  {visibleAll.map((task) => (\n                    <TaskRow\n                      key={`all-${task.id}`}\n                      task={task}\n                      isSelected={false}\n                      onPress={() => onSelectTask(task.id)}\n                      styles={styles}\n                      theme={MyTheme}\n                    />\n                  ))}\n                </>\n              )}\n            </>\n          )}\n        </ScrollView>\n\n        <View testID=\"task-picker-header\" style={styles.header}>\n          <PostActionBar\n            taskTitle={selectedTask?.title}\n            taskIcon={selectedTask?.icon}\n            canContinue={canContinue}\n            onPressTask={onClose}\n            onContinue={onContinue}\n            isOpen\n          />\n        </View>\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppButton „Continue“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={accessibilityLabel === \"Continue\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > continues when image and task are set"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Weder die Lage als Kopf (nur testID) noch die Weitergabe von onPress ans native Pressable ist abgesichert: Beide Proben bleiben grün. Mittel, weil man nach Schließen des Sheets noch über die Leiste des Screens weiterkommt."
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > disables the arrow in the header while it cannot continue",
+      "verhalten": "Solange canContinue false ist, ist „→“ im Sheet-Kopf deaktiviert und Tippen ruft onContinue nicht auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“; docs/mockups/create-post/screen1-bild-task.png (Weiter deaktiviert bis Bild und Task gewählt)"
+      },
+      "assertionen": [
+        "expect(arrow).toBeDisabled()",
+        "expect(onContinue).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > has the task bar with the arrow as its header",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(arrow).toBeDisabled()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "canContinue={canContinue}\n            onPressTask",
+          "nachher": "canContinue\n            onPressTask",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 161: expect(arrow).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onContinue).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 163: expect(onContinue).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"pageX\": 0, \"pageY\": 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Pressable wird nur beim Laden gesperrt statt bei disabled",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "          disabled={loading}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 161: expect(arrow).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > disables the arrow until it can continue"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "canContinue false bei bereits gewähltem Task (Bild fehlt) ist nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fehlende Sperre und fehlender Disabled-Zustand werden an den Assertions erkannt. PostActionBar prüft dasselbe ohne das Sheet; dieser Test sichert zusätzlich die Weitergabe von canContinue durch das Sheet."
+    }
+  ]
+}
