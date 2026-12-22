@@ -1,0 +1,1104 @@
+{
+  "datei": "frontend/src/hooks/useTaskActions.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > adds the task to the active runs right away and starts a run",
+      "verhalten": "trackTask setzt den Task sofort mit runId null in den Cache der aktiven Durchläufe und startet den Durchlauf mit seiner taskId.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 36 (Tracken ändert den Cache sofort, Run-ID kommt mit der Antwort); frontend/CLAUDE.md Zeile 32"
+      },
+      "assertionen": [
+        "expect(activeRuns()).toEqual([expect.objectContaining({ id: serverTask.id, title: \"Bed Boost\", runId: null })])",
+        "expect(mockStartRun).toHaveBeenCalledWith({ taskId: serverTask.id })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(activeRuns()).toEqual([expect.objectContaining({ id: serverTask.id, title: \"Bed Boost\", runId: null })])",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "{ ...task, runId: null }",
+          "nachher": "{ ...task, runId: \"pending\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(activeRuns()).toEqual([expect.objectContaining({ id: serverTask.id, title: \"Bed Boost\", runId: null })]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 6\n\n  Array [\n-   ObjectContaining {\n+   Object {\n+     \"category\": \"home\",\n+     \"description\": undefined,\n+     \"icon\": \"bed\",\n      \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-     \"runId\": null,\n+     \"lp\": 10,\n+     \"runId\": \"pending\",\n      \"title\": \"Bed Boost\",\n    },\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).toHaveBeenCalledWith({ taskId: serverTask.id })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id }).then",
+          "nachher": "startRun({ taskId: task.slug }).then",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 95: expect(mockStartRun).toHaveBeenCalledWith({ taskId: serverTask.id });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"taskId\": undefined,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Eintrag erscheint erst nach der Antwort auf den Start statt sofort",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => [{ ...task, runId: null }, ...(runs || [])]);\n      useStore.getState().setTrackError(null);\n\n      const start = startRun({ taskId: task.id }).then(\n        (result) => result?.run?.id ?? null,",
+          "nachher": "\n      useStore.getState().setTrackError(null);\n\n      const start = startRun({ taskId: task.id }).then(\n        (result) => {\n          setActiveRuns((runs) => [{ ...task, runId: null }, ...(runs || [])]);\n          return result?.run?.id ?? null;\n        },",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „right away“ zu. Der Start-Mock antwortet aber sofort, und geprüft wird erst nach act: Wird der Eintrag erst nach der Antwort gesetzt, bleibt der Test grün. Vorschlag: den Start mit deferred() offen halten und den Cache vor dem Auflösen prüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > does not track a task twice",
+      "verhalten": "trackTask legt für einen schon laufenden Task weder einen zweiten Eintrag noch einen zweiten Start an.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(activeRuns()).toHaveLength(1)",
+        "expect(mockStartRun).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > adds the task to the active runs right away and starts a run",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(activeRuns()).toHaveLength(1)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.pendingStarts.has(key) || getActiveRuns().some((run) => String(run.id) === key)) return;",
+          "nachher": "if (sync.pendingStarts.has(key)) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(activeRuns()).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"category\": \"home\", \"description\": undefined, \"icon\": \"bed\", \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"lp\": 10, \"runId\": null, \"title\": \"Bed Boost\"}, {\"category\": \"home\", \"icon\": \"bed\", \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"runId\": \"run-1\", \"title\": \"Bed Boost\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.pendingStarts.has(key) || getActiveRuns().some((run) => String(run.id) === key)) return;",
+          "nachher": "if (sync.pendingStarts.has(key) || getActiveRuns().some((run) => String(run.id) === key)) {\n        startRun({ taskId: task.id }).catch(() => {});\n        return;\n      }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: expect(mockStartRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Doppel-Sperre greift nur bei Einträgen ohne Run-ID",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "String(run.id) === key)) return;",
+          "nachher": "String(run.id) === key && !run.runId)) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(activeRuns()).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"category\": \"home\", \"description\": undefined, \"icon\": \"bed\", \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"lp\": 10, \"runId\": null, \"title\": \"Bed Boost\"}, {\"category\": \"home\", \"icon\": \"bed\", \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"runId\": \"run-1\", \"title\": \"Bed Boost\"}]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Folgen der Sperre sind abgesichert, alle Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > removes the task again when starting fails",
+      "verhalten": "Schlägt der Start fehl, wird der Eintrag entfernt, gewarnt, Today nachgeladen und der Hinweis mit dem Task-Titel gesetzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 36 (Schlägt der Start fehl, zeigt der Tasks-Screen einen Hinweis); frontend/CLAUDE.md Zeile 32"
+      },
+      "assertionen": [
+        "expect(activeRuns()).toEqual([])",
+        "expect(warnSpy).toHaveBeenCalledWith(",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })",
+        "expect(useStore.getState().trackError).toEqual({ title: \"Bed Boost\" })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(activeRuns()).toEqual([])",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key || run.runId));",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: expect(activeRuns()).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 11\n\n- Array []\n+ Array [\n+   Object {\n+     \"category\": \"home\",\n+     \"description\": undefined,\n+     \"icon\": \"bed\",\n+     \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+     \"lp\": 10,\n+     \"runId\": null,\n+     \"title\": \"Bed Boost\",\n+   },\n+ ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(warnSpy).toHaveBeenCalledWith(",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "warn(\"starten\")(error);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(warnSpy).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"Task konnte nicht mit dem Backend synchronisiert werden (starten):\", \"internal_error\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "          refreshActiveRuns();\n          return null;",
+          "nachher": "          return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"runs\", \"active\"]}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().trackError).toEqual({ title: \"Bed Boost\" })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setTrackError({ title: task.title })",
+          "nachher": "setTrackError({ title: task.id })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(useStore.getState().trackError).toEqual({ title: \"Bed Boost\" });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"title\": \"Bed Boost\",\n+   \"title\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Eintrag wird nur als fehlgeschlagen markiert statt entfernt",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key || run.runId));",
+          "nachher": "setActiveRuns((runs) => runs?.map((run) => (String(run.id) === key ? { ...run, failed: true } : run)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: expect(activeRuns()).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 12\n\n- Array []\n+ Array [\n+   Object {\n+     \"category\": \"home\",\n+     \"description\": undefined,\n+     \"failed\": true,\n+     \"icon\": \"bed\",\n+     \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+     \"lp\": 10,\n+     \"runId\": null,\n+     \"title\": \"Bed Boost\",\n+   },\n+ ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useTaskActions.unmount.test.js::useTaskActions after the screen is gone > removes the task from Today again when starting fails"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Der Unmount-Test prüft Ähnliches ohne Screen und ohne Hinweis, ist also kein vollständiges Duplikat."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > shows no notice when the start fails because the session expired",
+      "verhalten": "Scheitert der Start mit 401, wird kein Hinweis gesetzt, aber gewarnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md Zeile 30 (Session-Ende verwirft alle Kontodaten, die nächste Session sieht nichts vom alten Konto)"
+      },
+      "assertionen": [
+        "expect(useStore.getState().trackError).toBeNull()",
+        "expect(warnSpy).toHaveBeenCalledWith("
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > removes the task again when starting fails",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().trackError).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (error?.status !== 401) useStore",
+          "nachher": "useStore",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: expect(useStore.getState().trackError).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(warnSpy).toHaveBeenCalledWith(",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "warn(\"starten\")(error);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(warnSpy).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"Task konnte nicht mit dem Backend synchronisiert werden (starten):\", \"unauthorized\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Ausnahme prüft den falschen Status (403 statt 401)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "error?.status !== 401",
+          "nachher": "error?.status !== 403",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: expect(useStore.getState().trackError).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die 401-Ausnahme ist abgesichert, die Gegenprobe zeigt den Hinweis bei 500."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > clears the notice when a task is tracked again",
+      "verhalten": "Ein erneutes Tracken entfernt den alten Fehlerhinweis.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useStore.getState().trackError).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().trackError).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "useStore.getState().setTrackError(null);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(useStore.getState().trackError).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Hinweis wird nur gelöscht, wenn er zu einem anderen Task gehört",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "useStore.getState().setTrackError(null);",
+          "nachher": "if (useStore.getState().trackError?.title !== task.title) useStore.getState().setTrackError(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(useStore.getState().trackError).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Zeitpunkt ist nicht geprüft: Wird der Hinweis erst nach erfolgreichem Start gelöscht, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useTaskActions.js",
+            "vorher": "useStore.getState().setTrackError(null);\n\n      const start = startRun({ taskId: task.id }).then(\n        (result) => result?.run?.id ?? null,",
+            "nachher": "\n\n      const start = startRun({ taskId: task.id }).then(\n        (result) => {\n          useStore.getState().setTrackError(null);\n          return result?.run?.id ?? null;\n        },",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Das im Namen zugesagte Ausblenden ist abgesichert, beide Proben sind rot."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > does not refill the cleared cache when the start fails after a logout",
+      "verhalten": "Scheitert der Start, nachdem der Cache beim Logout geleert wurde, legt der Hook den Cache der aktiven Durchläufe nicht neu an.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md Zeile 30 (Logout verwirft den Query-Cache)"
+      },
+      "assertionen": [
+        "expect(activeRuns()).toBeUndefined()",
+        "expect(warnSpy).toHaveBeenCalledWith("
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > removes the task again when starting fails",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(activeRuns()).toBeUndefined()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key || run.runId));",
+          "nachher": "setActiveRuns((runs) => (runs || []).filter((run) => String(run.id) !== key || run.runId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 155: expect(activeRuns()).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(warnSpy).toHaveBeenCalledWith(",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "warn(\"starten\")(error);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(warnSpy).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"Task konnte nicht mit dem Backend synchronisiert werden (starten):\", \"unauthorized\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der neue Stand wird aus getActiveRuns() (leeres Array als Rückfall) statt aus dem Cache-Wert gebaut",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key || run.runId));",
+          "nachher": "setActiveRuns(() => getActiveRuns().filter((run) => String(run.id) !== key || run.runId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 155: expect(activeRuns()).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Auch der naheliegende Fehler (Array-Rückfall) wird erkannt."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > keeps the task and reloads when it is already active on the server",
+      "verhalten": "Meldet der Start task_already_active, bleibt der Eintrag stehen und Today wird nachgeladen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(activeRuns()).toHaveLength(1)",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > removes the task again when starting fails",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(activeRuns()).toHaveLength(1)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (error?.code !== \"task_already_active\") {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 166: expect(activeRuns()).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "          refreshActiveRuns();\n          return null;",
+          "nachher": "          return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 167: expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"runs\", \"active\"]}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Es wird auf einen falschen Fehlercode geprüft",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "\"task_already_active\"",
+          "nachher": "\"task_already_started\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 166: expect(activeRuns()).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass bei 409 kein Fehlerhinweis erscheint, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useTaskActions.js",
+            "vorher": "if (error?.code !== \"task_already_active\") {",
+            "nachher": "if (error?.status !== 401) useStore.getState().setTrackError({ title: task.title });\n          if (error?.code !== \"task_already_active\") {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Behalten und Nachladen sind abgesichert, alle Proben rot."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > completes the active run by its id and removes it from Today",
+      "verhalten": "completeTask mit der ID eines laufenden Tasks gibt ihn mit completionRef zurück, schließt dessen Run-ID mit derselben Ref ab und entfernt ihn aus Today.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 14, 36 und 63 (Erledigt, POST /runs/:id/complete)"
+      },
+      "assertionen": [
+        "expect(completed).toMatchObject({ id: serverTask.id, title: \"Bed Boost\", completionRef: expect.any(String) })",
+        "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-1\", completionRef: completed.completionRef })",
+        "expect(activeRuns()).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(completed).toMatchObject({ id: serverTask.id, title: \"Bed Boost\", completionRef: expect.any(String) })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "return { ...task, completionRef };",
+          "nachher": "return { ...task, title: undefined, completionRef };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 179: expect(completed).toMatchObject({ id: serverTask.id, title: \"Bed Boost\", completionRef: expect.any(String) });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"completionRef\": Any<String>,\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"title\": \"Bed Boost\",\n+   \"title\": undefined,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-1\", completionRef: completed.completionRef })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "completeRun({ runId, completionRef })",
+          "nachher": "completeRun({ runId: task.id, completionRef })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 180: expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-1\", completionRef: completed.completionRef });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"completionRef\": \"1797955238590-7cpgkf67\",\n-   \"runId\": \"run-1\",\n+   \"runId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(activeRuns()).toEqual([])",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key));",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 181: expect(activeRuns()).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 9\n\n- Array []\n+ Array [\n+   Object {\n+     \"category\": \"home\",\n+     \"icon\": \"bed\",\n+     \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+     \"runId\": \"run-1\",\n+     \"title\": \"Bed Boost\",\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die zurückgegebene completionRef weicht von der gesendeten ab",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "return { ...task, completionRef };",
+          "nachher": "return { ...task, completionRef: createCompletionRef() };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 180: expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-1\", completionRef: completed.completionRef });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"completionRef\": \"1797955242578-gce89ohc\",\n+   \"completionRef\": \"1797955242578-jcgbg5g3\",\n    \"runId\": \"run-1\",\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Kernpfad des Abschlusses, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > creates a completed run for insta-tracked tasks",
+      "verhalten": "completeTask mit einem nicht laufenden Task-Objekt legt per Start mit complete: true einen erledigten Durchlauf an.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 63 (Insta-Track: POST /runs mit complete: true)"
+      },
+      "assertionen": [
+        "expect(mockStartRun).toHaveBeenCalledWith({\n      taskId: serverTask.id,\n      complete: true,\n      completionRef: expect.any(String)\n    })",
+        "expect(mockCompleteRun).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > completes the active run by its id and removes it from Today",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).toHaveBeenCalledWith({\n      taskId: serverTask.id,\n      complete: true,\n      completionRef: expect.any(String)\n    })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+          "nachher": "startRun({ taskId: task.id, complete: true }).catch(onError)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 191: expect(mockStartRun).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"complete\": true,\n-   \"completionRef\": Any<String>,\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockCompleteRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": ": instaComplete();",
+          "nachher": ": (completeRun({ runId, completionRef }).catch(() => {}), instaComplete());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 196: expect(mockCompleteRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"completionRef\": \"1797955242825-rmr7xp3u\", \"runId\": null}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Insta-Track startet nur einen aktiven Durchlauf (complete: false)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+          "nachher": "startRun({ taskId: task.id, complete: false, completionRef }).catch(onError)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 191: expect(mockStartRun).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"complete\": true,\n-   \"completionRef\": Any<String>,\n+   \"complete\": false,\n+   \"completionRef\": \"1797955246062-ulmcx5md\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Anzahl der Aufrufe ist nicht geprüft: Ein doppelt gesendeter Insta-Abschluss bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useTaskActions.js",
+            "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+            "nachher": "(startRun({ taskId: task.id, complete: true, completionRef }).catch(onError), startRun({ taskId: task.id, complete: true, completionRef }).catch(onError))",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Art und Inhalt des Aufrufs sind abgesichert, alle entscheidenden Proben rot."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > waits for a pending start and completes its run",
+      "verhalten": "Ein Abschluss während eines offenen Starts entfernt den Task sofort, schickt keinen zweiten Start und schließt nach der Antwort genau deren Run-ID ab.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 36 (Abschluss wartet auf die Run-ID des Starts); frontend/CLAUDE.md Zeile 32"
+      },
+      "assertionen": [
+        "expect(completed).toMatchObject({ id: serverTask.id, completionRef: expect.any(String) })",
+        "expect(activeRuns()).toEqual([])",
+        "expect(mockStartRun).toHaveBeenCalledTimes(1)",
+        "expect(mockCompleteRun).not.toHaveBeenCalled()",
+        "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > insta-completes when the run id is not known yet",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(completed).toMatchObject({ id: serverTask.id, completionRef: expect.any(String) })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "return { ...task, completionRef };",
+          "nachher": "return { ...task };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 212: expect(completed).toMatchObject({ id: serverTask.id, completionRef: expect.any(String) });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n-   \"completionRef\": Any<String>,\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(activeRuns()).toEqual([])",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "setActiveRuns((runs) => runs?.filter((run) => String(run.id) !== key));",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(activeRuns()).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 11\n\n- Array []\n+ Array [\n+   Object {\n+     \"category\": \"home\",\n+     \"description\": undefined,\n+     \"icon\": \"bed\",\n+     \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+     \"lp\": 10,\n+     \"runId\": null,\n+     \"title\": \"Bed Boost\",\n+   },\n+ ]"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockStartRun).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "(sync.pendingStarts.get(key) ?? Promise.resolve(null))",
+          "nachher": "Promise.resolve(null)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(mockStartRun).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "runIdReady.then(completeWith).finally",
+          "nachher": "completeRun({ runId: null, completionRef }).catch(() => {});\n      runIdReady.then(completeWith).finally",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(mockCompleteRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"completionRef\": \"1797955249091-98h19s0g\", \"runId\": null}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "result?.run?.id ?? null",
+          "nachher": "result?.run?.taskId ?? \"run-x\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 219: expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"completionRef\": \"1797955250327-uk63nffy\",\n-   \"runId\": \"run-9\",\n+   \"runId\": \"run-x\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gewartet wird nicht, sobald ein Cache-Eintrag (noch ohne Run-ID) existiert",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "const runIdReady = activeRun?.runId",
+          "nachher": "const runIdReady = activeRun",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(mockStartRun).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useTaskActions.unmount.test.js::useTaskActions after the screen is gone > completes the pending start with its run id after the screen is gone"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot. Der Unmount-Test prüft denselben Ablauf für den abgebauten Screen, ist also kein vollständiges Duplikat."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > insta-completes when the pending start fails",
+      "verhalten": "Scheitert der offene Start während eines Abschlusses, folgt ein Insta-Abschluss ohne Nachladen durch den Start und ohne Fehlerhinweis.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockCompleteRun).not.toHaveBeenCalled()",
+        "expect(mockStartRun).toHaveBeenLastCalledWith(expect.objectContaining({ taskId: serverTask.id, complete: true }))",
+        "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()",
+        "expect(useStore.getState().trackError).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > removes the task again when starting fails",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": ": instaComplete();",
+          "nachher": ": (completeRun({ runId, completionRef }).catch(() => {}), instaComplete());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 235: expect(mockCompleteRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"completionRef\": \"1797955242831-2stcz4v4\", \"runId\": null}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).toHaveBeenLastCalledWith(expect.objectContaining({ taskId: serverTask.id, complete: true }))",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+          "nachher": "startRun({ taskId: task.id, complete: false, completionRef }).catch(onError)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(mockStartRun).toHaveBeenLastCalledWith(expect.objectContaining({ taskId: serverTask.id, complete: true }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"complete\": true, \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\nReceived\n       1: {\"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\n->     2: {\"complete\": false, \"completionRef\": \"1797955246073-ae0f4gk0\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\n\nNumber of calls: 2"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.completing.has(key)) return null;\n          // Läuft schon",
+          "nachher": "// Läuft schon",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(queryClient.invalidateQueries).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"queryKey\": [\"runs\", \"active\"]}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().trackError).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.completing.has(key)) return null;\n          // Läuft schon",
+          "nachher": "if (sync.completing.has(key)) {\n            useStore.getState().setTrackError({ title: task.title });\n            return null;\n          }\n          // Läuft schon",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 239: expect(useStore.getState().trackError).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne Run-ID wird der Abschluss verworfen",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": ": instaComplete();",
+          "nachher": ": null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(mockStartRun).toHaveBeenLastCalledWith(expect.objectContaining({ taskId: serverTask.id, complete: true }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"complete\": true, \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\nReceived: {\"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ersatz-Abschluss, ausbleibendes Nachladen und ausbleibender Hinweis sind einzeln abgesichert."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > insta-completes when the run id is not known yet",
+      "verhalten": "Ist die Run-ID eines laufenden Tasks unbekannt und kein Start offen, wird per Start mit complete: true abgeschlossen statt über completeRun.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockCompleteRun).not.toHaveBeenCalled()",
+        "expect(mockStartRun).toHaveBeenCalledWith(expect.objectContaining({ complete: true }))"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > completes the active run by its id and removes it from Today",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockCompleteRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": ": instaComplete();",
+          "nachher": ": (completeRun({ runId, completionRef }).catch(() => {}), instaComplete());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 251: expect(mockCompleteRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"completionRef\": \"1797955242833-giav21ug\", \"runId\": null}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).toHaveBeenCalledWith(expect.objectContaining({ complete: true }))",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+          "nachher": "startRun({ taskId: task.id, complete: false, completionRef }).catch(onError)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 252: expect(mockStartRun).toHaveBeenCalledWith(expect.objectContaining({ complete: true }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"complete\": true}\nReceived: {\"complete\": false, \"completionRef\": \"1797955246076-kk9toack\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Insta-Abschluss liest die taskId aus einem falschen Feld (undefined)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "startRun({ taskId: task.id, complete: true, completionRef }).catch(onError)",
+          "nachher": "startRun({ taskId: task.taskId, complete: true, completionRef }).catch(onError)",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "objectContaining prüft nur complete: true. Ein Insta-Abschluss ohne gültige taskId bleibt grün. Niedrig, weil die Tests für Insta-Track und Fallback in derselben Datei dabei rot werden. Vorschlag: taskId: serverTask.id mitprüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > falls back to insta-complete with the same ref when the stored run is gone",
+      "verhalten": "Meldet completeRun run_not_found, folgt ein Insta-Abschluss mit derselben completionRef.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockStartRun).toHaveBeenLastCalledWith({\n      taskId: serverTask.id,\n      complete: true,\n      completionRef: completed.completionRef\n    })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).toHaveBeenLastCalledWith({\n      taskId: serverTask.id,\n      complete: true,\n      completionRef: completed.completionRef\n    })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "RUN_GONE.has(error?.code) ? instaComplete() : onError(error)",
+          "nachher": "RUN_GONE.has(error?.code)\n                ? startRun({ taskId: task.id, complete: true, completionRef: createCompletionRef() }).catch(onError)\n                : onError(error)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 265: expect(mockStartRun).toHaveBeenLastCalledWith({\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"complete\": true,\n-   \"completionRef\": \"1797955260985-kch6h7tk\",\n+   \"completionRef\": \"1797955260985-11mpi21g\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "run_not_found löst keinen Fallback mehr aus",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "[\"run_not_found\", \"run_not_active\"]",
+          "nachher": "[\"run_not_active\"]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 265: expect(mockStartRun).toHaveBeenLastCalledWith({\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: {\"complete\": true, \"completionRef\": \"1797955260123-b6nwxbh0\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}\n\nNumber of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useTaskActions.unmount.test.js::useTaskActions after the screen is gone > falls back to insta-complete when the stored run is gone"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der zweite Code run_not_active wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useTaskActions.js",
+            "vorher": "[\"run_not_found\", \"run_not_active\"]",
+            "nachher": "[\"run_not_found\"]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben rot. Der Unmount-Test prüft die Ref nicht, ist also kein Duplikat dieser Zusage."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > ignores a second completion of the same task while the first is pending",
+      "verhalten": "Solange ein Abschluss läuft, gibt ein zweiter null zurück und sendet nichts; danach ist der Task wieder abschließbar.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(first).toMatchObject({ completionRef: expect.any(String) })",
+        "expect(second).toBeNull()",
+        "expect(mockCompleteRun).toHaveBeenCalledTimes(1)",
+        "expect(mockStartRun).not.toHaveBeenCalled()",
+        "expect(second).toMatchObject({ completionRef: expect.any(String) })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > completes the active run by its id and removes it from Today",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(first).toMatchObject({ completionRef: expect.any(String) })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "return { ...task, completionRef };",
+          "nachher": "return { ...task };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 287: expect(first).toMatchObject({ completionRef: expect.any(String) });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 5\n\n  Object {\n-   \"completionRef\": Any<String>,\n+   \"category\": \"home\",\n+   \"icon\": \"bed\",\n+   \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"runId\": \"run-1\",\n+   \"title\": \"Bed Boost\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(second).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.completing.has(key)) return null;\n      const completionRef",
+          "nachher": "const completionRef",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 288: expect(second).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"category\": \"home\", \"completionRef\": \"1797955264549-b3oj52a6\", \"description\": undefined, \"icon\": \"bed\", \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"lp\": 0, \"title\": \"Bed Boost\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "? completeRun({ runId, completionRef }).catch(",
+          "nachher": "? completeRun({ runId, completionRef }) && completeRun({ runId, completionRef }).catch(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 289: expect(mockCompleteRun).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockStartRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (sync.completing.has(key)) return null;\n      const completionRef",
+          "nachher": "if (sync.completing.has(key)) {\n        startRun({ taskId: task.id, complete: true }).catch(() => {});\n        return null;\n      }\n      const completionRef",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 290: expect(mockStartRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"complete\": true, \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(second).toMatchObject({ completionRef: expect.any(String) })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "runIdReady.then(completeWith).finally(() => {\n        sync.completing.delete(key);",
+          "nachher": "runIdReady.then(completeWith).finally(() => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 297: expect(second).toMatchObject({ completionRef: expect.any(String) });\nError: expect(received).toMatchObject(expected)\n\nMatcher error: received value must be a non-null object\n\nReceived has value: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Sperre wird direkt nach dem Absenden freigegeben, während die Anfrage noch läuft",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "runIdReady.then(completeWith).finally",
+          "nachher": "runIdReady\n        .then((runId) => {\n          completeWith(runId);\n        })\n        .finally",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Name sagt „while the first is pending“ zu. Beide Aufrufe liegen aber synchron im selben act, bevor completeRun überhaupt gesendet ist. Gibt der Hook die Sperre frei, während die Anfrage noch läuft, bleibt der Test grün (doppelte LP möglich). Vorschlag: nach dem ersten act in einem eigenen act erneut abschließen, solange complete offen ist, und null erwarten."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > registers the completion ref until the completion has been sent",
+      "verhalten": "Die completionRef steht in pendingCompletions, während der Abschluss auf den Start wartet, und ist nach dem Senden entfernt.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(pendingCompletions.has(completed.completionRef)).toBe(true)",
+        "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef })",
+        "expect(pendingCompletions.has(completed.completionRef)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(pendingCompletions.has(completed.completionRef)).toBe(true)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "sync.pendingCompletions.add(completionRef);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 313: expect(pendingCompletions.has(completed.completionRef)).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef })",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "result?.run?.id ?? null",
+          "nachher": "result?.run?.taskId ?? \"run-x\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 317: expect(mockCompleteRun).toHaveBeenCalledWith({ runId: \"run-9\", completionRef: completed.completionRef });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"completionRef\": \"1797955250347-h25kk4kg\",\n-   \"runId\": \"run-9\",\n+   \"runId\": \"run-x\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(pendingCompletions.has(completed.completionRef)).toBe(false)",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "sync.pendingCompletions.delete(completionRef);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 318: expect(pendingCompletions.has(completed.completionRef)).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Aufräumen wird die Task-ID statt der completionRef entfernt",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "sync.pendingCompletions.delete(completionRef);",
+          "nachher": "sync.pendingCompletions.delete(key);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 318: expect(pendingCompletions.has(completed.completionRef)).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "useCompletionReward nutzt pendingCompletions für den Platzhalter des Erfolgsscreens; alle Proben rot."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > releases the task before reloading when the completion fails",
+      "verhalten": "Scheitert der Abschluss, wird der Task vor dem Nachladen freigegeben und eine Warnung geschrieben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(releasedOnReload).toEqual([true])",
+        "expect(warnSpy).toHaveBeenCalledWith("
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(releasedOnReload).toEqual([true])",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "sync.completing.delete(key);\n        refreshActiveRuns();",
+          "nachher": "refreshActiveRuns();\n        sync.completing.delete(key);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 337: expect(releasedOnReload).toEqual([true]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   true,\n+   false,\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(warnSpy).toHaveBeenCalledWith(",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "warn(\"abschließen\")(error);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(warnSpy).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"Task konnte nicht mit dem Backend synchronisiert werden (abschließen):\", \"internal_error\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach dem Fehler wird das Journal (runsKeys.done) statt der aktiven Durchläufe nachgeladen",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "sync.completing.delete(key);\n        refreshActiveRuns();",
+          "nachher": "sync.completing.delete(key);\n        queryClient.invalidateQueries({ queryKey: runsKeys.done });",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Spy zählt jedes invalidateQueries, egal mit welchem Key. Wird statt der aktiven Durchläufe das Journal nachgeladen, bleibt der Test grün und der Task fehlte in Today. Vorschlag: zusätzlich toHaveBeenCalledWith({ queryKey: runsKeys.active }) prüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > returns null for unknown ids and ids that are no UUID",
+      "verhalten": "Für unbekannte und Nicht-UUID-IDs gibt completeTask null zurück, und weder completeTask noch trackTask rufen das Backend.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md Zeile 32 und 67 (nur UUID-Tasks, isServerId vor Backend-Aufrufen)"
+      },
+      "assertionen": [
+        "expect(unknown).toBeNull()",
+        "expect(local).toBeNull()",
+        "expect(mockStartRun).not.toHaveBeenCalled()",
+        "expect(mockCompleteRun).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > creates a completed run for insta-tracked tasks",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(unknown).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (!task || !isServerId(task.id)) return null;",
+          "nachher": "if (!task || !isServerId(task.id)) return { id: taskId };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 352: expect(unknown).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"id\": \"0190a5c4-0000-7c3a-9b2e-1f2a3b4c5d6e\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(local).toBeNull()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (!task || !isServerId(task.id)) return null;",
+          "nachher": "if (!task || !isServerId(task.id)) return typeof taskId === \"number\" ? { id: taskId } : null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 353: expect(local).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"id\": 1}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockStartRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (!task || !isServerId(task.id)) return;",
+          "nachher": "if (!task) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 354: expect(mockStartRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"taskId\": 1}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteRun).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "if (!task || !isServerId(task.id)) return null;",
+          "nachher": "if (!task || !isServerId(task.id)) {\n        completeRun({ runId: taskId }).catch(() => {});\n        return null;\n      }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 355: expect(mockCompleteRun).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 2\n\n1: {\"runId\": \"0190a5c4-0000-7c3a-9b2e-1f2a3b4c5d6e\"}\n2: {\"runId\": 1}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eine nackte unbekannte ID wird als Task behandelt",
+          "datei": "frontend/src/hooks/useTaskActions.js",
+          "vorher": "const task = activeRun || normalizeTask(taskOrId);",
+          "nachher": "const task = activeRun || normalizeTask(typeof taskOrId === \"object\" ? taskOrId : { id: taskOrId });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 352: expect(unknown).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"category\": undefined, \"completionRef\": \"1797955281702-2xy3jie1\", \"description\": undefined, \"icon\": undefined, \"id\": \"0190a5c4-0000-7c3a-9b2e-1f2a3b4c5d6e\", \"lp\": 0, \"title\": undefined}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die UUID-Prüfung in completeTask wird nicht erreicht (kein Task-Objekt mit Nicht-UUID-ID), sie kann entfallen.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useTaskActions.js",
+            "vorher": "if (!task || !isServerId(task.id)) return null;",
+            "nachher": "if (!task) return null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die zugesagten Fälle sind abgesichert, alle entscheidenden Proben rot."
+    }
+  ]
+}
