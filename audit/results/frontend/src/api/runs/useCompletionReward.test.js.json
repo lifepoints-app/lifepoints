@@ -1,0 +1,377 @@
+{
+  "datei": "frontend/src/api/runs/useCompletionReward.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > returns null without a completion ref",
+      "verhalten": "Ohne completionRef liefert useCompletionReward null.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBeNull()",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "if (!completionRef) return null;\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(received).toBeNull()\n\nReceived: {\"lifepoints\": null, \"status\": \"unknown\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur null statt auch undefined (fehlender Routenparameter) gilt als „kein Abschluss“",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "if (!completionRef) return null;",
+          "nachher": "if (completionRef === null) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(received).toBeNull()\n\nReceived: {\"lifepoints\": null, \"status\": \"unknown\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Der Rückgabewert ohne Kennung ist fachlich offensichtlich; beide Proben werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > is pending until the server answers, then returns the awarded LP incl. bonus",
+      "verhalten": "Ein angemeldeter Abschluss ist vor dem Absenden und während des Requests „pending“ und liefert nach der Antwort „success“ mit den gutgeschriebenen LP.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Tasks › Today: „Erledigt“ → Erfolgsscreen mit den gutgeschriebenen LP"
+      },
+      "assertionen": [
+        "expect(result.current.reward).toEqual({ status: \"pending\", lifepoints: null })",
+        "expect(result.current.reward.status).toBe(\"pending\")",
+        "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 90 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"pending\", lifepoints: null })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "? PENDING : UNKNOWN",
+          "nachher": "? UNKNOWN : UNKNOWN",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"lifepoints\": null,\n-   \"status\": \"pending\",\n+   \"status\": \"unknown\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward.status).toBe(\"pending\")",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "status: mutation.state.status,",
+          "nachher": "status: mutation.state.status === \"pending\" ? \"idle\" : mutation.state.status,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"pending\"\nReceived: \"idle\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 90 })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "lifepoints: mutation.state.data?.reward?.lifepoints ?? null,",
+          "nachher": "lifepoints: mutation.state.data?.reward?.points ?? null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 2\n\n  Object {\n-   \"lifepoints\": 90,\n+   \"errorCode\": undefined,\n+   \"lifepoints\": null,\n    \"status\": \"success\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zeigt den LP-Kontostand (reward.progress.lifepoints) statt der für diesen Abschluss gutgeschriebenen LP (reward.lifepoints)",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "lifepoints: mutation.state.data?.reward?.lifepoints ?? null,",
+          "nachher": "lifepoints: mutation.state.data?.reward?.progress?.lifepoints ?? null,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Titel sagt die gutgeschriebenen LP zu, aber im Testdatum sind reward.lifepoints und progress.lifepoints beide 90. Der Hook kann den Kontostand anzeigen, ohne dass dieser Test es merkt. Abhilfe: in den Testdaten verschiedene Werte verwenden. Priorität niedrig, weil andere Tests derselben Datei (75 bzw. 60 gegen Kontostand 90) den Fehler fangen."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > ignores other completions and plain starts",
+      "verhalten": "Ein bloßer Start mit derselben Kennung und ein Abschluss mit anderer Kennung ändern den Zustand „pending“ nicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.reward).toEqual({ status: \"pending\", lifepoints: null })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > is pending until the server answers, then returns the awarded LP incl. bonus",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"pending\", lifepoints: null })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "mutation.state.variables?.completionRef === completionRef\n",
+          "nachher": "true\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 3\n\n  Object {\n-   \"lifepoints\": null,\n-   \"status\": \"pending\",\n+   \"errorCode\": undefined,\n+   \"lifepoints\": 50,\n+   \"status\": \"success\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"pending\", lifepoints: null })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "(kind === \"start\" && mutation.state.variables?.complete === true)",
+          "nachher": "kind === \"start\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 3\n\n  Object {\n-   \"lifepoints\": null,\n-   \"status\": \"pending\",\n+   \"errorCode\": undefined,\n+   \"lifepoints\": 50,\n+   \"status\": \"success\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Start ohne complete-Angabe (complete undefined) zählt als Abschluss",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "mutation.state.variables?.complete === true",
+          "nachher": "mutation.state.variables?.complete !== false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 3\n\n  Object {\n-   \"lifepoints\": null,\n-   \"status\": \"pending\",\n+   \"errorCode\": undefined,\n+   \"lifepoints\": 50,\n+   \"status\": \"success\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Filter (Kennung, reiner Start) sind durch eigene Proben an der Assertion belegt, ebenso der naheliegende Fehler bei fehlendem complete."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > is unknown when no completion with this ref is pending or cached",
+      "verhalten": "Ist zur Kennung weder ein Abschluss angemeldet noch im Mutation-Cache, liefert der Hook „unknown“ ohne LP.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toEqual({ status: \"unknown\", lifepoints: null })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toEqual({ status: \"unknown\", lifepoints: null })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "? PENDING : UNKNOWN",
+          "nachher": "? PENDING : PENDING",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"lifepoints\": null,\n-   \"status\": \"unknown\",\n+   \"status\": \"pending\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne bekannten Abschluss wird null statt des Zustands „unknown“ geliefert",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": ": UNKNOWN;\n};",
+          "nachher": ": null;\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: Error: expect(received).toEqual(expected) // deep equality\n\nExpected: {\"lifepoints\": null, \"status\": \"unknown\"}\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein gleichzeitig angemeldeter Abschluss mit anderer Kennung ist nicht aufgebaut: Prüft der Hook nur, ob irgendein Abschluss aussteht, bleiben dieser und alle anderen Tests der Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useCompletionReward.js",
+            "vorher": "pendingCompletions.has(completionRef) ? PENDING : UNKNOWN",
+            "nachher": "pendingCompletions.size > 0 ? PENDING : UNKNOWN",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Für die aufgebaute Situation (nichts ausstehend, leerer Cache) werden alle Proben an der Assertion rot. Der Fall mit fremdem ausstehendem Abschluss ist eine Lücke."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > uses the last attempt of a completion",
+      "verhalten": "Nach einem gescheiterten und einem folgenden erfolgreichen Versuch derselben Kennung zeigt der Hook erst „error“, dann den Erfolg des letzten Versuchs.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.reward.status).toBe(\"error\")",
+        "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 75 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward.status).toBe(\"error\")",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "status: mutation.state.status,",
+          "nachher": "status: mutation.state.status === \"error\" ? \"idle\" : mutation.state.status,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"error\"\nReceived: \"idle\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 75 })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "attempts[attempts.length - 1];",
+          "nachher": "attempts[0];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 3\n\n  Object {\n-   \"lifepoints\": 75,\n-   \"status\": \"success\",\n+   \"errorCode\": \"run_not_found\",\n+   \"lifepoints\": null,\n+   \"status\": \"error\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein einmal gemerkter Fehler wird vom späteren Versuch nicht mehr überschrieben",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "if (latest) lastSeen.current.value = latest;",
+          "nachher": "if (latest && !lastSeen.current.value?.errorCode) lastSeen.current.value = latest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 3\n\n  Object {\n-   \"lifepoints\": 75,\n-   \"status\": \"success\",\n+   \"errorCode\": \"run_not_found\",\n+   \"lifepoints\": null,\n+   \"status\": \"error\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die umgekehrte Reihenfolge (Erfolg, dann Fehler) ist nicht aufgebaut: „Erfolg gewinnt“ statt „letzter Versuch gewinnt“ bleibt grün. Im heutigen Aufrufer (useTaskActions) folgt ein zweiter Versuch nur auf einen Fehler.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useCompletionReward.js",
+            "vorher": "attempts[attempts.length - 1];",
+            "nachher": "attempts.find((attempt) => attempt.status === \"success\") ?? attempts[attempts.length - 1];",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Für die aufgebaute Abfolge Fehler → Erfolg werden alle Proben an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > returns the error code of a rejected completion",
+      "verhalten": "Ein vom Server abgelehnter Abschluss liefert „error“ ohne LP mit dem Fehlercode.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, „API & error contract“: apiRequest wirft mit status und code; Fehler im Frontend per code behandeln, nie per Meldungstext"
+      },
+      "assertionen": [
+        "expect(result.current.reward).toEqual({\n        status: \"error\",\n        lifepoints: null,\n        errorCode: \"daily_task_limit_reached\"\n      })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({\n        status: \"error\",\n        lifepoints: null,\n        errorCode: \"daily_task_limit_reached\"\n      })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "errorCode: mutation.state.error?.code",
+          "nachher": "errorCode: mutation.state.error?.status",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"errorCode\": \"daily_task_limit_reached\",\n+   \"errorCode\": 429,\n    \"lifepoints\": null,\n    \"status\": \"error\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "errorCode wird aus error.message statt aus error.code gelesen",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "errorCode: mutation.state.error?.code",
+          "nachher": "errorCode: mutation.state.error?.message",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Mock-Fehler hat als message denselben Text wie code. In der App lautet die message „API error: 429 (daily_task_limit_reached)“ (api/client/api.js), der Erfolgsscreen zeigte dann nur die allgemeine Fehlermeldung statt des Limit-Grunds. Abhilfe: im Mock eine abweichende message verwenden."
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > keeps the last known reward when the mutation is garbage collected",
+      "verhalten": "Wird die Mutation aus dem Cache entfernt, behält der noch offene Hook den zuletzt gesehenen Erfolg.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 60 })",
+        "expect(queryClient.getMutationCache().getAll()).toHaveLength(0)",
+        "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 60 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 60 })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "lifepoints: mutation.state.data?.reward?.lifepoints ?? null,",
+          "nachher": "lifepoints: mutation.state.data?.reward?.points ?? null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 151: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 2\n\n  Object {\n-   \"lifepoints\": 60,\n+   \"errorCode\": undefined,\n+   \"lifepoints\": null,\n    \"status\": \"success\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getMutationCache().getAll()).toHaveLength(0)",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "  const queryClient = useQueryClient();\n",
+          "nachher": "  const queryClient = useQueryClient();\n  queryClient.getMutationCache().remove = () => {};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 161: Error: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\nReceived array:  [{\"gcTime\": Infinity, \"mutationId\": 1, \"options\": {\"_defaulted\": true, \"gcTime\": Infinity, \"mutationFn\": [Function mutationFn], \"mutationKey\": [\"runs\", \"start\"], \"onSuccess\": [Function onSuccess], \"retry\": false}, \"state\": {\"context\": undefined, \"data\": {\"reward\": {\"leveledUp\": false, \"lifepoints\": 60, \"progress\": {\"currentXp\": 90, \"level\": 1, \"lifepoints\": 90, \"nextLevelXp\": 1000, \"streak\": 1, \"totalEarnedLifepoints\": 90}}, \"run\": {\"id\": \"run-1\"}}, \"error\": null, \"failureCount\": 0, \"failureR"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.reward).toEqual({ status: \"success\", lifepoints: 60 })",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "if (lastSeen.current.value) return lastSeen.current.value;",
+          "nachher": "if (latest) return latest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 162: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   \"lifepoints\": 60,\n-   \"status\": \"success\",\n+   \"lifepoints\": null,\n+   \"status\": \"unknown\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der gemerkte Stand wird bei jedem Rendern zurückgesetzt",
+          "datei": "frontend/src/api/runs/useCompletionReward.js",
+          "vorher": "if (lastSeen.current.completionRef !== completionRef) {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 162: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   \"lifepoints\": 60,\n-   \"status\": \"success\",\n+   \"lifepoints\": null,\n+   \"status\": \"unknown\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Wechsel der completionRef im selben Hook ist nicht aufgebaut: Wird der gemerkte Stand dabei nicht zurückgesetzt, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useCompletionReward.js",
+            "vorher": "if (lastSeen.current.completionRef !== completionRef) {",
+            "nachher": "if (lastSeen.current.completionRef === undefined) {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide gleichlautenden Erfolgs-Assertions (vor und nach dem Entfernen) und der naheliegende Fehler werden an der Assertion rot. Die Cache-Längen-Assertion sichert nur den Testaufbau; ihre Probe unterbindet dafür remove()."
+    }
+  ]
+}
