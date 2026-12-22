@@ -1,0 +1,451 @@
+{
+  "datei": "frontend/src/components/home/FeedItem.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > tells the author that a new post is still being checked",
+      "verhalten": "Ein Post im Status „processing“ zeigt den Hinweis, dass er geprüft wird.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt zum Stand: „Eigene Posts liegen auf dem Server … Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis … bleibt der Post versteckt und der Autor sieht ‚Dein Bild konnte nicht veröffentlicht werden‘“"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Your post is being checked and will be visible to others shortly.\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Your post is being checked and will be visible to others shortly.\")).toBeTruthy()",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "processing: \"Your post is being checked and will be visible to others shortly.\",",
+          "nachher": "processing: \"Checking.\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(screen.getByText(\"Your post is being checked and will be visible to others shortly.\")).toBeTruthy();\nError: Unable to find an element with text: Your post is being checked and will be visible to others shortly."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hinweis erscheint nur, wenn schon ein Bild da ist (beim Prüfen ist image noch null)",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "{STATUS_HINTS[status] ? (",
+          "nachher": "{image && STATUS_HINTS[status] ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(screen.getByText(\"Your post is being checked and will be visible to others shortly.\")).toBeTruthy();\nError: Unable to find an element with text: Your post is being checked and will be visible to others shortly."
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Übersetzung prüft der Test nicht: Ohne t() (deutsche UI zeigt Englisch) bleibt er grün, weil der i18n-Mock den Schlüssel zurückgibt.",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItem.jsx",
+            "vorher": "{t(STATUS_HINTS[status])}",
+            "nachher": "{STATUS_HINTS[status]}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion, auch der realistische Fehler, den Hinweis an das Bild zu koppeln."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > tells the author that the image of a hidden post could not be published",
+      "verhalten": "Ein Post im Status „hidden“ zeigt den Hinweis, dass das Bild nicht veröffentlicht werden konnte.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt zum Stand: „Eigene Posts liegen auf dem Server … Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis … bleibt der Post versteckt und der Autor sieht ‚Dein Bild konnte nicht veröffentlicht werden‘“"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Your image could not be published. Only you can see this post.\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Your image could not be published. Only you can see this post.\")).toBeTruthy()",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "hidden: \"Your image could not be published. Only you can see this post.\"",
+          "nachher": "hidden: \"Hidden.\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.getByText(\"Your image could not be published. Only you can see this post.\")).toBeTruthy();\nError: Unable to find an element with text: Your image could not be published. Only you can see this post."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hinweis nur für „processing“, abgelehnte Bilder bekommen keinen",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "{STATUS_HINTS[status] ? (",
+          "nachher": "{status === \"processing\" ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.getByText(\"Your image could not be published. Only you can see this post.\")).toBeTruthy();\nError: Unable to find an element with text: Your image could not be published. Only you can see this post."
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Übersetzung prüft der Test nicht: Ohne t() bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItem.jsx",
+            "vorher": "{t(STATUS_HINTS[status])}",
+            "nachher": "{STATUS_HINTS[status]}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > shows no hint for published posts",
+      "verhalten": "Ein Post im Status „published“ zeigt weder den Prüf- noch den Ablehnungshinweis.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt zum Stand: „Eigene Posts liegen auf dem Server … Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis … bleibt der Post versteckt und der Autor sieht ‚Dein Bild konnte nicht veröffentlicht werden‘“"
+      },
+      "assertionen": [
+        "expect(screen.queryByText(\"Your image could not be published. Only you can see this post.\")).toBeNull()",
+        "expect(screen.queryByText(\"Your post is being checked and will be visible to others shortly.\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Your image could not be published. Only you can see this post.\")).toBeNull()",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "processing: \"Your post is being checked and will be visible to others shortly.\",",
+          "nachher": "processing: \"Your post is being checked and will be visible to others shortly.\",\n  published: \"Your image could not be published. Only you can see this post.\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(screen.queryByText(\"Your image could not be published. Only you can see this post.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgba(248, 250, 252, 0.5)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 13, \"lineHeight\": 18}, {\"color\": \"rgba(248, 250, 252, 0.5)\", \"paddingHorizontal\": 16, \"paddingTop\": 8}]}>Your image could not be published. Only you can see this post.</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Your post is being checked and will be visible to others shortly.\")).toBeNull()",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "processing: \"Your post is being checked and will be visible to others shortly.\",",
+          "nachher": "processing: \"Your post is being checked and will be visible to others shortly.\",\n  published: \"Your post is being checked and will be visible to others shortly.\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(screen.queryByText(\"Your post is being checked and will be visible to others shortly.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgba(248, 250, 252, 0.5)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 13, \"lineHeight\": 18}, {\"color\": \"rgba(248, 250, 252, 0.5)\", \"paddingHorizontal\": 16, \"paddingTop\": 8}]}>Your post is being checked and will be visible to others shortly.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Jeder andere Status fällt auf den Prüfhinweis zurück",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "{t(STATUS_HINTS[status])}\n            </AppText>\n          ) : null}",
+          "nachher": "{t(STATUS_HINTS[status])}\n            </AppText>\n          ) : status ? (\n            <AppText>{t(STATUS_HINTS.processing)}</AppText>\n          ) : null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(screen.queryByText(\"Your post is being checked and will be visible to others shortly.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Your post is being checked and will be visible to others shortly.</Text>"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Posts ohne status (Mock-Posts im Feed) sind nicht geprüft: Ein Standardwert „processing“ bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItem.jsx",
+            "vorher": "{STATUS_HINTS[status] ? (\n            <AppText type=\"caption\" style={styles.statusHint}>\n              {t(STATUS_HINTS[status])}",
+            "nachher": "{STATUS_HINTS[status ?? \"processing\"] ? (\n            <AppText type=\"caption\" style={styles.statusHint}>\n              {t(STATUS_HINTS[status ?? \"processing\"])}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft werden nur die zwei vorhandenen Hinweistexte; ein neu eingeführter dritter Text für „published“ fiele nicht auf (hypothetisch, die App kennt nur diese zwei Hinweise).",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItem.jsx",
+            "vorher": "processing: \"Your post is being checked and will be visible to others shortly.\",",
+            "nachher": "processing: \"Your post is being checked and will be visible to others shortly.\",\n  published: \"Your post is visible.\",",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der Fallback-Fehler sind rot. „No hint“ ist auf die zwei Hinweise bezogen, die es in der App gibt."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > does not navigate when the own name is pressed",
+      "verhalten": "Auf dem eigenen Post löst Tippen auf den Namen im Header und unter dem Bild keine Navigation aus.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > opens the profile of another user from the header and from the caption",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "const onProfilePress = isOwner ? undefined : navigateToProfile;",
+          "nachher": "const onProfilePress = navigateToProfile;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 2\n\n1: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/mira.lp\"}\n2: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/mira.lp\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur der Name unter dem Bild bleibt auf dem eigenen Post verlinkt",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "now={now}\n            onPress={onProfilePress}",
+          "nachher": "now={now}\n            onPress={navigateToProfile}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/mira.lp\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur der Header bleibt auf dem eigenen Post verlinkt",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "onPress={onProfilePress}\n            onTaskPress",
+          "nachher": "onPress={navigateToProfile}\n            onTaskPress",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/mira.lp\"}"
+        }
+      ],
+      "luecken": [],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Die Sperre ist ganz und je Stelle (Header, Bildunterschrift) rot belegt; Gegenprobe ist der Test mit fremdem Nutzer."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > announces the own name in the header as plain text, neither as a button nor as disabled",
+      "verhalten": "Der eigene Name im Header wird Screenreadern als Text angesagt, weder als Button noch als deaktiviert.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.queryByRole(\"button\", { name: \"mira.lp\" })).toBeNull()",
+        "expect(screen.getByLabelText(\"mira.lp\")).toBeEnabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByRole(\"button\", { name: \"mira.lp\" })).toBeNull()",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "<View accessible accessibilityLabel={username}>",
+          "nachher": "<View accessible accessibilityRole=\"button\" accessibilityLabel={username}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(screen.queryByRole(\"button\", { name: \"mira.lp\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"mira.lp\" accessibilityRole=\"button\" accessible={true}><View style={{\"alignItems\": \"center\", \"flexDirection\": \"row\", \"gap\": 12}}><View collapsable={false} jestAnimatedProps={{\"value\": {}}} jestAnimatedStyle={{\"value\": {}}} jestInlineStyle={{\"alignItems\": \"center\", \"backgroundColor\": \"rgba(47, 196, 146, 0.6)\", \"borderColor\": \"rg"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByLabelText(\"mira.lp\")).toBeEnabled()",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "<View accessible accessibilityLabel={username}>",
+          "nachher": "<View accessible accessibilityState={{ disabled: true }} accessibilityLabel={username}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: expect(screen.getByLabelText(\"mira.lp\")).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"mira.lp\"\n    accessibilityState={\n      {\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigener Name wird als Link angesagt (wie der Name unter fremden Posts), obwohl nichts passiert",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "<View accessible accessibilityLabel={username}>",
+          "nachher": "<View accessible accessibilityRole=\"link\" accessibilityLabel={username}>",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob statt der View ein Pressable ohne onPress (ohne Rolle, nicht deaktiviert) gerendert wird, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+            "vorher": "{onPress ? (",
+            "nachher": "{true ? (",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Titel sagt „als reiner Text“ zu, geprüft werden nur Button und disabled. Mit accessibilityRole=\"link\" bleibt der Test grün. Zusätzlich prüfen, dass das Element keine Rolle hat."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > opens the profile of another user from the header and from the caption",
+      "verhalten": "Bei fremden Posts öffnen Header und Name unter dem Bild das Profil mit Nutzername und sourceId, je Tippen einmal.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.push).toHaveBeenLastCalledWith(target)",
+        "expect(router.push).toHaveBeenLastCalledWith(target)",
+        "expect(router.push).toHaveBeenCalledTimes(2)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenLastCalledWith(target)",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "onPress={onProfilePress}\n            onTaskPress",
+          "nachher": "onPress={onProfilePress && (() => router.push(`/user/${username}`))}\n            onTaskPress",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(router.push).toHaveBeenLastCalledWith(target);\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/jonas.lp\"}\nReceived: \"/user/jonas.lp\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenLastCalledWith(target)",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "now={now}\n            onPress={onProfilePress}",
+          "nachher": "now={now}\n            onPress={onProfilePress && (() => router.push(`/user/${username}`))}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 76: expect(router.push).toHaveBeenLastCalledWith(target);\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/jonas.lp\"}\nReceived\n       1: {\"params\": {\"sourceId\": \"p1\"}, \"pathname\": \"/user/jonas.lp\"}\n->     2: \"/user/jonas.lp\"\n\nNumber of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledTimes(2)",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "now={now}\n            onPress={onProfilePress}",
+          "nachher": "now={now}\n            onPress={\n              onProfilePress &&\n              (() => {\n                onProfilePress();\n                onProfilePress();\n              })\n            }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(router.push).toHaveBeenCalledTimes(2);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 2\nReceived number of calls: 3"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Name unter dem Bild ist nicht mehr verlinkt",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "now={now}\n            onPress={onProfilePress}",
+          "nachher": "now={now}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: await fireEvent.press(screen.getByRole(\"link\", { name: /jonas\\.lp/ }));\nError: Unable to find an element with role: link, name: /jonas\\.lp/"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress im Header an den Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n          accessibilityRole={role}",
+          "nachher": "          onPress={rest.accessibilityLabel === \"jonas.lp\" ? undefined : onPress}\n          accessibilityRole={role}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress des Namens unter dem Bild an den Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n          accessibilityRole={role}",
+          "nachher": "          onPress={rest.hitSlop === 15 && accessibilityRole === \"link\" ? undefined : onPress}\n          accessibilityRole={role}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppText an AppPressable (Zwischenkomponente der Bildunterschrift)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "<AppPressable\n          onPress={onPress}",
+          "nachher": "<AppPressable\n          onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn der Handler den Pressable nicht erreicht (Header oder Bildunterschrift), die Links also in der App tot sind: fireEvent findet onPress in den Props der umgebenden Komponente. Den Handler am Pressable selbst prüfen."
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > keeps the task link working on own posts",
+      "verhalten": "Auf dem eigenen Post öffnet die Task-Zeile die Task-Detailseite.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.push).toHaveBeenCalledWith(\"/task/task-1\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith(\"/task/task-1\")",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "router.push(`/task/${taskId}`)",
+          "nachher": "router.push(`/tasks/${taskId}`)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(router.push).toHaveBeenCalledWith(\"/task/task-1\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/task/task-1\"\nReceived: \"/tasks/task-1\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Sperre für den eigenen Post trifft auch die Task-Zeile",
+          "datei": "frontend/src/components/home/FeedItem.jsx",
+          "vorher": "onTaskPress={taskId ? handleTaskPress : undefined}",
+          "nachher": "onTaskPress={taskId && !isOwner ? handleTaskPress : undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(router.push).toHaveBeenCalledWith(\"/task/task-1\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/task/task-1\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress der Task-Zeile an den Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n          accessibilityRole={role}",
+          "nachher": "          onPress={accessibilityRole === \"link\" && !rest.hitSlop ? undefined : onPress}\n          accessibilityRole={role}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ziel und Sperre sind abgedeckt, aber der Test bleibt grün, wenn onPress den Pressable nicht erreicht und die Task-Zeile in der App tot ist."
+    }
+  ]
+}
