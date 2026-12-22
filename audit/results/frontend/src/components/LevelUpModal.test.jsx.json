@@ -1,0 +1,121 @@
+{
+  "datei": "frontend/src/components/LevelUpModal.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/LevelUpModal.test.jsx::LevelUpModal > shows only the title, the new level and a continue button",
+      "verhalten": "Das sichtbare LevelUpModal zeigt Titel, übergebenes Level und „Continue“, keine Belohnungsreste („You unlocked:“, „Collect“), und ein Tipp auf „Continue“ ruft onTransitionEnd genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Belohnung (LevelUp-Modal), und Abschnitt „Nicht in diesem Branch“ (Shop und Rewards, Loot entfernt)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"LEVEL UP!\")).toBeTruthy()",
+        "expect(screen.getByText(\"7\")).toBeTruthy()",
+        "expect(screen.queryByText(\"You unlocked:\")).toBeNull()",
+        "expect(screen.queryByText(\"Collect\")).toBeNull()",
+        "expect(onTransitionEnd).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"LEVEL UP!\")).toBeTruthy()",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "LEVEL UP!\n",
+          "nachher": "LEVEL!\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: Error: Unable to find an element with text: LEVEL UP!"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"7\")).toBeTruthy()",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "              {level}\n",
+          "nachher": "              {level - 1}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: Error: Unable to find an element with text: 7"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"You unlocked:\")).toBeNull()",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "<AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "nachher": "<AppText>You unlocked:</AppText>\n          <AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: Error: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>You unlocked:</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Collect\")).toBeNull()",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "<AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "nachher": "<AppButton title={t(\"Collect\")} onPress={onTransitionEnd} fullWidth />\n          <AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: Error: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, {\"color\": \"rgb(15, 23, 41)\"}]}>Collect</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onTransitionEnd).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "onPress={onTransitionEnd} fullWidth",
+          "nachher": "onPress={() => {\n            onTransitionEnd();\n            onTransitionEnd();\n          }} fullWidth",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Fenster zeigt neben „Continue“ zusätzlich eine LP-Zeile und einen zweiten Button „Share“, obwohl der Name „only“ zusagt",
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": "<AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "nachher": "<AppText>+50 LP</AppText>\n          <AppButton title={t(\"Share\")} variant=\"ghost\" onPress={onTransitionEnd} fullWidth />\n          <AppButton title={t(\"Continue\")} variant=\"outline\" onPress={onTransitionEnd} fullWidth />",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (aus onTransitionEnd) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Schließen über onRequestClose (Android-Zurück) prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/LevelUpModal.jsx",
+            "vorher": "onRequestClose={onTransitionEnd}",
+            "nachher": "onRequestClose={undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Screenreader-Ansage „Level reached“ prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/LevelUpModal.jsx",
+            "vorher": "if (visible) announce(t(\"Level reached\", { level }));",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "visible={false} und die Variante mit reduzierter Bewegung (ohne Lottie und Fade) werden nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die fünf Assertions werden gezielt rot. Der Test bleibt aber grün, wenn AppButton onPress nicht an das Pressable weitergibt (fireEvent nimmt ersatzweise die Prop am AppButton): Das Fenster ließe sich dann nicht über „Continue“ schließen und läge über der App. Zudem sagt der Name „only“ zu, geprüft werden nur zwei bestimmte Texte: Eine LP-Zeile und ein zweiter Button bleiben unbemerkt."
+    }
+  ]
+}
