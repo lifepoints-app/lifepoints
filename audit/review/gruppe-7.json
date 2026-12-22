@@ -1,0 +1,389 @@
+[
+  {
+    "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return long Date if day difference is more than 7",
+    "verhalten": "getDateLabel gibt für ein Datum, das mehr als 7 Tage zurückliegt, ein Datum mit kurzem Wochentag, Monat und Tag ohne Komma zurück (hier 8 Tage, en-US: „Thu Aug 6“).",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\")"
+    ],
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "return formatted.replace(\",\", \"\");",
+        "nachher": "return formatted;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 145: expect(received).toBe(expected) / Expected: \"Thu Aug 6\" / Received: \"Thu, Aug 6\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Wochentag-Zweig reicht zu weit und gilt auch noch für 8 Tage",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "diffDays > 1 && diffDays < 7",
+        "nachher": "diffDays > 1 && diffDays <= 8",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 145: expect(received).toBe(expected) / Expected: \"Thu Aug 6\" / Received: \"Thursday\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Die Grenze bei genau 7 Tagen (laut Code schon das Datum) prüft weder dieser noch der Wochentag-Test.",
+        "beweis": {
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "diffDays > 1 && diffDays < 7",
+          "nachher": "diffDays > 1 && diffDays <= 7",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "toter-code",
+    "begruendung": "getDateLabel hat keinen Aufrufer im Produktivcode: Die Suche über das ganze Repo findet den Namen nur in dateHelpers.js und dateHelpers.test.js. Alle Importe aus dateHelpers (TaskPickerSheet, JournalPreview, FeedItemFooter, post/details, task/[id], journal) nutzen andere Funktionen. Der Test selbst funktioniert (beide Proben rot), sichert aber Verhalten, das die App nicht nutzt. Funktion und Tests gemeinsam entfernen."
+  },
+  {
+    "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Level-Up-Fenster > /auth/login lädt kein GET /me",
+    "verhalten": "Ausgeloggt auf /auth/login rendert das Root-Layout trotz gesetztem Level-Up-Flag kein Level-Up-Fenster und ruft GET /me nicht auf.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 34 (Progress): Modal nur einmal über LevelUpHost im Root-Layout, „app guard only“"
+    },
+    "assertionen": [
+      "expect(screen.queryByText(\"LEVEL UP!\")).toBeNull()",
+      "expect(meCalls()).toEqual([])"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Level-Up-Fenster > erscheint auf /tasks",
+    "beweise": [
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(screen.queryByText(\"LEVEL UP!\")).toBeNull()",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "{isAuthenticated && !needsOnboarding && <LevelUpHost />}",
+        "nachher": "<LevelUpHost />",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 784: expect(received).toBeNull() / Received: <Text accessibilityRole=\"header\" …>LEVEL UP!</Text>"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(meCalls()).toEqual([])",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "{isAuthenticated && !needsOnboarding && <LevelUpHost />}",
+        "nachher": "{isAuthenticated && !needsOnboarding ? (\n            <LevelUpHost />\n          ) : (\n            (() => {\n              const MeOnly = () => {\n                require(\"@/api/profile/useMyProfile\").useMyProfile();\n                return null;\n              };\n              return <MeOnly />;\n            })()\n          )}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 785: expect(received).toEqual(expected) / - Array [] / + Array [ Array [ \"/me\", ], ]"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Guard prüft nur das Onboarding, nicht den Login: Das Fenster hängt auch für Ausgeloggte im Layout",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "{isAuthenticated && !needsOnboarding && <LevelUpHost />}",
+        "nachher": "{!needsOnboarding && <LevelUpHost />}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 784: expect(received).toBeNull() / Received: <Text accessibilityRole=\"header\" …>LEVEL UP!</Text>"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Die übrigen Auth-Screens (Register, Passwort vergessen, E-Mail-Bestätigung, Reset) prüft der Test nicht; sie hängen an derselben Bedingung."
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Belegte Regel (Level-Up-Fenster nur im App-Guard) am echten Root-Layout. Entfernter Guard, halb entfernter Guard und ein reiner GET /me ohne Fenster werden jeweils an der passenden Assertion rot. Der Test „erscheint auf /tasks“ zeigt als Gegenprobe Fenster und Aufruf. Die Variante /onboarding ist kein Duplikat: Bei der Probe mit halb entferntem Guard blieb sie grün, sie prüft den anderen Teil der Bedingung."
+  },
+  {
+    "id": "frontend/src/api/runs/runsOptions.test.js::runsOptions > pages the journal with the cursor from the previous page",
+    "verhalten": "Das Journal lädt die erste Seite ohne Cursor (Limit 20), liefert gemappte Einträge und fragt die nächste Seite mit dem Cursor der vorigen Seite an.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "MVP-SCOPE.md, Zeile 41 (Journal-Seite mit Cursor-Paginierung aus GET /runs?status=done); CLAUDE.md, Zeile 45 (Listenformat { data, pagination: { nextCursor, hasNextPage } }). Die Seitengröße 20 steht nur im Code."
+    },
+    "assertionen": [
+      "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20\")",
+      "expect(firstPage.entries).toEqual([expect.objectContaining({ id: \"run-1\", points: 75 })])",
+      "expect(nextCursor).toBe(\"run-1\")",
+      "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20&cursor=run-1\")"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20\")",
+        "datei": "frontend/src/api/runs/runsOptions.js",
+        "vorher": "const JOURNAL_PAGE_SIZE = 20;",
+        "nachher": "const JOURNAL_PAGE_SIZE = 50;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 77: Expected: \"/runs?status=done&limit=20\" / Received: \"/runs?status=done&limit=50\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(firstPage.entries).toEqual([expect.objectContaining({ id: \"run-1\", points: 75 })])",
+        "datei": "frontend/src/api/runs/runsOptions.js",
+        "vorher": "entries: (page?.data || []).map(mapDoneRun)",
+        "nachher": "entries: page?.data || []",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 78: expect(received).toEqual(expected) / - \"points\": 75 / + \"lifepointsAwarded\": 75"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(nextCursor).toBe(\"run-1\")",
+        "datei": "frontend/src/api/runs/runsOptions.js",
+        "vorher": "(lastPage?.pagination?.hasNextPage ? lastPage.pagination.nextCursor : undefined)",
+        "nachher": "undefined",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 81: Expected: \"run-1\" / Received: undefined"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20&cursor=run-1\")",
+        "datei": "frontend/src/api/runs/runsOptions.js",
+        "vorher": "`&cursor=${encodeURIComponent(pageParam)}`",
+        "nachher": "`&after=${encodeURIComponent(pageParam)}`",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 84: Expected: \"/runs?status=done&limit=20&cursor=run-1\" / Received: \"/runs?status=done&limit=20&after=run-1\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Der Cursor wird berechnet, aber nicht an die Anfrage gehängt: Die erste Seite käme endlos wieder",
+        "datei": "frontend/src/api/runs/runsOptions.js",
+        "vorher": "/runs?status=done&limit=${JOURNAL_PAGE_SIZE}${cursor}",
+        "nachher": "/runs?status=done&limit=${JOURNAL_PAGE_SIZE}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 84: Expected: \"/runs?status=done&limit=20&cursor=run-1\" / Received: \"/runs?status=done&limit=20\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/api/runs/useRuns.test.js::useRuns > merges all journal pages and sorts them by completion time"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "nextCursor und Run-ID sind in den Testdaten gleich („run-1“). Nimmt der Code die ID des letzten Eintrags statt nextCursor, bleibt der Test grün. Heute ohne Folgen, weil das Backend genau diese ID als Cursor liefert (backend/src/modules/runs/runs.ts); ein anderer Wert für nextCursor würde es absichern.",
+        "beweis": {
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "(lastPage?.pagination?.hasNextPage ? lastPage.pagination.nextCursor : undefined)",
+          "nachher": "(lastPage?.pagination?.hasNextPage ? lastPage.entries[lastPage.entries.length - 1].id : undefined)",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Kodierung von Sonderzeichen im Cursor prüft der Test nicht (Cursor sind heute UUIDs).",
+        "beweis": {
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "`&cursor=${encodeURIComponent(pageParam)}`",
+          "nachher": "`&cursor=${pageParam}`",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "useJournal nutzt die Optionen für die Journal-Seite. Jede Assertion wird bei passender Probe rot, auch der vergessene Cursor in der Anfrage. Der Test in useRuns.test.js deckt die zweite Anfrage und hasNextPage ebenfalls ab, aber weder die erste Anfrage ohne Cursor noch die gemappten Punkte, also kein vollständiges Duplikat. Die grüne Probe „ID statt nextCursor“ ist mit dem heutigen Backend gleichwertig und damit kein Fehler im abgesicherten Verhalten, sondern eine Schwäche der Testdaten."
+  },
+  {
+    "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error if the request fails",
+    "verhalten": "Schlägt die Login-Anfrage selbst fehl (abgelehntes Promise, z. B. Netzwerkfehler), zeigt der Login-Screen nach Eingabe und Druck auf „Log in“ eine allgemeine Fehlermeldung im Formular.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+        "datei": "frontend/src/app/auth/login.jsx",
+        "vorher": "setLoginError(t(\"Something went wrong. Please try again.\"));",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 143: Unable to find an element with text: Something went wrong. Please try again."
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Fehler nur als Alert statt inline (im Web unsichtbar)",
+        "datei": "frontend/src/app/auth/login.jsx",
+        "vorher": "setLoginError(t(\"Something went wrong. Please try again.\"));",
+        "nachher": "require(\"react-native\").Alert.alert(t(\"Something went wrong. Please try again.\"));",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 143: Unable to find an element with text: Something went wrong. Please try again."
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Technischer Fehlertext statt der verständlichen Meldung",
+        "datei": "frontend/src/app/auth/login.jsx",
+        "vorher": "setLoginError(t(\"Something went wrong. Please try again.\"));",
+        "nachher": "setLoginError(error.message);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 143: Unable to find an element with text: Something went wrong. Please try again."
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton (Button „Log in“)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n          onPressIn",
+        "nachher": "          onPress={undefined}\n          onPressIn",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText am TextInput in AppInput (E-Mail und Passwort)",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus={handleFocus}",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus={handleFocus}",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass nach dem Fehler niemand eingeloggt ist, prüft der Test nicht (der Test zu falschen Zugangsdaten prüft es für seinen Zweig).",
+        "beweis": {
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "setLoginError(t(\"Something went wrong. Please try again.\"));",
+          "nachher": "setLoginError(t(\"Something went wrong. Please try again.\"));\n      startLocalSession();",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass der Ladezustand nach dem Fehler endet und man es erneut versuchen kann, prüft der Test nicht.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "    } finally {\n      setIsLoading(false);\n    }",
+          "nachher": "    }",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "hoch",
+    "begruendung": "Die Meldung selbst ist gut abgesichert (fehlend, falscher Text, Alert statt inline: alles rot), und der catch-Zweig ist kein Duplikat des Tests zu falschen Zugangsdaten. Der Weg dorthin aber nicht: Reicht AppButton onPress oder AppInput onChangeText nicht an das native Element weiter, bleibt der Test grün, weil fireEvent den Handler ersatzweise in den Props der umgebenden Komponente findet. Der Login wäre dann nicht bedienbar, ohne dass dieser Test es merkt; auch AppButton.test.jsx bleibt bei der Button-Probe komplett grün."
+  },
+  {
+    "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (neues Konto)",
+    "verhalten": "Nach dem Login eines Kontos mit onboardingCompletedAt null meldet der Login-Screen dem Store login({ needsOnboarding: true }).",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 20 (Onboarding einmal nach dem ersten Login, onboardingCompletedAt === null über startLocalSession); MVP-SCOPE.md, Tabelle, Zeile 13 (Einstieg)"
+    },
+    "assertionen": [
+      "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })",
+        "datei": "frontend/src/api/client/session.js",
+        "vorher": "needsOnboarding: user?.onboardingCompletedAt === null",
+        "nachher": "needsOnboarding: false",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 107: expect(jest.fn()).toHaveBeenCalledWith(...expected) / - \"needsOnboarding\": true / + \"needsOnboarding\": false"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Login-Screen gibt den User nicht an startLocalSession weiter, neue Konten überspringen das Onboarding",
+        "datei": "frontend/src/app/auth/login.jsx",
+        "vorher": "startLocalSession(data?.user);",
+        "nachher": "startLocalSession();",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 107: expect(jest.fn()).toHaveBeenCalledWith(...expected) / - \"needsOnboarding\": true / + \"needsOnboarding\": false"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Login-Screen übergibt data statt data.user",
+        "datei": "frontend/src/app/auth/login.jsx",
+        "vorher": "startLocalSession(data?.user);",
+        "nachher": "startLocalSession(data);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 107: expect(jest.fn()).toHaveBeenCalledWith(...expected) / - \"needsOnboarding\": true / + \"needsOnboarding\": false"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton (Button „Log in“)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n          onPressIn",
+        "nachher": "          onPress={undefined}\n          onPressIn",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText am TextInput in AppInput (E-Mail und Passwort)",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus={handleFocus}",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus={handleFocus}",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/api/client/session.test.js::startLocalSession > neues Konto → needsOnboarding true"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Fehlt onboardingCompletedAt ganz (undefined), soll das Onboarding als erledigt gelten; das prüft dieser Test nicht, aber session.test.js („Feld fehlt“).",
+        "beweis": {
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "needsOnboarding: user?.onboardingCompletedAt === null",
+          "nachher": "needsOnboarding: !user?.onboardingCompletedAt",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Ein zweiter login()-Aufruf, der den Status überschreibt, fällt hier nicht auf (toHaveBeenCalledWith), wohl aber im Test „should successfully log in with valid credentials“.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "startLocalSession(data?.user);",
+          "nachher": "startLocalSession(data?.user);\n      startLocalSession();",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "hoch",
+    "begruendung": "Der Onboarding-Status selbst ist gut abgesichert: alle Proben im Login-Screen und in startLocalSession werden rot. Kein vollständiges Duplikat von session.test.js, weil nur dieser Test zeigt, dass der Login-Screen data.user weiterreicht. Reicht AppButton onPress oder AppInput onChangeText aber nicht an das native Element weiter, bleibt der Test grün, weil fireEvent den Handler ersatzweise in den Props der umgebenden Komponente findet. Der Login, eine Kernfunktion, wäre dann nicht bedienbar, ohne dass der Test es merkt; auch AppButton.test.jsx bleibt bei der Button-Probe komplett grün."
+  }
+]
