@@ -1,0 +1,196 @@
+{
+  "datei": "frontend/src/api/profile/useCompleteOnboarding.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/profile/useCompleteOnboarding.test.js::useCompleteOnboarding > saves the completion and updates the profile cache",
+      "verhalten": "useCompleteOnboarding sendet POST /me/onboarding mit leerem JSON-Body, meldet Erfolg und legt die Antwort als Profil in App-Form (id, username, level) im Cache profileKeys.me ab.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile Einstieg (am Konto gemerkt: POST /me/onboarding); frontend/CLAUDE.md, Routing › Onboarding belongs to the account"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/me/onboarding\", { method: \"POST\", body: \"{}\" })",
+        "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ id: \"user-1\", username: \"mira\", level: 1 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "  return useMutation({\n    mutationFn: async () => mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) })),\n    retry: shouldRetryQuery,\n    onSuccess: (profile) => {\n      queryClient.setQueryData(profileKeys.me, profile);\n    },\n    onError: (error) => {\n      console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n    }\n  });\n};\n",
+          "nachher": "  const mutation = useMutation({\n    mutationFn: async () => mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) })),\n    retry: shouldRetryQuery,\n    onSuccess: (profile) => {\n      queryClient.setQueryData(profileKeys.me, profile);\n    },\n    onError: (error) => {\n      console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n    }\n  });\n  return { ...mutation, isSuccess: false };\n};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/me/onboarding\", { method: \"POST\", body: \"{}\" })",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "method: \"POST\"",
+          "nachher": "method: \"PUT\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/me/onboarding\",\n  Object {\n    \"body\": \"{}\",\n-   \"method\": \"POST\",\n+   \"method\": \"PUT\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ id: \"user-1\", username: \"mira\", level: 1 })",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "queryClient.setQueryData(profileKeys.me, profile);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(received).toMatchObject(expected)\n\nMatcher error: received value must be a non-null object\n\nReceived has value: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rohes MeDto ohne mapMe landet im Profil-Cache (level fehlt auf oberster Ebene)",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) }))",
+          "nachher": "await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"id\": \"user-1\",\n-   \"level\": 1,\n    \"username\": \"mira\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Cache ist vor dem Aufruf leer. Dass ein schon vorhandenes Profil durch die Antwort ersetzt wird, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+            "vorher": "queryClient.setQueryData(profileKeys.me, profile);",
+            "nachher": "queryClient.setQueryData(profileKeys.me, (old) => old ?? profile);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Von der App-Form werden nur id, username und level geprüft. Ein unvollständiges Mapping (z. B. ohne avatar, description, profileXp) bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+            "vorher": "mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) }))",
+            "nachher": "((me) => ({ ...me, level: me.progress.level }))(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) }))",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Hook wird vom Onboarding-Screen genutzt; alle Assertions und der naheliegende Fehler (fehlendes Mapping) scheitern an der Assertion. Vorhandener Cache und weitere Felder baut bzw. nennt der Test nicht, daher Lücken."
+    },
+    {
+      "id": "frontend/src/api/profile/useCompleteOnboarding.test.js::useCompleteOnboarding > does not retry a client error and leaves the cache alone",
+      "verhalten": "Bei einem 404 wiederholt useCompleteOnboarding den Request nicht, meldet den Fehler, schreibt nichts in den Profil-Cache und loggt ihn.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.isError).toBe(true)",
+        "expect(mockApiRequest).toHaveBeenCalledTimes(1)",
+        "expect(queryClient.getQueryData(profileKeys.me)).toBeUndefined()",
+        "expect(console.error).toHaveBeenCalledWith(\"Onboarding-Abschluss nicht gespeichert:\", expect.any(Error))"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "  return useMutation({\n    mutationFn: async () => mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) })),\n    retry: shouldRetryQuery,\n    onSuccess: (profile) => {\n      queryClient.setQueryData(profileKeys.me, profile);\n    },\n    onError: (error) => {\n      console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n    }\n  });\n};\n",
+          "nachher": "  const mutation = useMutation({\n    mutationFn: async () => mapMe(await apiRequest(\"/me/onboarding\", { method: \"POST\", body: JSON.stringify({}) })),\n    retry: shouldRetryQuery,\n    onSuccess: (profile) => {\n      queryClient.setQueryData(profileKeys.me, profile);\n    },\n    onError: (error) => {\n      console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n    }\n  });\n  return { ...mutation, isError: false };\n};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "retry: shouldRetryQuery,",
+          "nachher": "retry: 1,\n    retryDelay: 0,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toBeUndefined()",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);",
+          "nachher": "console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n      queryClient.setQueryData(profileKeys.me, null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: Error: expect(received).toBeUndefined()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(console.error).toHaveBeenCalledWith(\"Onboarding-Abschluss nicht gespeichert:\", expect.any(Error))",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"Onboarding-Abschluss nicht gespeichert:\", Any<Error>\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Optimistisches Schreiben in den Profil-Cache vor dem Request ohne Zurücknehmen im Fehlerfall",
+          "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+          "vorher": "    retry: shouldRetryQuery,",
+          "nachher": "    retry: shouldRetryQuery,\n    onMutate: () => {\n      queryClient.setQueryData(profileKeys.me, (old) => ({ ...old, onboardingCompletedAt: new Date().toISOString() }));\n    },",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: Error: expect(received).toBeUndefined()\n\nReceived: {\"onboardingCompletedAt\": \"2026-12-22T13:41:53.028Z\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass ein Netzwerk- oder 5xx-Fehler wiederholt wird (den Cache-Schreibweg zeigt nur der Erfolgstest)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ohne retry-Option (Mutation-Standard: keine Wiederholung) bleibt der Test grün; die Wiederholung bei 5xx/Netzwerkfehlern ist ungeprüft.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+            "vorher": "    retry: shouldRetryQuery,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Als Client-Fehler wird nur 404 geprüft; andere 4xx könnten wiederholt werden.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status === 404) return false;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Cache ist vor dem Aufruf leer. Dass ein vorhandenes Profil im Fehlerfall nicht entfernt wird, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useCompleteOnboarding.js",
+            "vorher": "console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);",
+            "nachher": "console.error(\"Onboarding-Abschluss nicht gespeichert:\", error);\n      queryClient.removeQueries({ queryKey: profileKeys.me });",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Sperren (kein Retry bei 4xx, kein Cache-Schreiben im Fehlerfall), Fehlerstatus und Log scheitern bei Verletzung an ihrer Assertion. Andere Statuscodes und ein vorbefüllter Cache liegen außerhalb der aufgebauten Situation."
+    }
+  ]
+}
