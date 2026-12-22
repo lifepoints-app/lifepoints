@@ -1,0 +1,620 @@
+{
+  "datei": "frontend/__tests__/tasks/task-completed.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows a placeholder while the server has not answered",
+      "verhalten": "Solange der Abschluss mit dem completionRef der Route beim Server unterwegs ist, zeigt der Erfolgsscreen einen Platzhalter und noch keine LP.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useCompletionReward).toHaveBeenCalledWith(\"ref-1\")",
+        "expect(screen.getByTestId(\"reward-skeleton\")).toBeTruthy()",
+        "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useCompletionReward).toHaveBeenCalledWith(\"ref-1\")",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "const reward = useCompletionReward(completionRef);",
+          "nachher": "const reward = useCompletionReward(title);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(useCompletionReward).toHaveBeenCalledWith(\"ref-1\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\nExpected: \"ref-1\"\nReceived: \"Bed Boost\"\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"reward-skeleton\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"pending\" && (",
+          "nachher": "{reward?.status === \"xx\" && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(screen.getByTestId(\"reward-skeleton\")).toBeTruthy();\nError: Unable to find an element with testID: reward-skeleton"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward && !isRejected && <AnimatedLpReward points={reward.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Platzhalter-Container bleibt, aber ohne AppSkeleton: Der Nutzer sieht beim Warten nichts",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "              <AppSkeleton width={96} height={35} />\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Test prüft nur die testID des umschließenden View. Ohne das AppSkeleton darin ist kein Platzhalter sichtbar, der Test bleibt grün. Priorität niedrig, weil der Fehler unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows the LP the server awarded",
+      "verhalten": "Bei erfolgreichem Abschluss zeigt der Screen die vom Server gutgeschriebenen LP (90) an AnimatedLpReward und keinen Platzhalter mehr.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Tasks › Today: „Erfolgsscreen mit den gutgeschriebenen LP“"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"lp-reward\")).toHaveTextContent(\"90\")",
+        "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"lp-reward\")).toHaveTextContent(\"90\")",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={Math.round(reward.lifepoints / 1.2)} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(screen.getByTestId(\"lp-reward\")).toHaveTextContent(\"90\");\nError: expect(instance).toHaveTextContent()\nExpected instance to have text content:\n  90\nReceived:\n  75"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"pending\" && (",
+          "nachher": "{(reward?.status === \"pending\" || reward?.status === \"success\") && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <View style={{\"alignItems\": \"center\"}} testID=\"reward-skeleton\"><View accessibilityElementsHidden={true} collapsable={false} importantForAccessibility=\"no-hide-descendants\" jestAnimatedProps"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Screen rechnet auf die gutgeschriebenen LP noch etwas auf (190 statt 90, enthält die Ziffernfolge 90)",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints + 100} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(screen.getByTestId(\"lp-reward\")).toHaveTextContent(\"90\");\nError: expect(instance).toHaveTextContent()\nExpected instance to have text content:\n  90\nReceived:\n  190"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "AnimatedLpReward ist durch eine Attrappe ersetzt und hat keinen eigenen Test: Zeigt die echte Komponente die Zahl nicht an, fällt das nicht auf.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AnimatedLpReward.jsx",
+            "vorher": "          {points}\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Continue-Button (Schließen des Sheets) ist in keinem Test dieser Datei geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "onPress={handleCloseIntent}",
+            "nachher": "onPress={undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Weiterleitung nach dem Schließen (redirectUrl) ist nicht geprüft; BaseBottomSheet-Mock ruft onAnimationComplete nie auf.",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "router.replace(redirectUrl);",
+            "nachher": "router.replace(\"/\");",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions scheitern an ihrer Zeile; auch ein Wert, der „90“ nur enthält, wird erkannt."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows neither a placeholder nor points when the completion is unknown",
+      "verhalten": "Ist zum completionRef kein Abschluss bekannt, zeigt der Screen weder Platzhalter noch LP, sondern die normale Überschrift ohne „Not counted“.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()",
+        "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+        "expect(screen.getByText(\"Task Complete!\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Not counted\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"pending\" && (",
+          "nachher": "{reward?.status !== \"success\" && !isRejected && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <View style={{\"alignItems\": \"center\"}} testID=\"reward-skeleton\"><View accessibilityElementsHidden={true} collapsable={false} importantForAccessibility=\"no-hide-descendants\" jestAnimatedProps"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{(reward?.status === \"success\" || reward?.status === \"unknown\") && <AnimatedLpReward points={reward.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Task Complete!\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "const isRejected = reward?.status === \"error\";",
+          "nachher": "const isRejected = reward?.status === \"error\" || reward?.status === \"unknown\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(screen.getByText(\"Task Complete!\")).toBeTruthy();\nError: Unable to find an element with text: Task Complete!"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Not counted\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+          "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n          {reward?.status === \"unknown\" && <AppText>{t(\"Not counted\")}</AppText>}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(screen.queryByText(\"Not counted\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Not counted</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unbekannt wird wie „noch unterwegs“ behandelt: Der Platzhalter verschwindet nie",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"pending\" && (",
+          "nachher": "{reward?.status !== \"success\" && !isRejected && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <View style={{\"alignItems\": \"center\"}} testID=\"reward-skeleton\"><View accessibilityElementsHidden={true} collapsable={false} importantForAccessibility=\"no-hide-descendants\" jestAnimatedProps"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine Fehlermeldung unter der normalen Überschrift bei unbekanntem Abschluss bleibt unbemerkt; geprüft wird nur, dass „Not counted“ fehlt (der Code-Kommentar über dem Test sagt „kein Fehler“, Name und Assertions nennen die Meldung nicht).",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "{isRejected && (\n",
+            "nachher": "{(isRejected || reward?.status === \"unknown\") && (\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Assertions scheitern an ihrer Zeile, der naheliegende Fehler wird erkannt."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows no points when the completion failed",
+      "verhalten": "Schlägt der Abschluss fehl, zeigt der Screen weder LP noch Platzhalter, aber weiter den Task-Titel.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+        "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()",
+        "expect(screen.getByText(\"Bed Boost\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && <AnimatedLpReward points={reward?.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"pending\" && (",
+          "nachher": "{(reward?.status === \"pending\" || isRejected) && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(screen.queryByTestId(\"reward-skeleton\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <View style={{\"alignItems\": \"center\"}} testID=\"reward-skeleton\"><View accessibilityElementsHidden={true} collapsable={false} importantForAccessibility=\"no-hide-descendants\" jestAnimatedProps"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Bed Boost\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+          "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {isRejected ? \"\" : title}\n          </AppText>\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: expect(screen.getByText(\"Bed Boost\")).toBeTruthy();\nError: Unable to find an element with text: Bed Boost"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bei einem Fehler werden 0 Punkte angezeigt",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && <AnimatedLpReward points={reward?.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Überschrift und Fehlermeldung ohne errorCode prüft dieser Test nicht (Netzwerkfehler, siehe Lücke beim Test zu anderen Fehlern)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions scheitern an ihrer Zeile."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > explains a rejection with daily_task_limit_reached",
+      "verhalten": "Lehnt der Server mit daily_task_limit_reached ab, zeigt der Screen „Not counted“ und den passenden Grund statt „Task Complete!“ und ohne LP.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByText(message)).toBeTruthy()",
+        "expect(screen.getByText(\"Not counted\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Task Complete!\")).toBeNull()",
+        "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "t(COMPLETION_ERRORS[reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "nachher": "t(FALLBACK_COMPLETION_ERROR)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(screen.getByText(message)).toBeTruthy();\nError: Unable to find an element with text: You have already completed this task 3 times today. It will count again tomorrow."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Not counted\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{isRejected ? t(\"Not counted\") : t(\"Task Complete!\")}",
+          "nachher": "{t(\"Task Complete!\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: expect(screen.getByText(\"Not counted\")).toBeTruthy();\nError: Unable to find an element with text: Not counted"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Task Complete!\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+          "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n          {isRejected && <AppText>{t(\"Task Complete!\")}</AppText>}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.queryByText(\"Task Complete!\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Task Complete!</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && <AnimatedLpReward points={reward?.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 83: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Texte der beiden Tageslimits sind vertauscht",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "t(COMPLETION_ERRORS[reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "nachher": "t(COMPLETION_ERRORS[reward.errorCode === \"daily_limit_reached\" ? \"daily_task_limit_reached\" : reward.errorCode === \"daily_task_limit_reached\" ? \"daily_limit_reached\" : reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(screen.getByText(message)).toBeTruthy();\nError: Unable to find an element with text: You have already completed this task 3 times today. It will count again tomorrow."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Bei Ablehnung bleibt der Haken statt des Info-Symbols unbemerkt (weder im Namen noch in den Assertions).",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "name={isRejected ? \"infoCircle\" : \"checkmark\"}",
+            "nachher": "name=\"checkmark\"",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zahlen im Text (3 bzw. 30) sind nicht mit LIMITS in backend/src/modules/runs/rules.ts gekoppelt."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions scheitern an ihrer Zeile, auch vertauschte Meldungen werden erkannt (Grund: Task heute schon dreimal erledigt). CLAUDE.md verlangt die Behandlung nach code, der Wortlaut stammt aus dem Code."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > explains a rejection with daily_limit_reached",
+      "verhalten": "Lehnt der Server mit daily_limit_reached ab, zeigt der Screen „Not counted“ und den passenden Grund statt „Task Complete!“ und ohne LP.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByText(message)).toBeTruthy()",
+        "expect(screen.getByText(\"Not counted\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Task Complete!\")).toBeNull()",
+        "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "t(COMPLETION_ERRORS[reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "nachher": "t(FALLBACK_COMPLETION_ERROR)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(screen.getByText(message)).toBeTruthy();\nError: Unable to find an element with text: You have reached today's limit of 30 completed tasks. It will count again tomorrow."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Not counted\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{isRejected ? t(\"Not counted\") : t(\"Task Complete!\")}",
+          "nachher": "{t(\"Task Complete!\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: expect(screen.getByText(\"Not counted\")).toBeTruthy();\nError: Unable to find an element with text: Not counted"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Task Complete!\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+          "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n          {isRejected && <AppText>{t(\"Task Complete!\")}</AppText>}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.queryByText(\"Task Complete!\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Task Complete!</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"lp-reward\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{reward?.status === \"success\" && reward.lifepoints != null && <AnimatedLpReward points={reward.lifepoints} />}",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && <AnimatedLpReward points={reward?.lifepoints ?? 0} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 83: expect(screen.queryByTestId(\"lp-reward\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text testID=\"lp-reward\">0</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Texte der beiden Tageslimits sind vertauscht",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "t(COMPLETION_ERRORS[reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "nachher": "t(COMPLETION_ERRORS[reward.errorCode === \"daily_limit_reached\" ? \"daily_task_limit_reached\" : reward.errorCode === \"daily_task_limit_reached\" ? \"daily_limit_reached\" : reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(screen.getByText(message)).toBeTruthy();\nError: Unable to find an element with text: You have reached today's limit of 30 completed tasks. It will count again tomorrow."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Bei Ablehnung bleibt der Haken statt des Info-Symbols unbemerkt (weder im Namen noch in den Assertions).",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "name={isRejected ? \"infoCircle\" : \"checkmark\"}",
+            "nachher": "name=\"checkmark\"",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zahlen im Text (3 bzw. 30) sind nicht mit LIMITS in backend/src/modules/runs/rules.ts gekoppelt."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions scheitern an ihrer Zeile, auch vertauschte Meldungen werden erkannt (Grund: Tageslimit von 30 Tasks erreicht). CLAUDE.md verlangt die Behandlung nach code, der Wortlaut stammt aus dem Code."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows a generic message for other errors",
+      "verhalten": "Bei einem anderen Fehlercode (internal_error) zeigt der Screen die allgemeine Meldung.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Your completion could not be saved. Please try again.\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Your completion could not be saved. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "t(COMPLETION_ERRORS[reward.errorCode] || FALLBACK_COMPLETION_ERROR)",
+          "nachher": "t(COMPLETION_ERRORS[reward.errorCode] || reward.errorCode)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: expect(screen.getByText(\"Your completion could not be saved. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Your completion could not be saved. Please try again."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unbekannte Codes zeigen die Meldung zum Tageslimit",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "|| FALLBACK_COMPLETION_ERROR)",
+          "nachher": "|| COMPLETION_ERRORS.daily_limit_reached)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: expect(screen.getByText(\"Your completion could not be saved. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Your completion could not be saved. Please try again."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Fehler ohne errorCode (z. B. Netzwerkfehler) wird nicht geprüft: Fällt dann die Meldung weg, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "{isRejected && (\n",
+            "nachher": "{isRejected && reward.errorCode && (\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fehlende und falsche Meldung werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows no error message on success",
+      "verhalten": "Bei Erfolg zeigt der Screen „Task Complete!“ und weder „Not counted“ noch die allgemeine Fehlermeldung.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Task Complete!\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Not counted\")).toBeNull()",
+        "expect(screen.queryByText(\"Your completion could not be saved. Please try again.\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Task Complete!\")).toBeTruthy()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{isRejected ? t(\"Not counted\") : t(\"Task Complete!\")}",
+          "nachher": "{reward?.status === \"success\" ? \"\" : isRejected ? t(\"Not counted\") : t(\"Task Complete!\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(screen.getByText(\"Task Complete!\")).toBeTruthy();\nError: Unable to find an element with text: Task Complete!"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Not counted\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+          "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n          {reward?.status === \"success\" && <AppText>{t(\"Not counted\")}</AppText>}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: expect(screen.queryByText(\"Not counted\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Not counted</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Your completion could not be saved. Please try again.\")).toBeNull()",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{isRejected && (\n",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && (\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 101: expect(screen.queryByText(\"Your completion could not be saved. Please try again.\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255,"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Fehlerblock hängt an „Server hat geantwortet“ statt an „abgelehnt“",
+          "datei": "frontend/src/app/task-completed.jsx",
+          "vorher": "{isRejected && (\n",
+          "nachher": "{reward?.status !== \"pending\" && reward?.status !== \"unknown\" && (\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 101: expect(screen.queryByText(\"Your completion could not be saved. Please try again.\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255,"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur der allgemeine Text: Eine fest verdrahtete Tageslimit-Meldung bei Erfolg bliebe unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/task-completed.jsx",
+            "vorher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n",
+            "nachher": "          <AppText type=\"title\" style={styles.title}>\n            {title}\n          </AppText>\n          {reward?.status === \"success\" && <FormError message={t(COMPLETION_ERRORS.daily_limit_reached)} />}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions scheitern an ihrer Zeile. Ohne errorCode, wie im Test aufgebaut, zeigt ein falsch bedingter Fehlerblock die allgemeine Meldung und wird erkannt."
+    }
+  ]
+}
