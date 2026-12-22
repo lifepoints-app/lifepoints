@@ -1,0 +1,468 @@
+{
+  "datei": "frontend/src/api/profile/useUpdateProfile.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > saves name, username and bio without an upload when the picture is unchanged",
+      "verhalten": "Ohne neues Bild lädt useUpdateProfile nichts hoch, sendet Name (getrimmt), Benutzername und Bio per PATCH /me, legt die Antwort als Profil in den Cache und legt keine Vorschau an.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Profil bearbeiten“ speichert über PATCH /me (Name, Benutzername, Bio), neues Profilbild erst beim Speichern über POST /media/uploads, dann PATCH /me mit avatarMediaId; Vorschau bis der worker fertig ist"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(uploadImage).not.toHaveBeenCalled()",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/me\", {",
+        "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ username: \"anna\", avatar: null })",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isSuccess: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(uploadImage).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "const avatarMediaId = avatarImage ? await uploadImage(avatarImage, \"avatar\") : undefined;",
+          "nachher": "const avatarMediaId = await uploadImage(avatarImage, \"avatar\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: null, \"avatar\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/me\", {",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "method: \"PATCH\"",
+          "nachher": "method: \"PUT\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/me\",\n  Object {\n    \"body\": \"{\\\"name\\\":\\\"Anna\\\",\\\"username\\\":\\\"anna\\\",\\\"bio\\\":\\\"Hallo\\\"}\",\n-   \"method\": \"PATCH\",\n+   \"method\": \"PUT\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ username: \"anna\", avatar: null })",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "      queryClient.setQueryData(profileKeys.me, profile);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: Error: expect(received).toMatchObject(expected)\n\nMatcher error: received value must be a non-null object\n\nReceived has value: undefined"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeUndefined()",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "      if (avatarImage) {\n        // Bis der worker das Bild verarbeitet hat, liefert GET /me noch das alte. So lange zeigt die App das\n        // gewählte Bild als Vorschau (nur im Query-Cache, nie im Store) und lädt GET /me nach (useSyncProfile).\n        // Altes Bild aus dem Cache, auch wenn es null war; die Antwort nur, wenn das Profil noch nie geladen wurde\n        // (sonst gilt ein schon fertig verarbeitetes neues Bild als „alt“ und die App lädt 2 Minuten unnötig nach)\n        const cachedProfile = queryClient.getQueryData(profileKeys.me);\n        const previousAvatar = (cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null;\n        queryClient.setQueryData(profileKeys.avatarUpload, {\n          uri: avatarImage.uri,\n",
+          "nachher": "      if (true) {\n        // Bis der worker das Bild verarbeitet hat, liefert GET /me noch das alte. So lange zeigt die App das\n        // gewählte Bild als Vorschau (nur im Query-Cache, nie im Store) und lädt GET /me nach (useSyncProfile).\n        // Altes Bild aus dem Cache, auch wenn es null war; die Antwort nur, wenn das Profil noch nie geladen wurde\n        // (sonst gilt ein schon fertig verarbeitetes neues Bild als „alt“ und die App lädt 2 Minuten unnötig nach)\n        const cachedProfile = queryClient.getQueryData(profileKeys.me);\n        const previousAvatar = (cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null;\n        queryClient.setQueryData(profileKeys.avatarUpload, {\n          uri: avatarImage?.uri,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: Error: expect(received).toBeUndefined()\n\nReceived: {\"previousAvatar\": null, \"startedAt\": 1797947043353, \"uri\": undefined}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne neues Bild wird avatarMediaId: null mitgeschickt",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "...(avatarMediaId ? { avatarMediaId } : {})",
+          "nachher": "avatarMediaId: avatarMediaId ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/me\",\n  Object {\n-   \"body\": \"{\\\"name\\\":\\\"Anna\\\",\\\"username\\\":\\\"anna\\\",\\\"bio\\\":\\\"Hallo\\\"}\",\n+   \"body\": \"{\\\"name\\\":\\\"Anna\\\",\\\"username\\\":\\\"anna\\\",\\\"bio\\\":\\\"Hallo\\\",\\\"avatarMediaId\\\":null}\",\n    \"method\": \"PATCH\",\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Benutzername wird ohne umgebende Leerzeichen aufgebaut: Wird er nicht mehr getrimmt, bleibt der Test grün (toUpdateMeBody prüft profileMappers.test.js).",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileMappers.js",
+            "vorher": "username: username?.trim(),",
+            "nachher": "username,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Speichern-Funktion nutzt edit-profile.jsx. Beide entfernten Sperren und alle weiteren Proben scheitern an den Assertions.",
+      "gegenprobe": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uploads a new picture first and sends its mediaId in the same PATCH"
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uploads a new picture first and sends its mediaId in the same PATCH",
+      "verhalten": "Ein neues Bild wird als avatar hochgeladen, seine mediaId geht mit den Profilfeldern im PATCH /me mit, das Profil behält die Backend-URL und die Vorschau (uri, altes Bild, Startzeit) liegt nur im Query-Cache.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Profil bearbeiten“ speichert über PATCH /me (Name, Benutzername, Bio), neues Profilbild erst beim Speichern über POST /media/uploads, dann PATCH /me mit avatarMediaId; Vorschau bis der worker fertig ist; frontend/CLAUDE.md, Punkt „Profile picture“"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(uploadImage).toHaveBeenCalledWith(image, \"avatar\")",
+        "expect(JSON.parse(mockApiRequest.mock.calls[0][1].body)).toEqual({",
+        "expect(queryClient.getQueryData(profileKeys.me).avatar).toBe(\"https://cdn/alt.webp\")",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isSuccess: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage).toHaveBeenCalledWith(image, \"avatar\")",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "uploadImage(avatarImage, \"avatar\")",
+          "nachher": "uploadImage(avatarImage, \"post\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  {\"fileSize\": 1000, \"mimeType\": \"image/jpeg\", \"uri\": \"file://bild.jpg\"},\n- \"avatar\",\n+ \"post\",\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(JSON.parse(mockApiRequest.mock.calls[0][1].body)).toEqual({",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "toUpdateMeBody(formData, avatarMediaId)",
+          "nachher": "toUpdateMeBody(formData)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n-   \"avatarMediaId\": \"media-1\",\n    \"bio\": \"Hallo\",\n    \"name\": \"Anna\",\n    \"username\": \"anna\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me).avatar).toBe(\"https://cdn/alt.webp\")",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "queryClient.setQueryData(profileKeys.me, profile);",
+          "nachher": "queryClient.setQueryData(profileKeys.me, avatarImage ? { ...profile, avatar: avatarImage.uri } : profile);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/alt.webp\"\nReceived: \"file://bild.jpg\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toEqual({",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "uri: avatarImage.uri,",
+          "nachher": "uri: profile.avatar,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 83: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"previousAvatar\": \"https://cdn/alt.webp\",\n    \"startedAt\": Any<Number>,\n-   \"uri\": \"file://bild.jpg\",\n+   \"uri\": \"https://cdn/alt.webp\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach dem vollständigen PATCH wird avatarMediaId noch in einem zweiten PATCH geschickt (nicht mehr „in the same PATCH“; das Backend kennt dafür media_already_used)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "return mapMe(await apiRequest(\"/me\", { method: \"PATCH\", body: JSON.stringify(body) }));",
+          "nachher": "const saved = mapMe(await apiRequest(\"/me\", { method: \"PATCH\", body: JSON.stringify(body) }));\n      if (avatarMediaId) await apiRequest(\"/me\", { method: \"PATCH\", body: JSON.stringify({ avatarMediaId }) });\n      return saved;",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "startedAt in Sekunden statt Millisekunden: isAvatarProcessing hält das Hochladen sofort für zu alt, die Vorschau erscheint nie",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "startedAt: Date.now()",
+          "nachher": "startedAt: Math.floor(Date.now() / 1000)",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "begruendung": "Zwei Fehler im zugesagten Verhalten bleiben grün: Der Test liest nur den ersten API-Aufruf (mock.calls[0]) und akzeptiert jede Zahl als startedAt. Vorschlag: toHaveBeenCalledTimes(1) ergänzen und startedAt gegen ein gemocktes Date.now() oder Zeitfenster prüfen. edit-profile.test.jsx mockt den Hook, dort fällt das nicht auf.",
+      "prioritaet": "mittel"
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > keeps a cached empty picture as the previous one even if PATCH already returns the new URL",
+      "verhalten": "War im Cache kein Profilbild (null), bleibt null das alte Bild der Vorschau, auch wenn die PATCH-Antwort schon die neue URL liefert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Profil bearbeiten“ speichert über PATCH /me (Name, Benutzername, Bio), neues Profilbild erst beim Speichern über POST /media/uploads, dann PATCH /me mit avatarMediaId; Vorschau bis der worker fertig ist; frontend/CLAUDE.md, Punkt „Profile picture“"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload).previousAvatar).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isSuccess: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload).previousAvatar).toBeNull()",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "(cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null",
+          "nachher": "cachedProfile?.avatar ?? profile.avatar ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: Error: expect(received).toBeNull()\n\nReceived: \"https://cdn/neu.webp\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "?? statt Prüfung auf geladenes Profil: ein leeres Bild im Cache fällt auf die neue URL der Antwort zurück",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "(cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null",
+          "nachher": "cachedProfile?.avatar ?? profile.avatar ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: Error: expect(received).toBeNull()\n\nReceived: \"https://cdn/neu.webp\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Der naheliegende Fehler (?? fällt bei null durch) wird an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uses the PATCH response as the previous picture when the profile was never loaded",
+      "verhalten": "Wurde das Profil noch nie geladen, gilt das Bild der PATCH-Antwort als altes Bild der Vorschau.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload).previousAvatar).toBe(\"https://cdn/alt.webp\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isSuccess: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload).previousAvatar).toBe(\"https://cdn/alt.webp\")",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "(cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null",
+          "nachher": "cachedProfile?.avatar ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/alt.webp\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Rückfall auf die Antwort fehlt, ohne geladenes Profil ist das alte Bild immer null",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "(cachedProfile ? cachedProfile.avatar : profile.avatar) ?? null",
+          "nachher": "cachedProfile?.avatar ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/alt.webp\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Anforderungen beschreiben nur die Vorschau bis zur Verarbeitung; der Rückfall steht nur im Code-Kommentar von useUpdateProfile.js, ist aber für isAvatarProcessing nötig. Proben scheitern an den Assertions."
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > replaces a cached rejected status with the processing status of the new upload",
+      "verhalten": "Nach dem Upload eines neuen Bildes ersetzt der Status processing aus der Antwort ein gecachtes rejected, und avatarAttempt ist gesetzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Punkt „Profile picture“ (avatarStatus, profileKeys.avatarAttempt von useUpdateProfile gesetzt)"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(queryClient.getQueryData(profileKeys.me).avatarStatus).toBe(\"processing\")",
+        "expect(queryClient.getQueryData(profileKeys.avatarAttempt)).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isSuccess: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 121: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me).avatarStatus).toBe(\"processing\")",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "avatarStatus: me.avatarStatus ?? null,",
+          "nachher": "avatarStatus: null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 123: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"processing\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarAttempt)).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "        queryClient.setQueryData(profileKeys.avatarAttempt, true);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 125: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Schreiben ins Cache bleibt der alte avatarStatus erhalten",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "queryClient.setQueryData(profileKeys.me, profile);",
+          "nachher": "queryClient.setQueryData(profileKeys.me, (old) => ({ ...profile, avatarStatus: old?.avatarStatus ?? profile.avatarStatus }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 123: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"processing\"\nReceived: \"rejected\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein weggetippter Hinweis (avatarAttempt false) vor dem Upload wird nicht aufgebaut: Bleibt false stehen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useUpdateProfile.js",
+            "vorher": "queryClient.setQueryData(profileKeys.avatarAttempt, true);",
+            "nachher": "queryClient.setQueryData(profileKeys.avatarAttempt, (old) => old ?? true);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle entscheidenden Proben scheitern an den Assertions."
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > does not save the profile when the upload fails",
+      "verhalten": "Scheitert der Upload, wird der Fehler mit seinem Code weitergereicht, kein PATCH /me gesendet und keine Vorschau angelegt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Profil bearbeiten“: erst Upload, dann PATCH /me; Kommentar in useUpdateProfile.js: Profil nie halb gespeichert"
+      },
+      "assertionen": [
+        "expect(result.current.mutateAsync({ ...form, avatarImage: image })).rejects.toMatchObject({",
+        "expect(result.current.isError).toBe(true)",
+        "expect(mockApiRequest).not.toHaveBeenCalled()",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.mutateAsync({ ...form, avatarImage: image })).rejects.toMatchObject({",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "const avatarMediaId = avatarImage ? await uploadImage(avatarImage, \"avatar\") : undefined;",
+          "nachher": "const avatarMediaId = avatarImage\n        ? await uploadImage(avatarImage, \"avatar\").catch(() => {\n            throw Object.assign(new Error(\"save_failed\"), { code: \"save_failed\" });\n          })\n        : undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"upload_failed\",\n+   \"code\": \"save_failed\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "import { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+          "nachher": "import { useMutation as useRealMutation, useQueryClient } from \"@tanstack/react-query\";\nconst useMutation = (options) => ({ ...useRealMutation(options), isError: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 137: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "      const avatarMediaId = avatarImage ? await uploadImage(avatarImage, \"avatar\") : undefined;\n      const body = toUpdateMeBody(formData, avatarMediaId);\n      return mapMe(await apiRequest(\"/me\", { method: \"PATCH\", body: JSON.stringify(body) }));",
+          "nachher": "      let uploadFailure;\n      const avatarMediaId = avatarImage\n        ? await uploadImage(avatarImage, \"avatar\").catch((error) => {\n            uploadFailure = error;\n          })\n        : undefined;\n      const body = toUpdateMeBody(formData, avatarMediaId);\n      const response = await apiRequest(\"/me\", { method: \"PATCH\", body: JSON.stringify(body) });\n      if (uploadFailure) throw uploadFailure;\n      return mapMe(response);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/me\", {\"body\": \"{\\\"name\\\":\\\"Anna\\\",\\\"username\\\":\\\"anna\\\",\\\"bio\\\":\\\"Hallo\\\"}\", \"method\": \"PATCH\"}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeUndefined()",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "    onSuccess: (profile, { avatarImage }) => {",
+          "nachher": "    onMutate: ({ avatarImage }) => {\n      if (avatarImage) queryClient.setQueryData(profileKeys.avatarUpload, { uri: avatarImage.uri });\n    },\n    onSuccess: (profile, { avatarImage }) => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 140: Error: expect(received).toBeUndefined()\n\nReceived: {\"uri\": \"file://bild.jpg\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Vorschau wird schon vor dem Upload angelegt und bleibt nach dem Fehler stehen",
+          "datei": "frontend/src/api/profile/useUpdateProfile.js",
+          "vorher": "    onSuccess: (profile, { avatarImage }) => {",
+          "nachher": "    onMutate: ({ avatarImage }) => {\n      if (avatarImage) queryClient.setQueryData(profileKeys.avatarUpload, { uri: avatarImage.uri });\n    },\n    onSuccess: (profile, { avatarImage }) => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 140: Error: expect(received).toBeUndefined()\n\nReceived: {\"uri\": \"file://bild.jpg\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "avatarAttempt wird nicht geprüft: Wird es schon vor dem Upload gesetzt, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useUpdateProfile.js",
+            "vorher": "    onSuccess: (profile, { avatarImage }) => {",
+            "nachher": "    onMutate: ({ avatarImage }) => {\n      if (avatarImage) queryClient.setQueryData(profileKeys.avatarAttempt, true);\n    },\n    onSuccess: (profile, { avatarImage }) => {",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Profil-Cache wird nicht geprüft: Ein optimistisches Schreiben der Formularwerte vor dem Upload lässt diesen Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/useUpdateProfile.js",
+            "vorher": "    onSuccess: (profile, { avatarImage }) => {",
+            "nachher": "    onMutate: ({ name, username }) => {\n      queryClient.setQueryData(profileKeys.me, { name, username });\n    },\n    onSuccess: (profile, { avatarImage }) => {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die entfernten Sperren (PATCH trotz Upload-Fehler, Vorschau vor dem Upload) und die übrigen Proben scheitern an den Assertions.",
+      "gegenprobe": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uploads a new picture first and sends its mediaId in the same PATCH"
+    }
+  ]
+}
