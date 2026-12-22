@@ -1,0 +1,159 @@
+{
+  "datei": "frontend/src/api/runs/runsMappers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/runs/runsMappers.test.js::runsMappers > maps an active run to a Today entry (task id, run id)",
+      "verhalten": "mapActiveRun bildet einen laufenden Durchlauf auf den Today-Eintrag ab: id ist die Task-ID, runId die Run-ID, dazu Titel, Icon, erste Kategorie und Startzeit.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Tasks › Today (laufende Tasks aus GET /runs?status=active) und Abschnitt mit „Today zeigt die aktiven Durchläufe aus dem Backend; … die Run-ID kommt mit der Antwort auf den Start“"
+      },
+      "assertionen": [
+        "expect(mapActiveRun({ ...run, status: \"active\", completedAt: null, lifepointsAwarded: null })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapActiveRun({ ...run, status: \"active\", completedAt: null, lifepointsAwarded: null })).toEqual({",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "  id: run.task.id,\n  runId",
+          "nachher": "  id: run.id,\n  runId",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"category\": \"selfcare\",\n    \"icon\": \"bed\",\n-   \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"id\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"startedAt\": \"2026-12-10T07:00:00.000Z\",\n    \"title\": \"Bett-Boost\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Als Kategorie wird die letzte statt der ersten Kategorie des Tasks genommen",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "run.task.categories?.[0]",
+          "nachher": "run.task.categories?.at(-1)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"category\": \"selfcare\",\n+   \"category\": \"home\",\n    \"icon\": \"bed\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"startedAt\": \"2026-12-10T07:00:00.000Z\",\n    \"title\": \"Bett-Boost\","
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "runId nimmt die Task-ID (run.taskId) statt der Run-ID: Der Abschluss ginge an einen falschen Durchlauf",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "  runId: run.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  category",
+          "nachher": "  runId: run.taskId,\n  title: run.task.title,\n  icon: run.task.icon,\n  category",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"category\": \"selfcare\",\n    \"icon\": \"bed\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"runId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"startedAt\": \"2026-12-10T07:00:00.000Z\",\n    \"title\": \"Bett-Boost\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/runs/runsOptions.test.js::runsOptions > loads the active runs"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Task ohne categories wird nicht aufgebaut: Ohne das ?. bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/runsMappers.js",
+            "vorher": "run.task.categories?.[0]",
+            "nachher": "run.task.categories[0]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "mapActiveRun wird von createActiveRunsQueryOptions (Today-Tab) genutzt. Alle Proben scheitern an der Assertion. runsOptions.test.js prüft nur id und runId, also kein vollständiges Duplikat. Nebenbefund: category und startedAt der Today-Einträge liest nach Suche in frontend/src kein Verbraucher."
+    },
+    {
+      "id": "frontend/src/api/runs/runsMappers.test.js::runsMappers > maps a done run to a journal entry with the awarded LP",
+      "verhalten": "mapDoneRun bildet einen erledigten Durchlauf auf den Journal-Eintrag ab: id und runId sind die Run-ID, taskId die Task-ID, time der Abschlusszeitpunkt, points die vom Server vergebenen LP, type earn.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „LP, XP und Level vergibt nur der Server“ und „Journal-Vorschau, Journal-Seite … und die Historie auf der Task-Detailseite kommen aus GET /runs?status=done“"
+      },
+      "assertionen": [
+        "expect(mapDoneRun(run)).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapDoneRun(run)).toEqual({",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "nachher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: 0,\n  type: \"earn\"\n});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,9 +1,9 @@\n  Object {\n    \"icon\": \"bed\",\n    \"id\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"points\": 90,\n+   \"points\": 0,\n    \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"time\": \"2026-12-10T08:00:00.000Z\",\n    \"title\": \"Bett-Boost\",\n    \"type\": \"earn\","
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Journal zeigt den Start- statt des Abschlusszeitpunkts",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "nachher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.startedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -2,9 +2,9 @@\n    \"icon\": \"bed\",\n    \"id\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"points\": 90,\n    \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"time\": \"2026-12-10T08:00:00.000Z\",\n+   \"time\": \"2026-12-10T07:00:00.000Z\",\n    \"title\": \"Bett-Boost\",\n    \"type\": \"earn\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "time nimmt completedOn (nur Datum): Uhrzeit und 24-h-Fenster beim Posten wären falsch",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "nachher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedOn,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -2,9 +2,9 @@\n    \"icon\": \"bed\",\n    \"id\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"points\": 90,\n    \"runId\": \"0190a5c4-aaaa-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"time\": \"2026-12-10T08:00:00.000Z\",\n+   \"time\": \"2026-12-10\",\n    \"title\": \"Bett-Boost\",\n    \"type\": \"earn\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/runs/runsOptions.test.js::runsOptions > pages the journal with the cursor from the previous page"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "mapDoneRun speist Journal, Task-Historie und die Task-Auswahl beim Posten. Der toEqual-Vergleich aller Felder wird bei jeder Probe an der Assertion rot. runsOptions.test.js prüft nur id und points."
+    },
+    {
+      "id": "frontend/src/api/runs/runsMappers.test.js::runsMappers > falls back to 0 LP when the server awarded none",
+      "verhalten": "Liefert der Server für einen erledigten Durchlauf lifepointsAwarded null, hat der Journal-Eintrag 0 Punkte.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mapDoneRun({ ...run, lifepointsAwarded: null }).points).toBe(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapDoneRun({ ...run, lifepointsAwarded: null }).points).toBe(0)",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "nachher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded,\n  type: \"earn\"\n});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur undefined wird ersetzt, das im DTO erlaubte null läuft durch",
+          "datei": "frontend/src/api/runs/runsMappers.js",
+          "vorher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded ?? 0,\n  type: \"earn\"\n});\n",
+          "nachher": "export const mapDoneRun = (run) => ({\n  id: run.id,\n  runId: run.id,\n  taskId: run.task.id,\n  title: run.task.title,\n  icon: run.task.icon,\n  time: run.completedAt,\n  points: run.lifepointsAwarded !== undefined ? run.lifepointsAwarded : 0,\n  type: \"earn\"\n});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion. Der Contract (backend/src/contracts/runs.ts) erlaubt null; für done-Durchläufe schließt es die DB-Bedingung in backend/src/modules/runs/schema.ts heute aus. Der Ersatzwert ist also eine Absicherung im genutzten Mapper, kein toter Code."
+    }
+  ]
+}
