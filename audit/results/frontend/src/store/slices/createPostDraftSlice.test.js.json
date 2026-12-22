@@ -1,0 +1,326 @@
+{
+  "datei": "frontend/src/store/slices/createPostDraftSlice.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > starts with an empty draft",
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/store/slices/createPostDraftSlice.test.js::useStore post draft > is part of the app store but not persisted"
+      ],
+      "luecken": [],
+      "verhalten": "Ein neuer Store hat einen leeren Entwurf (media null, taskId null, caption leer).",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().postDraft).toEqual(EMPTY_DRAFT)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "const EMPTY_DRAFT = { media: null, taskId: null, caption: \"\" };",
+          "nachher": "const EMPTY_DRAFT = { media: null, taskId: \"\", caption: \"\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"caption\": \"\",\n    \"media\": null,\n-   \"taskId\": null,\n+   \"taskId\": \"\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Feld taskId fehlt im leeren Entwurf",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "const EMPTY_DRAFT = { media: null, taskId: null, caption: \"\" };",
+          "nachher": "const EMPTY_DRAFT = { media: null, caption: \"\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"caption\": \"\",\n    \"media\": null,\n-   \"taskId\": null,\n  }"
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständig in 'is part of the app store but not persisted' enthalten: Dessen erste Assertion vergleicht den Entwurf des echten App-Stores, der aus demselben Slice kommt, mit demselben EMPTY_DRAFT. Beide Proben dieses Eintrags sind im selben Lauf auch dort rot. Ermessen: Als eigener, lesbarer Startzustand des Slice wäre auch 'behalten' vertretbar."
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > keeps image, task and caption independently",
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "verhalten": "Bild, Task und Beschreibung werden unabhängig gesetzt; ein Bildwechsel lässt Task und Beschreibung stehen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().postDraft).toEqual({",
+        "expect(store.getState().postDraft.taskId).toBe(\"t-1\")",
+        "expect(store.getState().postDraft.caption).toBe(\"Heute 5 km gelaufen\")"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft).toEqual({",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "(state) => ({ postDraft: { ...state.postDraft, caption: (caption ?? \"\").slice(0, CAPTION_MAX_LENGTH) } })",
+          "nachher": "(state) => ({ postDraft: { ...state.postDraft, media: null, caption: (caption ?? \"\").slice(0, CAPTION_MAX_LENGTH) } })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 30: expect(store.getState().postDraft).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 1\n\n  Object {\n    \"caption\": \"Heute 5 km gelaufen\",\n-   \"media\": Object {\n-     \"height\": 1350,\n-     \"uri\": \"file://a.jpg\",\n-     \"width\": 1080,\n-   },\n+   \"media\": null,\n    \"taskId\": \"t-1\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft.taskId).toBe(\"t-1\")",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "set((state) => ({ postDraft: { ...state.postDraft, media } })),",
+          "nachher": "set((state) => ({ postDraft: { ...state.postDraft, media, taskId: media?.width ? state.postDraft.taskId : null } })),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(store.getState().postDraft.taskId).toBe(\"t-1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"t-1\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft.caption).toBe(\"Heute 5 km gelaufen\")",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "set((state) => ({ postDraft: { ...state.postDraft, media } })),",
+          "nachher": "set((state) => ({ postDraft: { ...state.postDraft, media, caption: media?.width ? state.postDraft.caption : \"\" } })),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(store.getState().postDraft.caption).toBe(\"Heute 5 km gelaufen\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Heute 5 km gelaufen\"\nReceived: \"\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Task-Wechsel leert die schon eingegebene Beschreibung",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "set((state) => ({ postDraft: { ...state.postDraft, taskId } })),",
+          "nachher": "set((state) => ({ postDraft: { ...state.postDraft, taskId, caption: \"\" } })),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt Unabhängigkeit aller drei Felder zu, geprüft wird nach dem Setzen aber nur ein Bildwechsel. Leert setPostDraftTask die Beschreibung, bleibt der Test grün, weil die Beschreibung erst nach dem Task gesetzt wird; wer zurückgeht und den Task wechselt, verlöre den Text. Ergänzen: nach dem Setzen aller Felder den Task wechseln und Bild und Beschreibung prüfen. Ermessen: Wer den Task-Wechsel als nicht aufgebaute Variante sieht, käme auf 'behalten' mit Lücke."
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > cuts the caption at 500 characters",
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "setPostDraftCaption(null oder undefined) prüft der Test nicht; ohne den Rückfall ?? \"\" bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+            "vorher": "(caption ?? \"\").slice(0, CAPTION_MAX_LENGTH)",
+            "nachher": "caption.slice(0, CAPTION_MAX_LENGTH)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "verhalten": "Die Beschreibung wird auf höchstens 500 Zeichen gekürzt; genau 500 bleiben unverändert.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(store.getState().postDraft.caption).toHaveLength(500)",
+        "expect(store.getState().postDraft.caption).toBe(\"b\".repeat(500))"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft.caption).toHaveLength(500)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "(caption ?? \"\").slice(0, CAPTION_MAX_LENGTH)",
+          "nachher": "(caption ?? \"\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(store.getState().postDraft.caption).toHaveLength(500);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 500\nReceived length: 520\nReceived string: \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft.caption).toBe(\"b\".repeat(500))",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "(caption ?? \"\").slice(0, CAPTION_MAX_LENGTH)",
+          "nachher": "(caption ?? \"\").slice(0, (caption ?? \"\").length > CAPTION_MAX_LENGTH ? CAPTION_MAX_LENGTH : CAPTION_MAX_LENGTH - 1)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(store.getState().postDraft.caption).toBe(\"b\".repeat(500));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"\nReceived: \"bbbbbbbbbbbbbb"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Behält die letzten statt der ersten 500 Zeichen (vorne abgeschnitten)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "(caption ?? \"\").slice(0, CAPTION_MAX_LENGTH)",
+          "nachher": "(caption ?? \"\").slice(-CAPTION_MAX_LENGTH)",
+          "ergebnis": "gruen"
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Eingabe besteht nur aus gleichen Zeichen und die erste Prüfung nur aus der Länge: Wird vorne statt hinten abgeschnitten, bleibt der Test grün. Eine Eingabe mit unterscheidbarem Anfang und Ende und toBe auf die ersten 500 Zeichen behebt das. Niedrig, weil der Fehler unwahrscheinlich ist und das TextInput in post/details.jsx zusätzlich maxLength setzt. Die Grenze 500 steht in keinem der geprüften Dokumente; sie entspricht dem Backend-Vertrag (backend/src/contracts/posts.ts, max(500))."
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > clears the whole draft",
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "verhalten": "clearPostDraft setzt Bild, Task und Beschreibung auf den leeren Entwurf zurück.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().postDraft).toEqual(EMPTY_DRAFT)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "clearPostDraft: () => set({ postDraft: EMPTY_DRAFT })",
+          "nachher": "clearPostDraft: () => set({})",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 5\n\n  Object {\n-   \"caption\": \"\",\n-   \"media\": null,\n-   \"taskId\": null,\n+   \"caption\": \"Text\",\n+   \"media\": Object {\n+     \"uri\": \"file://a.jpg\",\n+   },\n+   \"taskId\": \"t-1\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der gewählte Task bleibt nach dem Verwerfen stehen",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "clearPostDraft: () => set({ postDraft: EMPTY_DRAFT })",
+          "nachher": "clearPostDraft: () => set((state) => ({ postDraft: { ...EMPTY_DRAFT, taskId: state.postDraft.taskId } }))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"caption\": \"\",\n    \"media\": null,\n-   \"taskId\": null,\n+   \"taskId\": \"t-1\",\n  }"
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Von post/create.jsx und post/details.jsx genutztes Verhalten; alle drei Felder sind vorher gefüllt und beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::useStore post draft > is part of the app store but not persisted",
+      "negativtest": true,
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test derselben Datei zeigt, dass ein in partialize aufgenommenes Feld gespeichert würde."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur der leere Entwurf wird geprüft: Wird ein gefüllter Entwurf bedingt gespeichert, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "showInstaTrackingModal: state.showInstaTrackingModal\n        })",
+            "nachher": "showInstaTrackingModal: state.showInstaTrackingModal,\n          ...(state.postDraft.caption ? { postDraft: state.postDraft } : {})\n        })",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Wird der Entwurf unter einem anderen Schlüssel gespeichert, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "showInstaTrackingModal: state.showInstaTrackingModal\n        })",
+            "nachher": "showInstaTrackingModal: state.showInstaTrackingModal,\n          draft: state.postDraft\n        })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "verhalten": "Der Entwurf ist im App-Store vorhanden und leer und wird nicht mit gespeichert (nicht Teil von partialize).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Bekannte Restpunkte: Liste der auf dem Gerät gespeicherten Daten (partialize), der Entwurf gehört nicht dazu"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+        "expect(persisted).not.toHaveProperty(\"postDraft\")"
+      ],
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "...createPostDraftSlice(set, get, api),",
+          "nachher": "...createPostDraftSlice(set, get, api),\n        postDraft: { media: null, taskId: null, caption: \" \" },",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"caption\": \"\",\n+   \"caption\": \" \",\n    \"media\": null,\n    \"taskId\": null,\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(persisted).not.toHaveProperty(\"postDraft\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "showInstaTrackingModal: state.showInstaTrackingModal\n        })",
+          "nachher": "showInstaTrackingModal: state.showInstaTrackingModal,\n          postDraft: state.postDraft\n        })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(persisted).not.toHaveProperty(\"postDraft\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"postDraft\"\n\nReceived value: {\"caption\": \"\", \"media\": null, \"taskId\": null}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "partialize schließt nur einzelne Felder aus und vergisst dabei den Entwurf",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "partialize: (state) => ({\n          profile: state.profile,",
+          "nachher": "partialize: ({ trackError, ...rest }) => rest,\n        unusedPartialize: (state) => ({\n          profile: state.profile,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(persisted).not.toHaveProperty(\"postDraft\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"postDraft\"\n\nReceived value: {\"caption\": \"\", \"media\": null, \"taskId\": null}"
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert die Einbindung in den App-Store und das Nicht-Speichern; alle Proben scheitern an der jeweiligen Assertion."
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::useStore post draft > is cleared on logout",
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/session.test.js::clearLocalSession > drops all account data from the store",
+        "frontend/src/api/client/session.test.js::clearLocalSession > logs out and resets the account data in a single store update"
+      ],
+      "luecken": [],
+      "verhalten": "logout() im App-Store verwirft den Entwurf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Regel 'Logout/session end': logout() verwirft alle Kontodaten, nur showInstaTrackingModal bleibt"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "...getPostDraftResetState()\n",
+          "nachher": "\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   \"caption\": \"\",\n+   \"caption\": \"Hallo\",\n    \"media\": null,\n-   \"taskId\": null,\n+   \"taskId\": \"t-1\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das gewählte Bild des alten Kontos übersteht den Logout",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () =>\n          set((state) => ({\n            ...getAccountResetState(),\n            postDraft: { ...getAccountResetState().postDraft, media: state.postDraft.media },\n            isAuthenticated: false,\n            needsOnboarding: false\n          }))",
+          "ergebnis": "gruen"
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständiges Duplikat von session.test.js: Dort wird über clearLocalSession() (ruft logout() auf) der ganze gefüllte Entwurf samt Bild mit dem Startzustand verglichen. Dieselben zwei Proben gegen session.test.js gelaufen: beide Male sind beide genannten Tests rot, während dieser Test das übrig gebliebene Bild übersieht, weil er keines setzt."
+    }
+  ]
+}
