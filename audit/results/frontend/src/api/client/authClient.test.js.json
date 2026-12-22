@@ -1,0 +1,188 @@
+{
+  "datei": "frontend/src/api/client/authClient.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/authClient.test.js::authClient.signOut ohne Netz (natives Gerät) > läuft als native Plattform",
+      "loestEventAus": false,
+      "negativtest": false,
+      "duplikate": [],
+      "verhalten": "Die Testumgebung läuft nicht als Web-Plattform (Vorbedingung für die anderen beiden Tests).",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(Platform.OS).not.toBe(\"web\")"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Platform.OS).not.toBe(\"web\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "export const authClient = createAuthClient({",
+          "nachher": "Platform.OS = \"web\";\nexport const authClient = createAuthClient({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not \"web\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler im App-Verhalten, den diese Vorbedingung finden müsste",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Die Assertion prüft nur Platform.OS der Jest-Umgebung. Es gibt kein abgesichertes Produktivverhalten, in das sich ein realistischer Fehler einbauen ließe; die Assertion-Probe setzt Platform.OS künstlich im Produktivcode."
+        }
+      ],
+      "nurMocks": true,
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "kein-sinnvolles-verhalten",
+      "begruendung": "Prüft die Testkonfiguration, kein Verhalten der App. Auch als Wächter überflüssig: In der Probe mit Platform.OS = \"web\" scheitern die beiden anderen Tests ohnehin an der Cookie-Prüfung in signIn(). Alternativ ließe sich die Zeile als Vorbedingung in signIn() ziehen."
+    },
+    {
+      "id": "frontend/src/api/client/authClient.test.js::authClient.signOut ohne Netz (natives Gerät) > löscht das gespeicherte Session-Cookie, auch wenn der Request scheitert",
+      "loestEventAus": false,
+      "negativtest": false,
+      "duplikate": [],
+      "verhalten": "Scheitert der signOut-Request, ist das beim Login gespeicherte Session-Cookie trotzdem gelöscht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Auth“: Native signOut() löscht das SecureStore-Cookie vor dem Senden des Requests und beendet so die Geräte-Session auch offline"
+      },
+      "assertionen": [
+        "expect(await authClient.getCookie()).toContain(\"better-auth.session_token=session-a\")",
+        "expect(await authClient.getCookie()).toBe(\"\")"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await authClient.getCookie()).toContain(\"better-auth.session_token=session-a\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async () => {}\n      }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toContain(expected) // indexOf\n\nExpected substring: \"better-auth.session_token=session-a\"\nReceived string:    \"\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await authClient.getCookie()).toBe(\"\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async (key, value) => {\n          if (value !== \"{}\") await SecureStore.setItemAsync(key, value);\n        }\n      }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"better-auth.session_token=session-a\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Cookie wird erst nach erfolgreicher Server-Antwort gelöscht",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "  baseURL: AUTH_BASE_URL,\n  plugins: [\n    expoClient({\n      scheme: \"lifepoints\",\n      storagePrefix: \"lifepoints\",\n      storage: SecureStore\n",
+          "nachher": "  baseURL: AUTH_BASE_URL,\n  fetchOptions: {\n    onSuccess: async (context) => {\n      if (String(context.request.url).endsWith(\"/sign-out\")) await SecureStore.setItemAsync(\"lifepoints_cookie\", \"{}\");\n    }\n  },\n  plugins: [\n    expoClient({\n      scheme: \"lifepoints\",\n      storagePrefix: \"lifepoints\",\n      storage: {\n        ...SecureStore,\n        setItemAsync: async (key, value) => {\n          if (value !== \"{}\") await SecureStore.setItemAsync(key, value);\n        }\n      }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"better-auth.session_token=session-a\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Leeren landet nur in einem Zwischenspeicher vor SecureStore: getCookie() liefert \"\", das gespeicherte Cookie bleibt auf dem Gerät und ist nach einem App-Neustart wieder da",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: (() => {\n        const cleared = new Set();\n        return {\n          ...SecureStore,\n          getItemAsync: async (key) => (cleared.has(key) ? \"{}\" : SecureStore.getItemAsync(key)),\n          setItemAsync: async (key, value) => {\n            if (value === \"{}\") return void cleared.add(key);\n            cleared.delete(key);\n            await SecureStore.setItemAsync(key, value);\n          }\n        };\n      })()\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Session-Cache (lifepoints_session_data) wird nicht geprüft: Bleibt er beim Abmelden stehen, ist der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/authClient.js",
+            "vorher": "      storage: SecureStore\n",
+            "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async (key, value) => {\n          if (!(key.endsWith(\"_session_data\") && value === \"{}\")) await SecureStore.setItemAsync(key, value);\n        }\n      }\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Wichtiges Verhalten; Nicht-Löschen und Löschen erst bei Erfolg werden erkannt. Der Test liest nur über getCookie() und nicht den gespeicherten Inhalt, obwohl der Name das Löschen des gespeicherten Cookies zusagt. Vorschlag: zusätzlich prüfen, dass [...mockSecureStore.values()] \"session-a\" nicht mehr enthält. Niedrig, weil der Fehler eine neue Speicherschicht in authClient.js oder in better-auth voraussetzt."
+    },
+    {
+      "id": "frontend/src/api/client/authClient.test.js::authClient.signOut ohne Netz (natives Gerät) > schickt das Cookie beim Abmelden noch mit und löscht es danach",
+      "loestEventAus": false,
+      "negativtest": false,
+      "duplikate": [],
+      "verhalten": "Beim Abmelden mit Netz trägt der sign-out-Request noch das Session-Cookie, danach ist es lokal gelöscht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Auth“: Native signOut() löscht das SecureStore-Cookie vor dem Senden des Requests und beendet so die Geräte-Session auch offline"
+      },
+      "assertionen": [
+        "expect(await authClient.getCookie()).toContain(\"better-auth.session_token=session-a\")",
+        "expect(new Headers(init.headers).get(\"cookie\")).toContain(\"better-auth.session_token=session-a\")",
+        "expect(await authClient.getCookie()).toBe(\"\")"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await authClient.getCookie()).toContain(\"better-auth.session_token=session-a\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async () => {}\n      }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toContain(expected) // indexOf\n\nExpected substring: \"better-auth.session_token=session-a\"\nReceived string:    \"\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(new Headers(init.headers).get(\"cookie\")).toContain(\"better-auth.session_token=session-a\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "  plugins: [\n    expoClient({",
+          "nachher": "  plugins: [\n    {\n      id: \"wipe-first\",\n      fetchPlugins: [\n        {\n          id: \"wipe-first\",\n          name: \"wipe-first\",\n          init: async (url, options) => {\n            if (String(url).includes(\"/sign-out\")) await SecureStore.setItemAsync(\"lifepoints_cookie\", \"{}\");\n            return { url, options };\n          }\n        }\n      ]\n    },\n    expoClient({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: Error: expect(received).toContain(expected) // indexOf\n\nMatcher error: received value must not be null nor undefined\n\nReceived has value: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await authClient.getCookie()).toBe(\"\")",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async (key, value) => {\n          if (value !== \"{}\") await SecureStore.setItemAsync(key, value);\n        }\n      }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"better-auth.session_token=session-a\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Leeren landet nur in einem Zwischenspeicher vor SecureStore: getCookie() liefert \"\", das gespeicherte Cookie bleibt auf dem Gerät und ist nach einem App-Neustart wieder da",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "      storage: SecureStore\n",
+          "nachher": "      storage: (() => {\n        const cleared = new Set();\n        return {\n          ...SecureStore,\n          getItemAsync: async (key) => (cleared.has(key) ? \"{}\" : SecureStore.getItemAsync(key)),\n          setItemAsync: async (key, value) => {\n            if (value === \"{}\") return void cleared.add(key);\n            cleared.delete(key);\n            await SecureStore.setItemAsync(key, value);\n          }\n        };\n      })()\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Session-Cache (lifepoints_session_data) wird nicht geprüft: Bleibt er beim Abmelden stehen, ist der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/authClient.js",
+            "vorher": "      storage: SecureStore\n",
+            "nachher": "      storage: {\n        ...SecureStore,\n        setItemAsync: async (key, value) => {\n          if (!(key.endsWith(\"_session_data\") && value === \"{}\")) await SecureStore.setItemAsync(key, value);\n        }\n      }\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine Fehlerantwort des Servers (z. B. 500) beim Abmelden wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Weitergabe des Cookies an den Server und das Leeren werden erkannt. Der Test liest nur über getCookie() und nicht den gespeicherten Inhalt, obwohl der Name das Löschen des gespeicherten Cookies zusagt. Vorschlag: zusätzlich prüfen, dass [...mockSecureStore.values()] \"session-a\" nicht mehr enthält. Niedrig, weil der Fehler eine neue Speicherschicht in authClient.js oder in better-auth voraussetzt."
+    }
+  ]
+}
