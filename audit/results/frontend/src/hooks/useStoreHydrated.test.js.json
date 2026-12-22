@@ -1,0 +1,204 @@
+{
+  "datei": "frontend/src/hooks/useStoreHydrated.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useStoreHydrated.test.js::useStoreHydrated > liefert false, solange die Hydration läuft, und true danach",
+      "verhalten": "useStoreHydrated liefert false, solange der Store noch lädt, und true, sobald zustand das Ende der Hydration meldet.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(false)",
+        "expect(result.current).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(false)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "useState(() => useStore.persist.hasHydrated())",
+          "nachher": "useState(true)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 30: expect(result.current).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(true)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "const unsubscribe = useStore.persist.onFinishHydration(() => setHydrated(true));",
+          "nachher": "const unsubscribe = useStore.persist.onFinishHydration(() => setHydrated(false));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(result.current).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Hook hört auf den Beginn (onHydrate) statt auf das Ende der Hydration",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "useStore.persist.onFinishHydration(",
+          "nachher": "useStore.persist.onHydrate(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(result.current).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Endet die Hydration zwischen erstem Render und Effekt, fängt das nur die Nachprüfung im Effekt ab; kein Test baut diese Situation auf.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useStoreHydrated.js",
+            "vorher": "    if (useStore.persist.hasHydrated()) setHydrated(true);\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Das Root-Layout wartet mit diesem Wert, bevor die Guards entscheiden; Startwert, Listener und Wahl des Ereignisses werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/hooks/useStoreHydrated.test.js::useStoreHydrated > liefert sofort true, wenn der Store schon geladen ist",
+      "verhalten": "Ist der Store beim Mounten schon geladen, liefert useStoreHydrated sofort true.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(true)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "return hydrated || hydrationFailed;",
+          "nachher": "return hydrationFailed;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(result.current).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Startwert ist immer false, true kommt erst durch die Nachprüfung im Effekt (nicht sofort)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "useState(() => useStore.persist.hasHydrated())",
+          "nachher": "useState(false)",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „sofort“ zu, geprüft wird aber erst nach den Effekten (await renderHook). Mit Startwert false bleibt der Test grün; er müsste den Wert des ersten Renders festhalten. Geringe Folge: ein zusätzlicher Render beim App-Start, solange der Splash noch steht."
+    },
+    {
+      "id": "frontend/src/hooks/useStoreHydrated.test.js::useStoreHydrated > liefert true, wenn das Laden des gespeicherten Zustands fehlgeschlagen ist",
+      "verhalten": "Schlägt das Laden des gespeicherten Zustands nach dem Mounten fehl (hydrationFailed), wechselt useStoreHydrated von false auf true.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(false)",
+        "expect(result.current).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(false)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "return hydrated || hydrationFailed;",
+          "nachher": "return hydrated || !hydrationFailed;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(result.current).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(true)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "return hydrated || hydrationFailed;",
+          "nachher": "return hydrated;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(result.current).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "hydrationFailed wird nur einmal gelesen statt abonniert, der Hook merkt den späteren Fehler nicht",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "const hydrationFailed = useStore((state) => state.hydrationFailed);",
+          "nachher": "const hydrationFailed = useStore.getState().hydrationFailed;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(result.current).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sichert, dass die App bei kaputtem Speicher nicht auf dem Splash hängen bleibt; ignoriertes oder nicht abonniertes Flag wird an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/hooks/useStoreHydrated.test.js::useStoreHydrated > meldet den Listener beim Unmount ab",
+      "verhalten": "useStoreHydrated meldet beim Mounten genau einen Hydration-Listener an und beim Unmount wieder ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(finishListeners).toHaveLength(1)",
+        "expect(finishListeners).toHaveLength(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(finishListeners).toHaveLength(1)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "const unsubscribe = useStore.persist.onFinishHydration(() => setHydrated(true));",
+          "nachher": "const unsubscribe = () => {};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(finishListeners).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(finishListeners).toHaveLength(0)",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "return unsubscribe;",
+          "nachher": "return () => {};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(finishListeners).toHaveLength(0);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\nReceived array:  [[Function anonymous]]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Effekt ruft unsubscribe() sofort auf, statt die Funktion als Cleanup zurückzugeben",
+          "datei": "frontend/src/hooks/useStoreHydrated.js",
+          "vorher": "return unsubscribe;",
+          "nachher": "return unsubscribe();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(finishListeners).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Fehlendes oder sofortiges Abmelden wird an der Assertion rot; der Hook läuft im Root-Layout der App."
+    }
+  ]
+}
