@@ -1,7 +1,7 @@
 import React from "react";
 import { AccessibilityInfo, Pressable, Text } from "react-native";
 
-import { fireEvent, render, renderHook, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, renderHook, userEvent, waitFor } from "@testing-library/react-native";
 
 import { Icon } from "@/components/icons/Icon";
 import NavbarItem from "@/components/layout/NavbarItem";
@@ -32,7 +32,8 @@ describe("Barrierefreiheit der UI-Primitive", () => {
     const tab = getByRole("tab", { name: "tab_tasks" });
     expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
 
-    await fireEvent.press(tab);
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände onPress auch in den Props von NavbarItem
+    await userEvent.press(tab);
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 

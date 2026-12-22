@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet } from "react-native";
 
-import { render } from "@testing-library/react-native";
+import { render, userEvent } from "@testing-library/react-native";
 
 import { Colors } from "@/constants/Colors";
 import { FontFamily, Typography } from "@/constants/Typography";
@@ -46,6 +46,13 @@ describe("AppText", () => {
     expect(style).toMatchObject(Typography.body);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("unbekannt"));
     warn.mockRestore();
+  });
+
+  it("löst onPress am nativen Element aus und ist dann ein Link", async () => {
+    const onPress = jest.fn();
+    const { getByRole } = await render(<AppText onPress={onPress}>Text</AppText>);
+    await userEvent.press(getByRole("link", { name: "Text" }));
+    expect(onPress).toHaveBeenCalledTimes(1);
   });
 
   it.each(["display", "h1", "h2", "title"])("markiert %s als Überschrift", async (type) => {
