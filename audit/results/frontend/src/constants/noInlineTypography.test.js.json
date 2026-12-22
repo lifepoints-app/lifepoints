@@ -1,0 +1,121 @@
+{
+  "datei": "frontend/src/constants/noInlineTypography.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noInlineTypography.test.js::keine eigene Typografie außerhalb von Typography.js > keine Schriftwerte außerhalb der Allowlist",
+      "verhalten": "In den Quelldateien unter src/ (ohne Tests, Mocks, Typography.js) steht hinter fontSize, lineHeight, fontWeight und fontFamily kein eigener Wert, außer genau den in der Allowlist genannten Emoji-Größen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography (nie fontSize, lineHeight, fontWeight oder fontFamily inline; einzige Ausnahme Emoji-Größen als Illustration) und §13 Guard tests"
+      },
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "assertionen": [
+        "expect(violations).toEqual([])"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(violations).toEqual([])",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "fontSize: Typography.body.fontSize,",
+          "nachher": "fontSize: 17,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(violations).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppInput.jsx\",\n+     \"found\": Array [\n+       \"fontSize: 17\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigene Größe aus einer Typography-Stufe berechnet (+ 4): Der Lookahead erlaubt alles, was mit 'Typography.' beginnt",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "fontSize: Typography.body.fontSize,",
+          "nachher": "fontSize: Typography.body.fontSize + 4,",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigener Wert als Objekt-Kurzform ({ fontSize } aus lokaler Konstante): Das Muster verlangt einen Doppelpunkt",
+          "datei": "frontend/src/components/ui/LpPoints.jsx",
+          "vorher": "const getStyles = (theme) =>\n  StyleSheet.create({\n    badge: {\n      flexDirection: \"row\",\n      alignItems: \"center\"\n    },\n    textStyle: {\n      letterSpacing: 0.5,",
+          "nachher": "const fontSize = 20;\n\nconst getStyles = (theme) =>\n  StyleSheet.create({\n    badge: {\n      flexDirection: \"row\",\n      alignItems: \"center\"\n    },\n    textStyle: {\n      fontSize,\n      letterSpacing: 0.5,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein veralteter Allowlist-Eintrag fällt nicht auf, wenn die Datei gar keinen Schriftwert mehr hat: found ist dann [] und zählt als 'kein Fund'. Der Eintrag bliebe stehen und würde denselben Wert später wieder durchlassen.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/privacy.jsx",
+            "vorher": "fontSize: 48,",
+            "nachher": "fontSize: Typography.display.fontSize,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Allowlist gilt je Datei und Wert, nicht je Stelle: Wandert eine erlaubte Emoji-Größe an einen Textstil derselben Datei, bleibt die Liste gleich (aus dem Code abgeleitet, nicht geprobt)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur .js/.jsx unter src/ werden gescannt (listSourceFiles); heute gibt es dort keine .ts/.tsx-Dateien."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Regel aus DESIGN.md wird genutzt und ein direktes Literal wird gefunden. Berechnete Werte, die mit 'Typography.' beginnen, und die Kurzform { fontSize } sind aber ebenfalls eigene Inline-Werte und bleiben grün. Niedrig, weil keines der beiden Muster heute im Code vorkommt. Vorschlag: auch die Kurzform erfassen und nach Typography./FontFamily. nur einen reinen Token-Zugriff erlauben."
+    },
+    {
+      "id": "frontend/src/constants/noInlineTypography.test.js::keine eigene Typografie außerhalb von Typography.js > Allowlist enthält nur existierende Dateien",
+      "verhalten": "Jede in der Allowlist genannte Datei gehört zu den gescannten Quelldateien.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "assertionen": [
+        "expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([])"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([])",
+          "datei": "frontend/src/app/setting/privacy.jsx",
+          "vorher": "export default function PrivacyScreen() {",
+          "nachher": "(Datei umbenannt: app/setting/privacy.jsx → app/setting/datenschutz.jsx)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"app/setting/privacy.jsx\",\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eingetragene Datei in einen anderen Ordner verschoben, Allowlist nicht nachgezogen (Datei-Probe: von Hand in Kopie b, da probe.mjs keine Dateien umbenennen kann; gleicher Jest-Reporter; vorher/nachher benennen die Datei über eine Zeile daraus)",
+          "datei": "frontend/src/components/profile/InviteFriendCard.jsx",
+          "vorher": "const InviteFriendCard = ({ referralCode }) => {",
+          "nachher": "(Datei verschoben: components/profile/InviteFriendCard.jsx → components/social/InviteFriendCard.jsx)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Array []\n+ Array [\n+   \"components/profile/InviteFriendCard.jsx\",\n+ ]"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der erlaubte Wert in der Datei noch vorkommt, prüft dieser Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/privacy.jsx",
+            "vorher": "fontSize: 48,",
+            "nachher": "fontSize: Typography.display.fontSize,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Hält die nicht leere Allowlist aktuell: Umbenennen und Verschieben einer eingetragenen Datei machen den Test an seiner Assertion rot. Beide Proben wurden Datei-Probe: von Hand in Kopie b, da probe.mjs keine Dateien umbenennen kann; gleicher Jest-Reporter; vorher/nachher benennen die Datei über eine Zeile daraus."
+    }
+  ]
+}
