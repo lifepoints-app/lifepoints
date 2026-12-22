@@ -1,0 +1,269 @@
+{
+  "datei": "frontend/src/constants/Shadows.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/Shadows.test.js::Shadows > card ist ein boxShadow-String mit Schattenfarbe",
+      "verhalten": "Shadows.card ist ein boxShadow-String aus drei px-Längen (Unschärfe nicht negativ) und schwarzer rgba-Schattenfarbe mit numerischer Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §2 (Shadows als boxShadow-Strings), Farbtabelle §3 (shadow = rgb(0, 0, 0), Basis aller Schatten, Deckkraft über addOpacity)"
+      },
+      "assertionen": [
+        "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "card: shadow(-2, 0, 5, 0.2)",
+          "nachher": "card: \"-2px 0px 5px rgba(15, 23, 41, 0.2)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"-2px 0px 5px rgba(15, 23, 41, 0.2)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "card nutzt Colors.shadow direkt ohne addOpacity (deckender rgb()-Schatten)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "card: shadow(-2, 0, 5, 0.2)",
+          "nachher": "card: `-2px 0px 5px ${Colors.shadow}`",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"-2px 0px 5px rgb(0, 0, 0)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/constants/Shadows.test.js::Shadows > card behält den seitlichen Versatz"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert der Deckkraft ist nicht begrenzt: 20 statt 0.2 (voll deckend) bleibt in diesem Test grün; der Test 'card behält den seitlichen Versatz' wird dabei rot.",
+          "beweis": {
+            "datei": "frontend/src/constants/Shadows.js",
+            "vorher": "card: shadow(-2, 0, 5, 0.2)",
+            "nachher": "card: shadow(-2, 0, 5, 20)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständiges Duplikat innerhalb der Datei: 'card behält den seitlichen Versatz' vergleicht Shadows.card exakt mit einem String, der das Muster dieses Tests erfüllt, also ist jede Abweichung, die hier rot wird, auch dort rot (beide Proben so gelaufen). Die it.each-Liste ist von Hand geschrieben und deckt keine neuen Tokens ab; 'card' kann aus ihr entfallen. Ermessen: Als Zeile einer einheitlichen Tabelle wäre auch 'behalten' vertretbar."
+    },
+    {
+      "id": "frontend/src/constants/Shadows.test.js::Shadows > raised ist ein boxShadow-String mit Schattenfarbe",
+      "verhalten": "Shadows.raised ist ein boxShadow-String aus drei px-Längen (Unschärfe nicht negativ) und schwarzer rgba-Schattenfarbe mit numerischer Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §2 (Shadows als boxShadow-Strings), Farbtabelle §3 (shadow = rgb(0, 0, 0), Basis aller Schatten, Deckkraft über addOpacity)"
+      },
+      "assertionen": [
+        "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "raised: shadow(0, 2, 5, 0.3)",
+          "nachher": "raised: \"0px 2px 5px rgba(15, 23, 41, 0.3)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px 2px 5px rgba(15, 23, 41, 0.3)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Deckkraft-Argument bei raised vergessen (rgba(…, undefined))",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "raised: shadow(0, 2, 5, 0.3)",
+          "nachher": "raised: shadow(0, 2, 5)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px 2px 5px rgba(0, 0, 0, undefined)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Werte werden nicht geprüft, z. B. Deckkraft 30 statt 0.3 (voll deckender Schatten). designDocCoverage.test.js fängt dieselbe Änderung gegen die Tabelle in DESIGN.md (mitgeprüft, dort rot).",
+          "beweis": {
+            "datei": "frontend/src/constants/Shadows.js",
+            "vorher": "raised: shadow(0, 2, 5, 0.3)",
+            "nachher": "raised: shadow(0, 2, 5, 30)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Shadows.raised wird in der App genutzt; falsche Schattenfarbe und ein fehlerhafter String werden an der Assertion erkannt. Die Werte selbst sagt der Test nicht zu (Lücke)."
+    },
+    {
+      "id": "frontend/src/constants/Shadows.test.js::Shadows > floating ist ein boxShadow-String mit Schattenfarbe",
+      "verhalten": "Shadows.floating ist ein boxShadow-String aus drei px-Längen (Unschärfe nicht negativ) und schwarzer rgba-Schattenfarbe mit numerischer Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §2 (Shadows als boxShadow-Strings), Farbtabelle §3 (shadow = rgb(0, 0, 0), Basis aller Schatten, Deckkraft über addOpacity)"
+      },
+      "assertionen": [
+        "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "floating: shadow(0, 8, 20, 0.4)",
+          "nachher": "floating: \"0px 8px 20px rgba(15, 23, 41, 0.4)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px 8px 20px rgba(15, 23, 41, 0.4)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unschärfe bei floating mit falschem Vorzeichen (-20px, ungültiges box-shadow)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "floating: shadow(0, 8, 20, 0.4)",
+          "nachher": "floating: shadow(0, 8, -20, 0.4)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px 8px -20px rgba(0, 0, 0, 0.4)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Versatz und Unschärfe werden nicht geprüft, z. B. geht der Abstand nach unten (8 → 0) verloren. designDocCoverage.test.js fängt dieselbe Änderung gegen die Tabelle in DESIGN.md (mitgeprüft, dort rot).",
+          "beweis": {
+            "datei": "frontend/src/constants/Shadows.js",
+            "vorher": "floating: shadow(0, 8, 20, 0.4)",
+            "nachher": "floating: shadow(0, 0, 20, 0.4)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Shadows.floating wird in der App genutzt; falsche Schattenfarbe und ein fehlerhafter String werden an der Assertion erkannt. Die Werte selbst sagt der Test nicht zu (Lücke)."
+    },
+    {
+      "id": "frontend/src/constants/Shadows.test.js::Shadows > sheet ist ein boxShadow-String mit Schattenfarbe",
+      "verhalten": "Shadows.sheet ist ein boxShadow-String aus drei px-Längen (Unschärfe nicht negativ) und schwarzer rgba-Schattenfarbe mit numerischer Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §2 (Shadows als boxShadow-Strings), Farbtabelle §3 (shadow = rgb(0, 0, 0), Basis aller Schatten, Deckkraft über addOpacity)"
+      },
+      "assertionen": [
+        "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "sheet: shadow(0, -6, 10, 0.6)",
+          "nachher": "sheet: \"0px -6px 10px rgba(15, 23, 41, 0.6)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px -6px 10px rgba(15, 23, 41, 0.6)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unschärfe und Deckkraft beim Aufruf für sheet vertauscht",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "sheet: shadow(0, -6, 10, 0.6)",
+          "nachher": "sheet: shadow(0, -6, 0.6, 10)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(Shadows[token]).toMatch(/^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /^-?\\d+px -?\\d+px \\d+px rgba\\(0, 0, 0, [\\d.]+\\)$/\nReceived string:  \"0px -6px 0.6px rgba(0, 0, 0, 10)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Richtung nach oben ist nicht geprüft: sheet mit +6px (wirft nach unten) bleibt grün. designDocCoverage.test.js fängt dieselbe Änderung gegen die Tabelle in DESIGN.md (mitgeprüft, dort rot).",
+          "beweis": {
+            "datei": "frontend/src/constants/Shadows.js",
+            "vorher": "sheet: shadow(0, -6, 10, 0.6)",
+            "nachher": "sheet: shadow(0, 6, 10, 0.6)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Shadows.sheet wird in der App genutzt; falsche Schattenfarbe und ein fehlerhafter String werden an der Assertion erkannt. Die Werte selbst sagt der Test nicht zu (Lücke)."
+    },
+    {
+      "id": "frontend/src/constants/Shadows.test.js::Shadows > card behält den seitlichen Versatz",
+      "verhalten": "Shadows.card ist genau '-2px 0px 5px rgba(0, 0, 0, 0.2)', behält also den gewollten Versatz nach links.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §7 (card: -2px 0px 5px, black 20 %, „side offset is intended“) und §13 (Shadows.test.js sichert den card-Versatz)"
+      },
+      "assertionen": [
+        "expect(Shadows.card).toBe(\"-2px 0px 5px rgba(0, 0, 0, 0.2)\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Shadows.card).toBe(\"-2px 0px 5px rgba(0, 0, 0, 0.2)\")",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "card: shadow(-2, 0, 5, 0.2)",
+          "nachher": "card: shadow(0, 0, 5, 0.2)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(Shadows.card).toBe(\"-2px 0px 5px rgba(0, 0, 0, 0.2)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"-2px 0px 5px rgba(0, 0, 0, 0.2)\"\nReceived: \"0px 0px 5px rgba(0, 0, 0, 0.2)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vorzeichen des seitlichen Versatzes gedreht (Schatten nach rechts)",
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "card: shadow(-2, 0, 5, 0.2)",
+          "nachher": "card: shadow(2, 0, 5, 0.2)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(Shadows.card).toBe(\"-2px 0px 5px rgba(0, 0, 0, 0.2)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"-2px 0px 5px rgba(0, 0, 0, 0.2)\"\nReceived: \"2px 0px 5px rgba(0, 0, 0, 0.2)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Shadows > card"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur card wird exakt verglichen; Änderungen an Versatz oder Werten der anderen Tokens bemerkt dieser Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/constants/Shadows.js",
+            "vorher": "floating: shadow(0, 8, 20, 0.4)",
+            "nachher": "floating: shadow(0, 0, 20, 0.4)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob Karten und Inputs (BaseCard, AppInput) Shadows.card tatsächlich verwenden, prüft der Test nicht."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Gewollte Gestaltungsvorgabe (DESIGN.md §7), in BaseCard und AppInput genutzt; beide Proben scheitern an der Assertion. Kein vollständiges Duplikat von designDocCoverage: Dieser vergleicht Code mit DESIGN.md und bliebe laut seinem Code grün, wenn beide gemeinsam geändert werden."
+    }
+  ]
+}
