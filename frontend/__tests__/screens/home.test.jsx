@@ -1,4 +1,5 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { router } from "expo-router";
 
 import HomeScreen from "@/app/(tabs)/home";
 import { useHome } from "@/hooks/useHome";
@@ -72,5 +73,50 @@ describe("HomeScreen", () => {
 
     expect(screen.getByTestId("feed-item-1")).toBeTruthy();
     expect(screen.getByTestId("feed-item-2")).toBeTruthy();
+  });
+
+  it("shows the way to the friends when there are no posts yet", async () => {
+    setMockHomeData();
+    await render(<HomeScreen />);
+
+    expect(screen.getByText("Your feed is still empty")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Find friends"));
+    expect(router.push).toHaveBeenCalledWith("/social");
+  });
+
+  it("shows an error with a retry instead of the empty state", async () => {
+    const retry = jest.fn();
+    setMockHomeData({ isError: true, retry });
+    await render(<HomeScreen />);
+
+    expect(screen.getByText("Posts could not be loaded.")).toBeTruthy();
+    expect(screen.queryByText("Your feed is still empty")).toBeNull();
+    await fireEvent.press(screen.getByText("Try again"));
+    expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  // Nach dem Entfolgen kann der Feed leer werden: alte Posts dürfen nicht stehen bleiben
+  it("removes the posts when the feed becomes empty", async () => {
+    setMockHomeData({ feedItems: [{ id: "1" }] });
+    const { rerender } = await render(<HomeScreen />);
+    setMockHomeData();
+    await rerender(<HomeScreen />);
+
+    expect(screen.queryByTestId("feed-item-1")).toBeNull();
+    expect(screen.getByText("Your feed is still empty")).toBeTruthy();
+  });
+
+  it("loads the next page at the end of the list and offers a retry when it fails", async () => {
+    const loadMore = jest.fn();
+    const retryNextPage = jest.fn();
+    setMockHomeData({ feedItems: [{ id: "1" }], isNextPageError: true, loadMore, retryNextPage });
+    await render(<HomeScreen />);
+
+    await fireEvent(screen.getByTestId("animated-screen-list"), "endReached");
+    expect(loadMore).toHaveBeenCalled();
+
+    expect(screen.getByText("More posts could not be loaded.")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Try again"));
+    expect(retryNextPage).toHaveBeenCalledTimes(1);
   });
 });

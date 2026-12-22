@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { router } from "expo-router";
 
+import FormError from "@/components/auth/FormError";
 import { Spacing } from "@/constants/Spacing";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useFeedItem } from "@/hooks/useFeedItem";
@@ -30,7 +31,10 @@ const FeedItem = memo(
     avatar,
     description,
     image,
-    initialLikes = 120,
+    likeCount = 0,
+    likedByMe = false,
+    // false: kein Link zum Profil (Autor ohne Profilseite oder Post auf seiner eigenen Profilseite)
+    hasProfile = true,
     id,
     taskName,
     taskId,
@@ -48,10 +52,11 @@ const FeedItem = memo(
     const myName = useStore((state) => state.profile?.name);
     const isOwner = useMemo(() => username === myUsername, [username, myUsername]);
     const avatarName = isOwner ? myName || username : username;
-    const { isLiked, likesCount, heartScale, heartOpacity, handleLike, handleShare, handleDoubleTap } = useFeedItem({
-      initialLikes: initialLikes,
-      username: username,
-      description: description
+    const { isLikeError, heartScale, heartOpacity, handleLike, handleShare, handleDoubleTap } = useFeedItem({
+      id,
+      isLiked: likedByMe,
+      username,
+      description
     });
 
     // Nur fremde Posts verlinken auf das Nutzerprofil; der eigene Name ist nicht anklickbar
@@ -61,7 +66,7 @@ const FeedItem = memo(
         params: { sourceId: id }
       });
     }, [username, id]);
-    const onProfilePress = isOwner ? undefined : navigateToProfile;
+    const onProfilePress = isOwner || !hasProfile ? undefined : navigateToProfile;
 
     const handleTaskPress = useCallback(() => router.push(`/task/${taskId}`), [taskId]);
 
@@ -95,10 +100,15 @@ const FeedItem = memo(
           ) : null}
           <FeedItemActionBar
             handleLike={handleLike}
-            isLiked={isLiked}
+            isLiked={likedByMe}
             handleShare={handleShare}
-            likesCount={likesCount}
+            likesCount={likeCount}
           />
+          {isLikeError ? (
+            <View style={styles.likeError}>
+              <FormError message={t("Your like could not be changed. Please try again.")} />
+            </View>
+          ) : null}
           <FeedItemFooter
             username={username}
             description={description}
@@ -124,6 +134,10 @@ const getStyles = (theme) =>
       color: theme.textMuted,
       paddingHorizontal: Spacing.md,
       paddingTop: Spacing.sm
+    },
+    likeError: {
+      paddingHorizontal: Spacing.md - Spacing.xs,
+      paddingBottom: Spacing.sm
     }
   });
 
