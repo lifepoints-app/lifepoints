@@ -1,0 +1,177 @@
+{
+  "datei": "backend/src/modules/progression/level.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/modules/progression/level.test.ts::level > braucht 1.000 LP für Level 2 und danach je 350 mehr",
+      "verhalten": "Für Level 1, 2 und 3 sind 1.000, 1.350 und 1.700 LP bis zum nächsten Level nötig.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: Level: 1.000 LP für Level 2, danach je +350 LP (progression/level.ts); XP = verdiente LP"
+      },
+      "assertionen": [
+        "expect(lpRequiredForNextLevel(1)).toBe(1000)",
+        "expect(lpRequiredForNextLevel(2)).toBe(1350)",
+        "expect(lpRequiredForNextLevel(3)).toBe(1700)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(lpRequiredForNextLevel(1)).toBe(1000)",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;",
+          "nachher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT + (level === 1 ? 1 : 0);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(lpRequiredForNextLevel(1)).toBe(1000);\nAssertionError: expected 1001 to be 1000 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(lpRequiredForNextLevel(2)).toBe(1350)",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;",
+          "nachher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT + (level === 2 ? 1 : 0);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 8: expect(lpRequiredForNextLevel(2)).toBe(1350);\nAssertionError: expected 1351 to be 1350 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(lpRequiredForNextLevel(3)).toBe(1700)",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;",
+          "nachher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT + (level === 3 ? 1 : 0);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(lpRequiredForNextLevel(3)).toBe(1700);\nAssertionError: expected 1701 to be 1700 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Zuschlag wächst von Level zu Level (0, 350, 1.050) statt je 350",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;",
+          "nachher": "BASE_LEVEL_LP + ((level - 1) * level * LEVEL_LP_INCREMENT) / 2;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(lpRequiredForNextLevel(3)).toBe(1700);\nAssertionError: expected 2050 to be 1700 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/modules/progression/level.test.ts::level > berechnet Level und Fortschritt aus den verdienten LP"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Level ab 4 prüft der Test nicht: Ein Deckel des Zuschlags ab Level 3 bleibt grün (auch im zweiten Test der Datei).",
+          "beweis": {
+            "datei": "backend/src/modules/progression/level.ts",
+            "vorher": "BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;",
+            "nachher": "BASE_LEVEL_LP + Math.min(level - 1, 2) * LEVEL_LP_INCREMENT;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständig im zweiten Test der Datei enthalten: Dieser verlangt nextLevelXp = 1000, 1350 und 1700 für Level 1 bis 3, und levelFromTotal liefert dort lpRequiredForNextLevel. Alle vier Proben dieses Eintrags waren im selben Lauf auch dort rot. lpRequiredForNextLevel wird nur innerhalb von level.ts aufgerufen (index.ts exportiert es, ohne weiteren Aufrufer). Ermessen: Als lesbare Festschreibung der Level-Formel wäre auch „behalten“ vertretbar."
+    },
+    {
+      "id": "backend/src/modules/progression/level.test.ts::level > berechnet Level und Fortschritt aus den verdienten LP",
+      "verhalten": "levelFromTotal leitet aus den verdienten LP Level, LP im aktuellen Level und die dafür nötigen LP ab, auch an der Levelgrenze und über zwei Aufstiege.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: Level: 1.000 LP für Level 2, danach je +350 LP (progression/level.ts); XP = verdiente LP"
+      },
+      "assertionen": [
+        "expect(levelFromTotal(0)).toEqual({ level: 1, currentXp: 0, nextLevelXp: 1000 })",
+        "expect(levelFromTotal(999)).toEqual({ level: 1, currentXp: 999, nextLevelXp: 1000 })",
+        "expect(levelFromTotal(1000)).toEqual({ level: 2, currentXp: 0, nextLevelXp: 1350 })",
+        "expect(levelFromTotal(2400)).toEqual({ level: 3, currentXp: 50, nextLevelXp: 1700 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(levelFromTotal(0)).toEqual({ level: 1, currentXp: 0, nextLevelXp: 1000 })",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "Math.max(0, Math.floor(totalEarned))",
+          "nachher": "Math.max(1, Math.floor(totalEarned))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: expect(levelFromTotal(0)).toEqual({ level: 1, currentXp: 0, nextLevelXp: 1000 });\nAssertionError: expected { level: 1, currentXp: 1, …(1) } to deeply equal { level: 1, currentXp: +0, …(1) }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(levelFromTotal(999)).toEqual({ level: 1, currentXp: 999, nextLevelXp: 1000 })",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "while (remaining >= lpRequiredForNextLevel(level)) {",
+          "nachher": "while (remaining >= lpRequiredForNextLevel(level) - 1) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(levelFromTotal(999)).toEqual({ level: 1, currentXp: 999, nextLevelXp: 1000 });\nAssertionError: expected { level: 2, currentXp: -1, …(1) } to deeply equal { level: 1, currentXp: 999, …(1) }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(levelFromTotal(1000)).toEqual({ level: 2, currentXp: 0, nextLevelXp: 1350 })",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "while (remaining >= lpRequiredForNextLevel(level)) {",
+          "nachher": "while (remaining > lpRequiredForNextLevel(level)) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(levelFromTotal(1000)).toEqual({ level: 2, currentXp: 0, nextLevelXp: 1350 });\nAssertionError: expected { level: 1, currentXp: 1000, …(1) } to deeply equal { level: 2, currentXp: +0, …(1) }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(levelFromTotal(2400)).toEqual({ level: 3, currentXp: 50, nextLevelXp: 1700 })",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "remaining -= lpRequiredForNextLevel(level);",
+          "nachher": "remaining -= lpRequiredForNextLevel(1);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(levelFromTotal(2400)).toEqual({ level: 3, currentXp: 50, nextLevelXp: 1700 });\nAssertionError: expected { level: 3, currentXp: 400, …(1) } to deeply equal { level: 3, currentXp: 50, …(1) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Es wird höchstens ein Level-Aufstieg berechnet (if statt while)",
+          "datei": "backend/src/modules/progression/level.ts",
+          "vorher": "while (remaining >= lpRequiredForNextLevel(level)) {",
+          "nachher": "if (remaining >= lpRequiredForNextLevel(level)) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(levelFromTotal(2400)).toEqual({ level: 3, currentXp: 50, nextLevelXp: 1700 });\nAssertionError: expected { level: 2, currentXp: 1400, …(1) } to deeply equal { level: 3, currentXp: 50, …(1) }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > zählt Streaks über Tage und berechnet Level aus den verdienten LP"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Negative Eingaben prüft der Test nicht (Klemmen auf 0).",
+          "beweis": {
+            "datei": "backend/src/modules/progression/level.ts",
+            "vorher": "Math.max(0, Math.floor(totalEarned))",
+            "nachher": "Math.floor(totalEarned)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eingaben mit Nachkommastellen prüft der Test nicht (Abrunden).",
+          "beweis": {
+            "datei": "backend/src/modules/progression/level.ts",
+            "vorher": "Math.max(0, Math.floor(totalEarned))",
+            "nachher": "Math.max(0, totalEarned)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Assertions und der naheliegende Fehler scheitern an der Assertion. levelFromTotal wird von users/routes.ts, users/dto.ts, quests/routes.ts und runs/runs.ts genutzt. Der Integrationstest prüft laut Code nur den Aufstieg auf Level 2, nicht Fortschritt und nötige LP, also kein vollständiges Duplikat."
+    }
+  ]
+}
