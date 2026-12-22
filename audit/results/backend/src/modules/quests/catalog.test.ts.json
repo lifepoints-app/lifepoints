@@ -1,0 +1,226 @@
+{
+  "datei": "backend/src/modules/quests/catalog.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/modules/quests/catalog.test.ts::quests > beginnt Wochen am Montag",
+      "verhalten": "Der Zeitraum einer Wochenquest beginnt am Montag der laufenden Woche, der einer Tagesquest am Tag selbst.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\")",
+        "expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\")",
+        "expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\")",
+          "datei": "backend/src/lib/dates.ts",
+          "vorher": "return addDays(day, -weekday);",
+          "nachher": "return addDays(day, weekday === 5 ? -weekday - 1 : -weekday);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 10: expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\"); // Samstag → Montag\nAssertionError: expected '2026-11-22' to be '2026-11-23' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\")",
+          "datei": "backend/src/lib/dates.ts",
+          "vorher": "return addDays(day, -weekday);",
+          "nachher": "return addDays(day, weekday === 0 ? -7 : -weekday);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\");\nAssertionError: expected '2026-11-16' to be '2026-11-23' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\")",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "period === \"day\" ? today : startOfWeek(today);",
+          "nachher": "period === \"day\" ? startOfWeek(today) : startOfWeek(today);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\");\nAssertionError: expected '2026-11-23' to be '2026-11-28' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Woche beginnt am Sonntag statt am Montag",
+          "datei": "backend/src/lib/dates.ts",
+          "vorher": "(parse(day).getUTCDay() + 6) % 7",
+          "nachher": "parse(day).getUTCDay()",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 10: expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\"); // Samstag → Montag\nAssertionError: expected '2026-11-22' to be '2026-11-23' // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Sonntag als Eingabe prüft der Test nicht: Rechnet startOfWeek mit getUTCDay() - 1, liegt der Wochenstart sonntags auf dem Folgetag, und der Test bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/lib/dates.ts",
+            "vorher": "(parse(day).getUTCDay() + 6) % 7",
+            "nachher": "parse(day).getUTCDay() - 1",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "periodStart wird in quests.ts beim Auflisten und Einlösen genutzt, der Wert ist Teil des Idempotenzschlüssels. Alle Assertion-Proben und der naheliegende Fehler sind rot. Die geprüften Anforderungsdokumente verlangen Daily/Weekly nach dem Kalender des Users, nennen aber den Montag nicht; er steht nur im Code (Kommentar in dates.ts, ISO-Woche). Ermessen: Der Sonntag zählt als weitere Eingabe und damit als Lücke."
+    },
+    {
+      "id": "backend/src/modules/quests/catalog.test.ts::quests > zählt nur Abschlüsse im laufenden Zeitraum",
+      "verhalten": "Für die Tagesquest zählen nur die Abschlüsse von heute, für die Wochenquest die ab Montag bis heute; die Vorwoche zählt nicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (Daily/Weekly-Quests, Fortschritt und Reset vom Server) und Punkt „QuestModal lädt die Quests …“ (Daily- und Weekly-Reset nach dem Kalender des Users)"
+      },
+      "assertionen": [
+        "expect(evaluateQuest(daily, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 1, completed: false })",
+        "expect(evaluateQuest(weekly, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 2, completed: false })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(evaluateQuest(daily, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 1, completed: false })",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "if (day >= start && day <= today) count += n;",
+          "nachher": "if (day >= (quest.period === \"day\" ? startOfWeek(today) : start) && day <= today) count += n;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: expect(evaluateQuest(daily, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 1, completed: false });\nAssertionError: expected { …(5) } to match object { progress: 1, completed: false }\n(9 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(evaluateQuest(weekly, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 2, completed: false })",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "if (day >= start && day <= today) count += n;",
+          "nachher": "if (day >= (quest.period === \"week\" ? \"2026-11-22\" : start) && day <= today) count += n;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(evaluateQuest(weekly, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 2, completed: false });\nAssertionError: expected { …(5) } to match object { progress: 2, completed: false }\n(9 matching properties omitted from actual)"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Wochenquest zählt rollierend die letzten 7 Tage statt ab Montag",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "const start = periodStart(quest.period, today);",
+          "nachher": "const start = quest.period === \"week\" ? new Date(Date.parse(today) - 6 * 86_400_000).toISOString().slice(0, 10) : today;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(evaluateQuest(weekly, \"2026-11-28\", byDay, false)).toMatchObject({ progress: 2, completed: false });\nAssertionError: expected { …(5) } to match object { progress: 2, completed: false }\n(9 matching properties omitted from actual)"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Abschluss am Montag (erster Tag der Woche) kommt nicht vor: Zählt die Wochenquest erst ab Dienstag, bleibt der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/quests/catalog.ts",
+            "vorher": "if (day >= start && day <= today) count += n;",
+            "nachher": "if ((quest.period === \"day\" ? day >= start : day > start) && day <= today) count += n;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Abschlüsse nach dem heutigen Tag kommen nicht vor: Ohne obere Grenze bleibt der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/quests/catalog.ts",
+            "vorher": "if (day >= start && day <= today) count += n;",
+            "nachher": "if (day >= start) count += n;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Jeder Tag im Zeitraum hat nur einen Abschluss: Zählt evaluateQuest Tage statt Abschlüsse, bleibt dieser Test grün (nur der dritte Test der Datei wird rot).",
+          "beweis": {
+            "datei": "backend/src/modules/quests/catalog.ts",
+            "vorher": "if (day >= start && day <= today) count += n;",
+            "nachher": "if (day >= start && day <= today) count += 1;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten der Quests, von listQuests und claimQuest genutzt. Beide Assertion-Proben und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "backend/src/modules/quests/catalog.test.ts::quests > deckelt den Fortschritt beim Ziel",
+      "verhalten": "Bei mehr Abschlüssen als verlangt bleibt der Fortschritt beim Ziel, die Quest ist erfüllt und der übergebene Einlöse-Status wird durchgereicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(evaluateQuest(daily, \"2026-11-28\", byDay, true)).toMatchObject({ progress: daily.target, completed: true, claimed: true })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(evaluateQuest(daily, \"2026-11-28\", byDay, true)).toMatchObject({ progress: daily.target, completed: true, claimed: true })",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "const progress = Math.min(count, quest.target);",
+          "nachher": "const progress = count;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(evaluateQuest(daily, \"2026-11-28\", byDay, true)).toMatchObject({\nAssertionError: expected { …(5) } to match object { progress: 2, completed: true, …(1) }\n(8 matching properties omitted from actual)"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Erfüllt nur bei genau erreichtem Ziel statt ab Erreichen des Ziels",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "completed: count >= quest.target",
+          "nachher": "completed: count === quest.target",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(evaluateQuest(daily, \"2026-11-28\", byDay, true)).toMatchObject({\nAssertionError: expected { …(5) } to match object { progress: 2, completed: true, …(1) }\n(8 matching properties omitted from actual)"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Deckel wird nur an der Tagesquest (Ziel 2) geprüft: Ein fest verdrahteter Deckel 2 bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/quests/catalog.ts",
+            "vorher": "Math.min(count, quest.target)",
+            "nachher": "Math.min(count, 2)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "claimed wird nur mit true geprüft: Liefert evaluateQuest immer claimed: true, bleibt dieser Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/quests/catalog.ts",
+            "vorher": "return { quest, periodStart: start, progress, completed: count >= quest.target, claimed };",
+            "nachher": "return { quest, periodStart: start, progress, completed: count >= quest.target, claimed: true };",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichtbares Verhalten (Fortschrittsanzeige und Einlösbarkeit), von listQuests und claimQuest genutzt. Assertion-Probe und naheliegender Fehler sind rot an der Assertion."
+    }
+  ]
+}
