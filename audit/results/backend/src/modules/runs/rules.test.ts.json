@@ -1,0 +1,308 @@
+{
+  "datei": "backend/src/modules/runs/rules.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > akzeptiert einen plausiblen Abschluss",
+      "verhalten": "Ein Abschluss nach dem Start, 30 Minuten vor jetzt und ohne bisherige Abschlüsse am Tag wird angenommen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(checkCompletion(base)).toEqual({ ok: true, value: true })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion(base)).toEqual({ ok: true, value: true })",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "return ok(true);",
+          "nachher": "return err(\"daily_limit_reached\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(checkCompletion(base)).toEqual({ ok: true, value: true });\nAssertionError: expected { ok: false, …(1) } to deeply equal { ok: true, value: true }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sync-Fenster mit falscher Einheit berechnet (24 Minuten statt 24 Stunden), ein plausibler Abschluss wird abgelehnt",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "maxAgeMs: 24 * 60 * 60 * 1000,",
+          "nachher": "maxAgeMs: 24 * 60 * 1000,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(checkCompletion(base)).toEqual({ ok: true, value: true });\nAssertionError: expected { ok: false, …(1) } to deeply equal { ok: true, value: true }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. checkCompletion läuft bei jedem Abschluss (completeRun, auch über den Offline-Sync). Der Integrationstest deckt den Erfolgsfall nur mittelbar ab, also kein vollständiges Duplikat."
+    },
+    {
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > lehnt Zeitstempel in der Zukunft ab, toleriert aber Uhrabweichung",
+      "verhalten": "Ein Abschlusszeitpunkt 1 Minute in der Zukunft wird angenommen, einer 10 Minuten in der Zukunft mit completed_in_future abgelehnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Prüfregeln (runs/rules.ts): kein Abschluss in der Zukunft (5 Min. Toleranz)"
+      },
+      "assertionen": [
+        "expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 60_000) }).ok).toBe(true)",
+        "expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 10 * 60_000) })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 60_000) }).ok).toBe(true)",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed > now + LIMITS.maxClockSkewMs) return err(\"completed_in_future\");",
+          "nachher": "if (completed > now) return err(\"completed_in_future\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 60_000) }).ok).toBe(true);\nAssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 10 * 60_000) })).toEqual({",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed > now + LIMITS.maxClockSkewMs) return err(\"completed_in_future\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 10 * 60_000) })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zukunftsprüfung nimmt den Start- statt den Abschlusszeitpunkt",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed > now + LIMITS.maxClockSkewMs) return err(\"completed_in_future\");",
+          "nachher": "if (c.startedAt.getTime() > now + LIMITS.maxClockSkewMs) return err(\"completed_in_future\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: expect(checkCompletion({ ...base, completedAt: new Date(now.getTime() + 10 * 60_000) })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > prüft Tageslimits und Zeitstempel"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert der Toleranz (5 Min.) ist nicht festgeschrieben: Geprüft werden nur +1 und +10 Minuten, 9 Minuten Toleranz bleiben grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "maxClockSkewMs: 5 * 60 * 1000,",
+            "nachher": "maxClockSkewMs: 9 * 60 * 1000,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der jeweiligen Assertion. Name und Assertions sagen keinen Toleranzwert zu, die genaue Grenze ist eine Lücke. Der Integrationstest prüft nur die Ablehnung (1 Stunde), nicht die Toleranz."
+    },
+    {
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > lehnt Abschlüsse außerhalb des Sync-Fensters ab",
+      "verhalten": "Ein Abschluss, der 1 ms älter als das Sync-Fenster ist, wird mit completed_too_long_ago abgelehnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Prüfregeln (runs/rules.ts): Abschluss höchstens 24 h alt"
+      },
+      "assertionen": [
+        "expect(checkCompletion({ ...base, startedAt: old, completedAt: old })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, startedAt: old, completedAt: old })).toEqual({",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed < now - LIMITS.maxAgeMs) return err(\"completed_too_long_ago\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(checkCompletion({ ...base, startedAt: old, completedAt: old })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Uhr-Toleranz wird auch auf das Sync-Fenster aufgeschlagen, die Grenze verschiebt sich um 5 Minuten",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed < now - LIMITS.maxAgeMs) return err(\"completed_too_long_ago\");",
+          "nachher": "if (completed < now - LIMITS.maxAgeMs - LIMITS.maxClockSkewMs) return err(\"completed_too_long_ago\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(checkCompletion({ ...base, startedAt: old, completedAt: old })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::offline-sync (WatermelonDB) > liefert Katalog und Durchläufe und übernimmt Offline-Abschlüsse genau einmal"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Dauer des Fensters (24 h laut backend/README.md) ist nicht festgeschrieben, weil der Test die Konstante nutzt: 7 Tage bleiben grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "maxAgeMs: 24 * 60 * 60 * 1000,",
+            "nachher": "maxAgeMs: 7 * 24 * 60 * 60 * 1000,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Start und Abschluss sind im Test gleich: Wird das Alter am Start statt am Abschluss gemessen, bleibt er grün (ein lange laufender, gerade abgeschlossener Task würde abgelehnt).",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "if (completed < now - LIMITS.maxAgeMs) return err(\"completed_too_long_ago\");",
+            "nachher": "if (c.startedAt.getTime() < now - LIMITS.maxAgeMs) return err(\"completed_too_long_ago\");",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion, die Grenze ist auf 1 ms genau getroffen. Der Name nennt keine Dauer; Wert und Bezugszeitpunkt bei abweichendem Start sind Lücken. Der Integrationstest prüft die Ablehnung nur über den Sync mit 2 Tagen Alter."
+    },
+    {
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > lehnt Abschluss vor dem Start ab",
+      "verhalten": "Ein Abschlusszeitpunkt vor dem Startzeitpunkt wird abgelehnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Prüfregeln (runs/rules.ts): Abschluss nicht vor dem Start"
+      },
+      "assertionen": [
+        "expect(checkCompletion({ ...base, completedAt: new Date(\"2026-11-28T10:00:00Z\") }).ok).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, completedAt: new Date(\"2026-11-28T10:00:00Z\") }).ok).toBe(false)",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed < c.startedAt.getTime()) return err(\"completed_before_start\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(checkCompletion({ ...base, completedAt: new Date(\"2026-11-28T10:00:00Z\") }).ok).toBe(false);\nAssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Vergleich mit dem Start wird die falsche Toleranz (Sync-Fenster) abgezogen",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed < c.startedAt.getTime()) return err(\"completed_before_start\");",
+          "nachher": "if (completed < c.startedAt.getTime() - LIMITS.maxAgeMs) return err(\"completed_before_start\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(checkCompletion({ ...base, completedAt: new Date(\"2026-11-28T10:00:00Z\") }).ok).toBe(false);\nAssertionError: expected true to be false // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur ok = false, nicht der Fehlercode completed_before_start: Ein falscher Code bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "if (completed < c.startedAt.getTime()) return err(\"completed_before_start\");",
+            "nachher": "if (completed < c.startedAt.getTime()) return err(\"completed_too_long_ago\");",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Name und Assertion sagen nur die Ablehnung zu; kein anderer Test der Datei oder der Integrationstests prüft diese Regel."
+    },
+    {
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > prüft die Tageslimits",
+      "verhalten": "Ist das Limit je Task oder das Tageslimit insgesamt erreicht, wird mit daily_task_limit_reached bzw. daily_limit_reached abgelehnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Prüfregeln (runs/rules.ts): max. 3 Abschlüsse pro Task und 30 insgesamt pro Tag"
+      },
+      "assertionen": [
+        "expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual({",
+        "expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual({",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (c.completionsOfTaskThatDay >= LIMITS.maxCompletionsPerTaskPerDay) return err(\"daily_task_limit_reached\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual({",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (c.completionsThatDay >= LIMITS.maxCompletionsPerDay) return err(\"daily_limit_reached\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Grenze je Task um eins verschoben (> statt >=)",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (c.completionsOfTaskThatDay >= LIMITS.maxCompletionsPerTaskPerDay) return err(\"daily_task_limit_reached\");",
+          "nachher": "if (c.completionsOfTaskThatDay > LIMITS.maxCompletionsPerTaskPerDay) return err(\"daily_task_limit_reached\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Tageslimit insgesamt zählt nur die Abschlüsse dieses Tasks",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (c.completionsThatDay >= LIMITS.maxCompletionsPerDay) return err(\"daily_limit_reached\");",
+          "nachher": "if (c.completionsOfTaskThatDay >= LIMITS.maxCompletionsPerDay) return err(\"daily_limit_reached\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual({\nAssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > prüft Tageslimits und Zeitstempel"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Werte 3 und 30 sind nicht festgeschrieben, weil der Test die Konstanten nutzt: 5 und 100 bleiben grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "maxCompletionsPerTaskPerDay: 3,\n  maxCompletionsPerDay: 30",
+            "nachher": "maxCompletionsPerTaskPerDay: 5,\n  maxCompletionsPerDay: 100",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Kein Fall knapp unter dem Limit: Greift das Limit je Task schon ab dem ersten Abschluss des Tages, bleibt die Datei grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "if (c.completionsOfTaskThatDay >= LIMITS.maxCompletionsPerTaskPerDay) return err(\"daily_task_limit_reached\");",
+            "nachher": "if (c.completionsOfTaskThatDay >= 1) return err(\"daily_task_limit_reached\");",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der jeweiligen Assertion, einschließlich der Grenze (>=) und der vertauschten Zähler. Die Zahlenwerte sind nicht Teil der Zusage im Namen. Der Integrationstest prüft nur das Limit je Task."
+    }
+  ]
+}
