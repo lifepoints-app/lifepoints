@@ -1,0 +1,363 @@
+[
+  {
+    "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should keep the session if the reset fails",
+    "verhalten": "Lehnt das Backend den Reset-Token ab (INVALID_TOKEN), während man eingeloggt ist, erscheint der Hinweis auf den ungültigen Link, und die Session bleibt bestehen (kein signOut, kein clearLocalSession).",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 21: „after a successful reset the screen calls authClient.signOut() then clearLocalSession()“ – also nur nach Erfolg"
+    },
+    "assertionen": [
+      "expect(await utils.findByText(\"The link is invalid or has expired.\")).toBeTruthy()",
+      "expect(authClient.signOut).not.toHaveBeenCalled()",
+      "expect(clearLocalSession).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should end the session after a successful reset and still show the success",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await utils.findByText(\"The link is invalid or has expired.\")).toBeTruthy()",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "setIsTokenRejected(true);",
+        "nachher": "setIsDone(true);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 138: expect(await utils.findByText(\"The link is invalid or has expired.\")).toBeTruthy(); … Error: Unable to find an element with text: The link is invalid or has expired. / <View> /   <View> /     <View> /       <ViewManagerAdapter_ExpoLinearGradient /> /       <RCTScrollView> /         <View> /           <View> /             <View> /               <Image /> /             </View> /       "
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(authClient.signOut).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "      const { error } = await authClient.resetPassword({ newPassword: passwordInput, token });\n",
+        "nachher": "      const { error } = await authClient.resetPassword({ newPassword: passwordInput, token });\n      if (useStore.getState().isAuthenticated) {\n        await endSessionAfterReset();\n      }\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 139: expect(authClient.signOut).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() / Expected number of calls: 0 / Received number of calls: 1 / 1: called with 0 arguments"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(clearLocalSession).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "setIsTokenRejected(true);",
+        "nachher": "clearLocalSession();\n          setIsTokenRejected(true);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 140: expect(clearLocalSession).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() / Expected number of calls: 0 / Received number of calls: 1 / 1: called with 0 arguments"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Session wird im finally beendet, also nach jedem Reset-Versuch, auch nach einem fehlgeschlagenen",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "      setIsLoading(false);\n    }\n  }, [passwordInput",
+        "nachher": "      setIsLoading(false);\n      if (useStore.getState().isAuthenticated) {\n        await endSessionAfterReset();\n      }\n    }\n  }, [passwordInput",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 139: expect(authClient.signOut).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() / Expected number of calls: 0 / Received number of calls: 1 / 1: called with 0 arguments"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Andere Fehlschläge (z. B. PASSWORD_REUSED, 429, Netzwerkfehler) baut der Test nicht auf; endet die Session nur dort, bleibt er grün.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/reset-password.jsx",
+          "vorher": "        setSubmitError(t(authErrorKey(error)));",
+          "nachher": "        await endSessionAfterReset();\n        setSubmitError(t(authErrorKey(error)));",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Der Test prüft die beiden vorgesehenen Wege (signOut, clearLocalSession), nicht den Store-Status isAuthenticated. Ein direkter logout()-Aufruf bliebe unbemerkt; frontend/CLAUDE.md Zeile 30 verbietet diesen Weg allerdings.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/reset-password.jsx",
+          "vorher": "setIsTokenRejected(true);",
+          "nachher": "useStore.getState().logout();\n          setIsTokenRejected(true);",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Sinnvolles Verhalten des Reset-Screens. Alle entscheidenden Proben scheitern an der jeweils passenden Assertion, auch das Beenden der Session im finally. Die Gegenprobe (Session endet nach Erfolg) steht in derselben Datei. Die übrigen Fälle sind Lücken außerhalb der aufgebauten Situation."
+  },
+  {
+    "id": "frontend/src/utils/taskHelpers.test.js::calculateTaskProgress > should round the progress",
+    "verhalten": "Bei 1 von 3 erledigten Schritten liefert calculateTaskProgress die ganze Zahl 33 statt 33,33…",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(calculateTaskProgress(mockSteps)).toBe(33)"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(calculateTaskProgress(mockSteps)).toBe(33)",
+        "datei": "frontend/src/utils/taskHelpers.js",
+        "vorher": "Math.round((completedSteps / substeps.length) * 100)",
+        "nachher": "(completedSteps / substeps.length) * 100",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 23: expect(calculateTaskProgress(mockSteps)).toBe(33); … Error: expect(received).toBe(expected) // Object.is equality / Expected: 33 / Received: 33.33333333333333"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Es wird immer abgerundet statt kaufmännisch gerundet (2 von 3 ergäbe 66 statt 67); 33,33 deckt das nicht auf",
+        "datei": "frontend/src/utils/taskHelpers.js",
+        "vorher": "Math.round((completedSteps / substeps.length) * 100)",
+        "nachher": "Math.floor((completedSteps / substeps.length) * 100)",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [],
+    "urteil": "löschen",
+    "loeschgrund": "toter-code",
+    "begruendung": "calculateTaskProgress hat keinen Aufrufer im Produktivcode: Aus utils/taskHelpers importiert nur useTaskActions.js, und zwar allein normalizeTask. Substeps sind laut MVP-SCOPE.md, Zeile 30 („Raus“), nicht mehr Teil des MVP. Test und Funktion können zusammen weg. Zusätzlich würde der Test Math.floor statt Math.round nicht bemerken."
+  },
+  {
+    "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should keep the resend button disabled until the timer has run out",
+    "verhalten": "Auf dem Screen „E-Mail bestätigen“ ist „Resend email“ beim Öffnen gesperrt und bleibt es, bis der Timer abgelaufen ist; danach ist der Button aktiv.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(resendButton).toBeDisabled()",
+      "expect(resendButton).toBeEnabled()"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(resendButton).toBeDisabled()",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "const isResendDisabled = isSending || timeLeft > 0;",
+        "nachher": "const isResendDisabled = isSending;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 38: expect(resendButton).toBeDisabled(); … Error: expect(instance).toBeDisabled() / Received instance is not disabled: /   <View /     accessibilityLabel=\"Resend email\" /     accessibilityRole=\"button\" /     accessibilityState={ /       { /         \"busy\": false, /         \"disabled\": false, /       } /     } /     accessible={true} /   />"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(resendButton).toBeEnabled()",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "const isResendDisabled = isSending || timeLeft > 0;",
+        "nachher": "const isResendDisabled = isSending || timeLeft >= 0;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 40: expect(resendButton).toBeEnabled(); … Error: expect(instance).toBeEnabled() / Received instance is not enabled: /   <View /     accessibilityLabel=\"Resend email\" /     accessibilityRole=\"button\" /     accessibilityState={ /       { /         \"busy\": false, /         \"disabled\": true, /       } /     } /     accessible={true} /   />"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Button wird schon nach 5 Sekunden frei, während der Countdown noch 25 Sekunden anzeigt",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "const isResendDisabled = isSending || timeLeft > 0;",
+        "nachher": "const isResendDisabled = isSending || timeLeft > 25;",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Timer startet beim Öffnen mit 5 statt 30 Sekunden, der Button wird viel zu früh frei",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "useState(30)",
+        "nachher": "useState(5)",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "toBeDisabled wertet auch accessibilityState aus: Reicht AppButton disabled nicht mehr an das Pressable weiter, bleibt der Test grün. Das gehört zu AppButton, nicht zu diesem Screen.",
+        "beweis": {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Der Name sagt „until the timer has run out“ zu, geprüft werden aber nur der Zustand direkt nach dem Öffnen und nach 31 Sekunden. Wird der Button zwischendurch zu früh frei, bleibt der Test grün. Das wäre ein sichtbarer Fehler (aktiver Button bei laufendem Countdown) und erlaubt zu frühes erneutes Senden; das Rate Limit des Backends begrenzt nur die Folgen. Verbesserung: nach 29 Sekunden noch toBeDisabled, nach 30 Sekunden toBeEnabled. Die 30 Sekunden selbst stehen in keiner Anforderung, nur im Code."
+  },
+  {
+    "id": "backend/src/modules/quests/catalog.test.ts::quests > beginnt Wochen am Montag",
+    "verhalten": "Der Zeitraum einer Weekly-Quest beginnt am Montag der laufenden Woche (für einen Samstag und für den Montag selbst geprüft), der einer Daily-Quest am selben Tag.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\")",
+      "expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\")",
+      "expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\")"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\")",
+        "datei": "backend/src/lib/dates.ts",
+        "vorher": "(parse(day).getUTCDay() + 6) % 7;",
+        "nachher": "parse(day).getUTCDay();",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 10: expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\"); // Samstag → Montag … AssertionError: expected '2026-11-22' to be '2026-11-23' // Object.is equality"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\")",
+        "datei": "backend/src/lib/dates.ts",
+        "vorher": "(parse(day).getUTCDay() + 6) % 7;",
+        "nachher": "(parse(day).getUTCDay() + 6) % 7 || 7;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 11: expect(periodStart(\"week\", \"2026-11-23\")).toBe(\"2026-11-23\"); … AssertionError: expected '2026-11-16' to be '2026-11-23' // Object.is equality"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\")",
+        "datei": "backend/src/modules/quests/catalog.ts",
+        "vorher": "period === \"day\" ? today : startOfWeek(today)",
+        "nachher": "startOfWeek(today)",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 12: expect(periodStart(\"day\", \"2026-11-28\")).toBe(\"2026-11-28\"); … AssertionError: expected '2026-11-23' to be '2026-11-28' // Object.is equality"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Sonntag (getUTCDay() = 0) falsch behandelt: Die Woche beginnt sonntags erst am folgenden Montag, also in der Zukunft",
+        "datei": "backend/src/lib/dates.ts",
+        "vorher": "(parse(day).getUTCDay() + 6) % 7;",
+        "nachher": "parse(day).getUTCDay() - 1;",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "periodStart bestimmt Fortschritt, Reset und Idempotenzschlüssel der Quests (quests.ts, GET /quests und Einlösen). Der Name sagt allgemein zu, dass Wochen am Montag beginnen. Der typische Fehler dabei, der Sonntag mit getUTCDay() = 0, verletzt genau diese Regel und bleibt grün, weil nur Samstag und Montag geprüft werden. Folge wäre: sonntags zählt für Weekly-Quests kein Abschluss. Kein anderer Test prüft das: lib/dates.ts hat keine eigene Testdatei, und die Integrationstests nutzen nur die Daily-Quest. Verbesserung: expect(periodStart(\"week\", \"2026-11-29\")).toBe(\"2026-11-23\"). Grenzfall: Zählt man den Sonntag nur als weitere, nicht genannte Eingabe, wäre es eine Lücke und das Urteil behalten. Dass die Woche am Montag beginnt, steht ausdrücklich nur in Code-Kommentaren; MVP-SCOPE.md nennt nur den Kalender des Users, Montag ist in Deutschland (ISO-Woche) üblich."
+  },
+  {
+    "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout verwirft die Session ohne eigene Navigation",
+    "verhalten": "„Log out“ in den Einstellungen meldet beim Backend ab (signOut), verwirft die lokale Session genau einmal und navigiert nicht selbst über router.replace oder router.push.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 19 („Screens set status only … they never navigate after it“) und Zeile 30 (Logout immer über clearLocalSession()); MVP-SCOPE.md, Zeile 23 (Settings: Logout)"
+    },
+    "assertionen": [
+      "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+      "expect(authClient.signOut).toHaveBeenCalled()",
+      "expect(router.replace).not.toHaveBeenCalled()",
+      "expect(router.push).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": null,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "      clearLocalSession();\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 27: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1)); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) / Expected number of calls: 1 / Received number of calls: 0"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(authClient.signOut).toHaveBeenCalled()",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "await authClient.signOut();",
+        "nachher": "await Promise.resolve();",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 28: expect(authClient.signOut).toHaveBeenCalled(); … Error: expect(jest.fn()).toHaveBeenCalled() / Expected number of calls: >= 1 / Received number of calls:    0"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "      clearLocalSession();\n    }\n  }, []);",
+        "nachher": "      clearLocalSession();\n      router.replace(\"/auth/login\");\n    }\n  }, [router]);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 29: expect(router.replace).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() / Expected number of calls: 0 / Received number of calls: 1 / 1: \"/auth/login\""
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.push).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "      clearLocalSession();\n    }\n  }, []);",
+        "nachher": "      clearLocalSession();\n      router.push(\"/auth/login\");\n    }\n  }, [router]);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 30: expect(router.push).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() / Expected number of calls: 0 / Received number of calls: 1 / 1: \"/auth/login\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Der Screen navigiert nach dem Logout selbst mit router.dismissAll(), wie es die App in post/details.jsx nach dem Posten tut",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "      clearLocalSession();\n    }\n  }, []);",
+        "nachher": "      clearLocalSession();\n      router.dismissAll();\n    }\n  }, [router]);",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Der Screen navigiert nach dem Logout selbst mit router.back()",
+        "datei": "frontend/src/app/setting/index.jsx",
+        "vorher": "      clearLocalSession();\n    }\n  }, []);",
+        "nachher": "      clearLocalSession();\n      router.back();\n    }\n  }, [router]);",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress von AppPressable (Zeile „Log out“ in SettingsRow) an das native Pressable",
+        "datei": "frontend/src/components/ui/AppPressable.jsx",
+        "vorher": "onPress={onPress}\n          accessibilityRole={role}",
+        "nachher": "onPress={undefined}\n          accessibilityRole={role}",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "gegenprobe",
+        "beschreibung": "Kein Test der Datei zeigt, dass der Settings-Screen überhaupt über den gemockten Router navigiert (z. B. Zeile „Edit Profile“ → router.push)."
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Die Weitergabe von onPress an das native Pressable prüft der Test nicht: Wird sie unterbrochen, ruft fireEvent ersatzweise den Handler der umgebenden Komponente auf, und der Test bleibt grün, obwohl der Logout-Button tot wäre. Zählt bei Negativtests nicht für das Urteil.",
+        "beweis": {
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}\n          accessibilityRole={role}",
+          "nachher": "onPress={undefined}\n          accessibilityRole={role}",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "niedrig",
+    "begruendung": "Sinnvolles Verhalten, und alle vier Assertions greifen. Der Name sagt aber „ohne eigene Navigation“ allgemein zu, geprüft werden nur replace und push. Navigiert der Screen nach dem Logout mit router.dismissAll() oder router.back(), beide im Router-Mock vorhanden und in der App in Gebrauch, bleibt der Test grün. Niedrig, weil der naheliegendste Fall (replace zum Login) erkannt wird und der Guard im Root-Layout ohnehin zum Login leitet (protectedRoutes.test.jsx). Verbesserung: auch back und dismissAll als nicht aufgerufen prüfen."
+  }
+]
