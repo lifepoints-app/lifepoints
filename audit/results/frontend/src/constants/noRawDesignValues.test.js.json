@@ -1,0 +1,257 @@
+{
+  "datei": "frontend/src/constants/noRawDesignValues.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Radius",
+      "verhalten": "Unter src/ (ohne Tests, Mocks, Radius/Shadows/Motion.js) steht an keinem radius- oder *Radius-Schlüssel ein eigener Zahlenwert ungleich 0.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §6: „Circles and pills always use `Radius.full`, never half the size. No raw radius values“; frontend/CLAUDE.md, Hard constraints"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "borderRadius: Radius.lg,",
+          "nachher": "borderRadius: 20,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppModal.jsx\",\n+     \"found\": Array [\n+       \"borderRadius: 20\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigener Radius als Zweig eines Ternärausdrucks (AppSkeleton nutzt diese Form heute mit Radius.full)",
+          "datei": "frontend/src/components/ui/AppSkeleton.jsx",
+          "vorher": "radius === \"round\" ? Radius.full : radius",
+          "nachher": "radius === \"round\" ? 9999 : radius",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Kreis mit halber Größe statt Radius.full (laut DESIGN.md §6 verboten)",
+          "datei": "frontend/src/components/ui/Avatar.jsx",
+          "vorher": "borderRadius: Radius.full,",
+          "nachher": "borderRadius: size / 2,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Werte, die mit 0 und Dezimalpunkt beginnen (z. B. 0.5), lässt die Ausnahme (?!0\\b) durch."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ein direktes Literal wird gefunden. Ein Literal im Ternärzweig und ein berechneter halber Radius bleiben aber grün, obwohl die Regel beides ausschließt. Mittel, weil die Ternärform heute an einem Radius vorkommt. Vorschlag: den ganzen Ausdruck bis Komma bzw. Klammer auf Zahlenliterale prüfen."
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Schatten",
+      "verhalten": "Unter src/ (ohne die Token-Dateien) gibt es keinen boxShadow mit direktem String und keine shadowColor/-Offset/-Opacity/-Radius-Schlüssel.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Hard constraints: „NEVER hard-code design values (… shadows …)“; frontend/DESIGN.md §7 und §13"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "boxShadow: Shadows.card",
+          "nachher": "boxShadow: \"0px 0px 5px black\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppInput.jsx\",\n+     \"found\": Array [\n+       \"boxShadow: \\\"\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "boxShadow-String als Zweig eines Ternärausdrucks, z. B. für einen Fokuszustand",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "boxShadow: Shadows.card",
+          "nachher": "boxShadow: isFocused ? \"0px 0px 8px black\" : Shadows.card",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigener Android-Schatten über elevation (Navbar.jsx hat heute elevation: 10)",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "elevation: 10,",
+          "nachher": "elevation: 24,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ein direkter boxShadow-String wird gefunden, ein String im Ternärzweig und eigene elevation-Werte bleiben grün. Mittel, weil elevation-Literale heute im Code stehen (Navbar.jsx 10, AppButton.jsx 1) und der Test sie nicht meldet. Vorschlag: boxShadow nur mit Shadows.* zulassen und elevation erfassen oder ausdrücklich erlauben."
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Dauer",
+      "verhalten": "Unter src/ (ohne die Token-Dateien) gibt es kein duration:/delay: mit direkter Zahl ungleich 0 und kein Animated.delay(<Zahl>).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §11: „No raw durations, springs or easing curves“; frontend/CLAUDE.md, Hard constraints"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/LevelProgress.jsx",
+          "vorher": "duration: Duration.progress,",
+          "nachher": "duration: 1800,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/LevelProgress.jsx\",\n+     \"found\": Array [\n+       \"duration: 1800\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigene Dauer hinter der Reduce-Motion-Weiche: reduceMotion ? 0 : 300 (PasswordRules.jsx nutzt diese Form)",
+          "datei": "frontend/src/components/auth/PasswordRules.jsx",
+          "vorher": "duration: reduceMotion ? 0 : Duration.normal,",
+          "nachher": "duration: reduceMotion ? 0 : 300,",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigene Fade-Dauer im transition-Prop von expo-image (AppImage.jsx)",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "transition={reduceMotion ? 0 : Duration.normal}",
+          "nachher": "transition={reduceMotion ? 0 : 300}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Als Argument übergebene Zeiten sieht der Test nicht; LevelProgress.jsx startet die Balken-Animation heute nach festen 150 ms per setTimeout.",
+          "beweis": {
+            "datei": "frontend/src/components/LevelProgress.jsx",
+            "vorher": "animation.start();\n      }, 150);",
+            "nachher": "animation.start();\n      }, 900);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "withDelay(<Zahl>, …) wird von keinem Muster erfasst."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ein direktes duration-Literal wird gefunden, die im Code übliche Ternärform und das transition-Prop bleiben mit eigenem Wert grün. Mittel, weil beide Formen heute im Code vorkommen und eine abweichende Dauer sichtbar wäre. Vorschlag: den ganzen Ausdruck nach duration/delay und transition= auf Zahlenliterale prüfen."
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Feder",
+      "verhalten": "Unter src/ (ohne die Token-Dateien) gibt es keinen Feder-Schlüssel (tension, friction, speed, bounciness, stiffness, damping, mass) mit direkter Zahl.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §11: „No raw durations, springs or easing curves“; frontend/CLAUDE.md, Hard constraints"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "...Spring.pressIn,",
+          "nachher": "speed: 500,\n        bounciness: 10,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 9\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppButton.jsx\",\n+     \"found\": Array [\n+       \"speed: 500\",\n+       \"bounciness: 10\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigene Federwerte in Ternärausdrücken (z. B. abhängig vom Zustand des Buttons)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "...Spring.pressOut,",
+          "nachher": "speed: isDisabled ? 1 : 20,\n        bounciness: isDisabled ? 0 : 10,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Weitere Federparameter wie dampingRatio oder velocity und Aufrufe wie .damping(<Zahl>) stehen nicht im Muster."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Direkte Literale werden gefunden, Zahlen in einem Ternärausdruck bleiben grün. Niedrig, weil alle Federn heute über Spring.* laufen und eine Suche keine Ternärform an einem Federwert ergab."
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Kurve",
+      "verhalten": "Unter src/ (ohne die Token-Dateien) gibt es keinen Aufruf von Easing.bezier/in/out/inOut.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §11: „No raw durations, springs or easing curves“; frontend/CLAUDE.md, Hard constraints: „NEVER hard-code … easing“"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/LevelProgress.jsx",
+          "vorher": "easing: Curve.standard,",
+          "nachher": "easing: Easing.bezier(0.4, 0, 0.2, 1),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(findViolations(files, (source) => source.match(pattern) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/LevelProgress.jsx\",\n+     \"found\": Array [\n+       \"Easing.bezier(\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vordefinierte Kurve Easing.ease statt Curve.standard",
+          "datei": "frontend/src/components/LevelProgress.jsx",
+          "vorher": "easing: Curve.standard,",
+          "nachher": "easing: Easing.ease,",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eigene Kurve Easing.elastic(1) statt Curve.standard",
+          "datei": "frontend/src/components/LevelProgress.jsx",
+          "vorher": "easing: Curve.standard,",
+          "nachher": "easing: Easing.elastic(1),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Easing.bezier wird gefunden, andere Kurven von Easing (ease, elastic) bleiben grün, obwohl die Regel eigene Easing-Werte allgemein ausschließt. Mittel, weil app/auth/email-verification.jsx heute schon Easing direkt nutzt (Easing.linear), ohne dass der Test es meldet. Vorschlag: jedes Easing.<name> erfassen und linear bei Bedarf als Token oder Ausnahme führen."
+    }
+  ]
+}
