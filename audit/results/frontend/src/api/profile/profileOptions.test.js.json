@@ -1,0 +1,283 @@
+{
+  "datei": "frontend/src/api/profile/profileOptions.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/profile/profileOptions.test.js::isAvatarProcessing > is true while GET /me still returns the previous picture",
+      "verhalten": "Liefert GET /me noch das bisherige Profilbild und ist das Hochladen jung, gilt das neue Bild als in Verarbeitung (true).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: bis der worker das Bild verarbeitet hat, zeigt die App das gewählte Bild als Vorschau"
+      },
+      "assertionen": [
+        "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/alt.webp\" }, now)).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/alt.webp\" }, now)).toBe(true)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatar === upload.previousAvatar &&",
+          "nachher": "profile.avatar !== upload.previousAvatar &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 8: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vergleicht das Profilbild des Backends mit der lokalen Upload-URI statt mit dem bisherigen Bild: Vorschau und Nachladen fielen sofort weg",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatar === upload.previousAvatar &&",
+          "nachher": "profile.avatar === upload.uri &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 8: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useProfileView.test.js::useProfileView > shows a just saved picture until the backend has processed it"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Testdaten haben kein avatarStatus, das Backend meldet während der Verarbeitung aber \"processing\" (backend/README.md). Endet das Warten bei jedem Status, bleibt der Test grün, ebenso useSyncProfile.test.js und useProfileView.test.js.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "profile.avatarStatus !== \"rejected\"",
+            "nachher": "!profile.avatarStatus",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Erstes Profilbild (previousAvatar null) wird nicht aufgebaut: Wartet die App dann gar nicht, bleiben dieser Test, useSyncProfile.test.js und useProfileView.test.js grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "Boolean(upload && profile) &&",
+            "nachher": "Boolean(upload && profile && upload.previousAvatar) &&",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten der Vorschau (Aufrufer useProfileView, useSyncProfile); beide Proben scheitern an der Assertion. useProfileView.test.js deckt den Fall indirekt mit, ist aber kein vollständiges Duplikat der Funktionsprüfung. Fehlendes avatarStatus ist veraltete Testdaten, also Lücke."
+    },
+    {
+      "id": "frontend/src/api/profile/profileOptions.test.js::isAvatarProcessing > is false once the backend returns a different picture",
+      "verhalten": "Liefert das Backend ein anderes Profilbild als das bisherige, ist die Verarbeitung beendet (false).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: Vorschau nur, bis der worker das Bild verarbeitet hat"
+      },
+      "assertionen": [
+        "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/neu.webp\" }, now)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/neu.webp\" }, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatar === upload.previousAvatar &&\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wartet, bis das Backend die lokale Upload-URI zurückliefert (kommt nie): Vorschau bliebe bis zum Zeitlimit",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatar === upload.previousAvatar &&",
+          "nachher": "profile.avatar !== upload.uri &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useProfileView.test.js::useProfileView > shows a just saved picture until the backend has processed it"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Wechsel von keinem Bild (null) auf das erste Bild wird nicht geprüft: Wartet die App dann bis zum Zeitlimit weiter, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "profile.avatar === upload.previousAvatar &&",
+            "nachher": "(!upload.previousAvatar || profile.avatar === upload.previousAvatar) &&",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion. Überschneidet sich mit dem zweiten Teil des useProfileView-Tests, der aber den Hook prüft."
+    },
+    {
+      "id": "frontend/src/api/profile/profileOptions.test.js::isAvatarProcessing > is false as soon as the backend reports the picture as rejected",
+      "verhalten": "Meldet das Backend avatarStatus \"rejected\", endet das Warten sofort, auch wenn noch das alte Bild geliefert wird (false).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Punkt „Profile picture“: avatarStatus ends that wait at once on rejected"
+      },
+      "assertionen": [
+        "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/alt.webp\", avatarStatus: \"rejected\" }, now)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(upload, { avatar: \"https://cdn/alt.webp\", avatarStatus: \"rejected\" }, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatarStatus !== \"rejected\" &&\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüft auf einen falschen Statuswert (\"failed\" statt \"rejected\")",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "profile.avatarStatus !== \"rejected\"",
+          "nachher": "profile.avatarStatus !== \"failed\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Fachlich belegt, beide Proben rot an der Assertion; kein anderer Test derselben Funktion deckt die Ablehnung ab (in useSyncProfile/useProfileView gesucht)."
+    },
+    {
+      "id": "frontend/src/api/profile/profileOptions.test.js::isAvatarProcessing > is false after the maximum processing time",
+      "verhalten": "Ist seit dem Start die Höchstdauer erreicht, gilt das Bild nicht mehr als in Verarbeitung (false).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: lädt GET /me alle 3 s nach, höchstens 2 Minuten"
+      },
+      "assertionen": [
+        "expect(isAvatarProcessing(old, { avatar: \"https://cdn/alt.webp\" }, now)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(old, { avatar: \"https://cdn/alt.webp\" }, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "&&\n  now - upload.startedAt < AVATAR_PROCESSING_MAX_AGE_MS;",
+          "nachher": ";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Grenzfehler: genau nach der Höchstdauer wird noch gewartet (<= statt <)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "now - upload.startedAt < AVATAR",
+          "nachher": "now - upload.startedAt <= AVATAR",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test rechnet mit der Konstante selbst: Die geforderten 2 Minuten sind nicht festgeschrieben (10 Minuten bleiben grün).",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "AVATAR_PROCESSING_MAX_AGE_MS = 2 * 60 * 1000;",
+            "nachher": "AVATAR_PROCESSING_MAX_AGE_MS = 10 * 60 * 1000;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Alle Aufrufe übergeben now; der Standardwert Date.now(), den die Produktivaufrufer nutzen, wird hier nicht geprüft (now = 0 bleibt grün).",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "now = Date.now()) =>",
+            "nachher": "now = 0) =>",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Name sagt nur „maximum processing time“ zu, nicht deren Wert; beide Proben scheitern an der Assertion. Der Timer-Test in useSyncProfile.test.js prüft einen anderen Mechanismus."
+    },
+    {
+      "id": "frontend/src/api/profile/profileOptions.test.js::isAvatarProcessing > is false without an upload or without a profile",
+      "verhalten": "Ohne laufendes Hochladen (undefined oder null) oder ohne Profil gilt nichts als in Verarbeitung (false).",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(isAvatarProcessing(undefined, { avatar: null }, now)).toBe(false)",
+        "expect(isAvatarProcessing(null, { avatar: null }, now)).toBe(false)",
+        "expect(isAvatarProcessing(upload, undefined, now)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(undefined, { avatar: null }, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "Boolean(upload && profile) &&",
+          "nachher": "upload === undefined || Boolean(upload && profile) &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(null, { avatar: null }, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "Boolean(upload && profile) &&",
+          "nachher": "upload === null || Boolean(upload && profile) &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isAvatarProcessing(upload, undefined, now)).toBe(false)",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "Boolean(upload && profile) &&",
+          "nachher": "Boolean(upload && !profile) || Boolean(upload && profile) &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Behandelt ein noch nicht geladenes Profil als „wird noch verarbeitet“",
+          "datei": "frontend/src/api/profile/profileOptions.js",
+          "vorher": "Boolean(upload && profile) &&",
+          "nachher": "Boolean(upload) && !profile || Boolean(upload && profile) &&",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle drei Assertions und der naheliegende Fehler scheitern an der jeweiligen Zeile."
+    }
+  ]
+}
