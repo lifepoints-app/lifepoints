@@ -1,0 +1,1545 @@
+{
+  "datei": "frontend/src/utils/dateHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatClockTime > formatiert die lokale Uhrzeit zweistellig als HH:mm",
+      "verhalten": "Ein UTC-Zeitstempel wird als lokale Uhrzeit mit zweistelliger Stunde und Minute (HH:mm) ausgegeben.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatClockTime(\"2026-12-10T07:05:00.000Z\")).toBe(\"08:05\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatClockTime(\"2026-12-10T07:05:00.000Z\")).toBe(\"08:05\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "String(date.getHours())",
+          "nachher": "String(date.getUTCHours())",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(formatClockTime(\"2026-12-10T07:05:00.000Z\")).toBe(\"08:05\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"08:05\"\nReceived: \"07:05\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stunde wird nicht zweistellig aufgefüllt",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "String(date.getHours()).padStart(2, \"0\")",
+          "nachher": "String(date.getHours())",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(formatClockTime(\"2026-12-10T07:05:00.000Z\")).toBe(\"08:05\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"08:05\"\nReceived: \"8:05\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur eine Vormittagszeit: Eine 12-Stunden-Ausgabe am Nachmittag bliebe unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "String(date.getHours())",
+            "nachher": "String(date.getHours() % 12 || 12)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Aufgerufen in TaskPickerSheet und post/details. Falsche Zeitzone und fehlende führende Null machen den Test an der Assertion rot; der Nachmittagsfall ist eine weitere Eingabe und steht als Lücke."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatClockTime > gibt bei fehlendem oder ungültigem Datum einen leeren Text zurück",
+      "verhalten": "Fehlendes (null, undefined) oder ungültiges Datum ergibt einen leeren Text.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatClockTime(null)).toBe(\"\")",
+        "expect(formatClockTime(undefined)).toBe(\"\")",
+        "expect(formatClockTime(\"kein Datum\")).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatClockTime(null)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatClockTime = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatClockTime = (isoString) => {\n  if (isoString === undefined) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(formatClockTime(null)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"01:00\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatClockTime(undefined)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatClockTime = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatClockTime = (isoString) => {\n  if (isoString === undefined) return \"--:--\";\n  if (!isoString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(formatClockTime(undefined)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"--:--\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatClockTime(\"kein Datum\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (Number.isNaN(date.getTime())) return \"\";",
+          "nachher": "if (Number.isNaN(date.getTime())) return \"--:--\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(formatClockTime(\"kein Datum\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"--:--\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüfung auf ungültiges Datum fehlt (Ausgabe NaN:NaN)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (Number.isNaN(date.getTime())) return \"\";",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(formatClockTime(\"kein Datum\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"NaN:NaN\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Aufgerufen in TaskPickerSheet und post/details. Alle drei Eingaben und die fehlende Gültigkeitsprüfung werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeOrDate > should return an empty string if no isoString is provided",
+      "verhalten": "Ohne isoString (null, undefined, leerer Text) ist das Ergebnis leer.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatTimeOrDate(null)).toBe(\"\")",
+        "expect(formatTimeOrDate(undefined)).toBe(\"\")",
+        "expect(formatTimeOrDate(\"\")).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeOrDate(null)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeOrDate = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeOrDate = (isoString) => {\n  if (isoString === undefined || isoString === \"\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(formatTimeOrDate(null)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"1/1/1970\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeOrDate(undefined)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeOrDate = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeOrDate = (isoString) => {\n  if (isoString === undefined) return \"-\";\n  if (!isoString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(formatTimeOrDate(undefined)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeOrDate(\"\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeOrDate = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeOrDate = (isoString) => {\n  if (isoString === \"\") return \"-\";\n  if (!isoString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(formatTimeOrDate(\"\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Guard prüft nur null/undefined, leerer Text ergibt 'Invalid Date'",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeOrDate = (isoString) => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeOrDate = (isoString) => {\n  if (isoString === null || isoString === undefined) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(formatTimeOrDate(\"\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"Invalid Date\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ungültiger, nicht leerer Text ist nicht geprüft; der Code gibt dafür heute 'Invalid Date' zurück (aus dem Code gelesen)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Über JournalPreview in Benutzung. Alle drei leeren Eingaben werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeOrDate > should return a time string if the date is today",
+      "verhalten": "Ein Zeitstempel von heute wird als Uhrzeit ausgegeben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result).toMatch(/\\d{1,2}:\\d{2}/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toMatch(/\\d{1,2}:\\d{2}/)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleTimeString([], { hour: \"2-digit\", minute: \"2-digit\" });",
+          "nachher": "return \"heute\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(result).toMatch(/\\d{1,2}:\\d{2}/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /\\d{1,2}:\\d{2}/\nReceived string:  \"heute\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Heutige Einträge zeigen Datum und Uhrzeit statt nur der Uhrzeit",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleTimeString([], { hour: \"2-digit\", minute: \"2-digit\" });",
+          "nachher": "return date.toLocaleString();",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nutzt die echte Uhr und prüft weder die konkrete Uhrzeit noch die App-Sprache (die Funktion nimmt kein locale an)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Regex ohne Anker akzeptiert auch Datum plus Uhrzeit; im Journal wäre das sichtbar falsch. Feste Systemzeit setzen und den exakten Text prüfen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeOrDate > should return a date string if the date is in the past",
+      "verhalten": "Ein Zeitstempel aus der Vergangenheit wird als Datum ausgegeben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(typeof result).toBe(\"string\")",
+        "expect(result.length).toBeGreaterThan(0)",
+        "expect(result).toMatch(/\\d/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(typeof result).toBe(\"string\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleDateString();\n};",
+          "nachher": "return date.getTime();\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(typeof result).toBe(\"string\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"string\"\nReceived: \"number\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.length).toBeGreaterThan(0)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleDateString();\n};",
+          "nachher": "return \"\";\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(result.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toMatch(/\\d/)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleDateString();\n};",
+          "nachher": "return \"Datum\";\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(result).toMatch(/\\d/);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /\\d/\nReceived string:  \"Datum\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ältere Einträge zeigen die Uhrzeit statt des Datums",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return date.toLocaleDateString();\n};",
+          "nachher": "return date.toLocaleTimeString([], { hour: \"2-digit\", minute: \"2-digit\" });\n};",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die App-Sprache wird nicht berücksichtigt (toLocaleDateString ohne locale) und nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Jede Ausgabe mit einer Ziffer genügt, auch eine reine Uhrzeit. Der Kern (Datum statt Uhrzeit) ist nicht abgesichert; exakten Text prüfen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::groupDataByDate > should return an empty array if data is null or emtpy",
+      "verhalten": "Für null oder eine leere Liste liefert die Gruppierung ein leeres Array.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(groupDataByDate(null, \"createdAt\", mockT)).toEqual([])",
+        "expect(groupDataByDate([], \"createdAt\", mockT)).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(groupDataByDate(null, \"createdAt\", mockT)).toEqual([])",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!data?.length) return [];",
+          "nachher": "if (!data) return null;\n  if (!data.length) return [];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(groupDataByDate(null, \"createdAt\", mockT)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\nExpected: []\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(groupDataByDate([], \"createdAt\", mockT)).toEqual([])",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!data?.length) return [];",
+          "nachher": "if (!data) return [];\n  if (!data.length) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(groupDataByDate([], \"createdAt\", mockT)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\nExpected: []\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leere Liste erzeugt eine leere 'Today'-Sektion",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!data?.length) return [];",
+          "nachher": "if (!data) return [];\n  if (!data.length) return [{ title: t(\"Today\"), data: [] }];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(groupDataByDate([], \"createdAt\", mockT)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 6\n\n- Array []\n+ Array [\n+   Object {\n+     \"data\": Array [],\n+     \"title\": \"Today\",\n+   },\n+ ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "undefined als Eingabe ist nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "if (!data?.length) return [];",
+            "nachher": "if (data === null || data?.length === 0) return [];",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Über journal.jsx in Benutzung. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::groupDataByDate > should group data into Today, Yesterday, and older dates",
+      "verhalten": "Einträge werden in der Eingabereihenfolge in die Sektionen Today, Yesterday und eine Sektion für das ältere Datum gruppiert.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result).toHaveLength(3)",
+        "expect(result[0].title).toBe(\"Today\")",
+        "expect(result[0].data).toHaveLength(2)",
+        "expect(result[0].data[0].id).toBe(1)",
+        "expect(result[1].title).toBe(\"Yesterday\")",
+        "expect(result[1].data).toHaveLength(1)",
+        "expect(result[1].data[0].id).toBe(3)",
+        "expect(result[2].title).not.toBe(\"Today\")",
+        "expect(result[2].title).not.toBe(\"Yesterday\")",
+        "expect(result[2].data).toHaveLength(1)",
+        "expect(result[2].data[0].id).toBe(4)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toHaveLength(3)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).slice(0, 2).map((title) => ({\n    title: title,\n    data: groups[title]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(result).toHaveLength(3);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 3\nReceived length: 2\nReceived array:  [{\"data\": [{\"createdAt\": \"2026-08-14T09:00:00.000Z\", \"id\": 1, \"title\": \"Aktion 1\"}, {\"createdAt\": \"2026-08-14T15:30:00.000Z\", \"id\": 2, \"title\": \"Aktion 2\"}], \"title\": \"Today\"}, {\"data\": [{\"createdAt\": \"2026-08-13T10:00:00.000Z\", \"id\": 3, \"title\": \"Aktion 3\"}], \"title\": \"Yesterday\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[0].title).toBe(\"Today\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "sectionTitle = t(\"Today\");",
+          "nachher": "sectionTitle = t(\"today\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(result[0].title).toBe(\"Today\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Today\"\nReceived: \"today\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[0].data).toHaveLength(2)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: groups[title].slice(0, 1)\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(result[0].data).toHaveLength(2);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 2\nReceived length: 1\nReceived array:  [{\"createdAt\": \"2026-08-14T09:00:00.000Z\", \"id\": 1, \"title\": \"Aktion 1\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[0].data[0].id).toBe(1)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: [...groups[title]].reverse()\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: expect(result[0].data[0].id).toBe(1);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[1].title).toBe(\"Yesterday\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "sectionTitle = t(\"Yesterday\");",
+          "nachher": "sectionTitle = t(\"yesterday\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 83: expect(result[1].title).toBe(\"Yesterday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Yesterday\"\nReceived: \"yesterday\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[1].data).toHaveLength(1)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: title === t(\"Yesterday\") ? [] : groups[title]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(result[1].data).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[1].data[0].id).toBe(3)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: title === t(\"Yesterday\") ? [{ ...groups[title][0], id: 99 }] : groups[title]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(result[1].data[0].id).toBe(3);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 3\nReceived: 99"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[2].title).not.toBe(\"Today\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title === t(\"Yesterday\") ? title : t(\"Today\"),\n    data: groups[title]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(result[2].title).not.toBe(\"Today\");\nError: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not \"Today\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[2].title).not.toBe(\"Yesterday\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title === t(\"Today\") ? title : t(\"Yesterday\"),\n    data: groups[title]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: expect(result[2].title).not.toBe(\"Yesterday\");\nError: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not \"Yesterday\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[2].data).toHaveLength(1)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: title === t(\"Today\") || title === t(\"Yesterday\") ? groups[title] : [...groups[title], ...groups[title]]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(result[2].data).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"createdAt\": \"2026-08-01T10:00:00.000Z\", \"id\": 4, \"title\": \"Aktion 4\"}, {\"createdAt\": \"2026-08-01T10:00:00.000Z\", \"id\": 4, \"title\": \"Aktion 4\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[2].data[0].id).toBe(4)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "  return Object.keys(groups).map((title) => ({\n    title,\n    data: groups[title]\n  }));",
+          "nachher": "  return Object.keys(groups).map((title) => ({\n    title: title,\n    data: title === t(\"Today\") || title === t(\"Yesterday\") ? groups[title] : [{ ...groups[title][0], id: 99 }]\n  }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(result[2].data[0].id).toBe(4);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 4\nReceived: 99"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ältere Sektion trägt Datum mit Uhrzeit als Überschrift (jeder Eintrag bekäme eine eigene Sektion)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "let sectionTitle = itemDate.toLocaleDateString();",
+          "nachher": "let sectionTitle = itemDate.toLocaleString();",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein älterer Eintrag: Zusammenfassen mehrerer Einträge desselben alten Datums und Trennen verschiedener Daten ist nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Überschrift der älteren Sektion wird nur als 'nicht Today/Yesterday' geprüft. Eine sichtbar falsche Überschrift im Journal bleibt unbemerkt; die erwartete Datumsüberschrift prüfen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::isSameDay > should return false on missing or invalid dates",
+      "verhalten": "Fehlende oder ungültige Datumswerte gelten nicht als derselbe Tag.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(isSameDay()).toBe(false)",
+        "expect(isSameDay(\"\", \"\")).toBe(false)",
+        "expect(isSameDay([], [])).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isSameDay()).toBe(false)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!dateString1 || !dateString2) return false;",
+          "nachher": "if (dateString1 === undefined) return true;\n  if (!dateString1 || !dateString2) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 96: expect(isSameDay()).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isSameDay(\"\", \"\")).toBe(false)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!dateString1 || !dateString2) return false;",
+          "nachher": "if (dateString1 === \"\") return true;\n  if (!dateString1 || !dateString2) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(isSameDay(\"\", \"\")).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isSameDay([], [])).toBe(false)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return false;",
+          "nachher": "if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return true;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(isSameDay([], [])).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vergleich über toDateString ohne Gültigkeitsprüfung ('Invalid Date' gleicht sich selbst)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return false;\n\n  return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+          "nachher": "return d1.toDateString() === d2.toDateString();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(isSameDay([], [])).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "null als Eingabe ist nicht geprüft (new Date(null) wäre ein gültiges Datum).",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "if (!dateString1 || !dateString2) return false;",
+            "nachher": "if (dateString1 === undefined || dateString1 === \"\") return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Wird in Produktion über formatTimeOrDate genutzt. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::isSameDay > should return true if dates are on the same day",
+      "verhalten": "Zwei Zeitpunkte am selben Tag gelten als derselbe Tag.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-14T15:30:00.000Z\")).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-14T15:30:00.000Z\")).toBe(true)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+          "nachher": "return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-14T15:30:00.000Z\")).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vergleicht den Zeitpunkt statt des Kalendertags",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+          "nachher": "return d1.getTime() === d2.getTime();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-14T15:30:00.000Z\")).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Kein Fall nahe Mitternacht: Vergleich nach UTC-Tag statt Ortszeit bliebe unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+            "nachher": "return d1.toISOString().slice(0, 10) === d2.toISOString().slice(0, 10);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Wird in Produktion über formatTimeOrDate genutzt. Beide Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::isSameDay > should return false if dates are on different days",
+      "verhalten": "Zeitpunkte an verschiedenen Tagen gelten nicht als derselbe Tag.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-12T15:30:00.000Z\")).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-12T15:30:00.000Z\")).toBe(false)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+          "nachher": "return true;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-12T15:30:00.000Z\")).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vergleicht nur Jahr und Monat, nicht den Tag",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+          "nachher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: expect(isSameDay(\"2026-08-14T09:00:00.000Z\", \"2026-08-12T15:30:00.000Z\")).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Gleicher Tag im Monat in anderem Monat oder Jahr ist nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();",
+            "nachher": "return d1.getDate() === d2.getDate();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Wird in Produktion über formatTimeOrDate genutzt. Beide Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return empty string on missing or invalid date",
+      "verhalten": "Fehlende oder ungültige Datumswerte ergeben ein leeres Label.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\")",
+        "expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\")",
+        "expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\")",
+        "expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\")",
+        "expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(date.getTime())) return \"\";\n  const now = new Date();",
+          "nachher": "if (isNaN(date.getTime())) return \"?\";\n  const now = new Date();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 125: expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (!dateString) return \"\";",
+          "nachher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (dateString === \"\") return \"?\";\n  if (!dateString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (!dateString) return \"\";",
+          "nachher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (dateString === undefined) return \"?\";\n  if (!dateString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (!dateString) return \"\";",
+          "nachher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (Array.isArray(dateString)) return \"?\";\n  if (!dateString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (!dateString) return \"\";",
+          "nachher": "export const getDateLabel = (dateString, t, locale = \"de-DE\") => {\n  if (typeof dateString === \"object\" && !Array.isArray(dateString)) return \"?\";\n  if (!dateString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 129: expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ungültige Eingabe wird unverändert durchgereicht",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(date.getTime())) return \"\";\n  const now = new Date();",
+          "nachher": "if (isNaN(date.getTime())) return dateString;\n  const now = new Date();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 125: expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"Friday\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: getDateLabel hat keinen Aufrufer im Produktivcode (nur in dateHelpers.js definiert und hier getestet). Test zusammen mit der Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return 'Today' if day difference is 0",
+      "verhalten": "Ein Zeitpunkt von heute erhält das Label Today.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getDateLabel(\"2026-08-14T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Today\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"2026-08-14T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Today\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diffDays === 0) return t(\"Today\");",
+          "nachher": "if (diffDays === 0) return t(\"today\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: expect(getDateLabel(\"2026-08-14T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Today\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Today\"\nReceived: \"today\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Tagesdifferenz aus der Uhrzeit statt aus Mitternacht berechnet",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "const diffDays = Math.round(diffTime / (1000 * 3600 * 24));",
+          "nachher": "const diffDays = Math.round((now - date) / (1000 * 3600 * 24));",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: getDateLabel hat keinen Aufrufer im Produktivcode (nur in dateHelpers.js definiert und hier getestet). Test zusammen mit der Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return 'Yesterday' if day difference is 1",
+      "verhalten": "Ein Zeitpunkt von gestern erhält das Label Yesterday.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getDateLabel(\"2026-08-13T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Yesterday\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"2026-08-13T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Yesterday\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diffDays === 1) return t(\"Yesterday\");",
+          "nachher": "if (diffDays === 1) return t(\"yesterday\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 137: expect(getDateLabel(\"2026-08-13T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Yesterday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Yesterday\"\nReceived: \"yesterday\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Tagesdifferenz aus der Uhrzeit statt aus Mitternacht berechnet",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "const diffDays = Math.round(diffTime / (1000 * 3600 * 24));",
+          "nachher": "const diffDays = Math.round((now - date) / (1000 * 3600 * 24));",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: getDateLabel hat keinen Aufrufer im Produktivcode (nur in dateHelpers.js definiert und hier getestet). Test zusammen mit der Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return Weekday if day difference is between 1 to 7",
+      "verhalten": "Ein Zeitpunkt vor wenigen Tagen erhält den Wochentag als Label.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "{ weekday: \"long\" }",
+          "nachher": "{ weekday: \"short\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Monday\"\nReceived: \"Mon\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wochentag nur bis drei Tage zurück",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "diffDays < 7",
+          "nachher": "diffDays < 4",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Monday\"\nReceived: \"Mon Aug 10\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Grenzen (2 und 6 Tage) sind nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/utils/dateHelpers.js",
+            "vorher": "diffDays < 7",
+            "nachher": "diffDays <= 7",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: getDateLabel hat keinen Aufrufer im Produktivcode (nur in dateHelpers.js definiert und hier getestet). Test zusammen mit der Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return long Date if day difference is more than 7",
+      "verhalten": "Ein Zeitpunkt vor mehr als sieben Tagen erhält Wochentag, Monat und Tag ohne Komma.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "weekday: \"short\", day",
+          "nachher": "weekday: \"long\", day",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 145: expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Thu Aug 6\"\nReceived: \"Thursday Aug 6\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Komma wird nicht entfernt",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return formatted.replace(\",\", \"\");",
+          "nachher": "return formatted;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 145: expect(getDateLabel(\"2026-08-06T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Thu Aug 6\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Thu Aug 6\"\nReceived: \"Thu, Aug 6\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Toter Code: getDateLabel hat keinen Aufrufer im Produktivcode (nur in dateHelpers.js definiert und hier getestet). Test zusammen mit der Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatHistoryDate > should return \"\" on no isoString",
+      "verhalten": "Ohne isoString ist das Ergebnis leer.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatHistoryDate(undefined)).toBe(\"\")",
+        "expect(formatHistoryDate(null)).toBe(\"\")",
+        "expect(formatHistoryDate()).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(undefined)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (isoString === undefined) return \"?\";\n  if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 152: expect(formatHistoryDate(undefined)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(null)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (isoString === null) return \"?\";\n  if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 153: expect(formatHistoryDate(null)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate()).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatHistoryDate = (isoString, locale) => {\n",
+          "nachher": "export const formatHistoryDate = (...args) => {\n  const [isoString, locale] = args;\n  if (args.length === 0) return \"?\";\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 154: expect(formatHistoryDate()).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlendes Datum zeigt das Trennzeichen statt eines leeren Textes",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (!isoString || typeof isoString !== \"string\") return \" • \";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 152: expect(formatHistoryDate(undefined)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \" • \""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Leerer Text als Eingabe ist nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Über task/[id] in Benutzung. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatHistoryDate > should return \"\" on invalid isoString",
+      "verhalten": "Ungültiger Text und Nicht-Strings ergeben einen leeren Text.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatHistoryDate(\"thisIsNotAnIsoString\")).toBe(\"\")",
+        "expect(formatHistoryDate(27)).toBe(\"\")",
+        "expect(formatHistoryDate([])).toBe(\"\")",
+        "expect(formatHistoryDate({})).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(\"thisIsNotAnIsoString\")).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(date.getTime())) return \"\";\n\n  const dateString",
+          "nachher": "if (isNaN(date.getTime())) return \"?\";\n\n  const dateString",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(formatHistoryDate(\"thisIsNotAnIsoString\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(27)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (typeof isoString === \"number\") return \"?\";\n  if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 159: expect(formatHistoryDate(27)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate([])).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (Array.isArray(isoString)) return \"?\";\n  if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 160: expect(formatHistoryDate([])).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate({})).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (isoString && typeof isoString === \"object\" && !Array.isArray(isoString)) return \"?\";\n  if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 161: expect(formatHistoryDate({})).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Typprüfung fehlt, eine Zahl wird als Datum formatiert",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (!isoString || typeof isoString !== \"string\") return \"\";",
+          "nachher": "if (!isoString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 159: expect(formatHistoryDate(27)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"1/1/1970 • 01:00 AM\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über task/[id] in Benutzung. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatHistoryDate > should return date and time in correct English format",
+      "verhalten": "Mit en-GB werden lokales Datum und Uhrzeit als 'TT/MM/JJJJ • HH:mm' ausgegeben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"en-GB\")).toBe(\"14/08/2026 • 11:00\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"en-GB\")).toBe(\"14/08/2026 • 11:00\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return `${dateString} • ${timeString}`;",
+          "nachher": "return `${dateString}, ${timeString}`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 165: expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"en-GB\")).toBe(\"14/08/2026 • 11:00\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"14/08/2026 • 11:00\"\nReceived: \"14/08/2026, 11:00\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Uhrzeit ignoriert das übergebene locale",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "date.toLocaleTimeString(locale, {",
+          "nachher": "date.toLocaleTimeString(undefined, {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 165: expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"en-GB\")).toBe(\"14/08/2026 • 11:00\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"14/08/2026 • 11:00\"\nReceived: \"14/08/2026 • 11:00 AM\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der einzige Aufrufer (task/[id]) übergibt kein locale; die Ausgabe in der App-Sprache ist weder umgesetzt noch getestet."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Exakter Vergleich; beide Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatHistoryDate > should return date and time in correct German format",
+      "verhalten": "Mit de-DE werden lokales Datum und Uhrzeit als 'T.M.JJJJ • HH:mm' ausgegeben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"de-DE\")).toBe(\"14.8.2026 • 11:00\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"de-DE\")).toBe(\"14.8.2026 • 11:00\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return `${dateString} • ${timeString}`;",
+          "nachher": "return `${dateString} - ${timeString}`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 169: expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"de-DE\")).toBe(\"14.8.2026 • 11:00\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"14.8.2026 • 11:00\"\nReceived: \"14.8.2026 - 11:00\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Datum ignoriert das übergebene locale",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "date.toLocaleDateString(locale);",
+          "nachher": "date.toLocaleDateString();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 169: expect(formatHistoryDate(\"2026-08-14T09:00:00.000Z\", \"de-DE\")).toBe(\"14.8.2026 • 11:00\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"14.8.2026 • 11:00\"\nReceived: \"8/14/2026 • 11:00\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der einzige Aufrufer (task/[id]) übergibt kein locale; die Ausgabe in der App-Sprache ist weder umgesetzt noch getestet."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Exakter Vergleich; beide Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns an empty string for missing or invalid input",
+      "verhalten": "Fehlende oder ungültige Eingaben ergeben einen leeren Text.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatTimeAgo(null, mockT, now)).toBe(\"\")",
+        "expect(formatTimeAgo(\"\", mockT, now)).toBe(\"\")",
+        "expect(formatTimeAgo(\"not-a-date\", mockT, now)).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(null, mockT, now)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeAgo = (isoString, t, now = Date.now(), locale = \"de-DE\") => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeAgo = (isoString, t, now = Date.now(), locale = \"de-DE\") => {\n  if (isoString === \"\") return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 183: expect(formatTimeAgo(null, mockT, now)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"1. Jan.\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(\"\", mockT, now)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "export const formatTimeAgo = (isoString, t, now = Date.now(), locale = \"de-DE\") => {\n  if (!isoString) return \"\";",
+          "nachher": "export const formatTimeAgo = (isoString, t, now = Date.now(), locale = \"de-DE\") => {\n  if (isoString === \"\") return \"?\";\n  if (!isoString) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 184: expect(formatTimeAgo(\"\", mockT, now)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(\"not-a-date\", mockT, now)).toBe(\"\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(date.getTime())) return \"\";\n\n  const diff",
+          "nachher": "if (isNaN(date.getTime())) return \"?\";\n\n  const diff",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: expect(formatTimeAgo(\"not-a-date\", mockT, now)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"?\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ungültiges Datum erscheint als 'Just now'",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (isNaN(date.getTime())) return \"\";\n\n  const diff",
+          "nachher": "if (isNaN(date.getTime())) return t(\"Just now\");\n\n  const diff",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: expect(formatTimeAgo(\"not-a-date\", mockT, now)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"Just now\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über FeedItemFooter in Benutzung. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns 'Just now' below one minute and for future dates",
+      "verhalten": "Unter einer Minute und für Zeitpunkte in der Zukunft erscheint 'Just now'.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatTimeAgo(ago(0), mockT, now)).toBe(\"Just now\")",
+        "expect(formatTimeAgo(ago(59 * SEC), mockT, now)).toBe(\"Just now\")",
+        "expect(formatTimeAgo(ago(-5 * MIN), mockT, now)).toBe(\"Just now\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(0), mockT, now)).toBe(\"Just now\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < MINUTE_MS) return",
+          "nachher": "if (diff > 0 && diff < MINUTE_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(formatTimeAgo(ago(0), mockT, now)).toBe(\"Just now\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Just now\"\nReceived: \"{{count}} minutes ago|0\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(59 * SEC), mockT, now)).toBe(\"Just now\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < MINUTE_MS) return",
+          "nachher": "if (diff < MINUTE_MS - 1000) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 190: expect(formatTimeAgo(ago(59 * SEC), mockT, now)).toBe(\"Just now\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Just now\"\nReceived: \"{{count}} minutes ago|0\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(-5 * MIN), mockT, now)).toBe(\"Just now\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "const diff = Math.max(0, now - date.getTime());",
+          "nachher": "const diff = Math.abs(now - date.getTime());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 191: expect(formatTimeAgo(ago(-5 * MIN), mockT, now)).toBe(\"Just now\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Just now\"\nReceived: \"{{count}} minutes ago|5\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Minuten werden gerundet statt abgeschnitten (59 s zählt als 1 Minute)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < MINUTE_MS) return",
+          "nachher": "if (Math.round(diff / MINUTE_MS) < 1) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 190: expect(formatTimeAgo(ago(59 * SEC), mockT, now)).toBe(\"Just now\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Just now\"\nReceived: \"{{count}} minutes ago|0\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über FeedItemFooter in Benutzung. Alle Proben sind an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns minutes below one hour",
+      "verhalten": "Von einer Minute bis unter einer Stunde werden volle Minuten angezeigt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatTimeAgo(ago(MIN), mockT, now)).toBe(\"{{count}} minutes ago|1\")",
+        "expect(formatTimeAgo(ago(59 * MIN + 59 * SEC), mockT, now)).toBe(\"{{count}} minutes ago|59\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(MIN), mockT, now)).toBe(\"{{count}} minutes ago|1\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < MINUTE_MS) return",
+          "nachher": "if (diff <= MINUTE_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 195: expect(formatTimeAgo(ago(MIN), mockT, now)).toBe(\"{{count}} minutes ago|1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} minutes ago|1\"\nReceived: \"Just now\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(59 * MIN + 59 * SEC), mockT, now)).toBe(\"{{count}} minutes ago|59\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "Math.floor(diff / MINUTE_MS)",
+          "nachher": "Math.round(diff / MINUTE_MS)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 196: expect(formatTimeAgo(ago(59 * MIN + 59 * SEC), mockT, now)).toBe(\"{{count}} minutes ago|59\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} minutes ago|59\"\nReceived: \"{{count}} minutes ago|60\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stundenanzeige beginnt schon nach 59 Minuten",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < HOUR_MS) return",
+          "nachher": "if (diff < HOUR_MS - MINUTE_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 196: expect(formatTimeAgo(ago(59 * MIN + 59 * SEC), mockT, now)).toBe(\"{{count}} minutes ago|59\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} minutes ago|59\"\nReceived: \"{{count}} hours ago|0\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über FeedItemFooter in Benutzung. Grenzwerte werden exakt geprüft, alle Proben sind rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns hours below one day",
+      "verhalten": "Von einer Stunde bis unter einem Tag werden volle Stunden angezeigt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(formatTimeAgo(ago(HOUR), mockT, now)).toBe(\"{{count}} hours ago|1\")",
+        "expect(formatTimeAgo(ago(23 * HOUR + 59 * MIN), mockT, now)).toBe(\"{{count}} hours ago|23\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(HOUR), mockT, now)).toBe(\"{{count}} hours ago|1\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < HOUR_MS) return",
+          "nachher": "if (diff <= HOUR_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 200: expect(formatTimeAgo(ago(HOUR), mockT, now)).toBe(\"{{count}} hours ago|1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} hours ago|1\"\nReceived: \"{{count}} minutes ago|60\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(23 * HOUR + 59 * MIN), mockT, now)).toBe(\"{{count}} hours ago|23\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "Math.floor(diff / HOUR_MS)",
+          "nachher": "Math.round(diff / HOUR_MS)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(formatTimeAgo(ago(23 * HOUR + 59 * MIN), mockT, now)).toBe(\"{{count}} hours ago|23\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} hours ago|23\"\nReceived: \"{{count}} hours ago|24\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Tagesanzeige beginnt schon nach 23 Stunden",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < DAY_MS) return",
+          "nachher": "if (diff < DAY_MS - HOUR_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(formatTimeAgo(ago(23 * HOUR + 59 * MIN), mockT, now)).toBe(\"{{count}} hours ago|23\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} hours ago|23\"\nReceived: \"{{count}} days ago|0\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über FeedItemFooter in Benutzung. Grenzwerte werden exakt geprüft, alle Proben sind rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns days below one week",
+      "verhalten": "Von einem Tag bis unter einer Woche werden volle Tage angezeigt.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(formatTimeAgo(ago(DAY), mockT, now)).toBe(\"{{count}} days ago|1\")",
+        "expect(formatTimeAgo(ago(6 * DAY + 23 * HOUR), mockT, now)).toBe(\"{{count}} days ago|6\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(DAY), mockT, now)).toBe(\"{{count}} days ago|1\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < DAY_MS) return",
+          "nachher": "if (diff <= DAY_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 205: expect(formatTimeAgo(ago(DAY), mockT, now)).toBe(\"{{count}} days ago|1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} days ago|1\"\nReceived: \"{{count}} hours ago|24\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(formatTimeAgo(ago(6 * DAY + 23 * HOUR), mockT, now)).toBe(\"{{count}} days ago|6\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "Math.floor(diff / DAY_MS)",
+          "nachher": "Math.round(diff / DAY_MS)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 206: expect(formatTimeAgo(ago(6 * DAY + 23 * HOUR), mockT, now)).toBe(\"{{count}} days ago|6\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} days ago|6\"\nReceived: \"{{count}} days ago|7\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Datum erscheint schon nach sechs Tagen",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "if (diff < 7 * DAY_MS) return",
+          "nachher": "if (diff < 6 * DAY_MS) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 206: expect(formatTimeAgo(ago(6 * DAY + 23 * HOUR), mockT, now)).toBe(\"{{count}} days ago|6\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"{{count}} days ago|6\"\nReceived: \"8. Juni\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Über FeedItemFooter in Benutzung. Grenzwerte werden exakt geprüft, alle Proben sind rot."
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns a formatted date from one week on",
+      "verhalten": "Ab einer Woche erscheint ein formatiertes Datum statt einer relativen Angabe.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result).toMatch(/8\\./)",
+        "expect(result).not.toContain(\"ago\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toMatch(/8\\./)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"short\" }).format(date);",
+          "nachher": "return new Intl.DateTimeFormat(\"en-US\", { day: \"numeric\", month: \"short\" }).format(date);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 211: expect(result).toMatch(/8\\./);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /8\\./\nReceived string:  \"Jun 8\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result).not.toContain(\"ago\")",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"short\" }).format(date);",
+          "nachher": "return \"ago \" + new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"short\" }).format(date);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 212: expect(result).not.toContain(\"ago\");\nError: expect(received).not.toContain(expected) // indexOf\n\nExpected substring: not \"ago\"\nReceived string:        \"ago 8. Juni\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Monat fehlt im Datum",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"short\" }).format(date);",
+          "nachher": "return new Intl.DateTimeFormat(locale, { day: \"numeric\" }).format(date);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 211: expect(result).toMatch(/8\\./);\nError: expect(received).toMatch(expected)\n\nExpected pattern: /8\\./\nReceived string:  \"8\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Von Hand formatiert mit nullbasiertem Monat (8.5. statt 8. Juni)",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"short\" }).format(date);",
+          "nachher": "return `${date.getDate()}.${date.getMonth()}.`;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Grenze knapp unter sieben Tagen prüft der Test 'returns days below one week'."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "/8\\./ prüft den Monat nicht: Ein falscher Monat bleibt unbemerkt. Unwahrscheinlich, solange Intl formatiert; den exakten Text prüfen (z. B. '8. Juni')."
+    }
+  ]
+}
