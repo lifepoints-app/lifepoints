@@ -1,0 +1,362 @@
+{
+  "datei": "frontend/src/hooks/useSyncProfile.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > does nothing while /me has not loaded",
+      "verhalten": "Solange GET /me keine Daten liefert, ruft der Hook updateProfile nicht auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mockUpdateProfile).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > writes name, username and bio from /me into the store",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "    if (!data) return;\n\n    useStore.getState().updateProfile({\n      name: data.name,\n      username: data.username,\n      description: data.description ?? \"\",\n      avatar: data.avatar ?? null\n    });",
+          "nachher": "    useStore.getState().updateProfile({\n      name: data?.name,\n      username: data?.username,\n      description: data?.description ?? \"\",\n      avatar: data?.avatar ?? null\n    });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockUpdateProfile).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"avatar\": null, \"description\": \"\", \"name\": undefined, \"username\": undefined}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Setzt beim Laden schon das Profilbild im Store auf null zurück",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "if (!data) return;",
+          "nachher": "if (!data) {\n      useStore.getState().updateProfile({ avatar: null });\n      return;\n    }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockUpdateProfile).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"avatar\": null}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur der Aufruf von updateProfile: Ein Schreiben am Store vorbei (useStore.setState) während des Ladens bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useSyncProfile.js",
+            "vorher": "if (!data) return;",
+            "nachher": "if (!data) {\n      useStore.setState({ profile: null });\n      return;\n    }",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Sperre und ein Zurücksetzen über updateProfile beim Laden machen den Test an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > writes name, username and bio from /me into the store",
+      "verhalten": "Name, Benutzername und Bio aus GET /me werden an updateProfile des Stores übergeben (Bild null).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Das Profil hält eine Kopie der Stammdaten aus GET /me (Offline-Rückfall)“"
+      },
+      "assertionen": [
+        "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"Hi\", avatar: null })",
+        "expect(useStore.getState().updateProfile).toBeDefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"Hi\", avatar: null })",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "name: data.name,",
+          "nachher": "name: data.username,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"Hi\", avatar: null });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatar\": null,\n    \"description\": \"Hi\",\n-   \"name\": \"Tom\",\n+   \"name\": \"tom_h\",\n    \"username\": \"tom_h\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().updateProfile).toBeDefined()",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "avatar: data.avatar ?? null\n    });",
+          "nachher": "avatar: data.avatar ?? null\n    });\n    useStore.setState({ updateProfile: undefined });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(useStore.getState().updateProfile).toBeDefined();\nError: expect(received).toBeDefined()\n\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bio wird aus einem falschen Feld (data.bio statt data.description) gelesen",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "description: data.description ?? \"\",",
+          "nachher": "description: data.bio ?? \"\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"Hi\", avatar: null });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatar\": null,\n-   \"description\": \"Hi\",\n+   \"description\": \"\",\n    \"name\": \"Tom\",\n    \"username\": \"tom_h\",\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Daten liegen schon beim ersten Rendern vor. Kommt GET /me erst danach (Normalfall in der App), prüft das kein Test: Mit leerem Abhängigkeits-Array bleibt alles grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useSyncProfile.js",
+            "vorher": "  }, [data]);",
+            "nachher": "  }, []);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "expect(useStore.getState().updateProfile).toBeDefined() prüft nur den Mock aus der Testdatei und sichert nichts ab; die Probe dazu ist konstruiert (Hook entfernt die Store-Aktion)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die entscheidenden Proben sind rot an der Assertion. Die zweite Assertion ist wirkungslos und kann entfallen."
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > takes over the avatar from the backend",
+      "verhalten": "Eine Bild-URL vom Backend wird samt Stammdaten in den Store übernommen; eine fehlende Bio wird zu \"\".",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Absatz „Profil nutzt useProfileView“; frontend/CLAUDE.md, „Profile picture: only from GET /me“"
+      },
+      "assertionen": [
+        "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"\", avatar: \"https://cdn/a.png\" })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Tom\", username: \"tom_h\", description: \"\", avatar: \"https://cdn/a.png\" })",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "avatar: data.avatar ?? null",
+          "nachher": "avatar: null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"avatar\": \"https://cdn/a.png\",\n+   \"avatar\": null,\n    \"description\": \"\",\n    \"name\": \"Tom\",\n    \"username\": \"tom_h\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bild wird aus dem falschen Feld (avatarUrl) gelesen",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "avatar: data.avatar ?? null",
+          "nachher": "avatar: data.avatarUrl ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"avatar\": \"https://cdn/a.png\",\n+   \"avatar\": null,\n    \"description\": \"\",\n    \"name\": \"Tom\",\n    \"username\": \"tom_h\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlende Bio wird als null statt \"\" in den Store geschrieben",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "description: data.description ?? \"\",",
+          "nachher": "description: data.description,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatar\": \"https://cdn/a.png\",\n-   \"description\": \"\",\n+   \"description\": null,\n    \"name\": \"Tom\",\n    \"username\": \"tom_h\",\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Kein laufender Upload: Schriebe der Hook während der Verarbeitung die lokale Vorschau (file://) in den Store, bliebe der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useSyncProfile.js",
+            "vorher": "avatar: data.avatar ?? null",
+            "nachher": "avatar: avatarUpload?.uri ?? data.avatar ?? null",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben zur Übernahme des Bildes und der Bio sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > overwrites an old avatar with null when the backend has none",
+      "verhalten": "Hat das Backend kein Bild, übergibt der Hook avatar: null an updateProfile; ein altes Bild im Store baut der Test nicht auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Absatz „Profil nutzt useProfileView“; frontend/CLAUDE.md, „Profile picture: only from GET /me“"
+      },
+      "assertionen": [
+        "expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ avatar: null }))"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ avatar: null }))",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "avatar: data.avatar ?? null",
+          "nachher": "avatar: data.avatar ?? undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ avatar: null }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"avatar\": null}\nReceived: {\"avatar\": undefined, \"description\": \"\", \"name\": \"Tom\", \"username\": \"tom_h\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Store ignoriert null-Werte beim Zusammenführen, das alte Bild bleibt stehen",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "profile: { ...state.profile, ...newData }",
+          "nachher": "profile: { ...state.profile, ...Object.fromEntries(Object.entries(newData).filter(([, value]) => value !== null)) }",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > writes name, username and bio from /me into the store"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Auch ein Rückgriff im Hook auf das gespeicherte Bild (data.avatar ?? profile?.avatar) bleibt grün, weil der Store-Mock kein Profil hat.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useSyncProfile.js",
+            "vorher": "avatar: data.avatar ?? null",
+            "nachher": "avatar: data.avatar ?? useStore.getState().profile?.avatar ?? null",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „overwrites an old avatar“ zu, es gibt aber kein altes Bild und der Store ist gemockt: Bleibt das alte Bild wegen der Store-Logik stehen, ist der Test grün (createProfileSlice.test.js und useStore.test.js bleiben dabei ebenfalls grün). Mit echtem Store, altem Bild und Prüfung des Zustands testen. Ohne die Zusage im Namen wäre der Test von Test 2 abgedeckt (Grenzfall zu „löschen“)."
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > refetches GET /me only while a new avatar is being processed",
+      "verhalten": "Das refetchInterval, das der Hook an useMyProfile übergibt, ist nur bei laufendem Bild-Upload mit noch altem Bild 3 s, sonst false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Absatz „Profil nutzt useProfileView“; frontend/CLAUDE.md, „Profile picture: only from GET /me“"
+      },
+      "assertionen": [
+        "expect(refetchIntervalFor(mockProfileData)).toBe(false)",
+        "expect(refetchIntervalFor(mockProfileData)).toBe(AVATAR_REFETCH_MS)",
+        "expect(refetchIntervalFor({ ...mockProfileData, avatar: \"https://cdn/neu.webp\" })).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(refetchIntervalFor(mockProfileData)).toBe(false)",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "(isAvatarProcessing(avatarUpload, query.state.data) ? AVATAR_REFETCH_MS : false)",
+          "nachher": "AVATAR_REFETCH_MS",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: expect(refetchIntervalFor(mockProfileData)).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 3000"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(refetchIntervalFor(mockProfileData)).toBe(AVATAR_REFETCH_MS)",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "(isAvatarProcessing(avatarUpload, query.state.data) ? AVATAR_REFETCH_MS : false)",
+          "nachher": "false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: await waitFor(() => expect(refetchIntervalFor(mockProfileData)).toBe(AVATAR_REFETCH_MS));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 3000\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(refetchIntervalFor({ ...mockProfileData, avatar: \"https://cdn/neu.webp\" })).toBe(false)",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "(isAvatarProcessing(avatarUpload, query.state.data) ? AVATAR_REFETCH_MS : false)",
+          "nachher": "(avatarUpload ? AVATAR_REFETCH_MS : false)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: expect(refetchIntervalFor({ ...mockProfileData, avatar: \"https://cdn/neu.webp\" })).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 3000"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "useMyProfile reicht die Optionen nicht an useQuery weiter, GET /me lädt nie nach",
+          "datei": "frontend/src/api/profile/useMyProfile.js",
+          "vorher": "return useQuery({ ...createProfileQueryOptions(), ...options });",
+          "nachher": "return useQuery(createProfileQueryOptions());",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test zeigt die Gegenprobe; sie steckt nur in diesem Test selbst (zweite Assertion)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Bedingung ist gut abgesichert, das zugesagte Nachladen von GET /me aber nicht: useMyProfile ist gemockt. Ignoriert er die Optionen, bleiben dieser Test und die Tests zu edit-profile, useUpdateProfile, Profil-Screen und AvatarRejectedNotice grün. Mit echtem useMyProfile und gemocktem apiRequest die Aufrufe von GET /me prüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > drops the preview after the maximum processing time",
+      "verhalten": "Die Vorschau eines hochgeladenen Bildes bleibt zunächst erhalten und ist nach AVATAR_PROCESSING_MAX_AGE_MS verworfen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Absatz „Profil nutzt useProfileView“; frontend/CLAUDE.md, „Profile picture: only from GET /me“ („höchstens 2 Minuten“)"
+      },
+      "assertionen": [
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload)).not.toBeNull()",
+        "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload)).not.toBeNull()",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "const timer = setTimeout(() => queryClient.setQueryData(profileKeys.avatarUpload, null), remaining);",
+          "nachher": "queryClient.setQueryData(profileKeys.avatarUpload, null);\n    const timer = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 113: expect(queryClient.getQueryData(profileKeys.avatarUpload)).not.toBeNull();\nError: expect(received).not.toBeNull()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeNull()",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "setTimeout(() => queryClient.setQueryData(profileKeys.avatarUpload, null), remaining)",
+          "nachher": "setTimeout(() => {}, remaining)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: {\"previousAvatar\": null, \"startedAt\": 1797954965785, \"uri\": \"file://neu.jpg\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Frist mit AVATAR_REFETCH_MS (3 s) statt AVATAR_PROCESSING_MAX_AGE_MS berechnet",
+          "datei": "frontend/src/hooks/useSyncProfile.js",
+          "vorher": "avatarUpload.startedAt + AVATAR_PROCESSING_MAX_AGE_MS - Date.now()",
+          "nachher": "avatarUpload.startedAt + AVATAR_REFETCH_MS - Date.now()",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test zeigt die Gegenprobe; sie steckt nur in diesem Test selbst (zweite Assertion)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Upload, der beim Mounten schon teilweise abgelaufen ist (Restzeit), wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Dauer ist nicht abgesichert: Zwischen Start und Ablauf der Höchstdauer wird nichts geprüft, die Vorschau kann nach 3 s verschwinden. Kurz vor Ablauf (MAX_AGE - 1) zusätzlich not.toBeNull prüfen."
+    }
+  ]
+}
