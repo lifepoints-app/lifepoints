@@ -1,0 +1,328 @@
+[
+  {
+    "id": "frontend/src/utils/postImage.test.js::resolvePostImage > keeps images unchanged on the web",
+    "verhalten": "Im Web gibt resolvePostImage das gewählte Bild unverändert (dasselbe Objekt) zurück und startet keine Umwandlung.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (Web: System-Dateidialog) und frontend/CLAUDE.md, „Posts and feed“ („System-picker images stay as they are“)"
+    },
+    "assertionen": [
+      "await expect(resolvePostImage(media)).resolves.toBe(media)",
+      "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/src/utils/postImage.test.js::resolvePostImage > converts a HEIC gallery photo to a resized JPEG",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "await expect(resolvePostImage(media)).resolves.toBe(media)",
+        "datei": "frontend/src/utils/postImage.js",
+        "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+        "nachher": "if (!media?.id) return media;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 102: await expect(resolvePostImage(media)).resolves.toBe(media); … Error: expect(received).resolves.toBe(expected) // Object.is equality\n\n- Expected  - 1\n+ Received  + 4\n\n  Object {\n+   \"height\": 2048,\n    \"id\": \"w1\",\n-   \"uri\": \"blob:http://localhost/abc\",\n+   \"mimeType\": \"image/jpeg\",\n+   \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n+   \"width\": 1536,\n  }"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()",
+        "datei": "frontend/src/utils/postImage.js",
+        "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+        "nachher": "if (!media?.id) return media;\n  if (Platform.OS === \"web\") {\n    ImageManipulator.manipulate(media.uri, {});\n    return media;\n  }",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 103: expect(ImageManipulator.manipulate).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"blob:http://localhost/abc\", {}"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Bedingung falsch verknüpft (&& statt ||): Web-Bild mit id wird trotzdem umgewandelt",
+        "datei": "frontend/src/utils/postImage.js",
+        "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+        "nachher": "if (!media?.id && Platform.OS === \"web\") return media;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 102: await expect(resolvePostImage(media)).resolves.toBe(media); … Error: expect(received).resolves.toBe(expected) // Object.is equality\n\n- Expected  - 1\n+ Received  + 4\n\n  Object {\n+   \"height\": 2048,\n    \"id\": \"w1\",\n-   \"uri\": \"blob:http://localhost/abc\",\n+   \"mimeType\": \"image/jpeg\",\n+   \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n+   \"width\": 1536,\n  }"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass im Web die Mediathek nicht abgefragt wird, sagt nur der Kommentar, keine Assertion (der Nachbartest für den System-Picker prüft es). Im Browser würde getAssetInfoAsync mit UnavailabilityError scheitern, der Mock verdeckt das.",
+        "beweis": {
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;\n  const info = await MediaLibrary.getAssetInfoAsync(media.id);",
+          "nachher": "if (!media?.id) return media;\n  const info = await MediaLibrary.getAssetInfoAsync(media.id);\n  if (Platform.OS === \"web\") return media;",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Testdaten unrealistisch: create.jsx übernimmt vom System-Dateidialog keine id, im Web hat ein Bild heute also nie eine id. Die Web-Abfrage ist nur eine zusätzliche Absicherung."
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Die Funktion läuft beim Teilen auch im Web (post/details.jsx) und muss das Bild dort unverändert lassen. Alle Proben sind rot an der Assertion. Der System-Picker-Test ist kein Duplikat: Er deckt nur Bilder ohne id ab und bleibt ohne Web-Abfrage grün. Einschränkung: Ein Web-Bild mit id entsteht in der App derzeit nicht."
+  },
+  {
+    "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return color on invalid color value",
+    "verhalten": "addOpacity gibt Werte, die keine hex-, rgb- oder rgba-Farbe sind (unbekannter Text, Zahl), unverändert zurück.",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\")",
+      "expect(addOpacity(1, 0.5)).toBe(1)"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\")",
+        "datei": "frontend/src/utils/colorHelpers.js",
+        "vorher": "    return `${hex}${alpha}`;\n  }\n\n  return color;",
+        "nachher": "    return `${hex}${alpha}`;\n  }\n\n  return \"transparent\";",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 11: expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"noColor\"\nReceived: \"transparent\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(addOpacity(1, 0.5)).toBe(1)",
+        "datei": "frontend/src/utils/colorHelpers.js",
+        "vorher": "if (typeof color !== \"string\") return color;",
+        "nachher": "if (typeof color !== \"string\") return \"transparent\";",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 12: expect(addOpacity(1, 0.5)).toBe(1); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: \"transparent\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Gibt am Ende den normalisierten (klein geschriebenen) statt den ursprünglichen Wert zurück",
+        "datei": "frontend/src/utils/colorHelpers.js",
+        "vorher": "    return `${hex}${alpha}`;\n  }\n\n  return color;",
+        "nachher": "    return `${hex}${alpha}`;\n  }\n\n  return processedColor;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 11: expect(addOpacity(\"noColor\", 0.5)).toBe(\"noColor\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"noColor\"\nReceived: \"nocolor\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [],
+    "urteil": "löschen",
+    "loeschgrund": "kein-sinnvolles-verhalten",
+    "begruendung": "addOpacity selbst wird viel genutzt, aber alle Aufrufer übergeben Tokens aus Colors.js, und die sind ausnahmslos hex, rgb oder rgba; Farbliterale außerhalb verbietet noHardcodedColors.test.js. Ungültige Farben und Zahlen kommen in der App also nicht vor, und keine Anforderung nennt das Durchreichen; der Wert ist nur vom Code übernommen. Technisch ist der Test scharf (alle Proben rot). Grenzfall: Wer den Schutz einer allgemeinen Hilfsfunktion gegen Fehleingaben für sinnvoll hält, käme auf „behalten“."
+  },
+  {
+    "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Colors > backgroundBottom",
+    "verhalten": "Der Farb-Token backgroundBottom kommt irgendwo in DESIGN.md in Backticks vor.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/DESIGN.md, Abschnitt Color, Tabelle „Roles“ (Zeile backgroundBottom); Zweck im Kopfkommentar der Testdatei"
+    },
+    "assertionen": [
+      "expect(documented(key)).toBe(true)"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(documented(key)).toBe(true)",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `backgroundBottom` | `rgb(18, 18, 18)` | Bottom of the screen gradient (`ScreenWrapper`) |\n| `surface` | `rgb(26, 34, 53)` | Cards (at 60 % opacity), avatar background |\n| `surfaceRaised` | `rgb(36, 53, 82)` | Card border (70 %), raised surfaces, progress tracks |\n| `glass` | `rgba(255, 255, 255, 0.05)` | Secondary button, inputs, glass surfaces, highlight press state |\n| `text` | `rgb(248, 250, 252)` | Default text and icons, text on photos and scrims |\n| `textMuted` | `rgba(248, 250, 252, 0.5)` | Captions, placeholders, disabled text, ghost button |\n| `textOnAccent` | `rgb(15, 23, 41)` | Text and icons on accent surfaces |\n| `accent` | `rgb(47, 196, 146)` | The only accent: CTAs, active tabs, focus and selected borders, progress, links |\n| `success` | `rgb(0, 240, 160)` | Success states (password rules, success screens, support status dot). Its own role, not an alias of `accent` |\n| `error` | `rgb(255, 90, 90)` | Errors, validation, destructive actions, unread dot |\n| `gold` | `#FFD700` | Levels and rewards |\n| `border` | `rgba(255, 255, 255, 0.08)` | Dividers, outline badges, disabled button fill |\n| `borderStrong` | `rgba(255, 255, 255, 0.1)` | Input border |\n| `shadow` | `rgb(0, 0, 0)` | Base color for all shadows (opacity via `addOpacity`) |\n| `scrim` | `rgba(0, 0, 0, 0.5)` | Behind modals |\n| `scrimSheet` | `rgba(0, 0, 0, 0.3)` | Behind bottom sheets |\n| `scrimStrong` | `rgba(0, 0, 0, 0.8)` | Behind the level-up modal |\n| `overlay` | `rgba(0, 0, 0, 0.4)` | Background of controls on photos (`AppIconButton`) |\n\nDerived tints use `addOpacity(token, alpha)`, for example the selected card (`accent` 10 %), the focused input (`accent` 5 %) or the input error state (`error` 5 %).\n\n### 3.2 Rules\n\n- No color literals outside `Colors.js` (`noHardcodedColors.test.js`).\n- Data palettes are not theme colors and are exempt: level tiers (`src/constants/Progression.js`), mock data (`src/mocks/`).\n- Text on an accent surface is always `textOnAccent`, never white (white on mint is 2.1:1).\n- Contrast (WCAG AA, 4.5:1) is tested in `Colors.test.js`: `text`, `textMuted`, `accent`, `success`, `error` and `gold` on both `background` and `surface`, plus `textOnAccent` on `accent`. A new text color role needs a contrast test.\n\n## 4. Typography\n\nFont: **Inter** only, loaded in `src/app/_layout.jsx` in three weights (`FontFamily`):\n\n| Key | Font |\n|---|---|\n| `regular` | `Inter-Regular` |\n| `semiBold` | `Inter-SemiBold` |\n| `bold` | `Inter-Bold` |\n\nScale (`Typography`), used through `<AppText type=\"…\">`:\n\n| Type | Size / line height | Weight | Use |\n|---|---|---|---|\n| `display` | 40 / 48 | Bold | Level-up number, large avatar initials |\n| `h1` | 32 / 40 | Bold | Screen titles, countdowns |\n| `h2` | 22 / 28 | Bold | Section and card headlines |\n| `title` | 18 / 24 | SemiBold | List and card titles |\n| `body` | 16 / 22 | Regular | Default text, buttons `md`/`lg` |\n| `bodySmall` | 14 / 20 | Regular | Secondary text, menu items |\n| `caption` | 13 / 18 | Regular, `textMuted` | Meta info, badges (bold, uppercase, letter spacing 0.5) |\n| `small` | 12 / 16 | Regular | Buttons `sm`, chart labels |\n\nRules:\n\n- Text always goes through `AppText`. `bold` switches to Inter-Bold; the weight otherwise comes from the scale.\n- Never set `fontSize`, `lineHeight`, `fontWeight` or `fontFamily` inline (`noInlineTypography.test.js`). `fontWeight` does not work with custom fonts on Android. The only exceptions are emoji sizes used as illustrations.\n- An unknown `type` falls back to `body` and warns in dev builds.\n- `h1`, `h2` and `title` are announced as headings to screen readers.\n\n## 5. Spacing and layout\n\n`Spacing` is an 8 px grid:\n\n| Token | Value | Use |\n|---|---|---|\n| `xs` | 4 | Icon next to text |\n| `sm` | 8 | Text to text |\n| `md` | 16 | Card padding, screen side margins |\n| `lg` | 24 | Between sections |\n| `xl` | 32 | Large gaps |\n\n- Set section spacing with `gap` on the parent, not with margins inside each section.\n- Screens are wrapped in `ScreenWrapper` with a fixed `variant` (`SCREEN_VARIANTS`); no per-screen padding or toolbar flags:\n\n| Variant | Toolbar | Side margin | Top | Bottom |\n|---|---|---|---|---|\n| `tab` | yes | 16 | below toolbar | above navbar |\n| `list` | yes | 0 | safe area | none |\n| `stack` | yes | 16 | below toolbar | safe area |\n| `plain` | no | 16 | safe area | safe area |\n| `immersive` | no | 0 | safe area | safe area |\n\n- Every screen has a vertical gradient from `background` to `backgroundBottom`.",
+        "nachher": "| `surface` | `rgb(26, 34, 53)` | Cards (at 60 % opacity), avatar background |\n| `surfaceRaised` | `rgb(36, 53, 82)` | Card border (70 %), raised surfaces, progress tracks |\n| `glass` | `rgba(255, 255, 255, 0.05)` | Secondary button, inputs, glass surfaces, highlight press state |\n| `text` | `rgb(248, 250, 252)` | Default text and icons, text on photos and scrims |\n| `textMuted` | `rgba(248, 250, 252, 0.5)` | Captions, placeholders, disabled text, ghost button |\n| `textOnAccent` | `rgb(15, 23, 41)` | Text and icons on accent surfaces |\n| `accent` | `rgb(47, 196, 146)` | The only accent: CTAs, active tabs, focus and selected borders, progress, links |\n| `success` | `rgb(0, 240, 160)` | Success states (password rules, success screens, support status dot). Its own role, not an alias of `accent` |\n| `error` | `rgb(255, 90, 90)` | Errors, validation, destructive actions, unread dot |\n| `gold` | `#FFD700` | Levels and rewards |\n| `border` | `rgba(255, 255, 255, 0.08)` | Dividers, outline badges, disabled button fill |\n| `borderStrong` | `rgba(255, 255, 255, 0.1)` | Input border |\n| `shadow` | `rgb(0, 0, 0)` | Base color for all shadows (opacity via `addOpacity`) |\n| `scrim` | `rgba(0, 0, 0, 0.5)` | Behind modals |\n| `scrimSheet` | `rgba(0, 0, 0, 0.3)` | Behind bottom sheets |\n| `scrimStrong` | `rgba(0, 0, 0, 0.8)` | Behind the level-up modal |\n| `overlay` | `rgba(0, 0, 0, 0.4)` | Background of controls on photos (`AppIconButton`) |\n\nDerived tints use `addOpacity(token, alpha)`, for example the selected card (`accent` 10 %), the focused input (`accent` 5 %) or the input error state (`error` 5 %).\n\n### 3.2 Rules\n\n- No color literals outside `Colors.js` (`noHardcodedColors.test.js`).\n- Data palettes are not theme colors and are exempt: level tiers (`src/constants/Progression.js`), mock data (`src/mocks/`).\n- Text on an accent surface is always `textOnAccent`, never white (white on mint is 2.1:1).\n- Contrast (WCAG AA, 4.5:1) is tested in `Colors.test.js`: `text`, `textMuted`, `accent`, `success`, `error` and `gold` on both `background` and `surface`, plus `textOnAccent` on `accent`. A new text color role needs a contrast test.\n\n## 4. Typography\n\nFont: **Inter** only, loaded in `src/app/_layout.jsx` in three weights (`FontFamily`):\n\n| Key | Font |\n|---|---|\n| `regular` | `Inter-Regular` |\n| `semiBold` | `Inter-SemiBold` |\n| `bold` | `Inter-Bold` |\n\nScale (`Typography`), used through `<AppText type=\"…\">`:\n\n| Type | Size / line height | Weight | Use |\n|---|---|---|---|\n| `display` | 40 / 48 | Bold | Level-up number, large avatar initials |\n| `h1` | 32 / 40 | Bold | Screen titles, countdowns |\n| `h2` | 22 / 28 | Bold | Section and card headlines |\n| `title` | 18 / 24 | SemiBold | List and card titles |\n| `body` | 16 / 22 | Regular | Default text, buttons `md`/`lg` |\n| `bodySmall` | 14 / 20 | Regular | Secondary text, menu items |\n| `caption` | 13 / 18 | Regular, `textMuted` | Meta info, badges (bold, uppercase, letter spacing 0.5) |\n| `small` | 12 / 16 | Regular | Buttons `sm`, chart labels |\n\nRules:\n\n- Text always goes through `AppText`. `bold` switches to Inter-Bold; the weight otherwise comes from the scale.\n- Never set `fontSize`, `lineHeight`, `fontWeight` or `fontFamily` inline (`noInlineTypography.test.js`). `fontWeight` does not work with custom fonts on Android. The only exceptions are emoji sizes used as illustrations.\n- An unknown `type` falls back to `body` and warns in dev builds.\n- `h1`, `h2` and `title` are announced as headings to screen readers.\n\n## 5. Spacing and layout\n\n`Spacing` is an 8 px grid:\n\n| Token | Value | Use |\n|---|---|---|\n| `xs` | 4 | Icon next to text |\n| `sm` | 8 | Text to text |\n| `md` | 16 | Card padding, screen side margins |\n| `lg` | 24 | Between sections |\n| `xl` | 32 | Large gaps |\n\n- Set section spacing with `gap` on the parent, not with margins inside each section.\n- Screens are wrapped in `ScreenWrapper` with a fixed `variant` (`SCREEN_VARIANTS`); no per-screen padding or toolbar flags:\n\n| Variant | Toolbar | Side margin | Top | Bottom |\n|---|---|---|---|---|\n| `tab` | yes | 16 | below toolbar | above navbar |\n| `list` | yes | 0 | safe area | none |\n| `stack` | yes | 16 | below toolbar | safe area |\n| `plain` | no | 16 | safe area | safe area |\n| `immersive` | no | 0 | safe area | safe area |\n\n- Every screen has a vertical gradient from `background` to a darker tone.",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 114: expect(documented(key)).toBe(true); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Tabellenzeile des Tokens fehlt, der Name steht nur noch im Fließtext (Abschnitt Layout)",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "| `backgroundBottom` | `rgb(18, 18, 18)` | Bottom of the screen gradient (`ScreenWrapper`) |\n",
+        "nachher": "",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Colors > backgroundBottom"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Ein falscher Wert in der Tabelle bleibt unbemerkt; den findet nur der Werte-Test.",
+        "beweis": {
+          "datei": "frontend/DESIGN.md",
+          "vorher": "| `backgroundBottom` | `rgb(18, 18, 18)` | Bottom of the screen gradient (`ScreenWrapper`) |\n",
+          "nachher": "| `backgroundBottom` | `rgb(28, 28, 28)` | Bottom of the screen gradient (`ScreenWrapper`) |\n",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "duplikat",
+    "begruendung": "Der Werte-Test für denselben Token verlangt eine Zeile `backgroundBottom` im Abschnitt Color samt passendem Wert. Ist er grün, kommt der Name zwangsläufig in DESIGN.md vor, dieser Test kann also nie allein rot werden. In den Proben war der Werte-Test jedes Mal rot (Name ganz entfernt, Zeile entfernt, Wert falsch), dieser hier nur beim vollständigen Entfernen. Eigenen Nutzen hat die Gruppe nur für Tokens ohne Werte-Test (Funktionen wie Easing-Kurven), nicht für Farben."
+  },
+  {
+    "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > keeps typed, unsaved text",
+    "verhalten": "Kommen neue Profildaten vom Server (z. B. ein fertiges Profilbild), bleibt der getippte, ungespeicherte Bio-Text im Feld und „Save changes“ bleibt aktiv.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+      "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "({ ...initialData, ...edits })",
+        "nachher": "({ ...edits, ...initialData })",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 131: expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy(); … Error: Unable to find an element with displayValue: Neue Bio\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n  "
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled()",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "disabled={!hasChanges || isPending || isLoading}",
+        "nachher": "disabled={!hasChanges || isPending || isLoading || (Object.keys(edits).length > 0 && Boolean(profileData?.avatar))}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 132: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled(); … Error: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Formular wird bei neuen Profildaten zurückgesetzt (useEffect auf initialData)",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "  const [saveError, setSaveError] = useState(null);\n",
+        "nachher": "  const [saveError, setSaveError] = useState(null);\n  React.useEffect(() => setEdits({}), [initialData]);\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 131: expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy(); … Error: Unable to find an element with displayValue: Neue Bio\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n  "
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText am TextInput in AppInput",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus={handleFocus}",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus={handleFocus}",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > updates untouched fields and keeps edited ones"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass Fokus und Cursor beim Nachladen erhalten bleiben (kein Neuaufbau des Formulars), prüft der Test nicht.",
+        "beweis": {
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "<View style={styles.formSection}>",
+          "nachher": "<View style={styles.formSection} key={profileData?.avatar}>",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "hoch",
+    "begruendung": "Das eigentliche Behalten des Textes ist gut abgesichert. Der Test bleibt aber grün, wenn AppInput onChangeText nicht an das TextInput weitergibt: Dann kann niemand mehr tippen, fireEvent findet den Handler ersatzweise in den Props von AppInput. Keine Datei AppInput.test.jsx fängt das ab. Lösung: gezielter Test an AppInput oder userEvent bzw. Prüfung am nativen Element. Kein vollständiges Duplikat: Der Nachbartest ändert den Namen statt des Bildes und prüft den aktiven Button nicht direkt (Probe mit gesperrtem Button bei neuem Bild machte nur diesen Test rot)."
+  },
+  {
+    "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the fallback text for unknown errors and network errors",
+    "verhalten": "Scheitert das Speichern mit einem unbekannten Servercode oder einem Netzwerkfehler ohne Code, erscheint „Profile could not be saved.“ und der Screen bleibt offen.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+      "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+      "expect(router.back).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "      setSaveError({\n        field: USERNAME_ERRORS",
+        "nachher": "      if (err?.code && !knownError) return;\n      setSaveError({\n        field: USERNAME_ERRORS",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 104: expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy(); … Error: Unable to find an element with text: Profile could not be saved.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n "
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "      setSaveError({\n        field: USERNAME_ERRORS",
+        "nachher": "      if (!err?.code) return;\n      setSaveError({\n        field: USERNAME_ERRORS",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 108: expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy(); … Error: Unable to find an element with text: Profile could not be saved.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n "
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.back).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "      setSaveError({\n        field: USERNAME_ERRORS",
+        "nachher": "      if (!knownError) router.back();\n      setSaveError({\n        field: USERNAME_ERRORS",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 109: expect(router.back).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 2\n\n1: called with 0 arguments\n2: called with 0 arguments"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Nach einem Fehler bleibt der Speichern-Button gesperrt: Der zweite Versuch läuft nie, der Netzwerkfehler wird nie ausgelöst, der alte Text erfüllt die Prüfung",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "disabled={!hasChanges || isPending || isLoading}",
+        "nachher": "disabled={!hasChanges || isPending || isLoading || saveError !== null}",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Netzwerkfehler ohne Code wird verschluckt, die alte Meldung wird vor dem Speichern nicht gelöscht",
+        "datei": "frontend/src/app/setting/edit-profile.jsx",
+        "vorher": "    setSaveError(null);\n    try {\n      await updateProfile({ ...formData, avatarImage });\n      router.back();\n    } catch (err) {",
+        "nachher": "    try {\n      await updateProfile({ ...formData, avatarImage });\n      router.back();\n    } catch (err) {\n      if (!err?.code) return;",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Die zweite Hälfte (Netzwerkfehler) beweist nicht, was sie zusagt: Derselbe Text steht schon vom ersten Fehler da, und der Test prüft weder einen zweiten Aufruf von updateProfile noch das zwischenzeitliche Verschwinden. Ist der Button nach einem Fehler gesperrt oder wird der Netzwerkfehler verschluckt, während die alte Meldung stehen bleibt, bleibt er grün. Wird nur der Netzwerkfehler verschluckt, wird er rot. Lösung: zwei getrennte Fälle (it.each) mit frischem Screen oder toHaveBeenCalledTimes(2). Zusätzlich bleibt er grün, wenn AppButton onPress nicht weitergibt; das zählt bei einem Negativtest laut Rubrik nicht für das Urteil."
+  }
+]
