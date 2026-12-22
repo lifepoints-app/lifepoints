@@ -58,7 +58,7 @@ Derived tints use `addOpacity(token, alpha)`, for example the selected card (`ac
 ### 3.2 Rules
 
 - No color literals outside `Colors.js` (`noHardcodedColors.test.js`).
-- Data palettes are not theme colors and are exempt: level tiers (`src/constants/Progression.js`), mock data (`src/mocks/`).
+- Data palettes are not theme colors and are exempt: level tiers (`src/constants/Progression.js`).
 - Text on an accent surface is always `textOnAccent`, never white (white on mint is 2.1:1).
 - Contrast (WCAG AA, 4.5:1) is tested in `Colors.test.js`: `text`, `textMuted`, `accent`, `success`, `error` and `gold` on both `background` and `surface`, plus `textOnAccent` on `accent`. A new text color role needs a contrast test.
 

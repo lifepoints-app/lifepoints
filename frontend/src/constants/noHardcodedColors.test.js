@@ -3,7 +3,7 @@ import { findViolations, listSourceFiles } from "./sourceFiles.testUtils";
 // Farben kommen aus Colors.js (über useAppTheme). Dieser Test findet Farbliterale im übrigen Code.
 
 // Datenpaletten und Hilfsfunktionen, keine Theme-Farben (siehe DESIGN.md §3.2)
-const IGNORED = [/^mocks\//, /^constants\/(Colors|Progression)\.js$/, /^utils\/colorHelpers\.js$/];
+const IGNORED = [/^constants\/(Colors|Progression)\.js$/, /^utils\/colorHelpers\.js$/];
 
 // Erlaubte Literale je Datei. Schatten, Scrims und Glas laufen über Tokens (Colors.js, Shadows.js).
 const ALLOWED = {};
