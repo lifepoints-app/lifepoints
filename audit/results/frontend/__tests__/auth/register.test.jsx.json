@@ -1,0 +1,583 @@
+{
+  "datei": "frontend/__tests__/auth/register.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should render all elements correctly",
+      "verhalten": "Beim Öffnen gibt es Felder mit Platzhaltern für Benutzername, E-Mail und zweimal Passwort sowie einen gesperrten Register-Button.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(nameInput).toBeTruthy()",
+        "expect(mailInput).toBeTruthy()",
+        "expect(passwordInput).toBeTruthy()",
+        "expect(repeatPasswordInput).toBeTruthy()",
+        "expect(registerButton).toBeDisabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(nameInput).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "placeholder={t(\"Username\")}",
+          "nachher": "placeholder={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: nameInput: utils.getByPlaceholderText(/username/i),\nError: Unable to find an element with placeholder: /username/i\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n                  accessibility"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mailInput).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "placeholder={t(\"Email\")}",
+          "nachher": "placeholder={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: mailInput: utils.getByPlaceholderText(/mail/i),\nError: Unable to find an element with placeholder: /mail/i\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n                  accessibilityElem"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(passwordInput).toBeTruthy()",
+          "datei": "frontend/src/components/auth/PasswordInput.jsx",
+          "vorher": "placeholder={placeholder || (variant === \"repeat\" ? t(\"Repeat Password\") : t(\"Password\"))}",
+          "nachher": "placeholder={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 10: const passwordInputs = utils.getAllByPlaceholderText(/password/i);\nError: Unable to find an element with placeholder: /password/i\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n                  accessibility"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(repeatPasswordInput).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "            <PasswordInput\n              variant=\"repeat\"\n              value={repeatPasswordInput}\n              onChangeText={handleRepeatPasswordChange}\n              compareTo={passwordInput}\n              bottomMargin={false}\n              isValid={passwordsMatch}\n              error={passwordsFilled && !passwordsMatch ? t(\"The passwords don't match.\") : null}\n            />\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(repeatPasswordInput).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "disabled={isSubmitDisabled}",
+          "nachher": "disabled={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wiederholungsfeld ohne variant=\"repeat\": heißt „Password“ statt „Repeat Password“",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "              variant=\"repeat\"\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Platzhalter von Benutzername- und E-Mail-Feld sind vertauscht",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "placeholder={t(\"Username\")}\n              bottomMargin={false}\n              isValid={!usernameServerError && isNameValidFlag && nameInput.length > 0}\n              error={\n                usernameServerError ??\n                (!isNameValidFlag && nameInput.length > 0\n                  ? t(\"3–30 characters: letters, numbers, dot and underscore\")\n                  : null)\n              }\n            />\n            <AppInput\n              value={emailInput}\n              onChangeText={handleEmailChange}\n              onFocus={() => setEmailTouched(false)}\n              onBlur={() => setEmailTouched(true)}\n              placeholder={t(\"Email\")}",
+          "nachher": "placeholder={t(\"Email\")}\n              bottomMargin={false}\n              isValid={!usernameServerError && isNameValidFlag && nameInput.length > 0}\n              error={\n                usernameServerError ??\n                (!isNameValidFlag && nameInput.length > 0\n                  ? t(\"3–30 characters: letters, numbers, dot and underscore\")\n                  : null)\n              }\n            />\n            <AppInput\n              value={emailInput}\n              onChangeText={handleEmailChange}\n              onFocus={() => setEmailTouched(false)}\n              onBlur={() => setEmailTouched(true)}\n              placeholder={t(\"Username\")}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Link „Log in“ (AuthFooter) fehlt, obwohl der Name „all elements“ zusagt",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "          <AuthFooter text={t(\"Already have an account?\")} linkText={t(\"Log in\")} href=\"/auth/login\" />\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die Passwortfelder verdeckt sind (secureTextEntry), Augen-Buttons und Untertitel werden nicht geprüft."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt alle Elemente zu, geprüft wird nur, dass es je ein Element mit passendem Platzhalter gibt: falsch beschriftetes Wiederholungsfeld, vertauschte Platzhalter und fehlender Login-Link bleiben grün. Zusätzlich exakte Platzhalter je Feld und den Footer-Link prüfen."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should keep the register button disabled for an invalid username",
+      "verhalten": "Bei einem zu kurzen Benutzernamen („ab“) und sonst gültigen Eingaben bleibt der Register-Button gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "README.md, „Benutzer registrieren (Development)“, Schritt 2: Benutzername 3–30 Zeichen"
+      },
+      "assertionen": [
+        "expect(registerButton).toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should enable register button if form is filled correctly",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "!nameInput || !emailInput || !isPasswordValid || !passwordsMatch || !isEmailValidFlag || !isNameValidFlag,",
+          "nachher": "!nameInput || !emailInput || !isPasswordValid || !passwordsMatch || !isEmailValidFlag,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Mindestlänge des Benutzernamens ist 2 statt 3",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "{3,30}$/",
+          "nachher": "{2,30}$/",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (handleNameChange/handleEmailChange/…) von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Verbotene Zeichen und mehr als 30 Zeichen werden nicht aufgebaut."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Hinweistext „3–30 characters …“ am Feld wird nicht geprüft."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Namensprüfung und zu niedrige Mindestlänge machen den Test an der Assertion rot; die Gegenprobe zeigt die Freigabe mit gültigem Namen. Als Negativtest eingestuft (er prüft nur, dass nicht freigegeben wird), deshalb zählt die grüne Handler-Probe nicht."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should enable register button if form is filled correctly",
+      "verhalten": "Der Register-Button bleibt bei unvollständigem Formular (auch schwaches Passwort ohne Wiederholung, abweichende Wiederholung) gesperrt und wird bei vollständig gültigen Eingaben freigegeben.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "README.md, „Benutzer registrieren (Development)“, Schritt 2: Benutzername-, E-Mail- und Passwortregeln"
+      },
+      "assertionen": [
+        "expect(registerButton).toBeDisabled()",
+        "expect(registerButton).toBeEnabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "!nameInput || !emailInput || !isPasswordValid || !passwordsMatch || !isEmailValidFlag || !isNameValidFlag,",
+          "nachher": "!nameInput || !emailInput || !isEmailValidFlag || !isNameValidFlag,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "disabled={isSubmitDisabled}",
+          "nachher": "disabled={!passwordInput}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "!nameInput || !emailInput || !isPasswordValid || !passwordsMatch || !isEmailValidFlag || !isNameValidFlag,",
+          "nachher": "!nameInput || !emailInput || !isPasswordValid || !isEmailValidFlag || !isNameValidFlag,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "passwordsFilled && passwordInput === repeatPasswordInput;",
+          "nachher": "passwordsFilled;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(registerButton).toBeEnabled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "disabled={isSubmitDisabled}",
+          "nachher": "disabled={true}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(registerButton).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wiederholung gilt schon als passend, wenn sie nur der Anfang des Passworts ist",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "passwordInput === repeatPasswordInput;",
+          "nachher": "passwordInput.startsWith(repeatPasswordInput);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(registerButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Register\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (handleNameChange/handleEmailChange/…) von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Schwaches Passwort mit gleicher Wiederholung wird nicht aufgebaut: Die Passwortregeln können aus der Freigabe entfallen, ohne dass ein Test der Datei rot wird.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/register.jsx",
+            "vorher": "!isPasswordValid || ",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ungültige E-Mail wird nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/register.jsx",
+            "vorher": " || !isEmailValidFlag || ",
+            "nachher": " || ",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn AppInput onChangeText nicht an das TextInput weitergibt, man also in der App nichts eingeben könnte: fireEvent findet den Handler an AppInput. Den angezeigten Wert bzw. den Handler am TextInput absichern. Außerdem (Lücke) den Fall schwaches Passwort mit gleicher Wiederholung ergänzen."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should successfully register with valid credentials",
+      "verhalten": "Gültige Eingaben werden an signUp.email geschickt und danach wird auf /auth/email-verification mit der E-Mail ersetzt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile 38: „Registrierung leitet auf die existierende Route /auth/email-verification“"
+      },
+      "assertionen": [
+        "expect(authClient.signUp.email).toHaveBeenCalledWith(",
+        "expect(router.replace).toHaveBeenCalledWith({"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.signUp.email).toHaveBeenCalledWith(",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "        name: username,\n        username,\n",
+          "nachher": "        name: username,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"email\": \"test@test.test\", \"name\": \"TestUser\", \"password\": \"Password123!\", \"username\": \"TestUser\"}\nReceived: {\"callbackURL\": \"lifepoints://auth/login\", \"email\": \"test@test.test\", \"name\": \"TestUser\", \"password\": \"Password123!\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith({",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "params: { email } });",
+          "nachher": "params: {} });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"params\": Object {\n-     \"email\": \"test@test.test\",\n-   },\n+   \"params\": Object {},\n    \"pathname\": \"/auth/email-verification\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "router.push statt router.replace: Zurück führt wieder ins ausgefüllte Formular",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "router.replace({ pathname",
+          "nachher": "router.push({ pathname",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: await waitFor(() => {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"params\": {\"email\": \"test@test.test\"}, \"pathname\": \"/auth/email-verification\"}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleRegister) von AppButton an Pressable (Button „Register“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (handleNameChange/handleEmailChange/…) von AppInput an TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "callbackURL (Rückkehr aus der Bestätigungsmail zum Login) wird wegen objectContaining nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/register.jsx",
+            "vorher": "callbackURL: appLink(\"/auth/login\")",
+            "nachher": "callbackURL: undefined",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Leerzeichen um E-Mail oder Benutzername (trim) werden nicht aufgebaut."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn der Register-Button onPress nicht an das Pressable weitergibt (Registrierung in der App unmöglich) und ebenso bei nicht weitergegebenem onChangeText: fireEvent findet die Handler an den umgebenden Komponenten. Die Weitergabe am nativen Element absichern."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show an inline error at the email field if the email is already registered",
+      "verhalten": "Bei USER_ALREADY_EXISTS erscheint die Fehlermeldung, es wird nicht navigiert und die Meldung verschwindet beim Ändern der E-Mail.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await utils.findByText(\"An account with this email already exists.\")).toBeTruthy()",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(utils.queryByText(\"An account with this email already exists.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should successfully register with valid credentials",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await utils.findByText(\"An account with this email already exists.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "setSubmitError({ field, message: t(authErrorKey(error)) });",
+          "nachher": "setSubmitError({ field, message: null });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 103: expect(await utils.findByText(\"An account with this email already exists.\")).toBeTruthy();\nError: Unable to find an element with text: An account with this email already exists.\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n       "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "t(authErrorKey(error)) });\n        return;\n",
+          "nachher": "t(authErrorKey(error)) });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"params\": {\"email\": \"test@test.test\"}, \"pathname\": \"/auth/email-verification\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(utils.queryByText(\"An account with this email already exists.\")).toBeNull()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "      clearSubmitError(\"email\");\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(utils.queryByText(\"An account with this email already exists.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>An account with this email already exists.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler wird keinem Feld zugeordnet (field null) und erscheint als allgemeiner Formularfehler",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "? \"email\"\n",
+          "nachher": "? null\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "E-Mail-Fehler wird unten als FormError statt am E-Mail-Feld angezeigt",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "const usernameServerError = submitError?.field === \"username\" ? submitError.message : null;\n  const emailServerError = submitError?.field === \"email\" ? submitError.message : null;\n  const generalServerError = submitError && !submitError.field ? submitError.message : null;",
+          "nachher": "const usernameServerError = submitError?.field === \"username\" ? submitError.message : null;\n  const emailServerError = null;\n  const generalServerError = submitError && submitError.field !== \"username\" ? submitError.message : null;",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleRegister) von AppButton an Pressable (Button „Register“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Code USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL wird nicht aufgebaut; authErrorKey ist gemockt, die Zuordnung Code → Text wird nicht geprüft."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „at the email field“ zu, die Assertions suchen den Text aber irgendwo auf dem Screen: Als allgemeiner Fehler angezeigt bleibt der Test grün. Zusätzlich die Zuordnung prüfen, z. B. accessibilityHint von mailInput."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show an inline error at the username field if the username is taken",
+      "verhalten": "Bei USERNAME_IS_ALREADY_TAKEN erscheint die Fehlermeldung, bleibt beim Ändern der E-Mail stehen und verschwindet beim Ändern des Benutzernamens.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await utils.findByText(\"Username is already taken.\")).toBeTruthy()",
+        "expect(utils.queryByText(\"Username is already taken.\")).toBeTruthy()",
+        "expect(utils.queryByText(\"Username is already taken.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show an inline error at the email field if the email is already registered",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await utils.findByText(\"Username is already taken.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "setSubmitError({ field, message: t(authErrorKey(error)) });",
+          "nachher": "setSubmitError({ field, message: null });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(await utils.findByText(\"Username is already taken.\")).toBeTruthy();\nError: Unable to find an element with text: Username is already taken.\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n                  acces"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(utils.queryByText(\"Username is already taken.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "(current && (!current.field || current.field === field) ? null : current)",
+          "nachher": "null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 124: expect(utils.queryByText(\"Username is already taken.\")).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(utils.queryByText(\"Username is already taken.\")).toBeNull()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "      clearSubmitError(\"username\");\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: expect(utils.queryByText(\"Username is already taken.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>Username is already taken.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Benutzername-Fehler wird unten als FormError statt am Benutzernamen-Feld angezeigt",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "const usernameServerError = submitError?.field === \"username\" ? submitError.message : null;\n  const emailServerError = submitError?.field === \"email\" ? submitError.message : null;\n  const generalServerError = submitError && !submitError.field ? submitError.message : null;",
+          "nachher": "const usernameServerError = null;\n  const emailServerError = submitError?.field === \"email\" ? submitError.message : null;\n  const generalServerError = submitError && submitError.field !== \"email\" ? submitError.message : null;",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleRegister) von AppButton an Pressable (Button „Register“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass bei diesem Fehler nicht navigiert wird, prüft dieser Test nicht."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Code USERNAME_IS_ALREADY_TAKEN_PLEASE_TRY_ANOTHER wird nicht aufgebaut."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Das Löschverhalten ist abgesichert, der Ort „at the username field“ aber nicht: Die Meldung unten im Formular statt am Feld bleibt grün. Zusätzlich z. B. accessibilityHint von nameInput prüfen."
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show a general inline error if the request fails",
+      "verhalten": "Scheitert die Anfrage mit einer Exception, erscheint „Something went wrong. Please try again.“ und es wird nicht navigiert.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await utils.findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should successfully register with valid credentials",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await utils.findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "setSubmitError({ field: null, message: t(\"Something went wrong. Please try again.\") });",
+          "nachher": "setSubmitError(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: expect(await utils.findByText(\"Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Something went wrong. Please try again.\n\n<View>\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoLinearGradient />\n      <RCTScrollView>\n        <View>\n          <View>\n            <View>\n              <Image />\n            </View>\n            <View\n              accessibilityElementsHidden={true}\n              accessible={false}\n              importantForAccessibility=\"no-hide-descendants\"\n            >\n              <ViewManagerAdapter_ExpoImage\n                placeholder={[]}\n              />\n              <View>\n                <View\n          "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "    } finally {\n      setIsLoading(false);",
+          "nachher": "    } finally {\n      router.replace(\"/auth/email-verification\");\n      setIsLoading(false);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/email-verification\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Allgemeiner Fehler wird am Benutzernamen-Feld statt als Formularfehler angezeigt",
+          "datei": "frontend/src/app/auth/register.jsx",
+          "vorher": "const usernameServerError = submitError?.field === \"username\" ? submitError.message : null;\n  const emailServerError = submitError?.field === \"email\" ? submitError.message : null;\n  const generalServerError = submitError && !submitError.field ? submitError.message : null;",
+          "nachher": "const usernameServerError = submitError && submitError.field !== \"email\" ? submitError.message : null;\n  const emailServerError = submitError?.field === \"email\" ? submitError.message : null;\n  const generalServerError = null;",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleRegister) von AppButton an Pressable (Button „Register“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Meldung beim Ändern eines Felds verschwindet und der Button wieder bedienbar ist (isLoading), wird nicht geprüft."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt einen allgemeinen Fehler zu, die Assertion sucht nur den Text: am Benutzernamen-Feld angezeigt bleibt der Test grün. Zusätzlich prüfen, dass kein Feld den Text als accessibilityHint trägt. Niedrig, weil die Meldung sichtbar bleibt."
+    }
+  ]
+}
