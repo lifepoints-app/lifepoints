@@ -1,0 +1,214 @@
+{
+  "datei": "frontend/__tests__/navigation/navbar.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > zeigt alle vier Tabs",
+      "verhalten": "Auf /home gibt es in der Tab-Leiste je ein Element für die vier Tabs home, tasks, social und profile.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Navbar: Four tabs: Home, Tasks, Social, Profile"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(`tab-${name}`)).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(`tab-${name}`)).toBeTruthy()",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "{orderedRoutes.map(",
+          "nachher": "{orderedRoutes.slice(0, 3).map(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(screen.getByTestId(`tab-${name}`)).toBeTruthy();\nError: Unable to find an element with testID: tab-profile"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "NavbarItem rendert kein Icon: Die vier Tabs sind leer und für den Nutzer nicht zu sehen",
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "        <Icon\n          name={route.name || \"help\"}\n          size={26}\n          color={isFocused ? activeColor : inactiveColor}\n          outline={!isFocused}\n        />\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Reihenfolge Home, Tasks, Social, Profile (DESIGN.md) wird nicht geprüft; eine umgekehrte Sortierung bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/Navbar.jsx",
+            "vorher": "const order = [\"home\", \"tasks\", \"social\", \"profile\"];",
+            "nachher": "const order = [\"profile\", \"social\", \"tasks\", \"home\"];",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt zu, dass die vier Tabs gezeigt werden; geprüft wird nur, dass Elemente mit den testIDs existieren. Leere Tabs ohne Icon bleiben grün (ebenso, in einer zweiten Probe, durchsichtige inaktive Icons). Zusätzlich je Tab z. B. das Icon oder den sichtbaren Inhalt prüfen."
+    },
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > Klick auf einen anderen Tab wechselt dorthin, auch mehrmals hintereinander",
+      "verhalten": "Nacheinander gedrückte Tabs tasks, profile und home ändern den Pfad entsprechend; bei tasks und profile ist auch der Screen zu finden.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getPathname()).toBe(\"/tasks\")",
+        "expect(screen.getByText(\"Screen:tasks\")).toBeTruthy()",
+        "expect(getPathname()).toBe(\"/profile\")",
+        "expect(screen.getByText(\"Screen:profile\")).toBeTruthy()",
+        "expect(getPathname()).toBe(\"/home\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getPathname()).toBe(\"/tasks\")",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "navigateToTab(route.key);",
+          "nachher": "if (route.name !== \"tasks\") navigateToTab(route.key);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: expect(getPathname()).toBe(\"/tasks\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/tasks\"\nReceived: \"/home\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Screen:tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "    <View\n      style={[\n        styles.shadowContainer,",
+          "nachher": "    <View\n      accessibilityViewIsModal={state.routes[state.index].name === \"tasks\"}\n      style={[\n        styles.shadowContainer,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(screen.getByText(\"Screen:tasks\")).toBeTruthy();\nError: Unable to find an element with text: Screen:tasks"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getPathname()).toBe(\"/profile\")",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "navigateToTab(route.key);",
+          "nachher": "if (route.name !== \"profile\") navigateToTab(route.key);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(getPathname()).toBe(\"/profile\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/profile\"\nReceived: \"/tasks\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Screen:profile\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "    <View\n      style={[\n        styles.shadowContainer,",
+          "nachher": "    <View\n      accessibilityViewIsModal={state.routes[state.index].name === \"profile\"}\n      style={[\n        styles.shadowContainer,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: expect(screen.getByText(\"Screen:profile\")).toBeTruthy();\nError: Unable to find an element with text: Screen:profile"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getPathname()).toBe(\"/home\")",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "navigateToTab(route.key);",
+          "nachher": "if (route.name !== \"home\") navigateToTab(route.key);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(getPathname()).toBe(\"/home\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/home\"\nReceived: \"/profile\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Jeder Tab lässt sich nur einmal anwählen; ein erneuter Wechsel auf einen schon gedrückten Tab passiert nicht",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "              navigateToTab(route.key);",
+          "nachher": "              if (!(globalThis.besuchteTabs ??= new Set()).has(route.key)) navigateToTab(route.key);\n              globalThis.besuchteTabs.add(route.key);",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handlePress der NavbarItem) von AppPressable an Pressable, nur für Tabs",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={accessibilityRole === \"tab\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wechsel auf den Tab social wird nie ausgelöst; ist nur dieser tot, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/Navbar.jsx",
+            "vorher": "navigateToTab(route.key);",
+            "nachher": "if (route.name !== \"social\") navigateToTab(route.key);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Gibt AppPressable den Handler nicht an das Pressable weiter, reagiert in der App kein Tab, der Test bleibt aber grün, weil fireEvent den Handler an NavbarItem findet; auch der NavbarItem-Test in accessibility.test.jsx bleibt dabei grün. Außerdem wird kein Tab zweimal gedrückt. Hoch, weil die Tab-Navigation eine Kernfunktion ist."
+    },
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > Klick auf den aktiven Tab bleibt ohne Fehler auf dem Tab",
+      "verhalten": "Ein Druck auf den schon aktiven Tab social lässt Pfad und Screen unverändert, ohne den Test abbrechen zu lassen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getPathname()).toBe(\"/social\")",
+        "expect(screen.getByText(\"Screen:social\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > Klick auf einen anderen Tab wechselt dorthin, auch mehrmals hintereinander",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(getPathname()).toBe(\"/social\")",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "if (!isFocused && !event.defaultPrevented) {",
+          "nachher": "if (!event.defaultPrevented) {",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Screen:social\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "    <View\n      style={[\n        styles.shadowContainer,",
+          "nachher": "    <View\n      accessibilityViewIsModal={state.routes[state.index].name === \"social\"}\n      style={[\n        styles.shadowContainer,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(screen.getByText(\"Screen:social\")).toBeTruthy();\nError: Unable to find an element with text: Screen:social"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getPathname()).toBe(\"/social\")",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "if (!isFocused && !event.defaultPrevented) {",
+          "nachher": "if (isFocused) navigateToTab(state.routes[0].key);\n            if (!isFocused && !event.defaultPrevented) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: expect(getPathname()).toBe(\"/social\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"/social\"\nReceived: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der aktive Tab ruft navigateToTab mit ungültigem Schlüssel auf (expo-router meldet das per console.warn)",
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "if (!isFocused && !event.defaultPrevented) {",
+          "nachher": "if (isFocused) navigateToTab(\"unbekannt\");\n            if (!isFocused && !event.defaultPrevented) {",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Ohne die Sperre !isFocused bleibt der Test grün, weil ein Wechsel auf den aktiven Tab den Pfad nicht ändert; auch ein fehlerhafter Aufruf, der nur eine Warnung erzeugt, fällt nicht auf. Ein Sprung auf einen anderen Tab wird dagegen erkannt. Zusätzlich z. B. prüfen, dass weder navigiert noch Haptik ausgelöst wird und keine Warnung erscheint. Niedrig, weil ohne Sperre am Pfad nichts Sichtbares passiert."
+    }
+  ]
+}
