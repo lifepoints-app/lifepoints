@@ -1,0 +1,111 @@
+{
+  "datei": "frontend/src/constants/noNestedPressables.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noNestedPressables.test.js::keine drückbaren Elemente in drückbaren Elementen > erkennt eine Verschachtelung",
+      "verhalten": "Der Detektor der Testdatei meldet einen AppButton in einem AppPressable als einen Fund und meldet für einen Icon mit onPress in einer BaseCard ohne onPress nichts.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §8 Pressables (nichts Drückbares in etwas Drückbarem, noNestedPressables.test.js; im Web sonst <button> in <button>) und §13 Guard tests"
+      },
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "assertionen": [
+        "expect(findNested(\"<AppPressable><AppButton title='x' /></AppPressable>\")).toHaveLength(1)",
+        "expect(findNested(\"<BaseCard><Icon name='x' onPress={f} /></BaseCard>\")).toHaveLength(0)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findNested(\"<AppPressable><AppButton title='x' /></AppPressable>\")).toHaveLength(1)",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "findNested, PRESSABLE und PRESSABLE_WITH_ON_PRESS stehen in der Testdatei selbst, die Eingabe ist ein festes Literal. Kein Produktivcode beeinflusst das Ergebnis, und die Testdatei darf nicht geändert werden."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(findNested(\"<BaseCard><Icon name='x' onPress={f} /></BaseCard>\")).toHaveLength(0)",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "findNested, PRESSABLE und PRESSABLE_WITH_ON_PRESS stehen in der Testdatei selbst, die Eingabe ist ein festes Literal. Kein Produktivcode beeinflusst das Ergebnis, und die Testdatei darf nicht geändert werden."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Detektor übersieht Verschachtelungen oder hält eine BaseCard ohne onPress für drückbar",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "findNested, PRESSABLE und PRESSABLE_WITH_ON_PRESS stehen in der Testdatei selbst, die Eingabe ist ein festes Literal. Kein Produktivcode beeinflusst das Ergebnis, und die Testdatei darf nicht geändert werden."
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Kein Positivfall für ein nur mit onPress drückbares Element (z. B. Icon mit onPress in AppPressable). Auch der zweite Fall sichert die onPress-Bedingung nicht für das innere Element ab: Die äußere BaseCard hat kein onPress, das Ergebnis ist also schon deshalb leer (aus dem Testcode abgeleitet, nicht geprobt)."
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Sinnvoller Selbsttest: Ohne ihn könnte ein toter Detektor den zweiten Test unbemerkt leer grün lassen. Ein Beweis nach Rubrik ist aber nicht möglich, weil der geprüfte Code in der Testdatei liegt. Offen ist, wie das Audit solche Selbsttests führen soll."
+    },
+    {
+      "id": "frontend/src/constants/noNestedPressables.test.js::keine drückbaren Elemente in drückbaren Elementen > keine Verschachtelung im Code",
+      "verhalten": "In keiner .jsx-Datei unter src/ (ohne Tests und Mocks) steht im JSX ein drückbares Element innerhalb eines anderen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §8 Pressables (nichts Drückbares in etwas Drückbarem, noNestedPressables.test.js; im Web sonst <button> in <button>) und §13 Guard tests"
+      },
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "assertionen": [
+        "expect(findViolations(files, findNested)).toEqual([])"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, findNested)).toEqual([])",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "<LpPoints points={taskPoints} size=\"xs\" />",
+          "nachher": "<LpPoints points={taskPoints} size=\"xs\" onPress={onTaskPress} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(findViolations(files, findNested)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/home/FeedItemHeader.jsx\",\n+     \"found\": Array [\n+       \"<LpPoints> (Z. 55) in <AppPressable> (Z. 42)\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Drückbarer Icon als Kind einer SelectableOptionCard (reicht onPress an eine BaseCard weiter, ist also ein Button, fehlt aber in beiden Namenslisten)",
+          "datei": "frontend/src/app/setting/language.jsx",
+          "vorher": "import SelectableOptionCard from \"@/components/ui/SelectableOptionCard\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\n\nexport default function LanguageScreen() {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const { t, i18n } = useTranslation(\"settings\");\n\n  const selectedLang = i18n.language;\n\n  const changeLanguage = useCallback(\n    (lang) => {\n      i18n.changeLanguage(lang);\n    },\n    [i18n]\n  );\n\n  return (\n    <ScreenWrapper variant=\"stack\">\n      <ScreenTitle\n        title={t(\"Language & Region\")}\n        subtitle={t(\"Select the language in which you want LifePoints to be displayed.\")}\n      />\n      <View style={styles.container}>\n        <SelectableOptionCard\n          label={t(\"German\")}\n          isSelected={selectedLang === \"de\"}\n          onPress={() => changeLanguage(\"de\")}\n        >\n          <Text style={styles.flagEmoji}>🇩🇪</Text>",
+          "nachher": "import { Icon } from \"@/components/icons/Icon\";\nimport SelectableOptionCard from \"@/components/ui/SelectableOptionCard\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\n\nexport default function LanguageScreen() {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const { t, i18n } = useTranslation(\"settings\");\n\n  const selectedLang = i18n.language;\n\n  const changeLanguage = useCallback(\n    (lang) => {\n      i18n.changeLanguage(lang);\n    },\n    [i18n]\n  );\n\n  return (\n    <ScreenWrapper variant=\"stack\">\n      <ScreenTitle\n        title={t(\"Language & Region\")}\n        subtitle={t(\"Select the language in which you want LifePoints to be displayed.\")}\n      />\n      <View style={styles.container}>\n        <SelectableOptionCard\n          label={t(\"German\")}\n          isSelected={selectedLang === \"de\"}\n          onPress={() => changeLanguage(\"de\")}\n        >\n          <Text style={styles.flagEmoji}>🇩🇪</Text>\n          <Icon name=\"right\" onPress={() => changeLanguage(\"de\")} />",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "<Text onPress> aus react-native innerhalb eines AppPressable (Text fehlt in PRESSABLE_WITH_ON_PRESS)",
+          "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+          "vorher": "import { StyleSheet, View } from \"react-native\";\nimport Animated from \"react-native-reanimated\";\n\nimport AppPressable from \"@/components/ui/AppPressable\";\nimport { Radius } from \"@/constants/Radius\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\nimport { addOpacity } from \"@/utils/colorHelpers\";\n\nimport { Icon } from \"../icons/Icon\";\nimport AppText from \"../ui/AppText\";\nimport Avatar from \"../ui/Avatar\";\nimport LpPoints from \"../ui/LpPoints\";\n\nconst FeedItemHeader = memo(({ id, username, avatar, avatarName, taskName, taskPoints, onPress, onTaskPress }) => {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const userInfo = (\n    <View style={styles.headerUser}>\n      <Animated.View style={styles.avatar} sharedTransitionTag={`avatar-${username}-${id}`}>\n        <Avatar source={avatar} name={avatarName} />\n      </Animated.View>\n      <AppText bold>{username}</AppText>\n    </View>\n  );\n  return (\n    <View style={styles.container}>\n      <View style={styles.header}>\n        {onPress ? (\n          <AppPressable onPress={onPress} accessibilityLabel={username}>\n            {userInfo}\n          </AppPressable>\n        ) : (\n          // Nicht drückbar (eigener Post): kein Pressable, damit Screenreader weder Button noch „deaktiviert“ ansagen\n          <View accessible accessibilityLabel={username}>\n            {userInfo}\n          </View>\n        )}\n      </View>\n      {taskName && (\n        <AppPressable\n          style={styles.taskRow}\n          onPress={onTaskPress}\n          disabled={!onTaskPress}\n          accessibilityRole={onTaskPress ? \"link\" : undefined}\n          accessibilityState={{ disabled: !onTaskPress }}\n        >\n          <Icon name=\"target\" size={14} color={MyTheme.textMuted} />\n          <AppText type=\"caption\" style={styles.taskText} numberOfLines={1}>\n            {taskName}\n",
+          "nachher": "import { StyleSheet, Text, View } from \"react-native\";\nimport Animated from \"react-native-reanimated\";\n\nimport AppPressable from \"@/components/ui/AppPressable\";\nimport { Radius } from \"@/constants/Radius\";\nimport { Spacing } from \"@/constants/Spacing\";\nimport { useAppTheme } from \"@/hooks/useAppTheme\";\nimport { addOpacity } from \"@/utils/colorHelpers\";\n\nimport { Icon } from \"../icons/Icon\";\nimport AppText from \"../ui/AppText\";\nimport Avatar from \"../ui/Avatar\";\nimport LpPoints from \"../ui/LpPoints\";\n\nconst FeedItemHeader = memo(({ id, username, avatar, avatarName, taskName, taskPoints, onPress, onTaskPress }) => {\n  const MyTheme = useAppTheme();\n  const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);\n  const userInfo = (\n    <View style={styles.headerUser}>\n      <Animated.View style={styles.avatar} sharedTransitionTag={`avatar-${username}-${id}`}>\n        <Avatar source={avatar} name={avatarName} />\n      </Animated.View>\n      <AppText bold>{username}</AppText>\n    </View>\n  );\n  return (\n    <View style={styles.container}>\n      <View style={styles.header}>\n        {onPress ? (\n          <AppPressable onPress={onPress} accessibilityLabel={username}>\n            {userInfo}\n          </AppPressable>\n        ) : (\n          // Nicht drückbar (eigener Post): kein Pressable, damit Screenreader weder Button noch „deaktiviert“ ansagen\n          <View accessible accessibilityLabel={username}>\n            {userInfo}\n          </View>\n        )}\n      </View>\n      {taskName && (\n        <AppPressable\n          style={styles.taskRow}\n          onPress={onTaskPress}\n          disabled={!onTaskPress}\n          accessibilityRole={onTaskPress ? \"link\" : undefined}\n          accessibilityState={{ disabled: !onTaskPress }}\n        >\n          <Icon name=\"target\" size={14} color={MyTheme.textMuted} />\n          <AppText type=\"caption\" style={styles.taskText} numberOfLines={1}>\n            <Text onPress={onTaskPress}>{taskName}</Text>\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "JSX, das in einer Variablen steht und dann in ein drückbares Element eingesetzt wird, wird nicht verfolgt. FeedItemHeader.jsx nutzt dieses Muster heute ({userInfo} im AppPressable).",
+          "beweis": {
+            "datei": "frontend/src/components/home/FeedItemHeader.jsx",
+            "vorher": "<AppText bold>{username}</AppText>",
+            "nachher": "<AppText bold onPress={onPress}>\n        {username}\n      </AppText>",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Verschachtelung über Dateigrenzen (eine Komponente mit innerem Button in einem Pressable) wird nicht geprüft; der Kopfkommentar der Testdatei begrenzt die Prüfung auf eine Datei (aus dem Code abgeleitet, nicht geprobt)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Regel aus DESIGN.md wird genutzt, und eine Verschachtelung mit gelisteten Elementen wird gefunden. Die fest gepflegten Namenslisten sind aber unvollständig: Ein Button in einer SelectableOptionCard und ein <Text onPress> in einem AppPressable stehen in derselben Datei und bleiben grün. Niedrig, weil keine der beiden Proben ein heute vorhandenes Muster nachstellt. Vorschlag: SelectableOptionCard und Text (mit onPress) in die Listen aufnehmen."
+    }
+  ]
+}
