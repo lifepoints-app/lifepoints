@@ -1,0 +1,1471 @@
+{
+  "datei": "frontend/__tests__/settings/edit-profile.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "verhalten": "Ein geänderter Benutzername wird mit allen Feldern und avatarImage null gespeichert, danach schließt der Screen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an"
+      },
+      "assertionen": [
+        "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Anna\", username: \"anna_neu\", description: \"Hallo\", avatarImage: null })",
+        "expect(router.back).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Anna\", username: \"anna_neu\", description: \"Hallo\", avatarImage: null })",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "await updateProfile({ ...formData, avatarImage });",
+          "nachher": "await updateProfile({ ...formData, ...initialData, avatarImage });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatarImage\": null,\n    \"description\": \"Hallo\",\n    \"name\": \"Anna\",\n-   \"username\": \"anna_neu\",\n+   \"username\": \"anna\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      router.back();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Es werden nur die geänderten Felder gespeichert statt des ganzen Formulars",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "await updateProfile({ ...formData, avatarImage });",
+          "nachher": "await updateProfile({ ...edits, avatarImage });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatarImage\": null,\n-   \"description\": \"Hallo\",\n-   \"name\": \"Anna\",\n    \"username\": \"anna_neu\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „Username“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"Username\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Screen erst nach erfolgreichem Speichern schließt, prüft der Test nicht (nur den Erfolgsfall)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Gespeicherte Werte und Schließen sind abgesichert, die Bedienung aber nicht: Gibt AppButton onPress nicht an das Pressable oder AppInput onChangeText nicht an den TextInput weiter, bleibt der Test grün. Speichern wäre in der App unmöglich."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows username_taken directly at the username field and keeps the screen open",
+      "verhalten": "Beim Fehler username_taken steht die Meldung genau einmal und als Hinweis am Benutzernamen-Feld, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(screen.getAllByText(message)).toHaveLength(1)",
+        "expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message)",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  username_taken: \"This username is already taken.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: This username is already taken.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n      "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getAllByText(message)).toHaveLength(1)",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Die Zeile davor (findByText mit demselben Text) scheitert schon bei keinem und bei mehreren Treffern; zwischen beiden Abfragen liegt nur ein Zeitfenster, das eine Änderung am Produktivcode nicht verlässlich trifft. Ein Versuch mit per setTimeout verzögerter zweiter Meldung traf die Zeile nicht (ein Fall blieb grün, der andere scheiterte an findByText)."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message)",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "new Set([\"username_taken\", \"invalid_username\"])",
+          "nachher": "new Set([\"invalid_username\"])",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"This username is already taken.\"\nReceived: undefined"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: API error: 409]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Feld-Meldung erscheint zusätzlich über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "<FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "<FormError message={saveError?.message} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(await screen.findByText(message)).toBeTruthy();\nError: Found multiple elements with text: This username is already taken.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n        "
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „Username“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"Username\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Alle beweisbaren Assertions werden rot. toHaveLength(1) lässt sich nicht gezielt verletzen, weil findByText davor dasselbe schon erzwingt; deshalb kein durchgehend roter Beweis. Am abgesicherten Verhalten wurde keine Schwäche gefunden, die Assertion ist überflüssig und kann entfallen."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows invalid_username directly at the username field and keeps the screen open",
+      "verhalten": "Beim Fehler invalid_username steht die Meldung genau einmal und als Hinweis am Benutzernamen-Feld, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an; README.md, Benutzername 3–30 Zeichen"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(screen.getAllByText(message)).toHaveLength(1)",
+        "expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message)",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  invalid_username: \"Username: 3–30 characters, letters, numbers, dot and underscore.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: Username: 3–30 characters, letters, numbers, dot and underscore.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getAllByText(message)).toHaveLength(1)",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Die Zeile davor (findByText mit demselben Text) scheitert schon bei keinem und bei mehreren Treffern; zwischen beiden Abfragen liegt nur ein Zeitfenster, das eine Änderung am Produktivcode nicht verlässlich trifft. Ein Versuch mit per setTimeout verzögerter zweiter Meldung traf die Zeile nicht (ein Fall blieb grün, der andere scheiterte an findByText)."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message)",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "new Set([\"username_taken\", \"invalid_username\"])",
+          "nachher": "new Set([\"username_taken\"])",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(screen.getByDisplayValue(\"bob\").props.accessibilityHint).toBe(message);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Username: 3–30 characters, letters, numbers, dot and underscore.\"\nReceived: undefined"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: API error: 422]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Feld-Meldung erscheint zusätzlich über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "<FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "<FormError message={saveError?.message} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(await screen.findByText(message)).toBeTruthy();\nError: Found multiple elements with text: Username: 3–30 characters, letters, numbers, dot and underscore.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n "
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „Username“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"Username\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Alle beweisbaren Assertions werden rot. toHaveLength(1) lässt sich nicht gezielt verletzen, weil findByText davor dasselbe schon erzwingt; deshalb kein durchgehend roter Beweis. Am abgesicherten Verhalten wurde keine Schwäche gefunden, die Assertion ist überflüssig und kann entfallen."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows errors without a matching field above the save button",
+      "verhalten": "Beim Fehler content_flagged erscheint die übersetzte Meldung, und sie hängt nicht am Benutzernamen-Feld.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(\"Name or bio contains content that is not allowed.\")).toBeTruthy()",
+        "expect(screen.getByDisplayValue(\"anna_neu\").props.accessibilityHint).toBeUndefined()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"Name or bio contains content that is not allowed.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  content_flagged: \"Name or bio contains content that is not allowed.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 95: expect(await screen.findByText(\"Name or bio contains content that is not allowed.\")).toBeTruthy();\nError: Unable to find an element with text: Name or bio contains content that is not allowed.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccess"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"anna_neu\").props.accessibilityHint).toBeUndefined()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "                  autoCapitalize=\"none\"\n",
+          "nachher": "                  autoCapitalize=\"none\"\n                  accessibilityHint={saveError?.message}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 96: expect(screen.getByDisplayValue(\"anna_neu\").props.accessibilityHint).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: \"Name or bio contains content that is not allowed.\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung steht oben beim Avatar statt über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "            <FormError message={avatarError} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          <FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "            <FormError message={avatarError} />\n            <FormError message={saveError?.field ? null : saveError?.message} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Titel sagt „above the save button“ zu, geprüft wird aber nur, dass der Text irgendwo steht: An den Kopf des Screens verschoben bleibt der Test grün. Außerdem bleibt er grün, wenn AppButton onPress nicht an das Pressable weitergibt (Speichern tot). Handler am Pressable und Position im ScreenFooter absichern."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the fallback text for unknown errors and network errors",
+      "verhalten": "Bei unbekanntem Fehlercode erscheint der Ersatztext, auch nach einem zweiten Versuch steht er da, und der Screen bleibt offen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "t(knownError || \"Profile could not be saved.\")",
+          "nachher": "t(knownError || \"Error\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(await screen.findByText(\"Profile could not be saved.\")).toBeTruthy();\nError: Unable to find an element with text: Profile could not be saved.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n   "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 2\n\n1: called with 0 arguments\n2: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach einem Fehler bleibt der Speichern-Button gesperrt: Der zweite Versuch (Netzwerkfehler) findet gar nicht statt",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "disabled={!hasChanges || isPending || isLoading}",
+          "nachher": "disabled={!hasChanges || isPending || isLoading || Boolean(saveError)}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Netzwerkfehler (TypeError) werden verschluckt und die alte Meldung bleibt stehen",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setSaveError(null);\n    try {\n      await updateProfile({ ...formData, avatarImage });\n      router.back();\n    } catch (err) {\n",
+          "nachher": "    try {\n      await updateProfile({ ...formData, avatarImage });\n      router.back();\n    } catch (err) {\n      if (err instanceof TypeError) return;\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „Username“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"Username\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass unbekannte Fehler per console.error geloggt werden, wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Netzwerkfehler-Teil prüft nichts: Die Meldung des ersten Versuchs steht noch da und erfüllt das zweite findByText auch dann, wenn der zweite Versuch nicht stattfindet oder verschluckt wird. Netzwerkfehler in einem frischen Render prüfen oder die Zahl der Aufrufe und das Verschwinden der alten Meldung absichern."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > hides the save error as soon as the input changes",
+      "verhalten": "Die Speicher-Fehlermeldung am Benutzernamen verschwindet, sobald weitergetippt wird.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(await screen.findByText(\"This username is already taken.\")).toBeTruthy()",
+        "expect(screen.queryByText(\"This username is already taken.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"This username is already taken.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  username_taken: \"This username is already taken.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(await screen.findByText(\"This username is already taken.\")).toBeTruthy();\nError: Unable to find an element with text: This username is already taken.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n     "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"This username is already taken.\")).toBeNull()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setSaveError(null);\n    setEdits",
+          "nachher": "    setEdits",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(screen.queryByText(\"This username is already taken.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>This username is already taken.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Tippen wird nur die Meldung über dem Button zurückgesetzt, die am Feld bleibt",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setSaveError(null);\n    setEdits",
+          "nachher": "    setSaveError((prev) => (prev?.field ? prev : null));\n    setEdits",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(screen.queryByText(\"This username is already taken.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginLeft\": 4, \"marginTop\": 4}]}>This username is already taken.</Text>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „Username“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"Username\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Andere Felder und Meldungen über dem Button baut der Test nicht auf: Wird nur beim Tippen im betroffenen Feld zurückgesetzt, bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/edit-profile.jsx",
+            "vorher": "    setSaveError(null);\n    setEdits",
+            "nachher": "    setSaveError((prev) => (prev?.field === field ? null : prev));\n    setEdits",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Das Zurücksetzen ist abgesichert, die Bedienung aber nicht: Ohne Weitergabe von onPress (AppButton) oder onChangeText (AppInput) an das native Element bleibt der Test grün."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > keeps typed, unsaved text",
+      "verhalten": "Kommen neue Profildaten (Avatar) vom Server, bleibt getippter Text stehen und Speichern möglich.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+        "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  const hasChanges = useMemo(",
+          "nachher": "  React.useEffect(() => setEdits({}), [profileData]);\n\n  const hasChanges = useMemo(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy();\nError: Unable to find an element with displayValue: Neue Bio\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            test"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "disabled={!hasChanges || isPending || isLoading}",
+          "nachher": "disabled={true}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Serverwerte überschreiben beim Zusammenführen die Eingaben",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "({ ...initialData, ...edits }), [initialData, edits]",
+          "nachher": "({ ...edits, ...initialData }), [initialData, edits]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy();\nError: Unable to find an element with displayValue: Neue Bio\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            test"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „About me“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"About me\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Zusammenführen und Button-Zustand sind abgesichert, aber der Test bleibt grün, wenn AppInput onChangeText nicht an den TextInput weitergibt: Tippen wäre in der App wirkungslos."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > shows the new values when nothing was changed",
+      "verhalten": "Ohne eigene Änderungen übernimmt das Formular neue Werte für Name und Bio vom Server, und Speichern bleibt gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy()",
+        "expect(screen.getByDisplayValue(\"Neu vom Server\")).toBeTruthy()",
+        "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "const formData = useMemo(() => ({ ...initialData, ...edits }), [initialData, edits]);",
+          "nachher": "const [firstData] = useState(initialData);\n  const formData = useMemo(() => ({ ...firstData, ...edits }), [firstData, edits]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy();\nError: Unable to find an element with displayValue: Anna B.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Neu vom Server\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "const formData = useMemo(() => ({ ...initialData, ...edits }), [initialData, edits]);",
+          "nachher": "const [firstDescription] = useState(initialData.description);\n  const formData = useMemo(\n    () => ({ ...initialData, description: firstDescription, ...edits }),\n    [initialData, firstDescription, edits]\n  );",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: expect(screen.getByDisplayValue(\"Neu vom Server\")).toBeTruthy();\nError: Unable to find an element with displayValue: Neu vom Server\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n    "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "disabled={!hasChanges || isPending || isLoading}",
+          "nachher": "disabled={isPending || isLoading}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Formularwerte werden beim ersten Laden in den Bearbeitungsstand kopiert und bleiben danach alt",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "const formData = useMemo(() => ({ ...initialData, ...edits }), [initialData, edits]);",
+          "nachher": "const formData = useMemo(() => ({ ...initialData, ...edits }), [initialData, edits]);\n  React.useEffect(() => setEdits((prev) => ({ ...initialData, ...prev })), [initialData]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy();\nError: Unable to find an element with displayValue: Anna B.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein neuer Benutzername vom Server wird nicht aufgebaut."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ändert sich nur die Bio (Name gleich), wird das nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/edit-profile.jsx",
+            "vorher": "description: profileData?.description || \"\"\n    }),\n    [profileData]",
+            "nachher": "description: profileData?.description || \"\"\n    }),\n    [profileData?.name]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Name, Bio und Sperre werden je an ihrer Assertion rot, auch der naheliegende Fehler."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > updates untouched fields and keeps edited ones",
+      "verhalten": "Neue Serverwerte landen in unberührten Feldern, die bearbeitete Bio bleibt, und gespeichert wird genau diese Mischung.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy()",
+        "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+        "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Anna B.\", username: \"anna\", description: \"Neue Bio\", avatarImage: null })"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "setEdits((prev) => ({ ...prev, [field]: value }));",
+          "nachher": "setEdits((prev) => ({ ...initialData, ...prev, [field]: value }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 154: expect(screen.getByDisplayValue(\"Anna B.\")).toBeTruthy();\nError: Unable to find an element with displayValue: Anna B.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "({ ...initialData, ...edits }), [initialData, edits]",
+          "nachher": "({ ...edits, ...initialData }), [initialData, edits]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 155: expect(screen.getByDisplayValue(\"Neue Bio\")).toBeTruthy();\nError: Unable to find an element with displayValue: Neue Bio\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            test"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith({ name: \"Anna B.\", username: \"anna\", description: \"Neue Bio\", avatarImage: null })",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "await updateProfile({ ...formData, avatarImage });",
+          "nachher": "await updateProfile({ ...formData, ...initialData, avatarImage });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatarImage\": null,\n-   \"description\": \"Neue Bio\",\n+   \"description\": \"Hallo\",\n    \"name\": \"Anna B.\",\n    \"username\": \"anna\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gespeichert werden nur die bearbeiteten Felder",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "await updateProfile({ ...formData, avatarImage });",
+          "nachher": "await updateProfile({ ...edits, avatarImage });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(mockUpdateProfile).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"avatarImage\": null,\n    \"description\": \"Neue Bio\",\n-   \"name\": \"Anna B.\",\n-   \"username\": \"anna\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput, nur Feld „About me“",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={label === \"About me\" ? undefined : props.onChangeText}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Mischlogik ist abgesichert, die Bedienung aber nicht: Ohne Weitergabe von onPress (AppButton) oder onChangeText (AppInput) an das native Element bleibt der Test grün."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows a denied photo permission inline",
+      "verhalten": "Bei verweigerter Foto-Berechtigung erscheint die Meldung im Screen, und die Bildauswahl öffnet nicht.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(await screen.findByText(\"We need access to your photos to change your profile picture.\")).toBeTruthy()",
+        "expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"We need access to your photos to change your profile picture.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      setAvatarError(t(\"We need access to your photos to change your profile picture.\"));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 173: expect(await screen.findByText(\"We need access to your photos to change your profile picture.\")).toBeTruthy();\nError: Unable to find an element with text: We need access to your photos to change your profile picture.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n   "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "profile picture.\"));\n      return;\n",
+          "nachher": "profile picture.\"));\n      await ImagePicker.launchImageLibraryAsync({});\n      return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 174: expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Bildauswahl wird geöffnet, bevor das Ergebnis der Berechtigung geprüft ist",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();\n",
+          "nachher": "    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();\n    ImagePicker.launchImageLibraryAsync({});\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 174: expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {}"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Bei totem Avatar-Button (onPress nicht am Pressable) bleibt der Test grün; als Negativtest zählt das nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppPressable.jsx",
+            "vorher": "          onPress={onPress}\n",
+            "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Meldung und entfernte Sperre werden an ihrer Assertion rot, ebenso der naheliegende Fehler."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "verhalten": "Ein gewähltes Foto geht mit uri, mimeType und fileSize an die Speicher-Funktion, ohne Berechtigungs-Meldung, danach schließt der Screen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md: ein neues Profilbild wird beim Speichern hochgeladen; frontend/CLAUDE.md, „Profile picture“"
+      },
+      "assertionen": [
+        "expect(screen.queryByText(\"We need access to your photos to change your profile picture.\")).toBeNull()",
+        "expect(mockUpdateProfile).toHaveBeenCalledWith( expect.objectContaining({ avatarImage: { uri: \"file://bild.jpg\", mimeType: \"image/jpeg\", fileSize: 1000 } }) )",
+        "expect(router.back).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"We need access to your photos to change your profile picture.\")).toBeNull()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    if (status !== \"granted\") {\n",
+          "nachher": "    setAvatarError(t(\"We need access to your photos to change your profile picture.\"));\n    if (status !== \"granted\") {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(screen.queryByText(\"We need access to your photos to change your profile picture.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>We need access to your photos to change your profile picture.</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockUpdateProfile).toHaveBeenCalledWith( expect.objectContaining({ avatarImage: { uri: \"file://bild.jpg\", mimeType: \"image/jpeg\", fileSize: 1000 } }) )",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "setAvatarImage({ uri, mimeType, fileSize });",
+          "nachher": "setAvatarImage({ uri, mimeType });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 190: expect(mockUpdateProfile).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"avatarImage\": {\"fileSize\": 1000, \"mimeType\": \"image/jpeg\", \"uri\": \"file://bild.jpg\"}}\nReceived: {\"avatarImage\": {\"mimeType\": \"image/jpeg\", \"uri\": \"file://bild.jpg\"}, \"description\": \"Hallo\", \"name\": \"Anna\", \"username\": \"anna\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      router.back();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 193: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein neues Bild allein gilt nicht als Änderung, Speichern bleibt gesperrt",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "() => avatarImage !== null || Object",
+          "nachher": "() => Object",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 190: expect(mockUpdateProfile).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"avatarImage\": {\"fileSize\": 1000, \"mimeType\": \"image/jpeg\", \"uri\": \"file://bild.jpg\"}}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die übrigen Formularfelder im selben Aufruf prüft der Test nicht (objectContaining); das Hochladen selbst deckt useUpdateProfile.test.js ab."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Übergabe des Bildes ist abgesichert, die Bedienung aber nicht: Gibt AppPressable bzw. AppButton onPress nicht an das Pressable weiter, bleibt der Test grün. Bildwahl oder Speichern wären in der App tot."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error unsupported_image_type above the save button and keeps the screen open",
+      "verhalten": "Scheitert das Speichern mit unsupported_image_type, erscheint die passende Meldung, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an; MVP-SCOPE.md: ein neues Profilbild wird beim Speichern hochgeladen; frontend/CLAUDE.md, „Profile picture“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  unsupported_image_type: \"This image format is not supported. Please use JPG, PNG or WebP.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: This image format is not supported. Please use JPG, PNG or WebP.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: unsupported_image_type]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung steht oben beim Avatar statt über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "            <FormError message={avatarError} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          <FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "            <FormError message={avatarError} />\n            <FormError message={saveError?.field ? null : saveError?.message} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Meldung, offener Screen und fehlendes Log sind abgesichert, die im Titel zugesagte Position „above the save button“ aber nicht: An den Kopf des Screens verschoben bleibt der Test grün. Die Meldung im ScreenFooter prüfen (z. B. mit within) oder den Titel ändern. Niedrig, weil die Meldung sichtbar bleibt."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error image_too_large above the save button and keeps the screen open",
+      "verhalten": "Scheitert das Speichern mit image_too_large, erscheint die passende Meldung, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an; MVP-SCOPE.md: ein neues Profilbild wird beim Speichern hochgeladen; frontend/CLAUDE.md, „Profile picture“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  image_too_large: \"The image is too large (max. 10 MB).\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: The image is too large (max. 10 MB).\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: image_too_large]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung steht oben beim Avatar statt über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "            <FormError message={avatarError} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          <FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "            <FormError message={avatarError} />\n            <FormError message={saveError?.field ? null : saveError?.message} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Meldung, offener Screen und fehlendes Log sind abgesichert, die im Titel zugesagte Position „above the save button“ aber nicht: An den Kopf des Screens verschoben bleibt der Test grün. Die Meldung im ScreenFooter prüfen (z. B. mit within) oder den Titel ändern. Niedrig, weil die Meldung sichtbar bleibt."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error upload_failed above the save button and keeps the screen open",
+      "verhalten": "Scheitert das Speichern mit upload_failed, erscheint die passende Meldung, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an; MVP-SCOPE.md: ein neues Profilbild wird beim Speichern hochgeladen; frontend/CLAUDE.md, „Profile picture“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  upload_failed: \"The profile picture could not be uploaded. Please try again.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: The profile picture could not be uploaded. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n  "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: upload_failed]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung steht oben beim Avatar statt über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "            <FormError message={avatarError} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          <FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "            <FormError message={avatarError} />\n            <FormError message={saveError?.field ? null : saveError?.message} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Meldung, offener Screen und fehlendes Log sind abgesichert, die im Titel zugesagte Position „above the save button“ aber nicht: An den Kopf des Screens verschoben bleibt der Test grün. Die Meldung im ScreenFooter prüfen (z. B. mit within) oder den Titel ändern. Niedrig, weil die Meldung sichtbar bleibt."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error media_not_uploaded above the save button and keeps the screen open",
+      "verhalten": "Scheitert das Speichern mit media_not_uploaded, erscheint die passende Meldung, der Screen bleibt offen und nichts wird geloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Profil nutzt useProfileView“: „Profil bearbeiten“ speichert über PATCH /me und zeigt Fehler wie einen vergebenen Benutzernamen an; MVP-SCOPE.md: ein neues Profilbild wird beim Speichern hochgeladen; frontend/CLAUDE.md, „Profile picture“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(console.error).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  media_not_uploaded: \"The profile picture could not be uploaded. Please try again.\",\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 213: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: The profile picture could not be uploaded. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n  "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "nachher": "      router.back();\n      const knownError = PROFILE_ERRORS[err?.code];\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(console.error).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "if (!knownError) console.error(",
+          "nachher": "console.error(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(console.error).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"Profil speichern fehlgeschlagen:\", [Error: media_not_uploaded]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung steht oben beim Avatar statt über dem Speichern-Button",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "            <FormError message={avatarError} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          <FormError message={saveError?.field ? null : saveError?.message} />",
+          "nachher": "            <FormError message={avatarError} />\n            <FormError message={saveError?.field ? null : saveError?.message} />\n            <AvatarRejectedNotice hidden={avatarImage !== null} />\n          </View>\n\n          <View style={styles.formSection}>\n            {isLoading ? (\n              <EditProfileSkeleton styles={styles} />\n            ) : (\n              <>\n                <AppInput\n                  label={t(\"Name\")}\n                  placeholder={t(\"Your Name\")}\n                  value={formData.name}\n                  onChangeText={(text) => updateField(\"name\", text)}\n                  icon=\"profile\"\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"Username\")}\n                  placeholder={t(\"Username\")}\n                  value={formData.username}\n                  onChangeText={(text) => updateField(\"username\", text)}\n                  icon=\"at\"\n                  autoCapitalize=\"none\"\n                  error={saveError?.field === \"username\" ? saveError.message : undefined}\n                />\n                <View style={{ height: Spacing.md }} />\n                <AppInput\n                  label={t(\"About me\")}\n                  placeholder={t(\"MyDescription\")}\n                  value={formData.description}\n                  onChangeText={(text) => updateField(\"description\", text)}\n                  multiline\n                  numberOfLines={4}\n                  style={{ textAlignVertical: \"top\" }}\n                  showCharCount\n                  maxLength={200}\n                />\n              </>\n            )}\n          </View>\n        </ScrollView>\n\n        <ScreenFooter breakOut style={styles.footer}>\n          ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleSave) am Pressable in AppButton, nur Button „Save changes“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Save changes\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei erwartet console.error: Dass unbekannte Fehler geloggt werden, bleibt ungeprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Meldung, offener Screen und fehlendes Log sind abgesichert, die im Titel zugesagte Position „above the save button“ aber nicht: An den Kopf des Screens verschoben bleibt der Test grün. Die Meldung im ScreenFooter prüfen (z. B. mit within) oder den Titel ändern. Niedrig, weil die Meldung sichtbar bleibt."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > rejects an unsupported format right when picking and does not take it over",
+      "verhalten": "Wird ein nicht unterstütztes Format gewählt, erscheint sofort die Meldung, nichts wird gespeichert und Speichern bleibt gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Profile picture“: „getImageError (type, size) and the preview's load error reject a bad pick right in edit profile“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "webp: \"image/webp\" };",
+          "nachher": "webp: \"image/webp\", heic: \"image/heic\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: This image format is not supported. Please use JPG, PNG or WebP.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        return;\n",
+          "nachher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        await updateProfile({ ...formData, avatarImage: { uri, mimeType, fileSize } });\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 237: expect(mockUpdateProfile).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"avatarImage\": {\"fileSize\": 1000, \"mimeType\": \"image/heic\", \"uri\": \"file://bild.heic\"}, \"description\": \"Hallo\", \"name\": \"Anna\", \"username\": \"anna\"}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        return;\n",
+          "nachher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Bild wird schon vor der Prüfung übernommen",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const imageError = getImageError({ uri, mimeType, fileSize });\n",
+          "nachher": "      setAvatarImage({ uri, mimeType, fileSize });\n      const imageError = getImageError({ uri, mimeType, fileSize });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die Vorschau das abgelehnte Bild zeigt, wird nicht direkt geprüft (nur über den gesperrten Button)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Meldung, entfernte Sperre (beide Assertions) und naheliegender Fehler werden rot."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > rejects a too large file right when picking and does not take it over",
+      "verhalten": "Wird eine zu große Datei gewählt, erscheint sofort die Meldung, nichts wird gespeichert und Speichern bleibt gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Profile picture“: „getImageError (type, size) and the preview's load error reject a bad pick right in edit profile“"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(message)).toBeTruthy()",
+        "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(message)).toBeTruthy()",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return",
+          "nachher": "if (fileSize && fileSize > 2 * MAX_UPLOAD_BYTES) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(await screen.findByText(message)).toBeTruthy();\nError: Unable to find an element with text: The image is too large (max. 10 MB).\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        return;\n",
+          "nachher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        await updateProfile({ ...formData, avatarImage: { uri, mimeType, fileSize } });\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 237: expect(mockUpdateProfile).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"avatarImage\": {\"fileSize\": 11534336, \"mimeType\": \"image/jpeg\", \"uri\": \"file://bild.jpg\"}, \"description\": \"Hallo\", \"name\": \"Anna\", \"username\": \"anna\"}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n        return;\n",
+          "nachher": "        setAvatarError(t(PROFILE_ERRORS[imageError]));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Bild wird schon vor der Prüfung übernommen",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "      const imageError = getImageError({ uri, mimeType, fileSize });\n",
+          "nachher": "      setAvatarImage({ uri, mimeType, fileSize });\n      const imageError = getImageError({ uri, mimeType, fileSize });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die Vorschau das abgelehnte Bild zeigt, wird nicht direkt geprüft (nur über den gesperrten Button)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Meldung, entfernte Sperre (beide Assertions) und naheliegender Fehler werden rot."
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > discards a picked picture that cannot be displayed and shows a hint",
+      "verhalten": "Lässt sich das gewählte Bild nicht anzeigen, wird es verworfen: Hinweis, Speichern gesperrt, nichts gespeichert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Profile picture“: „getImageError (type, size) and the preview's load error reject a bad pick right in edit profile“"
+      },
+      "assertionen": [
+        "expect(await screen.findByRole(\"button\", { name: \"Save changes\" })).toBeTruthy()",
+        "expect(await screen.findByText(\"This image could not be read. Please choose a different one.\")).toBeTruthy()",
+        "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()",
+        "expect(mockUpdateProfile).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByRole(\"button\", { name: \"Save changes\" })).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "title={isPending ? t(\"Saving...\") : t(\"Save changes\")}",
+          "nachher": "title={avatarImage ? t(\"Saving...\") : t(\"Save changes\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 250: expect(await screen.findByRole(\"button\", { name: \"Save changes\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Save changes\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"This image could not be read. Please choose a different one.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setAvatarError(t(PROFILE_ERRORS.image_unreadable));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 253: expect(await screen.findByText(\"This image could not be read. Please choose a different one.\")).toBeTruthy();\nError: Unable to find an element with text: This image could not be read. Please choose a different one.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n     "
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setAvatarImage(null);\n    setAvatarError(t(PROFILE_ERRORS.image_unreadable));",
+          "nachher": "    setAvatarError(t(PROFILE_ERRORS.image_unreadable));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 254: expect(screen.getByRole(\"button\", { name: \"Save changes\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Save changes\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockUpdateProfile).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "    setAvatarImage(null);\n    setAvatarError(t(PROFILE_ERRORS.image_unreadable));",
+          "nachher": "    updateProfile({ ...formData, avatarImage });\n    setAvatarImage(null);\n    setAvatarError(t(PROFILE_ERRORS.image_unreadable));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 255: expect(mockUpdateProfile).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"avatarImage\": {\"fileSize\": 1000, \"mimeType\": \"image/jpeg\", \"uri\": \"file://kaputt.jpg\"}, \"description\": \"Hallo\", \"name\": \"Anna\", \"username\": \"anna\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "In handleAvatarImageError fehlt avatarImage in den useCallback-Abhängigkeiten: In der App (stabiles t) bliebe der Handler auf null stehen und das kaputte Bild erhalten",
+          "datei": "frontend/src/app/setting/edit-profile.jsx",
+          "vorher": "  }, [avatarImage, t]);",
+          "nachher": "  }, [t]); // eslint-disable-line",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleChangeAvatar) am Pressable in AppPressable, nur Avatar-Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.accessibilityLabel === \"common:Change profile picture\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Ladefehler des bisherigen Server-Bildes (ohne neue Auswahl) wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Hinweis und Verwerfen greifen, aber ein veralteter Callback bleibt unbemerkt: Der react-i18next-Mock liefert bei jedem Render ein neues t, dadurch wird der Callback immer neu erzeugt. In react-i18next 18.0.3 (useTranslation.js) bleibt t dagegen zwischen Renders gleich. Ein stabiles t im Test würde den Fehler zeigen (nicht ausprobiert). Niedrig, weil ESLint die fehlende Abhängigkeit als Warnung meldet und laut backend/README.md der Server ein abgelehntes Profilbild nicht übernimmt."
+    }
+  ]
+}
