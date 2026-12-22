@@ -1,0 +1,347 @@
+{
+  "datei": "frontend/src/api/client/config.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > nimmt EXPO_PUBLIC_API_URL, wenn gesetzt",
+      "verhalten": "Ist eine API-Adresse per envUrl gesetzt, liefert resolveApiUrl in der Entwicklung genau diese, auch wenn ein Dev-Server-Host vorhanden ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: `EXPO_PUBLIC_API_URL` if set"
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ ...dev, envUrl: \"https://api.example.com/api/v1\", platform: \"ios\", hostUri: \"192.168.0.10:8081\" })).toBe(\"https://api.example.com/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, envUrl: \"https://api.example.com/api/v1\", platform: \"ios\", hostUri: \"192.168.0.10:8081\" })).toBe(\"https://api.example.com/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (envUrl) return envUrl;",
+          "nachher": "if (false) return envUrl;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://api.example.com/api/v1\"\nReceived: \"http://192.168.0.10:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Host des Dev-Servers bekommt in der Entwicklung Vorrang vor dem gesetzten Override",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (envUrl) return envUrl;",
+          "nachher": "if (envUrl && !(isDev && hostUri)) return envUrl;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://api.example.com/api/v1\"\nReceived: \"http://192.168.0.10:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Override außerhalb der Entwicklung (isDev: false, der Produktionsfall) prüft kein Test: Gilt envUrl nur noch in der Entwicklung, bleibt alles grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "if (envUrl) return envUrl;",
+            "nachher": "if (envUrl && isDev) return envUrl;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Verdrahtung von process.env.EXPO_PUBLIC_API_URL in die Konstante API_URL ist ungetestet (der Test übergibt envUrl selbst).",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "envUrl: process.env.EXPO_PUBLIC_API_URL,",
+            "nachher": "envUrl: process.env.EXPO_PUBLIC_API,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "AUTH_BASE_URL (API-Adresse ohne /api/v1, CLAUDE.md „Auth“) prüft kein Test der Datei.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "API_URL.replace(/\\/api\\/v1\\/?$/, \"\")",
+            "nachher": "API_URL",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Anforderung aus CLAUDE.md, von authClient.js und api.js genutzt. Assertion und Vorrang-Fehler werden an der Assertion rot; Produktionsfall und Env-Verdrahtung liegen außerhalb der aufgebauten Situation."
+    },
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > nutzt auf dem Handy den Host des Metro-Servers",
+      "verhalten": "In der Entwicklung leitet resolveApiUrl auf Android aus dem Metro-hostUri den Host ab und hängt Port 6767 und /api/v1 an.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: otherwise in dev the dev-server host (Expo Go: `hostUri`) on port 6767"
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ ...dev, platform: \"android\", hostUri: \"192.168.0.10:8081\" })).toBe(\"http://192.168.0.10:6767/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"android\", hostUri: \"192.168.0.10:8081\" })).toBe(\"http://192.168.0.10:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "else if (hostUri) host = stripPort(hostUri);",
+          "nachher": "else if (hostUri) host = null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://192.168.0.10:6767/api/v1\"\nReceived: \"http://localhost:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur iOS nutzt den hostUri, Android läuft in den Web-Zweig",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\")",
+          "nachher": "if (platform !== \"ios\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://192.168.0.10:6767/api/v1\"\nReceived: \"http://localhost:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Metro-Port 8081: Wird ausschließlich dieser Port abgeschnitten, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "hostUri.replace(/:\\d+$/, \"\");",
+            "nachher": "hostUri.replace(/:8081$/, \"\");",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Verdrahtung von Constants.expoConfig?.hostUri in API_URL ist ungetestet.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "hostUri: Constants.expoConfig?.hostUri\n",
+            "nachher": "hostUri: undefined\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten für Expo Go auf dem Handy; beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > nutzt im Web den Host der geöffneten Seite",
+      "verhalten": "In der Entwicklung nutzt resolveApiUrl im Web den Hostnamen der geöffneten Seite (localhost oder LAN-IP) mit Port 6767.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: otherwise in dev the dev-server host (web: page host) on port 6767"
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"localhost\" })).toBe(\"http://localhost:6767/api/v1\")",
+        "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"192.168.0.10\" })).toBe(\"http://192.168.0.10:6767/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"localhost\" })).toBe(\"http://localhost:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\") host = webHostname || null;",
+          "nachher": "if (platform === \"web\") host = webHostname === \"localhost\" ? \"127.0.0.1\" : webHostname || null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://127.0.0.1:6767/api/v1\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"192.168.0.10\" })).toBe(\"http://192.168.0.10:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\") host = webHostname || null;",
+          "nachher": "if (platform === \"web\") host = webHostname ? \"localhost\" : null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://192.168.0.10:6767/api/v1\"\nReceived: \"http://localhost:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Plattform-Vergleich falsch geschrieben, Web läuft in den Native-Zweig",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\")",
+          "nachher": "if (platform === \"Web\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://192.168.0.10:6767/api/v1\"\nReceived: \"http://localhost:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Web mit gleichzeitig gesetztem hostUri ist nicht aufgebaut: Gilt der Seitenhost nur ohne hostUri, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "if (platform === \"web\")",
+            "nachher": "if (platform === \"web\" && !hostUri)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der Plattform-Fehler werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > behält IPv6-Adressen in Klammern",
+      "verhalten": "Ein IPv6-hostUri behält beim Abschneiden des Ports seine eckigen Klammern.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ ...dev, platform: \"ios\", hostUri: \"[::1]:8081\" })).toBe(\"http://[::1]:6767/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"ios\", hostUri: \"[::1]:8081\" })).toBe(\"http://[::1]:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "hostUri.replace(/:\\d+$/, \"\");",
+          "nachher": "hostUri.replace(/:\\d+$/, \"\").replace(/^\\[|\\]$/g, \"\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://[::1]:6767/api/v1\"\nReceived: \"http://::1:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Port wird per split(\":\")[0] abgeschnitten und zerlegt die IPv6-Adresse",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "hostUri.replace(/:\\d+$/, \"\");",
+          "nachher": "hostUri.split(\":\")[0];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://[::1]:6767/api/v1\"\nReceived: \"http://[:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ohne Klammern wäre die URL ungültig; beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > fällt ohne Host auf localhost zurück",
+      "verhalten": "Fehlt in der Entwicklung der Host (kein hostUri bzw. leerer Web-Hostname), liefert resolveApiUrl die localhost-Adresse.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ ...dev, platform: \"ios\", hostUri: undefined })).toBe(\"http://localhost:6767/api/v1\")",
+        "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"\" })).toBe(\"http://localhost:6767/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"ios\", hostUri: undefined })).toBe(\"http://localhost:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "else if (hostUri) host = stripPort(hostUri);",
+          "nachher": "else host = hostUri ? stripPort(hostUri) : \"127.0.0.1\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 30: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://127.0.0.1:6767/api/v1\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(resolveApiUrl({ ...dev, platform: \"web\", webHostname: \"\" })).toBe(\"http://localhost:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\") host = webHostname || null;",
+          "nachher": "if (platform === \"web\") host = webHostname || \"127.0.0.1\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://127.0.0.1:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "?? statt ||: ein leerer Hostname gilt als gültiger Host",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (platform === \"web\") host = webHostname || null;\n    else if (hostUri) host = stripPort(hostUri);\n  }\n\n  return `http://${host || FALLBACK_HOST}",
+          "nachher": "if (platform === \"web\") host = webHostname ?? null;\n    else if (hostUri) host = stripPort(hostUri);\n  }\n\n  return `http://${host ?? FALLBACK_HOST}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Der localhost-Rückfall steht nur in config.js (Kommentar Punkt 3); beide Assertions und der ??-Fehler werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/api/client/config.test.js::resolveApiUrl > leitet außerhalb der Entwicklung nichts ab",
+      "verhalten": "Außerhalb der Entwicklung leitet resolveApiUrl im Web ohne envUrl keine Adresse aus dem Seitenhost ab, sondern liefert localhost.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: Ableitung aus dem Dev-Server-Host nur „otherwise in dev“ (der localhost-Wert selbst stammt aus config.js)"
+      },
+      "assertionen": [
+        "expect(resolveApiUrl({ envUrl: undefined, isDev: false, platform: \"web\", webHostname: \"lifepoints.app\" })).toBe(\"http://localhost:6767/api/v1\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/client/config.test.js::resolveApiUrl > nutzt im Web den Host der geöffneten Seite",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(resolveApiUrl({ envUrl: undefined, isDev: false, platform: \"web\", webHostname: \"lifepoints.app\" })).toBe(\"http://localhost:6767/api/v1\")",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "if (isDev) {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://lifepoints.app:6767/api/v1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Rückfall greift an der isDev-Sperre vorbei auf den Seitenhost zu",
+          "datei": "frontend/src/api/client/config.js",
+          "vorher": "return `http://${host || FALLBACK_HOST}",
+          "nachher": "return `http://${host || webHostname || FALLBACK_HOST}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"http://localhost:6767/api/v1\"\nReceived: \"http://lifepoints.app:6767/api/v1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Web aufgebaut: Wird außerhalb der Entwicklung auf Native doch der hostUri genutzt, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/config.js",
+            "vorher": "if (isDev) {",
+            "nachher": "if (isDev || platform !== \"web\") {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ohne die isDev-Sperre wird der Test an seiner Assertion rot; Gegenprobe ist der Web-Test mit isDev: true."
+    }
+  ]
+}
