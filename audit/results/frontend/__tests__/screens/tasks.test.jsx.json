@@ -1,0 +1,255 @@
+{
+  "datei": "frontend/__tests__/screens/tasks.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the initial Today tab with modals hidden",
+      "verhalten": "Beim Öffnen zeigt der Tasks-Screen den Today-Tab ohne Catalog-Tab, und weder Insta-Track-Modal noch QuestModal sind sichtbar.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(todayTab).toBeTruthy()",
+        "expect(catalogTab).toBeNull()",
+        "expect(instaTrackingModal).toBeNull()",
+        "expect(questModal).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(todayTab).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "const [activeTabIndex, setActiveTabIndex] = useState(0);",
+          "nachher": "const [activeTabIndex, setActiveTabIndex] = useState(1);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: todayTab: utils.getByTestId(\"today-tab\"),; Error: Unable to find an element with testID: today-tab"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(catalogTab).toBeNull()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "        return (\n          <TodayTab\n            scrollY={scrollY}\n            onOpenQuestModal={handleOpenQuestModal}\n            onOpenCatalog={() => setActiveTabIndex(catalogIndex)}\n          />\n        );",
+          "nachher": "        return (\n          <><CatalogTab scrollY={scrollY} onOpenInstaTracking={handleOpenInstaTracking} /><TodayTab\n            scrollY={scrollY}\n            onOpenQuestModal={handleOpenQuestModal}\n            onOpenCatalog={() => setActiveTabIndex(catalogIndex)}\n          /></>\n        );",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: expect(catalogTab).toBeNull();; Error: expect(received).toBeNull()"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(instaTrackingModal).toBeNull()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "const [instaTrackingModalVisible, setInstaTrackingModalVisible] = useState(false);",
+          "nachher": "const [instaTrackingModalVisible, setInstaTrackingModalVisible] = useState(true);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(instaTrackingModal).toBeNull();; Error: expect(received).toBeNull()"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(questModal).toBeNull()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "const [questmodalVisible, setQuestModalVisible] = useState(false);",
+          "nachher": "const [questmodalVisible, setQuestModalVisible] = useState(true);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(questModal).toBeNull();; Error: expect(received).toBeNull()"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sichtbarkeit des Insta-Modals aus taskToTrack abgeleitet (!== undefined statt eigenem State): Modal ist beim Start offen",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "visible={instaTrackingModalVisible}",
+          "nachher": "visible={taskToTrack !== undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(instaTrackingModal).toBeNull();; Error: expect(received).toBeNull()"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Welches Segment beim Start markiert ist, prüft der Test nicht (NavigationRow-Mock ignoriert activeIndex): Mit Startindex -1 erscheint Today über den default-Zweig und er bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/tasks.jsx",
+            "vorher": "const [activeTabIndex, setActiveTabIndex] = useState(0);",
+            "nachher": "const [activeTabIndex, setActiveTabIndex] = useState(-1);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Assertionen und der naheliegende Fehler sind rot. Die Probe zu today-tab scheitert schon am getByTestId in setup() (Zeile 88): expect(todayTab).toBeTruthy() selbst kann nie fehlschlagen, die Anwesenheit wird durch das getBy gesichert. mvp-scope.test.jsx prüft den Today-Tab beim Start ebenfalls, aber nicht die geschlossenen Modals."
+    },
+    {
+      "id": "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the Catalog tab when catalog button is pressed",
+      "verhalten": "Ein Druck auf den Catalog-Button ersetzt den Today-Tab durch den Catalog-Tab.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeilen Tasks › Today und Tasks › Catalog"
+      },
+      "assertionen": [
+        "expect(queryByTestId(\"today-tab\")).toBeNull()",
+        "expect(getByTestId(\"catalog-tab\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByTestId(\"today-tab\")).toBeNull()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "return <CatalogTab scrollY={scrollY} onOpenInstaTracking={handleOpenInstaTracking} />;",
+          "nachher": "return <><TodayTab scrollY={scrollY} /><CatalogTab scrollY={scrollY} onOpenInstaTracking={handleOpenInstaTracking} /></>;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(queryByTestId(\"today-tab\")).toBeNull();; Error: expect(received).toBeNull()"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"catalog-tab\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "return <CatalogTab scrollY={scrollY} onOpenInstaTracking={handleOpenInstaTracking} />;",
+          "nachher": "return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: expect(getByTestId(\"catalog-tab\")).toBeTruthy();; Error: Unable to find an element with testID: catalog-tab"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Tab-Key in TAB_CONFIG passt nicht zum switch-case: Catalog zeigt weiter Today",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "{ key: \"catalog\", label: \"Catalog\" }",
+          "nachher": "{ key: \"catalogue\", label: \"Catalog\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(queryByTestId(\"today-tab\")).toBeNull();; Error: expect(received).toBeNull()"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onTabChange von SegmentedTabScreen an NavigationRow (deren Button liegt als Mock in der Testdatei). Leerer Handler, weil onPress des Mock-Buttons immer definiert ist (kein fireEvent-Ersatzweg) und undefined nur 'TypeError: onTabChange is not a function' (Absturz) ergibt",
+          "datei": "frontend/src/components/layout/SegmentedTabScreen.jsx",
+          "vorher": "onTabChange={onTabChange}",
+          "nachher": "onTabChange={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(queryByTestId(\"today-tab\")).toBeNull();; Error: expect(received).toBeNull()"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "NavigationRow ist gemockt: Gibt das echte Segment onPress nicht weiter, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+            "vorher": "onPress={() => onTabChange && onTabChange(index)}",
+            "nachher": "onPress={undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Rückweg Catalog → Today (tab-today-button) wird nicht geprüft."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass CatalogTab onOpenInstaTracking erhält, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/tasks.jsx",
+            "vorher": "return <CatalogTab scrollY={scrollY} onOpenInstaTracking={handleOpenInstaTracking} />;",
+            "nachher": "return <CatalogTab scrollY={scrollY} />;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Insta-Track-Ablauf (Modal öffnen, bestätigen, completeTask, Weiterleitung, „nicht mehr anzeigen“) hat in dieser Datei keinen Test; die Mocks trigger-insta und confirm-insta-* sind ungenutzt.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/tasks.jsx",
+            "vorher": "const completed = completeTask(taskToTrack);",
+            "nachher": "const completed = null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertionen, der naheliegende Fehler und die unterbrochene Weitergabe im Produktivcode sind rot an der Assertion. NavigationRow ist Teil der vom Test gemockten Umgebung, ihr Verhalten ist eine Lücke."
+    },
+    {
+      "id": "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should open the QuestModal when triggered from the Today tab",
+      "verhalten": "Löst der Today-Tab onOpenQuestModal aus, macht der Screen das QuestModal sichtbar.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (Daily/Weekly-Quests im QuestModal)"
+      },
+      "assertionen": [
+        "expect(getByTestId(\"quest-modal\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"quest-modal\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "visible={questmodalVisible}",
+          "nachher": "visible={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: expect(getByTestId(\"quest-modal\")).toBeTruthy();; Error: Unable to find an element with testID: quest-modal"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Falscher State-Setter: Der Quest-Auslöser öffnet das Insta-Modal",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "      setQuestModalVisible(true);\n",
+          "nachher": "      setInstaTrackingModalVisible(true);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: expect(getByTestId(\"quest-modal\")).toBeTruthy();; Error: Unable to find an element with testID: quest-modal"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onOpenQuestModal vom Screen an TodayTab (dessen Button liegt als Mock in der Testdatei)",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "onOpenQuestModal={handleOpenQuestModal}",
+          "nachher": "onOpenQuestModal={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: expect(getByTestId(\"quest-modal\")).toBeTruthy();; Error: Unable to find an element with testID: quest-modal"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "TodayTab ist gemockt: Gibt SectionHeader onRightPress nicht an den Button weiter, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/SectionHeader.jsx",
+            "vorher": "onPress={onRightPress}",
+            "nachher": "onPress={undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Schließen des QuestModals (onClose) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/tasks.jsx",
+            "vorher": "onClose={() => setQuestModalVisible(false)}",
+            "nachher": "onClose={() => {}}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Assertion, naheliegender Fehler und unterbrochene Weitergabe sind rot an der Assertion. Der echte Button in TodayTab liegt außerhalb der Situation, die der Test aufbaut (Lücke)."
+    }
+  ]
+}
