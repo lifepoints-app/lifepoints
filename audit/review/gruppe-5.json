@@ -1,0 +1,398 @@
+[
+  {
+    "id": "frontend/src/store/useStore.test.js::useStore persist > lässt das Flag bei erfolgreicher Hydration unverändert",
+    "verhalten": "Nach einer Hydration ohne Fehler bleibt hydrationFailed auf false; das Fehler-Flag wird nur bei einem Fehler gesetzt.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(useStore.getState().hydrationFailed).toBe(false)"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/src/store/useStore.test.js::useStore persist > markiert eine fehlgeschlagene Hydration, damit die App trotzdem startet",
+    "beweise": [
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(useStore.getState().hydrationFailed).toBe(false)",
+        "datei": "frontend/src/store/useStore.js",
+        "vorher": "          if (error) {",
+        "nachher": "          if (true) {",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 23: expect(useStore.getState().hydrationFailed).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality / Expected: false / Received: true"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Fehlerprüfung vergleicht mit null, obwohl zustand bei Erfolg undefined übergibt: Jede erfolgreiche Hydration gilt als fehlgeschlagen",
+        "datei": "frontend/src/store/useStore.js",
+        "vorher": "          if (error) {",
+        "nachher": "          if (error !== null) {",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 23: expect(useStore.getState().hydrationFailed).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality / Expected: false / Received: true"
+      }
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Der Test startet nur mit hydrationFailed: false. Dass ein bereits gesetztes Flag bei einer späteren erfolgreichen Hydration stehen bliebe, prüft er nicht; in der App läuft die Hydration nur einmal je Start.",
+        "beweis": {
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          if (error) {",
+          "nachher": "          useStore.setState({ hydrationFailed: false });\n          if (error) {",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Der Callback wird direkt aufgerufen; dass zustand ihn beim echten Laden aus AsyncStorage so aufruft, prüft der Test nicht."
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "urteil": "behalten",
+    "begruendung": "Der Callback läuft bei jedem App-Start, das Flag wertet useStoreHydrated im Root-Layout aus. Entfernte und falsch formulierte Fehlerprüfung werden an der Assertion rot; keiner der übrigen Tests der Datei erkennt das. Die Folge eines falschen Flags ist nach erfolgreicher Hydration klein (hydrated ist dann ohnehin true), das Verhalten ist aber sinnvoll und echt abgesichert."
+  },
+  {
+    "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > prüft die Tageslimits",
+    "verhalten": "Sind am Abschlusstag schon so viele Abschlüsse eines Tasks bzw. insgesamt vorhanden, wie LIMITS erlaubt, lehnt checkCompletion mit daily_task_limit_reached bzw. daily_limit_reached ab.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Punkt „Prüfregeln (runs/rules.ts)“: max. 3 Abschlüsse pro Task und 30 insgesamt pro Tag"
+    },
+    "assertionen": [
+      "expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual(",
+      "expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual("
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual(",
+        "datei": "backend/src/modules/runs/rules.ts",
+        "vorher": "c.completionsOfTaskThatDay >= LIMITS",
+        "nachher": "c.completionsOfTaskThatDay > LIMITS",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 40: expect(checkCompletion({ ...base, completionsOfTaskThatDay: LIMITS.maxCompletionsPerTaskPerDay })).toEqual({ … AssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual(",
+        "datei": "backend/src/modules/runs/rules.ts",
+        "vorher": "c.completionsThatDay >= LIMITS",
+        "nachher": "c.completionsThatDay > LIMITS",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 44: expect(checkCompletion({ ...base, completionsThatDay: LIMITS.maxCompletionsPerDay })).toEqual({ … AssertionError: expected { ok: true, value: true } to deeply equal { ok: false, …(1) }"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Tippfehler im Limit pro Tag: 300 statt 30 Abschlüsse erlaubt",
+        "datei": "backend/src/modules/runs/rules.ts",
+        "vorher": "maxCompletionsPerDay: 30",
+        "nachher": "maxCompletionsPerDay: 300",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Falsches Limit pro Task: 30 statt 3 Abschlüsse pro Tag erlaubt",
+        "datei": "backend/src/modules/runs/rules.ts",
+        "vorher": "maxCompletionsPerTaskPerDay: 3,",
+        "nachher": "maxCompletionsPerTaskPerDay: 30,",
+        "ergebnis": "gruen"
+      }
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Knapp unter dem Limit prüft der Test nicht, dass noch angenommen wird. Wird für das Gesamtlimit versehentlich die Konstante pro Task benutzt, ist nach 3 beliebigen Tasks am Tag Schluss, ohne dass es auffällt.",
+        "beweis": {
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "c.completionsThatDay >= LIMITS.maxCompletionsPerDay",
+          "nachher": "c.completionsThatDay >= LIMITS.maxCompletionsPerTaskPerDay",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Das Zählen der Abschlüsse je Tag und Zeitzone (completionsOn in runs.ts) liegt außerhalb dieses Unit-Tests."
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "checkCompletion läuft bei jedem Abschluss (runs.ts, completeRun). Die Grenzvergleiche und Fehlercodes sind echt abgesichert, die Limits selbst nicht: Der Test holt Eingabe und Erwartung aus derselben Konstante LIMITS, falsche Werte statt der dokumentierten 3 und 30 bleiben grün. Das 3er-Limit prüft zusätzlich „prüft Tageslimits und Zeitstempel“ in app.int.test.ts mit festen Aufrufen (kein vollständiges Duplikat), das 30er-Limit prüft niemand: Auch dort blieb die Probe 300 grün. Vorschlag: 3 und 30 als feste Zahlen prüfen, dazu 2 und 29 als noch erlaubt."
+  },
+  {
+    "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > ausgeloggt > /auth/reset-password?token=x bleibt mit Token",
+    "verhalten": "Öffnen Ausgeloggte den Reset-Link mit Token, bleiben Pfad und Token erhalten, der Reset-Screen ist sichtbar und das Onboarding wird nie gerendert.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Punkt „Routing“: Guard „reset (`true`, only `auth/reset-password`, last so it is never a redirect target)“; README.md, Abschnitt „Passwort vergessen“: Link klicken → in der App ein neues Passwort setzen"
+    },
+    "assertionen": [
+      "expect(router).toHavePathname(\"/auth/reset-password\")",
+      "expect(router.getSearchParams()).toEqual(expect.objectContaining({ token }))",
+      "expect(screen.getByText(\"Screen:auth/reset-password\")).toBeTruthy()",
+      "expect(renderedScreens).not.toContain(\"onboarding\")"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > neues Konto, Onboarding offen > / landet auf /onboarding",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(router).toHavePathname(\"/auth/reset-password\")",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "<Stack.Protected guard={true}>",
+        "nachher": "<Stack.Protected guard={isAuthenticated}>",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 258: expect(router).toHavePathname(\"/auth/reset-password\"); … Expected: \"/auth/reset-password\" Received: \"/auth/login\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(router.getSearchParams()).toEqual(expect.objectContaining({ token }))",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "      SplashScreen.hideAsync();\n      setStarted(true);\n",
+        "nachher": "      SplashScreen.hideAsync();\n      setStarted(true);\n      if (!isAuthenticated) require(\"expo-router\").router.setParams({ token: undefined });\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 259: expect(router.getSearchParams()).toEqual(expect.objectContaining({ token })); … Expected ObjectContaining { \"token\": \"x\" } / Received Object { \"token\": undefined }"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.getByText(\"Screen:auth/reset-password\")).toBeTruthy()",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "  if (!isReady) {",
+        "nachher": "  if (!isReady || !isAuthenticated) {",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 260: expect(screen.getByText(\"Screen:auth/reset-password\")).toBeTruthy(); … Error: Unable to find an element with text: Screen:auth/reset-password"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(renderedScreens).not.toContain(\"onboarding\")",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "export default function RootLayout() {\n  const needsOnboarding = useStore((state) => state.needsOnboarding);\n  const isAuthenticated = useStore((state) => state.isAuthenticated);\n",
+        "nachher": "export default function RootLayout() {\n  const needsOnboarding = true;\n  const isAuthenticated = true;\n  const { router, usePathname } = require(\"expo-router\");\n  const pathname = usePathname();\n  const [onboardingShown, setOnboardingShown] = useState(false);\n  useEffect(() => {\n    if (pathname === \"/auth/reset-password\" && !onboardingShown) {\n      setTimeout(() => router.push(\"/onboarding\"), 0);\n    } else if (pathname === \"/onboarding\") {\n      setOnboardingShown(true);\n      router.back();\n    }\n  }, [pathname, onboardingShown, router]);\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 261: expect(renderedScreens).not.toContain(\"onboarding\"); … Expected value: not \"onboarding\" / Received array: [\"auth/reset-password\", \"onboarding\"]"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Nach dem Start leitet das Layout Ausgeloggte ohne Query erneut auf den Reset-Pfad, der Token geht verloren",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "      SplashScreen.hideAsync();\n      setStarted(true);\n",
+        "nachher": "      SplashScreen.hideAsync();\n      setStarted(true);\n      if (!isAuthenticated) require(\"expo-router\").router.replace(\"/auth/reset-password\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 259: expect(router.getSearchParams()).toEqual(expect.objectContaining({ token })); … Expected ObjectContaining { \"token\": \"x\" } / Received Object {}"
+      }
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Der Reset-Screen ist ein Platzhalter; dass der echte Screen den Token aus der URL verwendet, prüft ein anderer Test der Datei."
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Nur das Onboarding ist als Zwischenscreen ausgeschlossen; ein kurz gerenderter anderer Screen (z. B. Login) fiele hier nicht auf, im Duplikat schon."
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Reset-Link in jedem Status > ausgeloggt: /auth/reset-password?token=abc zeigt den Reset-Screen",
+      "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > ausgeloggt > /auth/reset-password?token=abc123 bleibt mit Token"
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "duplikat",
+    "begruendung": "Der Test selbst funktioniert, alle Proben sind rot. „Reset-Link in jedem Status > ausgeloggt“ baut aber dieselbe Situation auf (ausgeloggt, gleiche URL, nur anderer Token-Wert) und prüft Pfad, Token und sichtbaren Screen gleich, dazu strenger, dass nur der Reset-Screen gerendert wurde (schließt das Onboarding ein). Alle fünf Proben, die diesen Test rot machen, machen auch jenen rot. Der Token-Wert „x“ löst keinen eigenen Codepfad aus. Beim Löschen das genannte Duplikat unbedingt behalten."
+  },
+  {
+    "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie B)",
+    "verhalten": "„Let's go“ auf der letzten Folie speichert den Abschluss einmal, setzt needsOnboarding sofort auf false und navigiert nicht selbst.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "MVP-SCOPE.md, Tabelle, Zeile Einstieg: Onboarding-Slides einmal nach dem ersten Login, gemerkt am Konto (POST /me/onboarding); frontend/CLAUDE.md, Punkt „Routing“: Guards mit Stack.Protected leiten um"
+    },
+    "assertionen": [
+      "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+      "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+      "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+      "expect(router.replace).not.toHaveBeenCalled()",
+      "expect(router.push).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": null,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      saveOnboarding();\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 69: expect(mockSaveOnboarding).toHaveBeenCalledTimes(1); … Expected number of calls: 1 / Received number of calls: 0"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      setNeedsOnboarding(false);\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 70: expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1); … Expected number of calls: 1 / Received number of calls: 0"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      setNeedsOnboarding(false);\n",
+        "nachher": "      setNeedsOnboarding(true);\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 71: expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false); … Expected: false / Received: true"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      setNeedsOnboarding(false);\n",
+        "nachher": "      setNeedsOnboarding(false);\n      require(\"expo-router\").router.replace(\"/home\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 72: expect(router.replace).not.toHaveBeenCalled(); … Expected number of calls: 0 / Received number of calls: 1, 1: \"/home\""
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(router.push).not.toHaveBeenCalled()",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      setNeedsOnboarding(false);\n",
+        "nachher": "      setNeedsOnboarding(false);\n      require(\"expo-router\").router.push(\"/home\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 73: expect(router.push).not.toHaveBeenCalled(); … Expected number of calls: 0 / Received number of calls: 1, 1: \"/home\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Wartet mit dem Statuswechsel auf die Server-Antwort: offline käme man nicht aus dem Onboarding",
+        "datei": "frontend/src/app/onboarding.jsx",
+        "vorher": "      saveOnboarding();\n      setNeedsOnboarding(false);\n",
+        "nachher": "      saveOnboarding(undefined, { onSuccess: () => setNeedsOnboarding(false) });\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 70: expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1); … Expected number of calls: 1 / Received number of calls: 0"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton (Button „Let's go“)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "luecken": [
+      {
+        "art": "gegenprobe",
+        "beschreibung": "Kein Test der Datei zeigt, dass router.replace oder router.push überhaupt aufgerufen würden."
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Nur eine einzige Folie: Dass man bei mehreren Folien nach dem Durchblättern abschließen kann, prüft kein Test der Datei.",
+        "beweis": {
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "if (currentIndex < onboardingSlides.length - 1) {",
+          "nachher": "if (onboardingSlides.length > 1) {",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie A)"
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "duplikat",
+    "begruendung": "„Folie A“ und „Folie B“ laufen durch denselben it.each-Rumpf mit je einer Folie; nur ID und Texte der Folie unterscheiden sich. Der Abschluss in onboarding.jsx hängt nur von Index und Anzahl ab, nicht vom Inhalt. In allen Proben verhielten sich beide Fälle gleich. „Folie A“ muss bleiben, denn das Verhalten ist wichtig und die Proben sind rot. Sinnvoller Ersatz wäre ein Fall mit mehreren Folien: Wird der Abschluss bei mehr als einer Folie nie erreicht, bleibt die Datei grün. Die Weitergabe von onPress am Pressable erkennt der Test ebenfalls nicht (zählt bei Negativtests nicht)."
+  },
+  {
+    "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (Onboarding erledigt)",
+    "verhalten": "Nach dem Absenden des Login-Formulars startet ein Konto mit erledigtem Onboarding die Session mit needsOnboarding false.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "MVP-SCOPE.md, Tabelle, Zeile Einstieg: Onboarding-Slides einmal nach dem ersten Login eines neuen Kontos (gemerkt am Konto: users.onboarding_completed_at)"
+    },
+    "assertionen": [
+      "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })",
+        "datei": "frontend/src/api/client/session.js",
+        "vorher": "user?.onboardingCompletedAt === null",
+        "nachher": "user?.onboardingCompletedAt !== null",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 107: await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })); … - Expected \"needsOnboarding\": false / + Received \"needsOnboarding\": true, Number of calls: 1"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Prüft nur, ob das Feld vorhanden ist: Konten mit erledigtem Onboarding müssten es bei jedem Login wiederholen",
+        "datei": "frontend/src/api/client/session.js",
+        "vorher": "user?.onboardingCompletedAt === null",
+        "nachher": "user?.onboardingCompletedAt !== undefined",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 107: await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected })); … - Expected \"needsOnboarding\": false / + Received \"needsOnboarding\": true, Number of calls: 1"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress am Pressable in AppButton (Button „Log in“)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText am TextInput in AppInput (E-Mail und Passwort)",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus={handleFocus}\n",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus={handleFocus}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Übergibt der Screen statt des Users das ganze data-Objekt, kommt für diesen Fall trotzdem false heraus; das erkennt nur der Nachbarfall „neues Konto“.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/login.jsx",
+          "vorher": "startLocalSession(data?.user);",
+          "nachher": "startLocalSession(data);",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/api/client/session.test.js::startLocalSession > Onboarding erledigt → needsOnboarding false"
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "hoch",
+    "begruendung": "Der Statuswechsel selbst ist echt abgesichert, und der Fall ergänzt „neues Konto“: „Feld ist vorhanden“ statt „ist null“ wird in der Datei nur hier rot. Der Test in session.test.js prüft nur die Funktion, nicht den Weg über das Formular, ist also kein vollständiges Duplikat. Erreicht onPress den Pressable oder onChangeText das TextInput nicht mehr, bleibt der Test aber grün, weil fireEvent den Handler in den Props der umgebenden Komponente findet. Dann wäre kein Login möglich; auch AppButton.test.jsx blieb bei der onPress-Probe grün. Vorschlag: userEvent verwenden oder die Weitergabe einmal in den Tests von AppButton und AppInput absichern."
+  }
+]
