@@ -24,7 +24,7 @@ describe("createProfileSlice", () => {
       expect(state.addExperience).toBeUndefined();
     });
 
-    // Deckt ab: das Profil hält nur Stammdaten und friends, keine V1.1-Felder (Trophäen, Rahmen, Push)
+    // Deckt ab: das Profil hält nur Stammdaten, weder gefolgte Nutzer (Server) noch V1.1-Felder (Trophäen, Rahmen, Push)
     it("should initialise store with initial profile data", () => {
       const state = store.getState();
 
@@ -32,9 +32,10 @@ describe("createProfileSlice", () => {
         name: "New User",
         username: "newuser",
         description: "",
-        avatar: null,
-        friends: []
+        avatar: null
       });
+      expect(state.addFriend).toBeUndefined();
+      expect(state.removeFriend).toBeUndefined();
       expect(state.showInstaTrackingModal).toBe(true);
     });
 
@@ -50,7 +51,7 @@ describe("createProfileSlice", () => {
     // Ablauf: Profil mit Zusatzfeld, Level-Up-Modal offen, getProfileResetState, Startzustand
     it("replaces the whole profile on reset and closes the level-up modal", () => {
       const initialProfile = store.getState().profile;
-      store.getState().updateProfile({ name: "ChangedName", friends: ["user-2"], extraField: "x" });
+      store.getState().updateProfile({ name: "ChangedName", extraField: "x" });
       store.getState().setShowLevelUpModal(true);
 
       const reset = getProfileResetState();
@@ -67,24 +68,6 @@ describe("createProfileSlice", () => {
 
       store.getState().setShowLevelUpModal(false);
       expect(store.getState().showLevelUpModal).toBe(false);
-    });
-  });
-
-  describe("Social", () => {
-    it("should add a friend to the friends list and prevent duplicate entries", () => {
-      store.getState().addFriend("user_123");
-      expect(store.getState().profile.friends).toEqual(["user_123"]);
-
-      store.getState().addFriend("user_123");
-      expect(store.getState().profile.friends).toEqual(["user_123"]);
-    });
-
-    it("should remove a friend from the friends list", () => {
-      store.getState().addFriend("user_1");
-      store.getState().addFriend("user_2");
-
-      store.getState().removeFriend("user_1");
-      expect(store.getState().profile.friends).toEqual(["user_2"]);
     });
   });
 

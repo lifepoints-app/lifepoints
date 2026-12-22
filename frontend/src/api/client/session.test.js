@@ -26,7 +26,7 @@ const seedAccount = () => {
       name: "Mira",
       username: "mira.lp",
       avatar: "file:///mira.jpg",
-      friends: ["user-2"]
+      description: "Läuft gern"
     },
     postDraft: { media: { uri: "file:///post.jpg" }, taskId: "task-1", caption: "Heute 5 km" },
     trackError: { title: "Bed Boost" }
