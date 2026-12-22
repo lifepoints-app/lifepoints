@@ -1,0 +1,563 @@
+{
+  "datei": "frontend/src/components/ui/__tests__/accessibility.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > NavbarItem ist ein beschrifteter Tab mit selected-State",
+      "verhalten": "Ein fokussiertes NavbarItem ist als Tab mit übersetzter Beschriftung und selected=true auffindbar, und ein Tipp ruft onPress genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }))",
+        "expect(onPress).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }))",
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "selected: isFocused",
+          "nachher": "selected: false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 6\n\n- ObjectContaining {\n-   \"selected\": true,\n+ Object {\n+   \"busy\": undefined,\n+   \"checked\": undefined,\n+   \"disabled\": false,\n+   \"expanded\": undefined,\n+   \"selected\": false,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "    onPress();\n    animatePop();",
+          "nachher": "    animatePop();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(onPress).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beschriftung ist der rohe Routenname statt der Übersetzung tab_<name>",
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "const label = t(`tab_${route.name}`, { defaultValue: route.name });",
+          "nachher": "const label = route.name;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: const tab = getByRole(\"tab\", { name: \"tab_tasks\" });\nError: Unable to find an element with role: tab, name: tab_tasks\n\n<View\n  accessibilityLabel=\"tasks\"\n  accessibilityRole=\"tab\"\n  accessibilityState={\n    {\n      \"disabled\": false,\n      \"selected\": true,\n    }\n  }\n  accessible={true}\n  testID=\"tab-tasks\"\n>\n  <View>\n    <View\n      accessibilityElementsHidden={true}\n      accessible={false}\n      importantForAccessibility=\"no-hide-descendants\"\n    >\n      <View\n        testID=\"remix-icon-heart-add-2-fill\"\n      />\n    </View>\n  </View>\n</View>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "AppPressable verwirft den übergebenen accessibilityState (selected geht verloren)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "accessibilityState={{ disabled, ...accessibilityState }}",
+          "nachher": "accessibilityState={{ disabled }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 6\n\n- ObjectContaining {\n-   \"selected\": true,\n+ Object {\n+   \"busy\": undefined,\n+   \"checked\": undefined,\n+   \"disabled\": false,\n+   \"expanded\": undefined,\n+   \"selected\": undefined,\n  }"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handlePress) am Pressable in AppPressable, nur für Elemente mit Rolle tab",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={accessibilityRole === \"tab\" ? undefined : onPress}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein nicht fokussierter Tab (selected=false) wird nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/NavbarItem.jsx",
+            "vorher": "selected: isFocused",
+            "nachher": "selected: true",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Selected-State und Beschriftung sind abgesichert, die Handler-Weitergabe nicht: Ohne onPress am nativen Pressable bleibt der Test grün, weil fireEvent den Handler an der umgebenden Komponente findet. Die Tab-Navigation ist eine Kernfunktion; auch der Test zu AppPressable deckt diese Weitergabe laut vorhandenem Audit-Ergebnis nicht ab (dort verbessern, hoch)."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppText mit type h1/h2/title wird als Überschrift ausgegeben",
+      "verhalten": "AppText mit type=h1 wird als Überschrift gemeldet, AppText ohne type nicht; h2 und title nennt nur der Titel.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Headings come from AppText types h1, h2, title"
+      },
+      "assertionen": [
+        "expect(getByRole(\"header\", { name: \"Titel\" })).toBeTruthy()",
+        "expect(queryByRole(\"header\", { name: \"Fließtext\" })).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"header\", { name: \"Titel\" })).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "isHeading ? \"header\"",
+          "nachher": "isHeading ? \"summary\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 47: expect(getByRole(\"header\", { name: \"Titel\" })).toBeTruthy();\nError: Unable to find an element with role: header, name: Titel\n\n<>\n  <Text\n    accessibilityRole=\"summary\"\n  >\n    Titel\n  </Text>\n  <Text>\n    Fließtext\n  </Text>\n</>"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByRole(\"header\", { name: \"Fließtext\" })).toBeNull()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "!onPress && isHeading",
+          "nachher": "!onPress",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(queryByRole(\"header\", { name: \"Fließtext\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Fließtext</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "h2 fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"h2\" || ",
+          "nachher": "",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "title fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": " || type === \"title\"",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h1 als Überschrift",
+        "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h2 als Überschrift",
+        "frontend/src/components/ui/AppText.test.jsx::AppText > markiert title als Überschrift",
+        "frontend/src/components/ui/AppText.test.jsx::AppText > markiert body nicht als Überschrift"
+      ],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test dieser Datei zeigt eine Überschrift; die Gegenprobe (header für 'Titel') steckt nur im selben Test."
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständiges Duplikat von AppText.test.jsx: dort wird header für h1, h2 und title geprüft und für body ausgeschlossen. Nachgeprüft mit denselben Proben gegen AppText.test.jsx: Rolle 'summary', entfernte Sperre sowie fehlendes h1, h2 oder title sind dort jeweils rot, während dieser Test fehlendes h2 oder title übersieht. Er fügt nichts hinzu."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppInput verknüpft Label und Fehlermeldung mit dem Eingabefeld",
+      "verhalten": "Das Eingabefeld ist über das Label auffindbar, trägt die Fehlermeldung als accessibilityHint und bekommt keine eigene Rolle.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(input.props.accessibilityHint).toBe(\"Ungültige E-Mail\")",
+        "expect(input.props.accessibilityRole).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(input.props.accessibilityHint).toBe(\"Ungültige E-Mail\")",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "accessibilityHint={typeof error === \"string\" ? error : undefined}",
+          "nachher": "accessibilityHint={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(input.props.accessibilityHint).toBe(\"Ungültige E-Mail\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Ungültige E-Mail\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(input.props.accessibilityRole).toBeUndefined()",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "accessibilityState={{ disabled: props.editable === false }}",
+          "nachher": "accessibilityState={{ disabled: props.editable === false }}\n            accessibilityRole=\"text\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(input.props.accessibilityRole).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: \"text\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Label wird ignoriert, als accessibilityLabel dient nur der Placeholder",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "accessibilityLabel={label || props.placeholder}",
+          "nachher": "accessibilityLabel={props.placeholder}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: const input = getByLabelText(\"E-Mail\");\nError: Unable to find an element with accessibility label: E-Mail\n\n<View>\n  <Text\n    accessibilityElementsHidden={true}\n    importantForAccessibility=\"no\"\n  >\n    E-Mail\n  </Text>\n  <View>\n    <TextInput\n      accessibilityHint=\"Ungültige E-Mail\"\n      accessibilityState={\n        {\n          \"disabled\": false,\n        }\n      }\n      value=\"\"\n    />\n  </View>\n  <View>\n    <Text\n      accessibilityRole=\"alert\"\n    >\n      Ungültige E-Mail\n    </Text>\n  </View>\n</View>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Label und Placeholder zusammen (Vorrang des Labels) werden nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppInput.jsx",
+            "vorher": "accessibilityLabel={label || props.placeholder}",
+            "nachher": "accessibilityLabel={props.placeholder || label}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "error als Boolean (login.jsx übergibt !!loginError) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppInput.jsx",
+            "vorher": "accessibilityHint={typeof error === \"string\" ? error : undefined}",
+            "nachher": "accessibilityHint={error || undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die sichtbare Fehlermeldung mit Rolle alert wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppInput.jsx",
+            "vorher": "accessibilityRole=\"alert\"\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Label und Fehlerhinweis werden in der App genutzt (z. B. setting/security.jsx); alle entscheidenden Proben sind rot."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppInput beschriftet das rechte Icon",
+      "verhalten": "Das rechte Icon ist als Button mit rightIconLabel auffindbar, und ein Tipp ruft onRightIconPress genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Pressables haben accessibilityRole=\"button\" und ein Label"
+      },
+      "assertionen": [
+        "expect(onRightIconPress).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onRightIconPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "onPress={onRightIconPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(onRightIconPress).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Als Beschriftung wird der Icon-Name statt rightIconLabel gesetzt",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "accessibilityLabel={rightIconLabel}",
+          "nachher": "accessibilityLabel={rightIcon}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: await fireEvent.press(getByRole(\"button\", { name: \"Passwort anzeigen\" }));\nError: Unable to find an element with role: button, name: Passwort anzeigen\n\n<View>\n  <View>\n    <TextInput\n      accessibilityLabel=\"Passwort\"\n      accessibilityState={\n        {\n          \"disabled\": false,\n        }\n      }\n      placeholder=\"Passwort\"\n    />\n    <View\n      accessibilityLabel=\"eyeOpen\"\n      accessibilityRole=\"button\"\n      accessibilityState={\n        {\n          \"disabled\": false,\n        }\n      }\n      accessible={true}\n    >\n      <View\n        accessibilityElementsHidden={true}\n        accessible={false}\n        importantForAccessibility=\"no-hide-descendants\"\n      "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Label sitzt am Icon im Button statt am Button selbst",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "accessibilityLabel={rightIconLabel}\n              hitSlop={12}\n            >\n              <Icon name={rightIcon} size={20} />",
+          "nachher": "hitSlop={12}\n            >\n              <Icon name={rightIcon} size={20} accessibilityLabel={rightIconLabel} />",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onRightIconPress) am Pressable in AppPressable, nur für das Label 'Passwort anzeigen'",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={rest.accessibilityLabel === \"Passwort anzeigen\" ? undefined : onPress}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "rightIconLabel zusammen mit label (Feld-Label darf nicht Vorrang haben) wird nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppInput.jsx",
+            "vorher": "accessibilityLabel={rightIconLabel}",
+            "nachher": "accessibilityLabel={label || rightIconLabel}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ohne onPress am nativen Pressable bleibt der Test grün: Passwort-Anzeigen (login.jsx) und Suche leeren (FriendsTab) könnten tot sein. Außerdem bleibt er grün, wenn das Label nur am Icon statt am Button sitzt."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppModal markiert den Inhalt als modal und bietet ein beschriftetes Backdrop",
+      "verhalten": "Das Backdrop ist als Button 'close' auffindbar und schließt das Modal, ein Button im Inhalt löst nur seine eigene Aktion und nicht onClose aus, und ein Knoten trägt accessibilityViewIsModal.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(onClose).toHaveBeenCalledTimes(1)",
+        "expect(onConfirm).toHaveBeenCalledTimes(1)",
+        "expect(onClose).toHaveBeenCalledTimes(1)",
+        "expect(modalContent.length).toBeGreaterThan(0)"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onClose).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "onPress={onClose}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: expect(onClose).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onConfirm).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "{children}",
+          "nachher": "<View pointerEvents=\"none\">{children}</View>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(onConfirm).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(modalContent.length).toBeGreaterThan(0)",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": " accessibilityViewIsModal onAccessibilityEscape",
+          "nachher": " onAccessibilityEscape",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(modalContent.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onClose).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "          accessibilityLabel={t(\"close\")}\n        />\n        <View style={[styles.modalContent, contentStyle]} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n          {children}\n        </View>",
+          "nachher": "          accessibilityLabel={t(\"close\")}\n        >\n          <View style={[styles.modalContent, contentStyle]} accessibilityViewIsModal onAccessibilityEscape={onClose}>\n            {children}\n          </View>\n        </AppPressable>",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "accessibilityViewIsModal sitzt am äußeren Hintergrund (samt Backdrop) statt am Inhalt",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "      <View style={styles.modalBackground}>\n        {/* Backdrop als eigenes Element neben dem Inhalt, damit der Inhalt für Screenreader erreichbar bleibt. */}\n        <AppPressable\n          feedback=\"none\"\n          style={StyleSheet.absoluteFill}\n          onPress={onClose}\n          accessibilityRole=\"button\"\n          accessibilityLabel={t(\"close\")}\n        />\n        <View style={[styles.modalContent, contentStyle]} accessibilityViewIsModal ",
+          "nachher": "      <View style={styles.modalBackground} accessibilityViewIsModal>\n        {/* Backdrop als eigenes Element neben dem Inhalt, damit der Inhalt für Screenreader erreichbar bleibt. */}\n        <AppPressable\n          feedback=\"none\"\n          style={StyleSheet.absoluteFill}\n          onPress={onClose}\n          accessibilityRole=\"button\"\n          accessibilityLabel={t(\"close\")}\n        />\n        <View style={[styles.modalContent, contentStyle]} ",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Backdrop verliert seine Beschriftung",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "accessibilityLabel={t(\"close\")}",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: await fireEvent.press(getByRole(\"button\", { name: \"close\", includeHiddenElements: true }));\nError: Unable to find an element with role: button, name: close\n\n<Modal>\n  <View>\n    <View\n      accessibilityRole=\"button\"\n      accessibilityState={\n        {\n          \"disabled\": false,\n        }\n      }\n      accessible={true}\n    />\n    <View\n      accessibilityViewIsModal={true}\n    >\n      <Text>\n        Inhalt\n      </Text>\n      <View\n        accessibilityLabel=\"Verstanden\"\n        accessibilityRole=\"button\"\n        accessible={true}\n      />\n    </View>\n  </View>\n</Modal>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onClose) am Pressable in AppPressable, nur für das Label 'close' (beim Negativtest freiwillig, zählt nicht)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={rest.accessibilityLabel === \"close\" ? undefined : onPress}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test der Datei zeigt, dass ein Tipp im Inhalt ohne Trennung vom Backdrop onClose auslösen würde."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Schließen per Escape-Geste (onAccessibilityEscape, im Testkommentar erwähnt) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppModal.jsx",
+            "vorher": " onAccessibilityEscape={onClose}",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Test übersieht genau den Fehler, den sein Kommentar ausschließen will: Liegt der Inhalt wieder im Backdrop-Element (Sperre entfernt, Ziel ist die zweite onClose-Assertion nach dem Tipp auf 'Verstanden'), bleibt er grün, für Screenreader wäre der Inhalt dann nicht einzeln erreichbar. noNestedPressables.test.js bleibt bei derselben Probe ebenfalls grün. Auch accessibilityViewIsModal am falschen Knoten fällt nicht auf. AppModal wird von InstaTrackingModal genutzt."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > Klickbares Icon ist ein beschrifteter Button, dekoratives Icon ist versteckt",
+      "verhalten": "Ein Icon mit onPress ist ein beschrifteter Button, der onPress auslöst, und von zwei Icons ist genau das ohne Label vor Screenreadern versteckt (geprüft nur über das Android-Prop).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §10 und §12: pressable Icon braucht accessibilityLabel, Pressables haben Rolle button; Verstecken dekorativer Icons ist offensichtlich"
+      },
+      "assertionen": [
+        "expect(onPress).toHaveBeenCalledTimes(1)",
+        "expect(hidden.length).toBe(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/icons/Icon.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: expect(onPress).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(hidden.length).toBe(1)",
+          "datei": "frontend/src/components/icons/Icon.jsx",
+          "vorher": "importantForAccessibility={accessibilityLabel ? \"auto\" : \"no-hide-descendants\"}",
+          "nachher": "importantForAccessibility=\"auto\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(hidden.length).toBe(1);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Dekoratives Icon ist auf iOS nicht versteckt (accessibilityElementsHidden=false)",
+          "datei": "frontend/src/components/icons/Icon.jsx",
+          "vorher": "accessibilityElementsHidden={!accessibilityLabel}",
+          "nachher": "accessibilityElementsHidden={false}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beschriftung wird nicht an den Button weitergegeben",
+          "datei": "frontend/src/components/icons/Icon.jsx",
+          "vorher": "accessibilityLabel={accessibilityLabel}\n          accessibilityHint",
+          "nachher": "accessibilityHint",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: await fireEvent.press(getByRole(\"button\", { name: \"Einstellungen\" }));\nError: Unable to find an element with role: button, name: Einstellungen\n\n<>\n  <View\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  >\n    <View\n      testID=\"remix-icon-settings-3-line\"\n    />\n  </View>\n  <View\n    accessibilityElementsHidden={true}\n    accessible={false}\n    importantForAccessibility=\"no-hide-descendants\"\n  >\n    <View\n      testID=\"remix-icon-settings-3-line\"\n    />\n  </View>\n</>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppPressable, nur für das Label 'Einstellungen'",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={rest.accessibilityLabel === \"Einstellungen\" ? undefined : onPress}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Zwei Proben bleiben grün: Ohne onPress am nativen Pressable meldet der Test weiter Erfolg (Toolbar-Buttons 'Einstellungen' und 'Post erstellen' wären tot), und 'versteckt' wird nur für Android geprüft, nicht für iOS. Priorität hoch wegen der Kernfunktion Post erstellen."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::useReducedMotion > übernimmt die Systemeinstellung",
+      "verhalten": "Ist 'Bewegung reduzieren' beim Start aktiv, liefert useReducedMotion true.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §11: Every timed animation respects Reduce Motion via useReducedMotion"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(true)",
+          "datei": "frontend/src/hooks/useReducedMotion.js",
+          "vorher": "if (isMounted) setReduceMotion(Boolean(enabled));",
+          "nachher": "if (isMounted) setReduceMotion(false);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: await waitFor(() => expect(result.current).toBe(true));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hook fragt die falsche Einstellung ab (Screenreader statt Reduce Motion)",
+          "datei": "frontend/src/hooks/useReducedMotion.js",
+          "vorher": "AccessibilityInfo.isReduceMotionEnabled?.()",
+          "nachher": "AccessibilityInfo.isScreenReaderEnabled?.()",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: await waitFor(() => expect(result.current).toBe(true));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Änderung der Einstellung zur Laufzeit (reduceMotionChanged) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useReducedMotion.js",
+            "vorher": "addEventListener?.(\"reduceMotionChanged\"",
+            "nachher": "addEventListener?.(\"unbenutzt\"",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Zentrale, viel genutzte Zusage; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::useReducedMotion > ist standardmäßig false",
+      "verhalten": "Meldet das System kein 'Bewegung reduzieren', liefert useReducedMotion false; der Titel sagt außerdem den Standardwert false zu.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(false)",
+          "datei": "frontend/src/hooks/useReducedMotion.js",
+          "vorher": "if (isMounted) setReduceMotion(Boolean(enabled));",
+          "nachher": "if (isMounted) setReduceMotion(true);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: await waitFor(() => expect(result.current).toBe(false));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Startwert ist true statt false (vor Antwort der Systemabfrage)",
+          "datei": "frontend/src/hooks/useReducedMotion.js",
+          "vorher": "useState(false)",
+          "nachher": "useState(true)",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der im Titel zugesagte Standardwert ist nicht abgesichert: Mit useState(true) bleibt der Test grün, weil die gemockte Abfrage den Wert vor der Prüfung überschreibt. Niedrig, weil die Abfrage den Startwert auch in der App gleich ersetzt."
+    }
+  ]
+}
