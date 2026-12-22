@@ -1,0 +1,1994 @@
+{
+  "beschreibung": "Ursachen der 242 Tests mit Urteil \"verbessern\", siehe SUMMARY.md. Bei mehreren Ursachen steht die Handler-Weitergabe vorn.",
+  "tests": [
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > meldet eine bereits registrierte E-Mail und verschickt keine zweite Mail",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > prüft Tageslimits und Zeitstempel",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > zählt Streaks über Tage und berechnet Level aus den verdienten LP",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::profil, folgen und suche > folgt einseitig, findet Teilnamen und schlägt Freunde von Freunden vor",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > blendet Posts mit auffälligem Text aus und verlangt einen eigenen, frischen Task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > setzt den Avatar nach der Verarbeitung",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > meldet den Status des Avatar-Uploads in GET /me (processing, rejected, fertig)",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::konto löschen > löscht Konto samt Daten und räumt Dateien auf",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > ersetzt den Avatar erst nach der Verarbeitung und räumt den alten danach auf",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > räumt nie benutzte Uploads per geplantem Job auf",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "backend-job-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > erlaubt keine ungeprüften Profilbilder oder Texte",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should keep the resend button disabled until the timer has run out",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a confirmation after resending",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show the mapped error if the backend rejects the request",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a generic error if the request fails",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should go to the login screen",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show the confirmation on the screen after sending",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show an inline error and stay on the form if the backend rejects the request",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show an inline error if the request fails",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should render the elements correctly",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should enable login button if the inputs contain text",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should successfully log in with valid credentials",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (neues Konto)",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (Onboarding erledigt)",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error on wrong credentials",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error if the request fails",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should clear the error once the user edits the input",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should render all elements correctly",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should enable register button if form is filled correctly",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should successfully register with valid credentials",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show an inline error at the email field if the email is already registered",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show an inline error at the username field if the username is taken",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/register.test.jsx::RegisterScreen > should show a general inline error if the request fails",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should offer a new link if the link already arrived invalid",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should show the success on the screen without redirecting",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should explain that the old password cannot be reused and keep the form",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should show other errors inline",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should show an inline error if the request fails",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should end the session after a successful reset and still show the success",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should clear the local session even if signing out fails",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should keep the session if the reset fails",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should explain how to get a new link and offer the way back instead of the forgot-password link",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > zeigt alle vier Tabs",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > Klick auf einen anderen Tab wechselt dorthin, auch mehrmals hintereinander",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/navbar.test.jsx::Navbar > Klick auf den aktiven Tab bleibt ohne Fehler auf dem Tab",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Reset-Link in jedem Status > erfolgreicher Reset im eingeloggten Zustand meldet ab und führt zum Login",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Hydration und Splash > vor der Hydration (/): kein Screen, Splash bleibt",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Hydration und Splash > vor der Hydration (/home): kein Screen, Splash bleibt",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Session-Check beim Start > keine Session führt zu /auth/login",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Session-Check beim Start > unbestätigte E-Mail führt zu /auth/login",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Session-Check beim Start > Warten auf den Check > gültige Session: Home nach der Antwort, dann Splash aus",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Session-Check beim Start > Warten auf den Check > ohne Antwort startet die App nach dem Timeout eingeloggt",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Session-Check beim Start > Warten auf den Check > späte Antwort ohne Session nach dem Timeout führt zu /auth/login",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Statuswechsel > Login führt zu /home",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Statuswechsel > Login eines neuen Kontos führt zu /onboarding",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Statuswechsel > Konto löschen führt zu /auth/login",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Statuswechsel > Onboarding fertig führt zu /home",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Aufbau > auth/ hat kein eigenes _layout",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Aufbau > Root-Layout nutzt Stack.Protected ohne Türsteher",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Aufbau > (tabs)/_layout deklariert jeden Screen seines Ordners",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Aufbau > setting/_layout deklariert jeden Screen seines Ordners",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > zeigt die Folien und den Weiter-Button",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie A)",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > selects another photo when it is tapped",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads the next page when scrolled to the end",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > asks for access when the gallery permission is missing",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > requests photo access only",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > lets the user pick a single image without gallery access",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > uses the system picker on the web, where there is no photo library",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > chooses a completed task in the menu and continues to the description",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > leads to the catalog when nothing was completed",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > cancel > closes right away and clears the draft when no task was chosen",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the image with a chip for the chosen task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > uploads a gallery photo converted to JPEG",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > allows posting without a caption",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the error for run_already_posted and keeps the draft",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shows the error for unsupported_image_type and keeps the draft",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/post/details.test.jsx::PostDetailsScreen (Beschreiben und teilen) > shrinks the image next to the text while the keyboard is open and keeps the share button",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/screens/home.test.jsx::HomeScreen > should render the feed items correctly when data is loaded",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/screens/journal.test.jsx::JournalPage > shows an error with retry when the journal cannot be loaded",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/screens/mvp-scope.test.jsx::MVP scope > Navbar: renders the four MVP tabs in a fixed order",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > should render loading state when profile data is being fetched",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/screens/profile.test.jsx::ProfileScreen > should render all profile child components with correct data when profile data is loaded",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/screens/taskDetail.test.jsx::TaskDetailScreen > shows the date of every completed run in the history",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > saves without a picture upload and closes the screen",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows errors without a matching field above the save button",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the fallback text for unknown errors and network errors",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > hides the save error as soon as the input changes",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > keeps typed, unsaved text",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > updates untouched fields and keeps edited ones",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > passes the picked photo to the save, which uploads it",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error unsupported_image_type above the save button and keeps the screen open",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error image_too_large above the save button and keeps the screen open",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error upload_failed above the save button and keeps the screen open",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the upload error media_not_uploaded above the save button and keeps the screen open",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > discards a picked picture that cannot be displayed and shows a hint",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows success inline after changing the password",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows backend and network errors inline",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > asks for the current password before deleting the account",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > keeps the confirmation open and shows the error when deleting fails",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "authErrorKey-gemockt"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout verwirft die Session ohne eigene Navigation",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "nur-einzelne-router-methode"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout bei Netzwerkfehler meldet lokal ab",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout bei Serverfehler meldet lokal ab",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/__tests__/tasks/task-completed.test.jsx::TaskCompletedScreen > shows a placeholder while the server has not answered",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/client/authClient.test.js::authClient.signOut ohne Netz (natives Gerät) > löscht das gespeicherte Session-Cookie, auch wenn der Request scheitert",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/client/authClient.test.js::authClient.signOut ohne Netz (natives Gerät) > schickt das Cookie beim Abmelden noch mit und löscht es danach",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/client/authHeaders.test.js::authHeaders > returns no header without a stored cookie",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > drops all account data from the store",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > logs out and resets the account data in a single store update",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > sends the file as a blob on the web without reading the cross-origin response",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects images above 10 MB before asking the server",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > uploads an image of exactly 10 MB",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uploads a new picture first and sends its mediaId in the same PATCH",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/quests/questsMappers.test.js::questsMappers > takes completed and claimed from the server",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > writes the claimed quest and the new progress into the cache",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/runsOptions.test.js::runsOptions > loads the history of one task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > is pending until the server answers, then returns the awarded LP incl. bonus",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useCompletionReward.test.js::useCompletionReward > returns the error code of a rejected completion",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the progress of the reward into the GET /me cache",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the quests after a completion (useStartRun with complete)",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the quests after a completion (useCompleteRun)",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > keeps the cached progress when the run has no reward",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the run id of a started run into Today without reloading",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > does not reload while the task is being completed",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads all runs after a completion",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/api/runs/useRuns.test.js::useRuns > loads the history of a backend task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > shows the new level from GET /me on any screen once a level-up is flagged",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/LevelUpModal.test.jsx::LevelUpModal > shows only the title, the new level and a continue button",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > announces the own name in the header as plain text, neither as a button nor as disabled",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > opens the profile of another user from the header and from the caption",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/home/FeedItem.test.jsx::FeedItem > profile link > keeps the task link working on own posts",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should navigate to the tasks page from the empty state CTA",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show at most three entries and the More link when entries exist",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show an error with retry instead of the empty state when loading fails",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/layout/DetailScreen.test.jsx::DetailScreen > renders a skeleton instead of content while loading",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/DetailScreen.test.jsx::DetailScreen > renders the not-found state with a back action",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeigt den Loader erst nach der Verzögerung und meldet es",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeigt den Loader nie, wenn der Start vor der Verzögerung fertig ist",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeichnet nach dem Start in normaler Geschwindigkeit zu Ende und verschwindet dann",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows a placeholder instead of 0 while loading",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows nothing when GET /me failed",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > asks for a task while none is selected",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > shows the title of the selected task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > opens the task menu when the task selection is pressed",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > continues when image and task are set",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > lists recently completed tasks on top and all other tasks below",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > selects a completed task and stays open",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > greys out tasks that were not completed and does not select them",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > marks the selected task",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > filters both sections with the search field",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > hides the recent heading when the search matches only other tasks",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > says so when the search finds nothing",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > points to the catalog when nothing was completed in the last 24 h",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > has the task bar with the arrow as its header",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > can be dismissed by tapping when dismissible",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint again when a new upload is rejected after dismissing",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should show followed users, suggestions and the invite card without a search query",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should find users by partial username, case-insensitive and with a leading @",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should find users by partial display name",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should show an empty state when nobody matches",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should follow a user from the search results",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > only loads the quests while visible",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > reloads the quests when the app returns to the foreground while the modal is open",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows the daily quests with the progress from the server and the weekly ones in the second tab",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows a spinner while loading instead of an empty list",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows an error with a retry when the quests could not be loaded",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows an inline error when claiming fails unexpectedly",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "position-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows no error when the quest was already claimed",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > disables a claimed quest",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows the empty state with a catalog shortcut without active runs",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows a placeholder instead of the empty state while loading",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows the active runs from the backend and completes them",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows an error with retry instead of the empty state when loading fails",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": true
+    },
+    {
+      "id": "frontend/src/components/tasks/TrackErrorNotice.test.jsx::TrackErrorNotice > renders nothing without a failed start",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/tasks/TrackErrorNotice.test.jsx::TrackErrorNotice > shows the failed task and hides the notice when closed",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should render title and trigger onPress when clicked",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should display loading spinner and not trigger onPress when loading is true",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > link zeigt den Text in Akzentfarbe ohne Hintergrund",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > löst onPress aus und ist standardmäßig ein Button",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppSkeleton.test.jsx::AppSkeleton > stays fully visible with Reduce Motion",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > fällt bei unbekanntem type auf body zurück und warnt",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/LpLoadingAnimation.test.jsx::LpLoadingAnimation > rendert einen beschrifteten Ladeindikator",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/LpLoadingAnimation.test.jsx::LpLoadingAnimation > zeichnet nach Ladeende in normaler Geschwindigkeit zu Ende, bevor es onFinished meldet",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/LpLoadingAnimation.test.jsx::LpLoadingAnimation > lässt den Puls nach dem Zeichnen kurz ausklingen, bevor es onFinished meldet",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/SectionHeader.test.jsx::SectionHeader > gibt rightAccessibilityLabel an den Icon-Button weiter",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > NavbarItem ist ein beschrifteter Tab mit selected-State",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppInput beschriftet das rechte Icon",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppModal markiert den Inhalt als modal und bietet ein beschriftetes Backdrop",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > Klickbares Icon ist ein beschrifteter Button, dekoratives Icon ist versteckt",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "handler-nicht-weitergegeben",
+        "sichtbarkeit-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::useReducedMotion > ist standardmäßig false",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noHardcodedColors.test.js::keine hardcodierten Farben > keine Farbliterale außerhalb der Allowlist",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noInlineTypography.test.js::keine eigene Typografie außerhalb von Typography.js > keine Schriftwerte außerhalb der Allowlist",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noNestedPressables.test.js::keine drückbaren Elemente in drückbaren Elementen > keine Verschachtelung im Code",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Radius",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Schatten",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Dauer",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Feder",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawDesignValues.test.js::keine eigenen Design-Werte > Kurve",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawPressables.test.js::drückbare Elemente über die UI-Bausteine > keine Touchables",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRawPressables.test.js::drückbare Elemente über die UI-Bausteine > kein rohes Pressable außerhalb der UI-Bausteine",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noReactNativeImage.test.js::Bilder nur über expo-image > kein Image aus react-native im Code",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/noRemovedStyleSheetApis.test.js::keine entfernten StyleSheet-APIs > kein StyleSheet.absoluteFillObject im Code",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/home/FeedItemHeader.jsx nutzt kein react-native-Easing aus Curve",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/layout/StartupLoader.jsx nutzt kein react-native-Easing aus Curve",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/profile/ProfileHeader.jsx nutzt kein react-native-Easing aus Curve",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/ui/AppSkeleton.jsx nutzt kein react-native-Easing aus Curve",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/ui/LpLoadingAnimation.jsx nutzt kein react-native-Easing aus Curve",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/constants/reducedMotionCoverage.test.js::Animationen beachten Reduce Motion > jede animierende Datei nutzt useReducedMotion",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "quelltext-scan-umgehbar"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useAppTheme.test.js::useAppTheme > liefert das feste Dark-Theme",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "wirkung-unvollstaendig-geprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > polls the feed only while the home tab is focused",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > stays loading without GET /me and shows no progress",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useStoreHydrated.test.js::useStoreHydrated > liefert sofort true, wenn der Store schon geladen ist",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > overwrites an old avatar with null when the backend has none",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > refetches GET /me only while a new avatar is being processed",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useSyncProfile.test.js::useSyncProfile > drops the preview after the maximum processing time",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > adds the task to the active runs right away and starts a run",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > insta-completes when the run id is not known yet",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > ignores a second completion of the same task while the first is pending",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "zeitpunkt-ungeprueft"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/hooks/useTaskActions.test.js::useTaskActions > releases the task before reloading when the completion fails",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "mock-verschluckt-fehler"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > keeps image, task and caption independently",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > cuts the caption at 500 characters",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > keeps no local progress (LP, level, XP) in the store",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "negativtest-ohne-wirkung"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > should update specific profile data via updateProfile",
+      "prioritaet": "hoch",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > replaces the whole profile on reset and closes the level-up modal",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should update the onboarding status via setNeedsOnboarding",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > kommt beim Migrieren auch ohne gespeichertes Profil aus",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeOrDate > should return a time string if the date is today",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeOrDate > should return a date string if the date is in the past",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::groupDataByDate > should group data into Today, Yesterday, and older dates",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/dateHelpers.test.js::formatTimeAgo > returns a formatted date from one week on",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::CAPTION_MAX_LENGTH > matches the backend limit of CreatePostBody.caption",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > splits the width into 4 square tiles with 2 pt gaps",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > has a 64 pt action bar and pads the gallery so the last row clears it",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on iPhone SE",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on iPhone 14",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on Pixel 7",
+      "prioritaet": "mittel",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > re-encodes a JPG gallery photo the same way",
+      "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    }
+  ]
+}
