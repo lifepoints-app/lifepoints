@@ -1,0 +1,97 @@
+{
+  "datei": "frontend/src/constants/noRemovedStyleSheetApis.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noRemovedStyleSheetApis.test.js::keine entfernten StyleSheet-APIs > StyleSheet.absoluteFill ist ein spreadbares Objekt",
+      "verhalten": "StyleSheet.absoluteFill aus react-native liefert beim Spreaden position absolute und top/right/bottom/left 0, worauf sich die Overlays und Bildflächen der App verlassen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect({ ...StyleSheet.absoluteFill }).toMatchObject({ position: \"absolute\", top: 0, right: 0, bottom: 0, left: 0 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect({ ...StyleSheet.absoluteFill }).toMatchObject({ position: \"absolute\", top: 0, right: 0, bottom: 0, left: 0 })",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Der Test importiert keinen Produktivcode; der geprüfte Wert kommt allein aus react-native (node_modules, in den Kopien Hardlinks und nicht änderbar)."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein React-Native-Upgrade entfernt absoluteFill oder ändert es so, dass es nicht mehr spreadbar ist",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Der Test importiert keinen Produktivcode; der geprüfte Wert kommt allein aus react-native (node_modules, in den Kopien Hardlinks und nicht änderbar)."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur die Variante der Jest-Plattform wird geladen; absoluteFill aus react-native-web (Web-Build) prüft der Test nicht."
+        }
+      ],
+      "urteil": "unklar",
+      "begruendung": "Sinnvoll als Kanarienvogel für Upgrades: absoluteFill wird im Produktivcode vielfach verwendet, und mit absoluteFillObject ist genau so eine API schon weggefallen. Ein Beweis per Produktivcode-Probe ist aber nicht möglich, weil nur die Bibliothek geprüft wird. Kein Löschgrund der Rubrik trifft zu."
+    },
+    {
+      "id": "frontend/src/constants/noRemovedStyleSheetApis.test.js::keine entfernten StyleSheet-APIs > kein StyleSheet.absoluteFillObject im Code",
+      "verhalten": "Keine Quelldatei unter src/ (ohne Tests und Mocks) greift auf das in React Native 0.88 entfernte StyleSheet.absoluteFillObject zu, damit Ansichten nativ nicht ihre Größe verlieren.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(findViolations(listSourceFiles(), (source) => source.match(REMOVED) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(listSourceFiles(), (source) => source.match(REMOVED) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "      ...StyleSheet.absoluteFill,\n",
+          "nachher": "      ...StyleSheet.absoluteFillObject,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(findViolations(listSourceFiles(), (source) => source.match(REMOVED) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/post/GalleryGrid.jsx\",\n+     \"found\": Array [\n+       \"StyleSheet.absoluteFillObject\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Entferntes absoluteFillObject direkt als style-Prop an AppImage (ohne Spread)",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "          style={StyleSheet.absoluteFill}\n          source={finalSource}",
+          "nachher": "          style={StyleSheet.absoluteFillObject}\n          source={finalSource}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(findViolations(listSourceFiles(), (source) => source.match(REMOVED) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppImage.jsx\",\n+     \"found\": Array [\n+       \"StyleSheet.absoluteFillObject\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "absoluteFillObject per Destrukturierung aus StyleSheet geholt und gespreadet",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "const getStyles = (theme) =>\n  StyleSheet.create({\n    image: {\n      width: \"100%\",\n      height: \"100%\",\n      backgroundColor: theme.surface\n    },\n    selected: {\n      ...StyleSheet.absoluteFill,\n",
+          "nachher": "const { absoluteFillObject } = StyleSheet;\n\nconst getStyles = (theme) =>\n  StyleSheet.create({\n    image: {\n      width: \"100%\",\n      height: \"100%\",\n      backgroundColor: theme.surface\n    },\n    selected: {\n      ...absoluteFillObject,\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zugriff auf absoluteFillObject über eine lokale Umbenennung von StyleSheet",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "const getStyles = (theme) =>\n  StyleSheet.create({\n    image: {\n      width: \"100%\",\n      height: \"100%\",\n      backgroundColor: theme.surface\n    },\n    selected: {\n      ...StyleSheet.absoluteFill,\n",
+          "nachher": "const Styles = StyleSheet;\n\nconst getStyles = (theme) =>\n  StyleSheet.create({\n    image: {\n      width: \"100%\",\n      height: \"100%\",\n      backgroundColor: theme.surface\n    },\n    selected: {\n      ...Styles.absoluteFillObject,\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die übliche Schreibweise StyleSheet.absoluteFillObject wird gefunden. Derselbe Zugriff per Destrukturierung oder über eine Umbenennung bleibt grün, obwohl er nativ ebenso undefined liefert. Niedrig, weil beide Formen unüblich sind (Grenzfall). Vorschlag: nur nach dem Namen suchen (/\\babsoluteFillObject\\b/g); er kommt unter src/ außerhalb der Testdatei nicht vor."
+    }
+  ]
+}
