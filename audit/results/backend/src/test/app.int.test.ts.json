@@ -1,0 +1,2957 @@
+{
+  "datei": "backend/src/test/app.int.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > verlangt eine Session",
+      "verhalten": "GET /api/v1/me ohne Session wird mit 401 abgewiesen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „API (Präfix /api/v1, alle Routen brauchen eine bestätigte Session)“; CLAUDE.md, Abschnitt Auth"
+      },
+      "assertionen": [
+        "expect((await api(t, null).get(\"/me\")).status).toBe(401)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, null).get(\"/me\")).status).toBe(401)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "scoped.addHook(\"preHandler\", requireUser);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect((await api(t, null).get(\"/me\")).status).toBe(401);\nAssertionError: expected 500 to be 401 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, null).get(\"/me\")).status).toBe(401)",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "return reply.status(401).send({ error: \"unauthorized\" });",
+          "nachher": "return reply.status(403).send({ error: \"unauthorized\" });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect((await api(t, null).get(\"/me\")).status).toBe(401);\nAssertionError: expected 403 to be 401 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Session-Prüfung greift nur, wenn ein Cookie mitkommt; anonyme Anfragen laufen durch",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "if (!session) {",
+          "nachher": "if (!session && request.headers.cookie) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect((await api(t, null).get(\"/me\")).status).toBe(401);\nAssertionError: expected 500 to be 401 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur GET /me ist geprüft, nicht die übrigen geschützten Routen."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der 401-Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > verschickt eine Bestätigungsmail und lässt unbestätigte Konten nicht herein",
+      "verhalten": "Registrierung gelingt und legt einen Mail-Job an die Adresse an, der Login ist vor der Bestätigung 403, der Link aus der Mail bestätigt das Konto, und es bekommt einen Benutzernamen aus dem Namen plus Zahl.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt Auth (email verification required); backend/README.md, Abschnitt „Auth in der App (Expo)“ (Login erst nach Bestätigung)"
+      },
+      "assertionen": [
+        "expect(signUpRes.statusCode).toBe(200)",
+        "expect(mail).toBeDefined()",
+        "expect(login.statusCode).toBe(403)",
+        "expect([200, 302]).toContain(verify.statusCode)",
+        "expect(row!.v).toBe(true)",
+        "expect(row!.username).toMatch(/^neu\\d+$/)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::onboarding > startet neue Konten ohne Onboarding und merkt den ersten Abschluss am Konto",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(signUpRes.statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (typeof email !== \"string\") return;\n",
+          "nachher": "if (typeof email !== \"string\") return;\n          if (email.startsWith(\"neu-\")) throw APIError.from(\"BAD_REQUEST\", { code: \"INVALID_EMAIL\", message: \"x\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(signUpRes.statusCode).toBe(200);\nAssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mail).toBeDefined()",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "sendOnSignUp: true,",
+          "nachher": "sendOnSignUp: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(mail).toBeDefined();\nAssertionError: expected undefined to be defined"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(login.statusCode).toBe(403)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "requireEmailVerification: true,",
+          "nachher": "requireEmailVerification: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(login.statusCode).toBe(403);\nAssertionError: expected 200 to be 403 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect([200, 302]).toContain(verify.statusCode)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "Email.verificationMail(user.name, url,",
+          "nachher": "Email.verificationMail(user.name, url.replace(\"/verify-email\", \"/verify-mail\"),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect([200, 302]).toContain(verify.statusCode);\nAssertionError: expected [ 200, 302 ] to include 404"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(row!.v).toBe(true)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "Email.verificationMail(user.name, url,",
+          "nachher": "Email.verificationMail(user.name, url.replace(\"token=\", \"token=x\"),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(row!.v).toBe(true);\nAssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(row!.username).toMatch(/^neu\\d+$/)",
+          "datei": "backend/src/modules/auth/username.ts",
+          "vorher": "${randomInt(1000, 1_000_000)}",
+          "nachher": "_${randomInt(1000, 1_000_000)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(row!.username).toMatch(/^neu\\d+$/);\nAssertionError: expected 'neu_820002' to match /^neu\\d+$/"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bestätigungslink ist beim Verschicken schon abgelaufen",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "sendOnSignUp: true,",
+          "nachher": "sendOnSignUp: true,\n      expiresIn: -1,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(row!.v).toBe(true);\nAssertionError: expected false to be true // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Inhalt der Mail wird nicht geprüft: Mit der Passwort-Reset-Vorlage statt der Bestätigungsvorlage bleibt der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/auth/auth.ts",
+            "vorher": "Email.verificationMail(user.name, url,",
+            "nachher": "Email.resetPasswordMail(user.name, url,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Kommentar „meldet an“ wird nicht geprüft (keine Session-Prüfung nach dem Klick)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Jede Assertion, die entfernte Bestätigungspflicht und der abgelaufene Link machen den Test rot."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > lehnt beim Passwort-Reset das bisherige Passwort ab",
+      "verhalten": "Ein Reset auf das bisherige Passwort wird mit 400 PASSWORD_REUSED abgelehnt, derselbe Link funktioniert danach noch mit einem neuen Passwort.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(request.statusCode).toBe(200)",
+        "expect(same.statusCode).toBe(400)",
+        "expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" })",
+        "expect((await reset(\"ganz-neues-passwort-456\")).statusCode).toBe(200)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(request.statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "sendResetPassword: async",
+          "nachher": "sendResetPasswordOff: async",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: expect(request.statusCode).toBe(200);\nAssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(same.statusCode).toBe(400)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.password.verify({ hash: account.password, password: newPassword })) {",
+          "nachher": "if (false) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 78: expect(same.statusCode).toBe(400);\nAssertionError: expected 200 to be 400 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" })",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "            throw passwordReused();\n",
+          "nachher": "            throw APIError.from(\"BAD_REQUEST\", { code: \"PASSWORD_UNCHANGED\", message: \"x\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" });\nAssertionError: expected { message: 'x', …(1) } to match object { code: 'PASSWORD_REUSED' }\n(1 matching property omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await reset(\"ganz-neues-passwort-456\")).statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.password.verify({ hash: account.password, password: newPassword })) {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect((await reset(\"ganz-neues-passwort-456\")).statusCode).toBe(200);\nAssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der abgelehnte Versuch verbraucht den Reset-Link",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "            throw passwordReused();\n",
+          "nachher": "            await ctx.context.internalAdapter.deleteVerificationByIdentifier(`reset-password:${token}`);\n            throw passwordReused();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect((await reset(\"ganz-neues-passwort-456\")).statusCode).toBe(200);\nAssertionError: expected 400 to be 200 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test setzt ein Passwort erfolgreich zurück; die Gegenprobe steckt nur in diesem Test (Zeile 82)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass alte Sessions nach dem Reset ungültig sind, prüft der Test nicht.",
+          "beweis": {
+            "datei": "backend/src/modules/auth/auth.ts",
+            "vorher": "revokeSessionsOnPasswordReset: true",
+            "nachher": "revokeSessionsOnPasswordReset: false",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sperre, Fehlercode, Erfolgsfall und der verbrauchte Link machen den Test rot."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > lehnt beim Passwort-Ändern das aktuelle Passwort als neues ab",
+      "verhalten": "change-password mit dem aktuellen als neuem Passwort ergibt 400 PASSWORD_REUSED, mit einem anderen 200.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(same.statusCode).toBe(400)",
+        "expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" })",
+        "expect((await change(\"ganz-neues-passwort-456\")).statusCode).toBe(200)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(same.statusCode).toBe(400)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "currentPassword === newPassword) throw passwordReused();",
+          "nachher": "currentPassword === newPassword) void 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(same.statusCode).toBe(400);\nAssertionError: expected 200 to be 400 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" })",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "currentPassword === newPassword) throw passwordReused();",
+          "nachher": "currentPassword === newPassword) throw APIError.from(\"BAD_REQUEST\", { code: \"PASSWORD_UNCHANGED\", message: \"x\" });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(same.json()).toMatchObject({ code: \"PASSWORD_REUSED\" });\nAssertionError: expected { message: 'x', …(1) } to match object { code: 'PASSWORD_REUSED' }\n(1 matching property omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await change(\"ganz-neues-passwort-456\")).statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "currentPassword === newPassword) throw passwordReused();",
+          "nachher": "newPassword !== undefined) throw passwordReused();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: expect((await change(\"ganz-neues-passwort-456\")).statusCode).toBe(200);\nAssertionError: expected 400 to be 200 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Hook prüft auf den falschen Pfad und greift nie",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (ctx.path === \"/change-password\") {",
+          "nachher": "if (ctx.path === \"/change-password/\") {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(same.statusCode).toBe(400);\nAssertionError: expected 200 to be 400 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test ändert ein Passwort erfolgreich; die Gegenprobe steckt nur in diesem Test (Zeile 100)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob das neue Passwort danach wirklich gilt, wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::auth > meldet eine bereits registrierte E-Mail und verschickt keine zweite Mail",
+      "verhalten": "Eine zweite Registrierung mit derselben Adresse (auch großgeschrieben) ergibt 422 USER_ALREADY_EXISTS, und an die kleingeschriebene Adresse ging nur eine Mail.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect((await signUp(email)).statusCode).toBe(200)",
+        "expect(second.statusCode).toBe(422)",
+        "expect(second.json()).toMatchObject({ code: \"USER_ALREADY_EXISTS\" })",
+        "expect(mails).toHaveLength(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::auth > verschickt eine Bestätigungsmail und lässt unbestätigte Konten nicht herein",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await signUp(email)).statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n",
+          "nachher": "if (email.startsWith(\"doppelt-\") || (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase()))) {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 113: expect((await signUp(email)).statusCode).toBe(200);\nAssertionError: expected 422 to be 200 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(second.statusCode).toBe(422)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n",
+          "nachher": "if ((await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) && false) {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: expect(second.statusCode).toBe(422);\nAssertionError: expected 200 to be 422 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(second.json()).toMatchObject({ code: \"USER_ALREADY_EXISTS\" })",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "code: \"USER_ALREADY_EXISTS\",",
+          "nachher": "code: \"EMAIL_TAKEN\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: expect(second.json()).toMatchObject({ code: \"USER_ALREADY_EXISTS\" });\nAssertionError: expected { …(2) } to match object { code: 'USER_ALREADY_EXISTS' }\n(1 matching property omitted from actual)"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mails).toHaveLength(1)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n",
+          "nachher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n              await deps.sendEmail(email.toLowerCase(), Email.verificationMail(\"x\", \"http://x\", \"de\"));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(mails).toHaveLength(1);\nAssertionError: expected [ { name: 'email.send', …(1) }, …(1) ] to have a length of 1 but got 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim doppelten Versuch geht eine zweite Mail an die so eingegebene (großgeschriebene) Adresse",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n",
+          "nachher": "if (await ctx.context.internalAdapter.findUserByEmail(email.toLowerCase())) {\n              await deps.sendEmail(email, Email.verificationMail(\"x\", \"http://x\", \"de\"));\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Mail-Filter vergleicht exakt mit der kleingeschriebenen Adresse, der zweite Versuch nutzt aber die großgeschriebene: Eine zweite Mail dorthin bleibt unbemerkt. Vorschlag: Empfänger ohne Groß-/Kleinschreibung vergleichen oder die Zahl aller email.send-Jobs vorher und nachher."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte",
+      "verhalten": "Start ergibt einen aktiven Durchlauf, ein zweiter Start 409; der Abschluss vergibt Punkte mit New-Task-Bonus genau einmal, der nächste ohne Bonus, mit Historie und zwei task.completed-Jobs.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“ (New-Task-Bonus 1,2, idempotency_key, Outbox)"
+      },
+      "assertionen": [
+        "expect(started.status).toBe(201)",
+        "expect(started.body.run.status).toBe(\"active\")",
+        "expect((await a.post(\"/runs\", { taskId: tk.id })).status).toBe(409)",
+        "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(1)",
+        "expect(done.status).toBe(200)",
+        "expect(done.body.reward).toMatchObject({ lifepoints: expected, breakdown: { newTaskBonus: NEW_TASK_BONUS }, progress: { lifepoints: expected, streak: 1, level: 1 } })",
+        "expect(done.body.run).toMatchObject({ status: \"done\", lifepointsAwarded: expected })",
+        "expect(again.status).toBe(200)",
+        "expect(again.body.reward).toBeNull()",
+        "expect(me.body.progress.lifepoints).toBe(expected)",
+        "expect(me.body.counts.completedTasks).toBe(1)",
+        "expect(insta.body.reward.lifepoints).toBe(tk.lifepoints)",
+        "expect(history.body.data.map((e: { amount: number }) => e.amount)).toEqual([tk.lifepoints, expected])",
+        "expect((jobs.rows[0] as { n: number }).n).toBe(2)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::runs, punkte und level > prüft Tageslimits und Zeitstempel",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(started.status).toBe(201)",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "return reply.status(201).send(toResponse(",
+          "nachher": "return reply.status(200).send(toResponse(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: expect(started.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(started.body.run.status).toBe(\"active\")",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "status: \"active\",\n      inputValue",
+          "nachher": "status: \"abandoned\",\n      inputValue",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: expect(started.body.run.status).toBe(\"active\");\nAssertionError: expected 'abandoned' to be 'active' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await a.post(\"/runs\", { taskId: tk.id })).status).toBe(409)",
+          "datei": "backend/src/http/errors.ts",
+          "vorher": "task_already_active: 409,",
+          "nachher": "task_already_active: 422,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect((await a.post(\"/runs\", { taskId: tk.id })).status).toBe(409);\nAssertionError: expected 422 to be 409 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(1)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "q.status ? eq(taskRuns.status, q.status) : undefined,",
+          "nachher": "q.status ? eq(taskRuns.status, q.status === \"active\" ? \"done\" : q.status) : undefined,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(1);\nAssertionError: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(done.status).toBe(200)",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "return toResponse(result.value, req.user.language);",
+          "nachher": "return reply.status(201).send(toResponse(result.value, req.user.language));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 136: expect(done.status).toBe(200);\nAssertionError: expected 201 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(done.body.reward).toMatchObject({ lifepoints: expected, breakdown: { newTaskBonus: NEW_TASK_BONUS }, progress: { lifepoints: expected, streak: 1, level: 1 } })",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "isFirstCompletion: !(await hasCompletedBefore(ctx.tx, ctx.user.id, task.id, run.id))",
+          "nachher": "isFirstCompletion: false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 138: expect(done.body.reward).toMatchObject({\nAssertionError: expected { lifepoints: 50, …(3) } to match object { lifepoints: 60, …(2) }\n(8 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(done.body.run).toMatchObject({ status: \"done\", lifepointsAwarded: expected })",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "lifepointsAwarded: breakdown.total,",
+          "nachher": "lifepointsAwarded: breakdown.total - 1,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(done.body.run).toMatchObject({ status: \"done\", lifepointsAwarded: expected });\nAssertionError: expected { …(11) } to match object { status: 'done', …(1) }\n(14 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(again.status).toBe(200)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "if (run.status === \"done\") return ok({ run, task, reward: null }); // idempotent",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 147: expect(again.status).toBe(200);\nAssertionError: expected 422 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(again.body.reward).toBeNull()",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "if (run.status === \"done\") return ok({ run, task, reward: null }); // idempotent",
+          "nachher": "if (run.status === \"done\") return ok({ run, task, reward: { lifepoints: 0, breakdown: Points.calculateRunPoints({ tier: run.tier, basePoints: 10, eventMultiplier: 1, isFirstCompletion: false }), leveledUp: false, progress: { lifepoints: 0, totalEarnedLifepoints: 0, level: 1, currentXp: 0, nextLevelXp: 1000, streak: 0 } } });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 148: expect(again.body.reward).toBeNull();\nAssertionError: expected { lifepoints: +0, …(3) } to be null"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(me.body.progress.lifepoints).toBe(expected)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "if (run.status === \"done\") return ok({ run, task, reward: null }); // idempotent",
+          "nachher": "if (run.status === \"done\") {\n    await Points.credit(ctx.tx, { userId: ctx.user.id, amount: 1, kind: \"task_completed\", refId: run.id, idempotencyKey: `again:${run.id}`, breakdown: null, occurredAt: ctx.now });\n    return ok({ run, task, reward: null });\n  }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 150: expect(me.body.progress.lifepoints).toBe(expected);\nAssertionError: expected 61 to be 60 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(me.body.counts.completedTasks).toBe(1)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.status, \"done\")));\n  return row?.n ?? 0;",
+          "nachher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.status, \"done\")));\n  return (row?.n ?? 0) + 1;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 151: expect(me.body.counts.completedTasks).toBe(1);\nAssertionError: expected 2 to be 1 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(insta.body.reward.lifepoints).toBe(tk.lifepoints)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "isFirstCompletion: !(await hasCompletedBefore(ctx.tx, ctx.user.id, task.id, run.id))",
+          "nachher": "isFirstCompletion: true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 155: expect(insta.body.reward.lifepoints).toBe(tk.lifepoints);\nAssertionError: expected 60 to be 50 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(history.body.data.map((e: { amount: number }) => e.amount)).toEqual([tk.lifepoints, expected])",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": ".orderBy(desc(pointTransactions.id))",
+          "nachher": ".orderBy(pointTransactions.id)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(history.body.data.map((e: { amount: number }) => e.amount)).toEqual([tk.lifepoints, expected]);\nAssertionError: expected [ 60, 50 ] to deeply equal [ 50, 60 ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((jobs.rows[0] as { n: number }).n).toBe(2)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "await ctx.send(\n    \"task.completed\",",
+          "nachher": "if (breakdown.newTaskBonus > 1) await ctx.send(\n    \"task.completed\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 164: expect((jobs.rows[0] as { n: number }).n).toBe(2);\nAssertionError: expected 1 to be 2 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein zweiter normaler Start schließt den laufenden Durchlauf ab, statt 409 zu melden",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "const active = input.complete ? await findActiveRun(ctx.tx, ctx.user.id, task.id) : null;",
+          "nachher": "const active = await findActiveRun(ctx.tx, ctx.user.id, task.id);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: expect((await a.post(\"/runs\", { taskId: tk.id })).status).toBe(409);\nAssertionError: expected 201 to be 409 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der Job in derselben Transaktion gespeichert wird (Outbox), prüft der Test nicht.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/runs.ts",
+            "vorher": "    ctx.sql\n  );\n\n  return ok({",
+            "nachher": "    undefined\n  );\n\n  return ok({",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "XP (totalEarnedLifepoints) in der Belohnung wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der jeweiligen Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > Insta-Track auf einen bereits aktiven Task schließt diesen Durchlauf ab statt 409",
+      "verhalten": "Insta-Track auf einen laufenden Task antwortet 201, schließt genau diesen Durchlauf mit Punkten ab und lässt keinen aktiven zurück.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(started.status).toBe(201)",
+        "expect(insta.status).toBe(201)",
+        "expect(insta.body.run).toMatchObject({ id: started.body.run.id, status: \"done\" })",
+        "expect(insta.body.reward.lifepoints).toBeGreaterThan(0)",
+        "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(started.status).toBe(201)",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "return reply.status(201).send(toResponse(",
+          "nachher": "return reply.status(200).send(toResponse(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 172: expect(started.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(insta.status).toBe(201)",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "return reply.status(201).send(toResponse(",
+          "nachher": "return reply.status(req.body.complete ? 200 : 201).send(toResponse(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 175: expect(insta.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(insta.body.run).toMatchObject({ id: started.body.run.id, status: \"done\" })",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "return completeRun(ctx, active.id, { completedAt: input.completedAt, inputValue: input.inputValue });",
+          "nachher": "await abandonRun(ctx, active.id);\n    return startRun(ctx, input);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 176: expect(insta.body.run).toMatchObject({ id: started.body.run.id, status: \"done\" });\nAssertionError: expected { …(11) } to match object { …(2) }\n(14 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(insta.body.reward.lifepoints).toBeGreaterThan(0)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "return completeRun(ctx, active.id, { completedAt: input.completedAt, inputValue: input.inputValue });",
+          "nachher": "const r = await completeRun(ctx, active.id, { completedAt: input.completedAt, inputValue: input.inputValue });\n    return r.ok && r.value.reward ? ok({ ...r.value, reward: { ...r.value.reward, lifepoints: 0 } }) : r;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: expect(insta.body.reward.lifepoints).toBeGreaterThan(0);\nAssertionError: expected 0 to be greater than 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "return completeRun(ctx, active.id, { completedAt: input.completedAt, inputValue: input.inputValue });",
+          "nachher": "const r = await completeRun(ctx, active.id, { completedAt: input.completedAt, inputValue: input.inputValue });\n    await ctx.tx.insert(taskRuns).values({ id: newId(), userId: ctx.user.id, taskId: task.id, tier: task.defaultTier, status: \"active\", startedAt: ctx.now });\n    return r;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 178: expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0);\nAssertionError: expected [ { …(11) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Insta-Track auf einen laufenden Task wird wie ein Doppelstart mit 409 abgelehnt",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "const active = input.complete ? await findActiveRun(ctx.tx, ctx.user.id, task.id) : null;",
+          "nachher": "const active = null as RunRow | null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 175: expect(insta.status).toBe(201);\nAssertionError: expected 409 to be 201 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Mit nur einem aktiven Durchlauf fällt nicht auf, wenn der Durchlauf eines anderen Tasks abgeschlossen würde.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/runs.ts",
+            "vorher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.taskId, taskId), eq(taskRuns.status, \"active\")));",
+            "nachher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.status, \"active\")));",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > prüft Tageslimits und Zeitstempel",
+      "verhalten": "Der vierte Abschluss desselben Tasks am Tag wird mit 429 daily_task_limit_reached ohne aktiven Rest abgelehnt, ein Abschluss in der Zukunft mit 422, ein abgebrochener Durchlauf lässt sich nicht abschließen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“, Prüfregeln (max. 3 pro Task und 30 insgesamt pro Tag, nicht in der Zukunft)"
+      },
+      "assertionen": [
+        "expect((await a.post(\"/runs\", { taskId: tk.id, complete: true })).status).toBe(201)",
+        "expect(limited).toMatchObject({ status: 429, body: { error: \"daily_task_limit_reached\" } })",
+        "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0)",
+        "expect(future).toMatchObject({ status: 422, body: { error: \"completed_in_future\" } })",
+        "expect((await a.post(`/runs/${started.body.run.id}/abandon`)).body.status).toBe(\"abandoned\")",
+        "expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe(\"run_not_active\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(\"/runs\", { taskId: tk.id, complete: true })).status).toBe(201)",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "maxCompletionsPerTaskPerDay: 3,",
+          "nachher": "maxCompletionsPerTaskPerDay: 2,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: for (let i = 0; i < 3; i += 1) expect((await a.post(\"/runs\", { taskId: tk.id, complete: true })).status).toBe(201);\nAssertionError: expected 429 to be 201 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(limited).toMatchObject({ status: 429, body: { error: \"daily_task_limit_reached\" } })",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "maxCompletionsPerTaskPerDay: 3,",
+          "nachher": "maxCompletionsPerTaskPerDay: 4,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 187: expect(limited).toMatchObject({ status: 429, body: { error: \"daily_task_limit_reached\" } });\nAssertionError: expected { status: 201, body: { …(2) } } to match object { status: 429, …(1) }\n(17 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0)",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "const result = await withResultTransaction(deps.database, (tx, sql) =>\n        Runs.startRun(",
+          "nachher": "const result = await (await import(\"../../db/client.js\")).withTransaction(deps.database, (tx, sql) =>\n        Runs.startRun(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect((await a.get(\"/runs?status=active\")).body.data).toHaveLength(0);\nAssertionError: expected [ { …(11) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(future).toMatchObject({ status: 422, body: { error: \"completed_in_future\" } })",
+          "datei": "backend/src/modules/runs/rules.ts",
+          "vorher": "if (completed > now + LIMITS.maxClockSkewMs) return err(\"completed_in_future\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 195: expect(future).toMatchObject({ status: 422, body: { error: \"completed_in_future\" } });\nAssertionError: expected { status: 200, body: { …(2) } } to match object { status: 422, …(1) }\n(17 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(`/runs/${started.body.run.id}/abandon`)).body.status).toBe(\"abandoned\")",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": ".set({ status: \"abandoned\" })",
+          "nachher": ".set({ status: \"rejected\" })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 196: expect((await a.post(`/runs/${started.body.run.id}/abandon`)).body.status).toBe(\"abandoned\");\nAssertionError: expected 'rejected' to be 'abandoned' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe(\"run_not_active\")",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "if (run.status !== \"active\") return err(\"run_not_active\");\n\n  // Punkte",
+          "nachher": "if (run.status !== \"active\") return err(\"run_not_found\");\n\n  // Punkte",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 197: expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe(\"run_not_active\");\nAssertionError: expected 'run_not_found' to be 'run_not_active' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Zahl aller Abschlüsse des Tages wird nicht an die Prüfung übergeben, das Limit von 30 pro Tag greift nie",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "total: rows.reduce((sum, r) => sum + r.n, 0)",
+          "nachher": "total: 0",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/modules/runs/rules.test.ts::checkCompletion > prüft die Tageslimits"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zeitstempel-Regel „nicht vor dem Start“ ist hier nicht geprüft (Unit-Test in rules.test.ts).",
+          "beweis": {
+            "datei": "backend/src/modules/runs/rules.ts",
+            "vorher": "if (completed < c.startedAt.getTime()) return err(\"completed_before_start\");",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „Tageslimits“ zu, geprüft wird nur das Limit pro Task. Fällt das Gesamtlimit in der Verdrahtung (runs.ts) weg, bleibt der Test grün; der Unit-Test prüft nur die reine Regel. Vorschlag: einen Fall für daily_limit_reached ergänzen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > zählt Streaks über Tage und berechnet Level aus den verdienten LP",
+      "verhalten": "Zwei Abschlüsse an aufeinanderfolgenden Tagen ergeben Streak 2, nach zwei Tagen Pause zeigt GET /me 0, und der Sprung über 1.000 LP ergibt Level 2 mit leveledUp.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“ (Level: 1.000 LP für Level 2; Streak gerissen, wenn letzter Tag vor gestern)"
+      },
+      "assertionen": [
+        "expect(day2.body.reward.progress.streak).toBe(2)",
+        "expect((await a.get(\"/me\")).body.progress.streak).toBe(0)",
+        "expect(up.body.reward.leveledUp).toBe(true)",
+        "expect(up.body.reward.progress.level).toBe(2)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(day2.body.reward.progress.streak).toBe(2)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "return { count: state.count + 1, lastDay: day };",
+          "nachher": "return { count: state.count, lastDay: day };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 207: expect(day2.body.reward.progress.streak).toBe(2);\nAssertionError: expected 1 to be 2 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/me\")).body.progress.streak).toBe(0)",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "streak: Progression.currentStreak({ count: u.streakCount, lastDay: u.lastStreakDay }, toLocalDate(now, u.timezone))",
+          "nachher": "streak: u.streakCount",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 209: expect((await a.get(\"/me\")).body.progress.streak).toBe(0);\nAssertionError: expected 2 to be +0 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(up.body.reward.leveledUp).toBe(true)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "leveledUp: after.level > before.level,",
+          "nachher": "leveledUp: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 214: expect(up.body.reward.leveledUp).toBe(true);\nAssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(up.body.reward.progress.level).toBe(2)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "        ...after,\n",
+          "nachher": "        ...before,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(up.body.reward.progress.level).toBe(2);\nAssertionError: expected 1 to be 2 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach einer Lücke zählt der nächste Abschluss weiter statt bei 1 zu beginnen",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "lastDay: day };\n  return { count: 1, lastDay: day };",
+          "nachher": "lastDay: day };\n  return { count: state.count + 1, lastDay: day };",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/modules/progression/streak.test.ts::streak > beginnt nach einer Lücke neu"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zeitzone des Users wird nicht wirksam geprüft: Beide Abschlüsse liegen mittags, mit UTC bleibt der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/runs.ts",
+            "vorher": "const completedOn = toLocalDate(completedAt, ctx.user.timezone);",
+            "nachher": "const completedOn = toLocalDate(completedAt, \"UTC\");",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Test baut selbst eine Lücke auf und schließt danach (Zeile 213) wieder einen Task ab, prüft den Streak dort aber nicht. Zählt der Streak nach der Lücke weiter, bleibt er grün. Niedrig, weil streak.test.ts die Regel abdeckt."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > sortiert erledigte Durchläufe nach dem Abschluss und blättert per Cursor weiter",
+      "verhalten": "status=done liefert die Durchläufe nach Abschlusszeit absteigend, blättert per Cursor ohne Überschneidung und liefert mit fremdem Cursor nichts.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(page1.body.data.map((r: { id: string }) => r.id)).toEqual([longRun.body.run.id, second.body.run.id])",
+        "expect(page1.body.pagination).toMatchObject({ hasNextPage: true, nextCursor: second.body.run.id })",
+        "expect(page2.body.data.map((r: { id: string }) => r.id)).toEqual([first.body.run.id])",
+        "expect(page2.body.pagination).toEqual({ hasNextPage: false, nextCursor: null })",
+        "expect((await other.get(`/runs?status=done&cursor=${second.body.run.id}`)).body.data).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(page1.body.data.map((r: { id: string }) => r.id)).toEqual([longRun.body.run.id, second.body.run.id])",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "const byCompletion = q.status === \"done\";",
+          "nachher": "const byCompletion = false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 234: expect(page1.body.data.map((r: { id: string }) => r.id)).toEqual([longRun.body.run.id, second.body.run.id]);\nAssertionError: expected [ …(2) ] to deeply equal [ …(2) ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(page1.body.pagination).toMatchObject({ hasNextPage: true, nextCursor: second.body.run.id })",
+          "datei": "backend/src/modules/runs/routes.ts",
+          "vorher": "const page = toPage(rows, req.query.limit, (r) => r.id);\n      const tasks",
+          "nachher": "const page = toPage(rows, req.query.limit, (r) => r.taskId);\n      const tasks",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 235: expect(page1.body.pagination).toMatchObject({ hasNextPage: true, nextCursor: second.body.run.id });\nAssertionError: expected { …(2) } to match object { hasNextPage: true, …(1) }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(page2.body.data.map((r: { id: string }) => r.id)).toEqual([first.body.run.id])",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "const afterCursor = !q.cursor\n",
+          "nachher": "const afterCursor = q.cursor || !q.cursor\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(page2.body.data.map((r: { id: string }) => r.id)).toEqual([first.body.run.id]);\nAssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(page2.body.pagination).toEqual({ hasNextPage: false, nextCursor: null })",
+          "datei": "backend/src/lib/pagination.ts",
+          "vorher": "nextCursor: hasNextPage && last ? cursorOf(last) : null",
+          "nachher": "nextCursor: last ? cursorOf(last) : null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 239: expect(page2.body.pagination).toEqual({ hasNextPage: false, nextCursor: null });\nAssertionError: expected { …(2) } to deeply equal { Object (hasNextPage, nextCursor) }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await other.get(`/runs?status=done&cursor=${second.body.run.id}`)).body.data).toEqual([])",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": ".where(and(eq(cursorRun.id, q.cursor), eq(cursorRun.userId, userId)))})`\n      : lt(taskRuns.id, q.cursor);\n  return db\n    .select()\n    .from(taskRuns)\n    .where(\n      and(\n        eq(taskRuns.userId, userId),",
+          "nachher": ".where(eq(cursorRun.id, q.cursor))})`\n      : lt(taskRuns.id, q.cursor);\n  return db\n    .select()\n    .from(taskRuns)\n    .where(\n      and(\n        q.cursor ? sql`${taskRuns.userId} in (${userId}, (select user_id from task_runs where id = ${q.cursor}))` : eq(taskRuns.userId, userId),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 243: expect((await other.get(`/runs?status=done&cursor=${second.body.run.id}`)).body.data).toEqual([]);\nAssertionError: expected [ { …(11) } ] to deeply equal []"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Cursor vergleicht die ID, obwohl nach Abschlusszeit sortiert wird",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": ": byCompletion\n      ? sql`",
+          "nachher": ": false\n      ? sql`",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 238: expect(page2.body.data.map((r: { id: string }) => r.id)).toEqual([first.body.run.id]);\nAssertionError: expected [ …(2) ] to deeply equal [ Array(1) ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test lässt einen fremden Cursor etwas liefern; das eigene Blättern (Zeile 238) steckt nur in diesem Test."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Gleiche Abschlusszeiten (zweites Sortierkriterium id) kommen nicht vor.",
+          "beweis": {
+            "datei": "backend/src/modules/runs/runs.ts",
+            "vorher": "[desc(taskRuns.completedAt), desc(taskRuns.id)]",
+            "nachher": "[desc(taskRuns.completedAt)]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::runs, punkte und level > hält das Ledger unveränderlich und Kontostände nie negativ",
+      "verhalten": "Ein UPDATE auf eine Ledger-Zeile und ein negativer LP-Stand scheitern in der Datenbank.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/CLAUDE.md, Hard constraints (point_transactions is append-only); backend/README.md, „Die Datenbank sichert die Regeln ab“"
+      },
+      "assertionen": [
+        "expect( t.deps.database.db.update(pointTransactions).set({ amount: 1 }).where(eq(pointTransactions.userId, u.id)) ).rejects.toThrow()",
+        "expect(t.deps.database.db.update(users).set({ lifepoints: -1 }).where(eq(users.id, u.id))).rejects.toThrow()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect( t.deps.database.db.update(pointTransactions).set({ amount: 1 }).where(eq(pointTransactions.userId, u.id)) ).rejects.toThrow()",
+          "datei": "backend/drizzle/0000_init.sql",
+          "vorher": "BEFORE UPDATE ON \"point_transactions\"",
+          "nachher": "BEFORE DELETE ON \"point_transactions\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 251: ).rejects.toThrow();\nError: promise resolved \"Result{ command: 'UPDATE', …(9) }\" instead of rejecting"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(t.deps.database.db.update(users).set({ lifepoints: -1 }).where(eq(users.id, u.id))).rejects.toThrow()",
+          "datei": "backend/drizzle/0000_init.sql",
+          "vorher": "CHECK (\"users\".\"lifepoints\" >= 0),",
+          "nachher": "CHECK (\"users\".\"lifepoints\" >= -1000),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 252: await expect(t.deps.database.db.update(users).set({ lifepoints: -1 }).where(eq(users.id, u.id))).rejects.toThrow();\nError: promise resolved \"Result{ command: 'UPDATE', …(9) }\" instead of rejecting"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Trigger hat eine falsche WHEN-Bedingung und greift nur bei negativen neuen Beträgen",
+          "datei": "backend/drizzle/0000_init.sql",
+          "vorher": "FOR EACH ROW EXECUTE FUNCTION point_transactions_immutable();",
+          "nachher": "FOR EACH ROW WHEN (NEW.amount < 0) EXECUTE FUNCTION point_transactions_immutable();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 251: ).rejects.toThrow();\nError: promise resolved \"Result{ command: 'UPDATE', …(9) }\" instead of rejecting"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Constraints für total_earned_lifepoints und season_lifepoints sind nicht geprüft.",
+          "beweis": {
+            "datei": "backend/drizzle/0000_init.sql",
+            "vorher": "CHECK (\"users\".\"season_lifepoints\" >= 0),",
+            "nachher": "CHECK (\"users\".\"season_lifepoints\" >= -1000),",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "rejects.toThrow() prüft nicht, woran das Schreiben scheitert."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ohne Trigger bzw. ohne Constraint wird der Test rot."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::quests > zeigt den Fortschritt und lässt erfüllte Quests genau einmal einlösen",
+      "verhalten": "Die Daily-Quest zählt Abschlüsse, lässt sich erst erfüllt einlösen, schreibt 50 LP gut und ein zweites Einlösen ergibt 409.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests; backend/README.md, API-Tabelle (einmal pro Zeitraum)"
+      },
+      "assertionen": [
+        "expect(await daily()).toMatchObject({ progress: 0, completed: false, claimed: false })",
+        "expect((await a.post(\"/quests/q_daily_01/claim\")).body.error).toBe(\"quest_not_completed\")",
+        "expect(await daily()).toMatchObject({ progress: 2, completed: true, claimed: false })",
+        "expect(claim.status).toBe(200)",
+        "expect(claim.body.progress.lifepoints).toBe(before + 50)",
+        "expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409)",
+        "expect(await daily()).toMatchObject({ claimed: true })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await daily()).toMatchObject({ progress: 0, completed: false, claimed: false })",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "const progress = Math.min(count, quest.target);",
+          "nachher": "const progress = Math.min(count + 1, quest.target);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 261: expect(await daily()).toMatchObject({ progress: 0, completed: false, claimed: false });\nAssertionError: expected { id: 'q_daily_01', …(10) } to match object { Object (progress, completed, ...) }\n(8 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(\"/quests/q_daily_01/claim\")).body.error).toBe(\"quest_not_completed\")",
+          "datei": "backend/src/modules/quests/quests.ts",
+          "vorher": "return err(\"quest_not_completed\");",
+          "nachher": "return err(\"quest_not_found\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 262: expect((await a.post(\"/quests/q_daily_01/claim\")).body.error).toBe(\"quest_not_completed\");\nAssertionError: expected 'quest_not_found' to be 'quest_not_completed' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await daily()).toMatchObject({ progress: 2, completed: true, claimed: false })",
+          "datei": "backend/src/modules/quests/catalog.ts",
+          "vorher": "completed: count >= quest.target,",
+          "nachher": "completed: count > quest.target,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 265: expect(await daily()).toMatchObject({ progress: 2, completed: true, claimed: false });\nAssertionError: expected { id: 'q_daily_01', …(10) } to match object { progress: 2, completed: true, …(1) }\n(8 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(claim.status).toBe(200)",
+          "datei": "backend/src/modules/quests/routes.ts",
+          "vorher": "      return {\n        quest: toQuestDto(quest, req.user.language),",
+          "nachher": "      reply.status(201);\n      return {\n        quest: toQuestDto(quest, req.user.language),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 268: expect(claim.status).toBe(200);\nAssertionError: expected 201 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(claim.body.progress.lifepoints).toBe(before + 50)",
+          "datei": "backend/src/modules/quests/quests.ts",
+          "vorher": "amount: quest.reward,",
+          "nachher": "amount: quest.reward - 1,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 269: expect(claim.body.progress.lifepoints).toBe(before + 50);\nAssertionError: expected 169 to be 170 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409)",
+          "datei": "backend/src/modules/quests/quests.ts",
+          "vorher": "idempotencyKey: questIdempotencyKey(user.id, quest.id, start),",
+          "nachher": "idempotencyKey: questIdempotencyKey(user.id, quest.id, start) + String(now.getTime()),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 270: expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409);\nAssertionError: expected 200 to be 409 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409)",
+          "datei": "backend/src/http/errors.ts",
+          "vorher": "quest_already_claimed: 409,",
+          "nachher": "quest_already_claimed: 422,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 270: expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409);\nAssertionError: expected 422 to be 409 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await daily()).toMatchObject({ claimed: true })",
+          "datei": "backend/src/modules/quests/quests.ts",
+          "vorher": "claimed.has(keys[i]!)",
+          "nachher": "false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 271: expect(await daily()).toMatchObject({ claimed: true });\nAssertionError: expected { id: 'q_daily_01', …(10) } to match object { claimed: true }\n(10 matching properties omitted from actual)"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Idempotenzschlüssel enthält die Uhrzeit: dieselbe Quest lässt sich mehrfach einlösen",
+          "datei": "backend/src/modules/quests/quests.ts",
+          "vorher": "idempotencyKey: questIdempotencyKey(user.id, quest.id, start),",
+          "nachher": "idempotencyKey: questIdempotencyKey(user.id, quest.id, start) + String(now.getTime()),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 270: expect((await a.post(\"/quests/q_daily_01/claim\")).status).toBe(409);\nAssertionError: expected 200 to be 409 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Nur dieser Test löst Quests ein; die erlaubte Einlösung steckt in ihm selbst (Zeile 268)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Weekly-Quest und erneutes Einlösen im nächsten Zeitraum sind nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::offline-sync (WatermelonDB) > liefert Katalog und Durchläufe und übernimmt Offline-Abschlüsse genau einmal",
+      "verhalten": "Pull liefert den Katalog, Push übernimmt einen Offline-Abschluss auch bei Wiederholung nur einmal, lehnt ungültige und fremde Datensätze mit Grund ab, und der nächste Pull zeigt den Server-Stand.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Offline-Sync (WatermelonDB)“"
+      },
+      "assertionen": [
+        "expect(first.body.changes.tasks.created.length).toBe(taskIds.length)",
+        "expect(typeof first.body.changes.tasks.created[0].categories).toBe(\"string\")",
+        "expect((await a.post(\"/sync/push\", pushBody)).body.rejected).toEqual([])",
+        "expect(me.body.counts.completedTasks).toBe(1)",
+        "expect(ledger).toHaveLength(1)",
+        "expect(pushed.body.rejected).toEqual( expect.arrayContaining([ { id: oldId, reason: \"completed_too_long_ago\" }, { id: \"kaputt\", reason: \"invalid_record\" } ]) )",
+        "expect(runs.find((r: { id: string }) => r.id === runId)).toMatchObject({ status: \"done\", lifepoints_awarded: expect.any(Number) })",
+        "expect(runs.find((r: { id: string }) => r.id === oldId)).toMatchObject({ status: \"rejected\", reject_reason: \"completed_too_long_ago\" })",
+        "expect(next.body.changes.tasks.updated).toEqual([])",
+        "expect(stolen.body.rejected).toEqual([{ id: runId, reason: \"run_id_taken\" }])"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(first.body.changes.tasks.created.length).toBe(taskIds.length)",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": ".map((t) => rawTask(t, user.language));",
+          "nachher": ".map((t) => rawTask(t, user.language)).slice(1);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 282: expect(first.body.changes.tasks.created.length).toBe(taskIds.length);\nAssertionError: expected 14 to be 15 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(typeof first.body.changes.tasks.created[0].categories).toBe(\"string\")",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "categories: JSON.stringify(t.categories),",
+          "nachher": "categories: t.categories,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 283: expect(typeof first.body.changes.tasks.created[0].categories).toBe(\"string\");\nAssertionError: expected 'object' to be 'string' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(\"/sync/push\", pushBody)).body.rejected).toEqual([])",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "if (outcome.ok) return null;",
+          "nachher": "if (outcome.ok) return raw.status === \"done\" ? { id: raw.id, reason: \"x\" } : null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 298: expect((await a.post(\"/sync/push\", pushBody)).body.rejected).toEqual([]);\nAssertionError: expected [ { …(2) } ] to deeply equal []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.post(\"/sync/push\", pushBody)).body.rejected).toEqual([])",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "if (run.status !== \"active\") return ok(null);",
+          "nachher": "if (run.status !== \"active\") return { ok: false as const, error: \"run_not_active\" as const };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 299: expect((await a.post(\"/sync/push\", pushBody)).body.rejected).toEqual([]);\nAssertionError: expected [ { …(2) } ] to deeply equal []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(me.body.counts.completedTasks).toBe(1)",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.status, \"done\")));\n  return row?.n ?? 0;",
+          "nachher": ".where(and(eq(taskRuns.userId, userId), eq(taskRuns.status, \"done\")));\n  return (row?.n ?? 0) + 1;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 301: expect(me.body.counts.completedTasks).toBe(1);\nAssertionError: expected 2 to be 1 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(ledger).toHaveLength(1)",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": ".values({ id: newId(), ...input })",
+          "nachher": ".values([{ id: newId(), ...input }, { id: newId(), ...input, idempotencyKey: `${input.idempotencyKey}:b` }])",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 303: expect(ledger).toHaveLength(1);\nAssertionError: expected [ { …(9) }, { …(9) } ] to have a length of 1 but got 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(pushed.body.rejected).toEqual( expect.arrayContaining([ { id: oldId, reason: \"completed_too_long_ago\" }, { id: \"kaputt\", reason: \"invalid_record\" } ]) )",
+          "datei": "backend/src/modules/sync/routes.ts",
+          "vorher": "reason: \"invalid_record\"",
+          "nachher": "reason: \"invalid\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 318: expect(pushed.body.rejected).toEqual(\nAssertionError: expected [ { id: 'kaputt', …(1) }, { …(2) } ] to deeply equal ArrayContaining{…}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(runs.find((r: { id: string }) => r.id === runId)).toMatchObject({ status: \"done\", lifepoints_awarded: expect.any(Number) })",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "lifepoints_awarded: r.lifepointsAwarded,",
+          "nachher": "lifepoints_awarded: null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 326: expect(runs.find((r: { id: string }) => r.id === runId)).toMatchObject({\nAssertionError: expected { …(12) } to match object { status: 'done', …(1) }\n(10 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(runs.find((r: { id: string }) => r.id === oldId)).toMatchObject({ status: \"rejected\", reject_reason: \"completed_too_long_ago\" })",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "reject_reason: r.rejectReason,",
+          "nachher": "reject_reason: null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 330: expect(runs.find((r: { id: string }) => r.id === oldId)).toMatchObject({\nAssertionError: expected { …(12) } to match object { status: 'rejected', …(1) }\n(10 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(next.body.changes.tasks.updated).toEqual([])",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "Tasks.tasksChangedSince(database.db, since),",
+          "nachher": "Tasks.tasksChangedSince(database.db, null),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 334: expect(next.body.changes.tasks.updated).toEqual([]);\nAssertionError: expected [ { …(17) }, { …(17) }, …(13) ] to deeply equal []"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(stolen.body.rejected).toEqual([{ id: runId, reason: \"run_id_taken\" }])",
+          "datei": "backend/src/modules/runs/runs.ts",
+          "vorher": "return err(\"run_id_taken\");",
+          "nachher": "return err(\"task_not_found\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 339: expect(stolen.body.rejected).toEqual([{ id: runId, reason: \"run_id_taken\" }]);\nAssertionError: expected [ { …(2) } ] to deeply equal [ { …(2) } ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "completed_at des Geräts wird ignoriert, der Abschluss zählt zum Zeitpunkt des Syncs",
+          "datei": "backend/src/modules/sync/sync.ts",
+          "vorher": "completedAt: raw.completed_at ? new Date(raw.completed_at) : undefined,",
+          "nachher": "completedAt: undefined,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 318: expect(pushed.body.rejected).toEqual(\nAssertionError: expected [ { id: 'kaputt', …(1) } ] to deeply equal ArrayContaining{…}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Die Gegenprobe (eigene ID wird angenommen) steckt nur in diesem Test (Zeile 298)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Weitere Felder der Durchläufe im Pull (z. B. completed_at) sind nicht geprüft.",
+          "beweis": {
+            "datei": "backend/src/modules/sync/sync.ts",
+            "vorher": "completed_at: ms(r.completedAt),",
+            "nachher": "completed_at: null,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::onboarding > startet neue Konten ohne Onboarding und merkt den ersten Abschluss am Konto",
+      "verhalten": "Neue Konten haben in GET /me, Session und Login-Antwort onboardingCompletedAt = null; POST /me/onboarding setzt den Zeitpunkt einmalig, und GET /me und Session liefern ihn.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Einstieg; backend/README.md, API-Tabelle POST /me/onboarding (idempotent)"
+      },
+      "assertionen": [
+        "expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBeNull()",
+        "expect(session.json().user.onboardingCompletedAt).toBeNull()",
+        "expect(signIn.user).toHaveProperty(\"onboardingCompletedAt\", null)",
+        "expect(first.status).toBe(200)",
+        "expect(first.body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+        "expect((await a.post(\"/me/onboarding\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+        "expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+        "expect(after.json().user.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBeNull()",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "onboardingCompletedAt: u.onboardingCompletedAt?.toISOString() ?? null,",
+          "nachher": "onboardingCompletedAt: u.onboardingCompletedAt?.toISOString() ?? u.createdAt.toISOString(),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 347: expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBeNull();\nAssertionError: expected '2026-12-22T18:22:03.723Z' to be null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(session.json().user.onboardingCompletedAt).toBeNull()",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "onboardingCompletedAt: { type: \"date\", required: false, input: false }",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 351: expect(session.json().user.onboardingCompletedAt).toBeNull();\nAssertionError: expected undefined to be null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(signIn.user).toHaveProperty(\"onboardingCompletedAt\", null)",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "return reply.send(response.body ? Buffer.from(await response.arrayBuffer()) : null);",
+          "nachher": "if (url.pathname === \"/api/auth/sign-in/email\" && response.ok) {\n          const b = (await response.json()) as any;\n          delete b.user.onboardingCompletedAt;\n          return reply.send(JSON.stringify(b));\n        }\n        return reply.send(response.body ? Buffer.from(await response.arrayBuffer()) : null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 360: expect(signIn.user).toHaveProperty(\"onboardingCompletedAt\", null);\nAssertionError: expected { name: 'Test User 14', …(10) } to have property \"onboardingCompletedAt\" with value null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(first.status).toBe(200)",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "const user = await Users.completeOnboarding(db, req.user.id, deps.now());",
+          "nachher": "reply.status(201);\n      const user = await Users.completeOnboarding(db, req.user.id, deps.now());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 364: expect(first.status).toBe(200);\nAssertionError: expected 201 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(first.body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "sql`coalesce(${users.onboardingCompletedAt}, ${now})`",
+          "nachher": "sql`coalesce(${users.onboardingCompletedAt}, ${new Date()})`",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 365: expect(first.body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\");\nAssertionError: expected '2026-12-22T18:22:57.224Z' to be '2026-12-01T10:00:00.000Z' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await a.post(\"/me/onboarding\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "sql`coalesce(${users.onboardingCompletedAt}, ${now})`",
+          "nachher": "now",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 369: expect((await a.post(\"/me/onboarding\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\");\nAssertionError: expected '2026-12-05T10:00:00.000Z' to be '2026-12-01T10:00:00.000Z' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (!user) return sendError(reply, \"user_not_found\");\n      return toMe(ports, db, user, deps.now());\n    }\n  );\n\n  app.patch(",
+          "nachher": "if (!user) return sendError(reply, \"user_not_found\");\n      const m = await toMe(ports, db, user, deps.now());\n      return { ...m, onboardingCompletedAt: m.onboardingCompletedAt && deps.now().toISOString() };\n    }\n  );\n\n  app.patch(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 372: expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\");\nAssertionError: expected '2026-12-22T18:23:24.354Z' to be '2026-12-01T10:00:00.000Z' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(after.json().user.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\")",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "return reply.send(response.body ? Buffer.from(await response.arrayBuffer()) : null);",
+          "nachher": "if (url.pathname === \"/api/auth/get-session\" && response.ok) {\n          const b = (await response.json()) as any;\n          if (b?.user) b.user.onboardingCompletedAt = null;\n          return reply.send(JSON.stringify(b));\n        }\n        return reply.send(response.body ? Buffer.from(await response.arrayBuffer()) : null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 374: expect(after.json().user.onboardingCompletedAt).toBe(\"2026-12-01T10:00:00.000Z\");\nAssertionError: expected null to be '2026-12-01T10:00:00.000Z' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Neue Konten werden bei der Registrierung schon als erledigt angelegt",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "                image,\n",
+          "nachher": "                image,\n                onboardingCompletedAt: new Date(),\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 347: expect((await a.get(\"/me\")).body.onboardingCompletedAt).toBeNull();\nAssertionError: expected '2026-12-22T18:24:15.948Z' to be null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Nur dieser Test ruft das Onboarding erfolgreich auf; der erste, wirksame Aufruf steckt in ihm selbst (Zeile 365)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::onboarding > verlangt eine Session",
+      "verhalten": "POST /api/v1/me/onboarding ohne Session wird mit 401 abgewiesen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „API (Präfix /api/v1, alle Routen brauchen eine bestätigte Session)“"
+      },
+      "assertionen": [
+        "expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::onboarding > startet neue Konten ohne Onboarding und merkt den ersten Abschluss am Konto",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "scoped.addHook(\"preHandler\", requireUser);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 378: expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401);\nAssertionError: expected 500 to be 401 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401)",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "return reply.status(401).send({ error: \"unauthorized\" });",
+          "nachher": "return reply.status(403).send({ error: \"unauthorized\" });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 378: expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401);\nAssertionError: expected 403 to be 401 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Session-Prüfung greift nur, wenn ein Cookie mitkommt",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "if (!session) {",
+          "nachher": "if (!session && request.headers.cookie) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 378: expect((await api(t, null).post(\"/me/onboarding\")).status).toBe(401);\nAssertionError: expected 500 to be 401 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der 401-Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::profil, folgen und suche > bearbeitet das Profil und prüft Benutzernamen",
+      "verhalten": "PATCH /me speichert Benutzername, Bio, Sprache und Zeitzone, lehnt vergebene und ungültige Werte ab, findet den User ohne Rücksicht auf Großschreibung und liefert Katalogtitel in der Profilsprache.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Profil bearbeiten“ (Fehler wie vergebener Benutzername); backend/README.md, API-Tabelle GET /me · PATCH /me und GET /tasks (lokalisiert)"
+      },
+      "assertionen": [
+        "expect(res.status).toBe(200)",
+        "expect(res.body).toMatchObject({ username: `Mira.${stamp}`, bio: \"Hallo\", language: \"en\", timezone: \"America/New_York\" })",
+        "expect((await api(t, other).patch(\"/me\", { username: `mira.${stamp}` })).status).toBe(409)",
+        "expect((await a.patch(\"/me\", { username: \"äöü!\" })).body.error).toBe(\"invalid_username\")",
+        "expect((await a.patch(\"/me\", { timezone: \"Mars/Olympus\" })).body.error).toBe(\"invalid_timezone\")",
+        "expect((await api(t, other).get(`/users/by-username/MIRA.${stamp}`)).body.id).toBe(u.id)",
+        "expect(de.body.title).toBe(\"Bett-Boost\")",
+        "expect(en.body.title).toBe(\"Bed Boost\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.status).toBe(200)",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "const user = await Users.getUser(db, req.user.id);\n      return toMe(ports, db, user!, deps.now());",
+          "nachher": "reply.status(201);\n      const user = await Users.getUser(db, req.user.id);\n      return toMe(ports, db, user!, deps.now());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 394: expect(res.status).toBe(200);\nAssertionError: expected 201 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(res.body).toMatchObject({ username: `Mira.${stamp}`, bio: \"Hallo\", language: \"en\", timezone: \"America/New_York\" })",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "if (patch.bio !== undefined) set.bio = patch.bio;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 395: expect(res.body).toMatchObject({\nAssertionError: expected { …(14) } to match object { username: 'Mira.mxz19t8g', …(3) }\n(20 matching properties omitted from actual)"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, other).patch(\"/me\", { username: `mira.${stamp}` })).status).toBe(409)",
+          "datei": "backend/src/http/errors.ts",
+          "vorher": "username_taken: 409,",
+          "nachher": "username_taken: 422,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 401: expect((await api(t, other).patch(\"/me\", { username: `mira.${stamp}` })).status).toBe(409);\nAssertionError: expected 422 to be 409 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await a.patch(\"/me\", { username: \"äöü!\" })).body.error).toBe(\"invalid_username\")",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "if (!Auth.USERNAME_RE.test(normalized)) return err(\"invalid_username\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 402: expect((await a.patch(\"/me\", { username: \"äöü!\" })).body.error).toBe(\"invalid_username\");\nAssertionError: expected undefined to be 'invalid_username' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await a.patch(\"/me\", { timezone: \"Mars/Olympus\" })).body.error).toBe(\"invalid_timezone\")",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "if (!isValidTimeZone(patch.timezone)) return err(\"invalid_timezone\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 403: expect((await a.patch(\"/me\", { timezone: \"Mars/Olympus\" })).body.error).toBe(\"invalid_timezone\");\nAssertionError: expected 'internal_error' to be 'invalid_timezone' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, other).get(`/users/by-username/MIRA.${stamp}`)).body.id).toBe(u.id)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": ".where(eq(users.username, Auth.normalizeUsername(username)));",
+          "nachher": ".where(eq(users.username, username));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 404: expect((await api(t, other).get(`/users/by-username/MIRA.${stamp}`)).body.id).toBe(u.id);\nAssertionError: expected undefined to be '01a29f00-53cc-7eae-ad52-1130790d46c3' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(de.body.title).toBe(\"Bett-Boost\")",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "language: u.language === \"en\" ? \"en\" : \"de\"",
+          "nachher": "language: \"en\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 408: expect(de.body.title).toBe(\"Bett-Boost\");\nAssertionError: expected 'Bed Boost' to be 'Bett-Boost' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(en.body.title).toBe(\"Bed Boost\")",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "language: u.language === \"en\" ? \"en\" : \"de\"",
+          "nachher": "language: \"de\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 409: expect(en.body.title).toBe(\"Bed Boost\");\nAssertionError: expected 'Bett-Boost' to be 'Bed Boost' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Benutzername wird nicht kleingeschrieben gespeichert, Eindeutigkeit hängt an der Schreibweise",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "set.username = normalized;",
+          "nachher": "set.username = patch.username.trim();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 401: expect((await api(t, other).patch(\"/me\", { username: `mira.${stamp}` })).status).toBe(409);\nAssertionError: expected 200 to be 409 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test ändert Benutzername oder Zeitzone erfolgreich; die erlaubte Änderung steckt in diesem Test (Zeile 394)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine Namensänderung wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::profil, folgen und suche > folgt einseitig, findet Teilnamen und schlägt Freunde von Freunden vor",
+      "verhalten": "Folgen ist einseitig und wiederholbar, sich selbst folgen geht nicht, die Suche findet Teilnamen, Vorschläge beginnen mit Freunden von Freunden ohne bereits Gefolgte, Entfolgen wirkt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social (einseitig folgen, Teil von Name oder Benutzername, Vorschläge); backend/README.md, API-Tabelle (Freunde von Freunden)"
+      },
+      "assertionen": [
+        "expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204)",
+        "expect((await api(t, a).post(`/users/${a.id}/follow`)).body.error).toBe(\"cannot_follow_self\")",
+        "expect(profile.body).toMatchObject({ isFollowing: true, counts: { followers: 1, following: 1 } })",
+        "expect((await api(t, b).get(`/users/${b.id}/followers`)).body.data.map((x: { id: string }) => x.id)).toEqual([ a.id ])",
+        "expect(found.body.data.map((x: { id: string }) => x.id)).toEqual([b.id])",
+        "expect(suggestions.body.data[0].id).toBe(c.id)",
+        "expect(suggestions.body.data.map((x: { id: string }) => x.id)).not.toContain(b.id)",
+        "expect((await api(t, a).get(`/users/${b.id}`)).body.isFollowing).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::posts, feed und likes > veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204)",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (!result.ok) return sendError(reply, result.error);\n      return reply.status(204).send(null);",
+          "nachher": "if (!result.ok) return sendError(reply, result.error);\n      return reply.status(200).send(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 417: expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204);\nAssertionError: expected 200 to be 204 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "await db.insert(follows).values({ followerId, followeeId }).onConflictDoNothing();",
+          "nachher": "await db.insert(follows).values({ followerId, followeeId });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 418: expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204);\nAssertionError: expected 500 to be 204 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, a).post(`/users/${a.id}/follow`)).body.error).toBe(\"cannot_follow_self\")",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "if (followerId === followeeId) return err(\"cannot_follow_self\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 419: expect((await api(t, a).post(`/users/${a.id}/follow`)).body.error).toBe(\"cannot_follow_self\");\nAssertionError: expected 'internal_error' to be 'cannot_follow_self' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(profile.body).toMatchObject({ isFollowing: true, counts: { followers: 1, following: 1 } })",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "Users.toUserSummary(u, followed.has(u.id))",
+          "nachher": "Users.toUserSummary(u, false)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 423: expect(profile.body).toMatchObject({ isFollowing: true, counts: { followers: 1, following: 1 } });\nAssertionError: expected { …(10) } to match object { isFollowing: true, counts: { …(2) } }\n(8 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, b).get(`/users/${b.id}/followers`)).body.data.map((x: { id: string }) => x.id)).toEqual([ a.id ])",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "[\"/users/:id/followers\", Users.listFollowers]",
+          "nachher": "[\"/users/:id/followers\", Users.listFollowing]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 424: expect((await api(t, b).get(`/users/${b.id}/followers`)).body.data.map((x: { id: string }) => x.id)).toEqual([\nAssertionError: expected [ Array(1) ] to deeply equal [ Array(1) ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(found.body.data.map((x: { id: string }) => x.id)).toEqual([b.id])",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "const pattern = `%${escapeLike(q)}%`;",
+          "nachher": "const pattern = `${escapeLike(q)}%`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 429: expect(found.body.data.map((x: { id: string }) => x.id)).toEqual([b.id]);\nAssertionError: expected [] to deeply equal [ Array(1) ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(suggestions.body.data[0].id).toBe(c.id)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "const picked = fof.map((r) => r.id);",
+          "nachher": "const picked: string[] = [];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 432: expect(suggestions.body.data[0].id).toBe(c.id);\nAssertionError: expected '01a29f02-839c-70c1-8330-073f0f14b4c3' to be '01a29f02-8f9c-7ac5-a089-ca6535174acf' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(suggestions.body.data.map((x: { id: string }) => x.id)).not.toContain(b.id)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "return [...result, ...more];",
+          "nachher": "return [...result, ...(await getUsersByIds(db, exclude.slice(1))).values(), ...more];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 433: expect(suggestions.body.data.map((x: { id: string }) => x.id)).not.toContain(b.id);\nAssertionError: expected [ …(6) ] to not include '01a29f02-bdfe-74df-bbe8-83c11167642c'"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, a).get(`/users/${b.id}`)).body.isFollowing).toBe(false)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "await db.delete(follows).where(and(eq(follows.followerId, followerId), eq(follows.followeeId, followeeId)));",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 436: expect((await api(t, a).get(`/users/${b.id}`)).body.isFollowing).toBe(false);\nAssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(suggestions.body.data.map((x: { id: string }) => x.id)).not.toContain(b.id)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "const exclude = [viewerId, ...(await followingIds(db, viewerId))];",
+          "nachher": "const exclude = [viewerId];",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Liste der bereits Gefolgten wird bei den Vorschlägen nicht ausgeschlossen",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "const exclude = [viewerId, ...(await followingIds(db, viewerId))];",
+          "nachher": "const exclude = [viewerId];",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Wird der Ausschluss bereits Gefolgter entfernt, bleibt der Test grün: b taucht wegen der Sortierung der Auffüll-Vorschläge ohnehin nicht unter den ersten 5 auf. Die Assertion not.toContain(b.id) schützt so nicht. Vorschlag: Aufbau, in dem b ohne Ausschluss vorgeschlagen würde (b folgt man und b ist Freund eines Freundes)."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern",
+      "verhalten": "Ein Post ist bis zur Bildverarbeitung nur für den Autor sichtbar, danach für Follower (nicht für Fremde im Feed), lässt sich idempotent liken und nur vom Autor löschen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Eigene Posts liegen auf dem Server“ und Home-Feed (eigene und gefolgte); backend/README.md, Abschnitt „Bild-Upload“"
+      },
+      "assertionen": [
+        "expect(res.status).toBe(201)",
+        "expect((await api(t, author).post(\"/posts\", { mediaId: missing.body.mediaId, taskRunId: run.id })).body.error).toBe( \"media_not_uploaded\" )",
+        "expect(created.status).toBe(201)",
+        "expect(created.body).toMatchObject({ status: \"processing\", image: null, task: { runId: run.id, lifepoints: run.lifepointsAwarded } })",
+        "expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: run.id })).body.error).toBe(\"run_already_posted\")",
+        "expect((await api(t, fan).get(\"/feed\")).body.data).toHaveLength(0)",
+        "expect((await api(t, author).get(\"/feed\")).body.data).toHaveLength(1)",
+        "expect((await api(t, author).get(\"/me\")).body.counts.posts).toBe(1)",
+        "expect((await api(t, fan).get(`/users/${author.id}`)).body.counts.posts).toBe(0)",
+        "expect(row!.status).toBe(\"ready\")",
+        "expect(t.storage.objects.has(row!.uploadKey)).toBe(false)",
+        "expect(feed.body.data).toHaveLength(1)",
+        "expect(feed.body.data[0]).toMatchObject({ status: \"published\", author: { id: author.id, isFollowing: true }, image: { url: expect.stringContaining(\"display.webp\") } })",
+        "expect((await api(t, stranger).get(\"/feed\")).body.data).toHaveLength(0)",
+        "expect((await api(t, stranger).get(`/users/${author.id}`)).body.counts.posts).toBe(1)",
+        "expect((await api(t, fan).post(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: true })",
+        "expect((await api(t, stranger).post(`/posts/${postId}/like`)).body.likeCount).toBe(2)",
+        "expect((await api(t, fan).del(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: false })",
+        "expect((await api(t, fan).del(`/posts/${postId}`)).status).toBe(404)",
+        "expect((await api(t, author).del(`/posts/${postId}`)).status).toBe(204)",
+        "expect(t.sent.some((j) => j.name === \"media.delete\")).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.status).toBe(201)",
+          "datei": "backend/src/modules/media/routes.ts",
+          "vorher": "return reply.status(201).send({",
+          "nachher": "return reply.status(200 as 201).send({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 443: expect(res.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).post(\"/posts\", { mediaId: missing.body.mediaId, taskRunId: run.id })).body.error).toBe( \"media_not_uploaded\" )",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "if (!head || head.size === 0) return err(\"media_not_uploaded\");",
+          "nachher": "if (!head || head.size === 0) return err(\"media_not_found\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 457: expect((await api(t, author).post(\"/posts\", { mediaId: missing.body.mediaId, taskRunId: run.id })).body.error).toBe(\nAssertionError: expected 'media_not_found' to be 'media_not_uploaded' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(created.status).toBe(201)",
+          "datei": "backend/src/modules/social/routes.ts",
+          "vorher": "return reply.status(201).send(dto!);",
+          "nachher": "return reply.status(200 as 201).send(dto!);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 463: expect(created.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(created.body).toMatchObject({ status: \"processing\", image: null, task: { runId: run.id, lifepoints: run.lifepointsAwarded } })",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "lifepoints: run.lifepointsAwarded ?? 0,",
+          "nachher": "lifepoints: 0,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 464: expect(created.body).toMatchObject({\nAssertionError: expected { …(9) } to match object { status: 'processing', …(2) }\n(16 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: run.id })).body.error).toBe(\"run_already_posted\")",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "if (existing) return err(\"run_already_posted\");",
+          "nachher": "if (existing) return err(\"run_not_done\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 469: expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: run.id })).body.error).toBe(\"run_already_posted\");\nAssertionError: expected 'run_not_done' to be 'run_already_posted' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, fan).get(\"/feed\")).body.data).toHaveLength(0)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "or(eq(posts.status, \"published\"), eq(posts.authorId, viewerId));",
+          "nachher": "or(inArray(posts.status, [\"published\", \"processing\"]), eq(posts.authorId, viewerId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 472: expect((await api(t, fan).get(\"/feed\")).body.data).toHaveLength(0);\nAssertionError: expected [ { …(9) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).get(\"/feed\")).body.data).toHaveLength(1)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "or(eq(posts.status, \"published\"), eq(posts.authorId, viewerId));",
+          "nachher": "eq(posts.status, \"published\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 473: expect((await api(t, author).get(\"/feed\")).body.data).toHaveLength(1);\nAssertionError: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).get(\"/me\")).body.counts.posts).toBe(1)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".where(and(eq(posts.authorId, authorId), visibleTo(viewerId)));",
+          "nachher": ".where(and(eq(posts.authorId, authorId), eq(posts.status, \"published\")));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 475: expect((await api(t, author).get(\"/me\")).body.counts.posts).toBe(1);\nAssertionError: expected +0 to be 1 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, fan).get(`/users/${author.id}`)).body.counts.posts).toBe(0)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".where(and(eq(posts.authorId, authorId), visibleTo(viewerId)));",
+          "nachher": ".where(eq(posts.authorId, authorId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 476: expect((await api(t, fan).get(`/users/${author.id}`)).body.counts.posts).toBe(0);\nAssertionError: expected 1 to be +0 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(row!.status).toBe(\"ready\")",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": ".set({ status: \"ready\", displayKey,",
+          "nachher": ".set({ status: \"processing\", displayKey,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 480: expect(row!.status).toBe(\"ready\");\nAssertionError: expected 'processing' to be 'ready' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(t.storage.objects.has(row!.uploadKey)).toBe(false)",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "await storage.remove([row.uploadKey]);\n  const [updated] = await db",
+          "nachher": "const [updated] = await db",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 481: expect(t.storage.objects.has(row!.uploadKey)).toBe(false); // Original mit EXIF gelöscht\nAssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(feed.body.data).toHaveLength(1)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "let status: PostRow[\"status\"] = \"published\";",
+          "nachher": "let status: PostRow[\"status\"] = \"processing\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 484: expect(feed.body.data).toHaveLength(1);\nAssertionError: expected [] to have a length of 1 but got +0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(feed.body.data[0]).toMatchObject({ status: \"published\", author: { id: author.id, isFollowing: true }, image: { url: expect.stringContaining(\"display.webp\") } })",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "url: storage.publicUrl(row.displayKey),",
+          "nachher": "url: storage.publicUrl(row.thumbKey),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 485: expect(feed.body.data[0]).toMatchObject({\nAssertionError: expected { …(9) } to match object { status: 'published', …(2) }\n(15 matching properties omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, stranger).get(\"/feed\")).body.data).toHaveLength(0)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "and(inArray(posts.authorId, authors), visibleTo(viewerId),",
+          "nachher": "and(visibleTo(viewerId),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 490: expect((await api(t, stranger).get(\"/feed\")).body.data).toHaveLength(0);\nAssertionError: expected [ { …(9) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, stranger).get(`/users/${author.id}`)).body.counts.posts).toBe(1)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".where(and(eq(posts.authorId, authorId), visibleTo(viewerId)));",
+          "nachher": ".where(and(eq(posts.authorId, authorId), eq(posts.authorId, viewerId)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 491: expect((await api(t, stranger).get(`/users/${author.id}`)).body.counts.posts).toBe(1);\nAssertionError: expected +0 to be 1 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, fan).post(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: true })",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "return ok({ likeCount: row!.likeCount, likedByMe: true });",
+          "nachher": "return ok({ likeCount: row!.likeCount, likedByMe: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 494: expect((await api(t, fan).post(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: true });\nAssertionError: expected { likeCount: 1, likedByMe: false } to deeply equal { likeCount: 1, likedByMe: true }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, fan).post(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: true })",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "if (inserted.length === 0) return ok({ likeCount: post.likeCount, likedByMe: true });",
+          "nachher": "if (inserted.length === 0) return ok({ likeCount: post.likeCount + 1, likedByMe: true });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 495: expect((await api(t, fan).post(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: true });\nAssertionError: expected { likeCount: 2, likedByMe: true } to deeply equal { likeCount: 1, likedByMe: true }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, stranger).post(`/posts/${postId}/like`)).body.likeCount).toBe(2)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".set({ likeCount: sql`${posts.likeCount} + 1` })",
+          "nachher": ".set({ likeCount: 1 })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 496: expect((await api(t, stranger).post(`/posts/${postId}/like`)).body.likeCount).toBe(2);\nAssertionError: expected 1 to be 2 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, fan).del(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: false })",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".set({ likeCount: sql`greatest(${posts.likeCount} - 1, 0)` })",
+          "nachher": ".set({ likeCount: 0 })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 497: expect((await api(t, fan).del(`/posts/${postId}/like`)).body).toEqual({ likeCount: 1, likedByMe: false });\nAssertionError: expected { likeCount: +0, likedByMe: false } to deeply equal { likeCount: 1, likedByMe: false }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, fan).del(`/posts/${postId}`)).status).toBe(404)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": ".where(and(eq(posts.id, postId), eq(posts.authorId, authorId)))\n    .returning();",
+          "nachher": ".where(eq(posts.id, postId))\n    .returning();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 499: expect((await api(t, fan).del(`/posts/${postId}`)).status).toBe(404);\nAssertionError: expected 204 to be 404 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).del(`/posts/${postId}`)).status).toBe(204)",
+          "datei": "backend/src/modules/social/routes.ts",
+          "vorher": "if (!result.ok) return sendError(reply, result.error);\n      return reply.status(204).send(null);",
+          "nachher": "if (!result.ok) return sendError(reply, result.error);\n      return reply.status(200 as 204).send(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 500: expect((await api(t, author).del(`/posts/${postId}`)).status).toBe(204);\nAssertionError: expected 200 to be 204 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(t.sent.some((j) => j.name === \"media.delete\")).toBe(true)",
+          "datei": "backend/src/modules/social/routes.ts",
+          "vorher": "await deps.send(\"media.delete\", { keys: deleted.value }, sql);",
+          "nachher": "void sql;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 501: expect(t.sent.some((j) => j.name === \"media.delete\")).toBe(true);\nAssertionError: expected false to be true // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "POST /posts legt den media.process-Job nicht an: Posts bleiben in Produktion für immer in „processing“",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "await ctx.send(\"media.process\", { mediaId: claimed.value.id }, ctx.sql);",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test veröffentlicht einen Post sichtbar für Follower; das steckt in diesem Test (Zeile 484)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Welche Dateien der media.delete-Job löschen soll, wird nicht geprüft.",
+          "beweis": {
+            "datei": "backend/src/modules/social/routes.ts",
+            "vorher": "await deps.send(\"media.delete\", { keys: deleted.value }, sql);",
+            "nachher": "await deps.send(\"media.delete\", { keys: [] }, sql);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Test ruft den Worker-Handler selbst auf und prüft nie, dass der media.process-Job angelegt wurde. Ohne ihn wird in Produktion kein Post veröffentlicht. Vorschlag: expect(t.sent) auf media.process mit dieser mediaId."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > blendet Posts mit auffälligem Text aus und verlangt einen eigenen, frischen Task",
+      "verhalten": "Fremdes Bild, aktiver oder fremder Durchlauf werden abgelehnt; ein Post mit auffälliger Caption wird versteckt und ist für andere 404.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Post erstellen“ (in den letzten 24 h erledigter Task); backend/README.md, Tabelle „Abweichungen“, Zeile Moderation"
+      },
+      "assertionen": [
+        "expect(res.status).toBe(201)",
+        "expect((await api(t, author).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe( \"media_not_found\" )",
+        "expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: active.id })).body.error).toBe(\"run_not_done\")",
+        "expect((await api(t, other).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe( \"run_not_found\" )",
+        "expect((await api(t, author).get(`/posts/${created.body.id}`)).body.status).toBe(\"hidden\")",
+        "expect((await api(t, other).get(`/posts/${created.body.id}`)).status).toBe(404)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::posts, feed und likes > veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.status).toBe(201)",
+          "datei": "backend/src/modules/media/routes.ts",
+          "vorher": "return reply.status(201).send({",
+          "nachher": "return reply.status(200 as 201).send({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 443: expect(res.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, author).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe( \"media_not_found\" )",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": ".where(and(eq(media.id, input.mediaId), eq(media.ownerId, input.ownerId)));",
+          "nachher": ".where(eq(media.id, input.mediaId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 509: expect((await api(t, author).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe(\nAssertionError: expected undefined to be 'media_not_found' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: active.id })).body.error).toBe(\"run_not_done\")",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "if (run.status !== \"done\" || !run.completedAt) return err(\"run_not_done\");",
+          "nachher": "if (run.status !== \"done\" || !run.completedAt) return err(\"run_not_found\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 514: expect((await api(t, author).post(\"/posts\", { mediaId, taskRunId: active.id })).body.error).toBe(\"run_not_done\");\nAssertionError: expected 'run_not_found' to be 'run_not_done' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, other).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe( \"run_not_found\" )",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "const run = await Runs.getRun(ctx.tx, authorId, input.taskRunId);",
+          "nachher": "const run = (await Runs.getRunsByIds(ctx.tx, [input.taskRunId])).get(input.taskRunId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 515: expect((await api(t, other).post(\"/posts\", { mediaId: foreignMedia, taskRunId: run.id })).body.error).toBe(\nAssertionError: expected undefined to be 'run_not_found' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, author).get(`/posts/${created.body.id}`)).body.status).toBe(\"hidden\")",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "else if (post.caption && (await moderate({ text: post.caption })).flagged) status = \"hidden\";",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 521: expect((await api(t, author).get(`/posts/${created.body.id}`)).body.status).toBe(\"hidden\");\nAssertionError: expected 'published' to be 'hidden' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, other).get(`/posts/${created.body.id}`)).status).toBe(404)",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "or(eq(posts.status, \"published\"), eq(posts.authorId, viewerId));",
+          "nachher": "or(inArray(posts.status, [\"published\", \"hidden\"]), eq(posts.authorId, viewerId));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 522: expect((await api(t, other).get(`/posts/${created.body.id}`)).status).toBe(404);\nAssertionError: expected 200 to be 404 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die 24-Stunden-Grenze fehlt: auch alte Tasks lassen sich posten",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "if (run.completedAt.getTime() < ctx.now.getTime() - POST_WINDOW_MS) return err(\"run_too_old\");",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „frischen Task“ zu, ein alter Durchlauf kommt aber nicht vor: Ohne die 24-h-Prüfung bleibt der Test grün. Vorschlag: mit setNow 25 h später posten und run_too_old erwarten."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > setzt den Avatar nach der Verarbeitung",
+      "verhalten": "Nach PATCH /me mit hochgeladenem Bild und dessen Verarbeitung zeigt GET /me die URL des Display-Bilds.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Ein neues Profilbild wird beim Speichern hochgeladen“"
+      },
+      "assertionen": [
+        "expect(res.status).toBe(201)",
+        "expect((await api(t, u).patch(\"/me\", { avatarMediaId: mediaId })).status).toBe(200)",
+        "expect((await api(t, u).get(\"/me\")).body.image).toContain(`${mediaId}/display.webp`)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.status).toBe(201)",
+          "datei": "backend/src/modules/media/routes.ts",
+          "vorher": "return reply.status(201).send({",
+          "nachher": "return reply.status(200 as 201).send({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 443: expect(res.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).patch(\"/me\", { avatarMediaId: mediaId })).status).toBe(200)",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "const user = await Users.getUser(db, req.user.id);\n      return toMe(ports, db, user!, deps.now());",
+          "nachher": "reply.status(201);\n      const user = await Users.getUser(db, req.user.id);\n      return toMe(ports, db, user!, deps.now());",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 528: expect((await api(t, u).patch(\"/me\", { avatarMediaId: mediaId })).status).toBe(200);\nAssertionError: expected 201 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.image).toContain(`${mediaId}/display.webp`)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": ".set({ image: url })",
+          "nachher": ".set({ image: null })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 530: expect((await api(t, u).get(\"/me\")).body.image).toContain(`${mediaId}/display.webp`);\nAssertionError: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "PATCH /me legt den media.process-Job nicht an: das neue Profilbild erscheint nie",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "await deps.send(\"media.process\", { mediaId: avatarMediaId }, sql);",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::review-fixes > ersetzt den Avatar erst nach der Verarbeitung und räumt den alten danach auf"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Test ruft den Worker selbst auf; ohne den in PATCH /me angelegten Job bleibt er grün. Vorschlag: den media.process-Job in t.sent prüfen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::posts, feed und likes > meldet den Status des Avatar-Uploads in GET /me (processing, rejected, fertig)",
+      "verhalten": "avatarStatus ist processing während der Verarbeitung, rejected bei kaputtem Bild (altes Bild bleibt) und sonst null.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Bild-Upload“, Punkt 4 (avatarStatus processing | rejected | null, altes Bild bleibt)"
+      },
+      "assertionen": [
+        "expect(res.status).toBe(201)",
+        "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull()",
+        "expect((await api(t, u).patch(\"/me\", { avatarMediaId: first })).body.avatarStatus).toBe(\"processing\")",
+        "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBe(\"processing\")",
+        "expect(rejected.avatarStatus).toBe(\"rejected\")",
+        "expect(rejected.image).toBe(firstUrl)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::review-fixes > ersetzt den Avatar erst nach der Verarbeitung und räumt den alten danach auf",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.status).toBe(201)",
+          "datei": "backend/src/modules/media/routes.ts",
+          "vorher": "return reply.status(201).send({",
+          "nachher": "return reply.status(200 as 201).send({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 443: expect(res.status).toBe(201);\nAssertionError: expected 200 to be 201 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull()",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (!u.avatarMediaId) return null;",
+          "nachher": "if (!u.avatarMediaId) return \"processing\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 535: expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull();\nAssertionError: expected 'processing' to be null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).patch(\"/me\", { avatarMediaId: first })).body.avatarStatus).toBe(\"processing\")",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "const user = await Users.getUser(db, req.user.id);\n      return toMe(ports, db, user!, deps.now());",
+          "nachher": "const user = await Users.getUser(db, req.user.id);\n      const m = await toMe(ports, db, user!, deps.now());\n      return { ...m, avatarStatus: null };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 539: expect((await api(t, u).patch(\"/me\", { avatarMediaId: first })).body.avatarStatus).toBe(\"processing\");\nAssertionError: expected null to be 'processing' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBe(\"processing\")",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (!user) return sendError(reply, \"user_not_found\");\n      return toMe(ports, db, user, deps.now());\n    }\n  );\n\n  app.patch(",
+          "nachher": "if (!user) return sendError(reply, \"user_not_found\");\n      const m = await toMe(ports, db, user, deps.now());\n      return { ...m, avatarStatus: m.avatarStatus === \"processing\" ? null : m.avatarStatus };\n    }\n  );\n\n  app.patch(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 540: expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBe(\"processing\");\nAssertionError: expected null to be 'processing' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull()",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (!row || row.status === \"ready\") return null;",
+          "nachher": "if (!row) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 542: expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull();\nAssertionError: expected 'processing' to be null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(rejected.avatarStatus).toBe(\"rejected\")",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "return row.status === \"rejected\" ? \"rejected\" : \"processing\";",
+          "nachher": "return \"processing\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 551: expect(rejected.avatarStatus).toBe(\"rejected\");\nAssertionError: expected 'processing' to be 'rejected' // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(rejected.image).toBe(firstUrl)",
+          "datei": "backend/src/jobs/handlers.ts",
+          "vorher": "} else if (outcome.status === \"ready\" && outcome.media.displayKey) {",
+          "nachher": "} else if (outcome.status === \"rejected\") {\n      await Users.applyAvatar(deps.database.db, outcome.media.ownerId, outcome.media.id, \"\");\n    } else if (outcome.status === \"ready\" && outcome.media.displayKey) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 552: expect(rejected.image).toBe(firstUrl);\nAssertionError: expected '' to be 'http://media.test/media/01a29f0b-b2bb…' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull()",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "await Users.setAvatarMedia(tx, req.user.id, avatarMediaId);",
+          "nachher": "const prev = before?.avatarMediaId ? (await Media.getMediaByIds(tx, [before.avatarMediaId])).get(before.avatarMediaId) : undefined;\n        if (prev?.status !== \"rejected\") await Users.setAvatarMedia(tx, req.user.id, avatarMediaId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 558: expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull();\nAssertionError: expected 'rejected' to be null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull()",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "await Users.setAvatarMedia(tx, req.user.id, null);",
+          "nachher": "await Users.setAvatarMedia(tx, req.user.id, (await Media.createUpload(tx, deps.storage, { ownerId: req.user.id, purpose: \"avatar\", contentType: \"image/jpeg\" })).mediaId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 562: expect((await api(t, u).get(\"/me\")).body.avatarStatus).toBeNull();\nAssertionError: expected 'processing' to be null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "PATCH /me legt den media.process-Job nicht an: der Status bleibt in Produktion für immer processing",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "await deps.send(\"media.process\", { mediaId: avatarMediaId }, sql);",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Alle Assertions sind scharf, aber der Übergang von processing zu fertig wird nur durch den direkten Handler-Aufruf erreicht: Ohne Job in PATCH /me bleibt der Test grün. Vorschlag: den media.process-Job prüfen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::konto löschen > löscht Konto samt Daten und räumt Dateien auf",
+      "verhalten": "delete-user entfernt User und Ledger-Zeilen, legt einen media.delete-Job für den Upload an und die Session gilt nicht mehr.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle „Konto löschen“ (Kaskade über alle Daten, Dateien räumt der worker auf)"
+      },
+      "assertionen": [
+        "expect(res.statusCode).toBe(200)",
+        "expect(await t.deps.database.db.select().from(users).where(eq(users.id, u.id))).toHaveLength(0)",
+        "expect( await t.deps.database.db.select().from(pointTransactions).where(eq(pointTransactions.userId, u.id)) ).toHaveLength(0)",
+        "expect(cleanup).toBeDefined()",
+        "expect((await api(t, u).get(\"/me\")).status).toBe(401)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.statusCode).toBe(200)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "enabled: true,\n        beforeDelete",
+          "nachher": "enabled: false,\n        beforeDelete",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 578: expect(res.statusCode).toBe(200);\nAssertionError: expected 404 to be 200 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await t.deps.database.db.select().from(users).where(eq(users.id, u.id))).toHaveLength(0)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "pendingDeletions.delete(user.id);",
+          "nachher": "pendingDeletions.delete(user.id);\n          await deps.database.db.insert(schema.users).values({ id: user.id, name: user.name, email: user.email });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 579: expect(await t.deps.database.db.select().from(users).where(eq(users.id, u.id))).toHaveLength(0);\nAssertionError: expected [ { …(19) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect( await t.deps.database.db.select().from(pointTransactions).where(eq(pointTransactions.userId, u.id)) ).toHaveLength(0)",
+          "datei": "backend/drizzle/0000_init.sql",
+          "vorher": "ALTER TABLE \"point_transactions\" ADD CONSTRAINT \"point_transactions_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+          "nachher": "SELECT 1;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 582: ).toHaveLength(0);\nAssertionError: expected [ { …(9) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(cleanup).toBeDefined()",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "if (keys.length > 0) await deps.deleteFiles(keys);",
+          "nachher": "void keys;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 586: expect(cleanup).toBeDefined();\nAssertionError: expected undefined to be defined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).status).toBe(401)",
+          "datei": "backend/src/modules/auth/http.ts",
+          "vorher": "return reply.status(401).send({ error: \"unauthorized\" });",
+          "nachher": "return reply.status(request.headers.cookie ? 403 : 401).send({ error: \"unauthorized\" });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 587: expect((await api(t, u).get(\"/me\")).status).toBe(401);\nAssertionError: expected 403 to be 401 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Kaskade für task_runs fehlt: die Durchläufe des gelöschten Kontos bleiben liegen",
+          "datei": "backend/drizzle/0000_init.sql",
+          "vorher": "ALTER TABLE \"task_runs\" ADD CONSTRAINT \"task_runs_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+          "nachher": "SELECT 1;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein unverarbeiteter Upload: Würden verarbeitete Bilder (display/thumb) nicht gelöscht, bliebe der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/media/media.ts",
+            "vorher": "[r.uploadKey, r.displayKey, r.thumbKey]).filter",
+            "nachher": "[r.uploadKey]).filter",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Test legt einen Durchlauf an und sagt „samt Daten“ zu, prüft aber nur users und point_transactions. Bleiben task_runs liegen (Datenschutz), ist er grün. Vorschlag: task_runs und media des Users mitprüfen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::bildverarbeitung > lehnt kaputte Bilddaten ab, statt den Job zu wiederholen",
+      "verhalten": "Bei abgeschnittenen Bilddaten endet der Job ohne Fehler und der zugehörige Post ist hidden.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(t.handlers[\"media.process\"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined()",
+        "expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe(\"hidden\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::posts, feed und likes > veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(t.handlers[\"media.process\"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined()",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "  } catch {\n    return reject(\"invalid_image\");\n  }\n\n  const verdict",
+          "nachher": "  } catch (error) {\n    throw error;\n  }\n\n  const verdict",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 600: await expect(t.handlers[\"media.process\"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined();\nError: promise rejected \"Error: VipsJpeg: premature end of JPEG im…\" instead of resolving"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe(\"hidden\")",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "if (outcome.status === \"rejected\") status = \"hidden\";",
+          "nachher": "if (outcome.status === \"rejected\") status = \"processing\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 601: expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe(\"hidden\");\nAssertionError: expected 'processing' to be 'hidden' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "sharp wird tolerant gestellt (failOn: none), abgeschnittene Bilder werden veröffentlicht",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "sharp(original, { limitInputPixels: 50_000_000 })",
+          "nachher": "sharp(original, { limitInputPixels: 50_000_000, failOn: \"none\" })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 601: expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe(\"hidden\");\nAssertionError: expected 'published' to be 'hidden' // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > ersetzt den Avatar erst nach der Verarbeitung und räumt den alten danach auf",
+      "verhalten": "Der alte Avatar bleibt bis zur Verarbeitung des neuen sichtbar, danach sind seine Dateien und sein Datensatz weg; Entfernen setzt das Bild auf null.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Bild-Upload“, Punkt 4 (das alte Bild bleibt stehen); MVP-SCOPE.md (Profilbild vom Backend als URL oder null)"
+      },
+      "assertionen": [
+        "expect((await api(t, u).get(\"/me\")).body.image).toBe(firstUrl)",
+        "expect((await api(t, u).get(\"/me\")).body.image).toContain(second)",
+        "expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false)",
+        "expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0)",
+        "expect((await api(t, u).get(\"/me\")).body.image).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::posts, feed und likes > setzt den Avatar nach der Verarbeitung",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.image).toBe(firstUrl)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": ": { avatarMediaId: mediaId })",
+          "nachher": ": { avatarMediaId: mediaId, image: null })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 620: expect((await api(t, u).get(\"/me\")).body.image).toBe(firstUrl);\nAssertionError: expected null to be 'http://media.test/media/01a29f0c-9fc1…' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.image).toContain(second)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": ".set({ image: url })",
+          "nachher": ".set({ image: sql`coalesce(${users.image}, ${url})` })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 622: expect((await api(t, u).get(\"/me\")).body.image).toContain(second);\nAssertionError: expected 'http://media.test/media/01a29f0c-d029…' to contain '01a29f0c-d123-70e9-8fc5-662888373bfa'"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false)",
+          "datei": "backend/src/jobs/handlers.ts",
+          "vorher": "if (applied) await deps.storage.remove(await Media.retireAvatars(deps.database.db, ownerId, id));",
+          "nachher": "if (applied) await Media.retireAvatars(deps.database.db, ownerId, id);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 623: expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false);\nAssertionError: expected true to be false // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0)",
+          "datei": "backend/src/jobs/handlers.ts",
+          "vorher": "if (applied) await deps.storage.remove(await Media.retireAvatars(deps.database.db, ownerId, id));",
+          "nachher": "if (applied) await deps.storage.remove((await Media.filesOfUser(deps.database.db, ownerId)).filter((k) => !k.includes(id)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 624: expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0);\nAssertionError: expected [ { …(13) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.image).toBeNull()",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "{ avatarMediaId: null, image: null }",
+          "nachher": "{ avatarMediaId: null }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 627: expect((await api(t, u).get(\"/me\")).body.image).toBeNull();\nAssertionError: expected 'http://media.test/media/01a29f0d-5f4b…' to be null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "PATCH /me legt den media.process-Job nicht an: der neue Avatar ersetzt den alten nie",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "await deps.send(\"media.process\", { mediaId: avatarMediaId }, sql);",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ohne den media.process-Job in PATCH /me bleibt der Test grün, weil er den Worker selbst aufruft. Vorschlag: den Job in t.sent prüfen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > räumt nie benutzte Uploads per geplantem Job auf",
+      "verhalten": "Der Handler media.cleanup löscht den Datensatz eines zwei Tage alten, nie benutzten Uploads.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Jobs (worker)“, media.cleanup (täglich 03:17, nie benutzte Uploads entfernen)"
+      },
+      "assertionen": [
+        "expect(await t.deps.database.db.select().from(media).where(eq(media.id, res.body.mediaId))).toHaveLength(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await t.deps.database.db.select().from(media).where(eq(media.id, res.body.mediaId))).toHaveLength(0)",
+          "datei": "backend/src/modules/media/media.ts",
+          "vorher": "lt(media.createdAt, olderThan)",
+          "nachher": "lt(media.createdAt, new Date(0))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 637: expect(await t.deps.database.db.select().from(media).where(eq(media.id, res.body.mediaId))).toHaveLength(0);\nAssertionError: expected [ { …(13) } ] to have a length of +0 but got 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Worker plant media.cleanup nicht mehr ein: der Job läuft nie",
+          "datei": "backend/src/main/worker.ts",
+          "vorher": "await jobs.boss.schedule(\"media.cleanup\", \"17 3 * * *\", {}, { tz: \"Europe/Berlin\" });",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob frische Uploads verschont bleiben, ist nicht geprüft.",
+          "beweis": {
+            "datei": "backend/src/modules/media/media.ts",
+            "vorher": "and(eq(media.status, \"pending\"), lt(media.createdAt, olderThan))",
+            "nachher": "eq(media.status, \"pending\")",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob auch die Datei im Speicher entfernt wird, ist nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „per geplantem Job“ zu, der Test ruft aber nur den Handler auf: Ohne Zeitplan im Worker bleibt er grün. Vorschlag: Zeitplan in eine prüfbare Funktion ziehen oder den Namen anpassen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::review-fixes > erlaubt keine ungeprüften Profilbilder oder Texte",
+      "verhalten": "update-user ist abgeschaltet, eine Bild-URL bei der Registrierung wird verworfen und eine auffällige Bio wird abgelehnt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Auth in der App“ (update-user abgeschaltet) und Zeile Moderation (Bilder, Captions, Name und Bio werden geprüft)"
+      },
+      "assertionen": [
+        "expect(res.statusCode).toBe(404)",
+        "expect(row!.image).toBeNull()",
+        "expect((await api(t, u).patch(\"/me\", { bio: \"das ist verboten\" })).body.error).toBe(\"content_flagged\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/test/app.int.test.ts::profil, folgen und suche > bearbeitet das Profil und prüft Benutzernamen",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(res.statusCode).toBe(404)",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "disabledPaths: [\"/update-user\"],",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 649: expect(res.statusCode).toBe(404);\nAssertionError: expected 200 to be 404 // Object.is equality"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(row!.image).toBeNull()",
+          "datei": "backend/src/modules/auth/auth.ts",
+          "vorher": "const image = ctx?.path === \"/sign-up/email\" ? null : user.image;",
+          "nachher": "const image = user.image;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 658: expect(row!.image).toBeNull();\nAssertionError: expected 'https://evil.example/x.png' to be null"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect((await api(t, u).patch(\"/me\", { bio: \"das ist verboten\" })).body.error).toBe(\"content_flagged\")",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "if (publicText && (await deps.moderate({ text: publicText })).flagged) return sendError(reply, \"content_flagged\");",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 659: expect((await api(t, u).patch(\"/me\", { bio: \"das ist verboten\" })).body.error).toBe(\"content_flagged\");\nAssertionError: expected undefined to be 'content_flagged' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "PATCH /me prüft nur noch die Bio, nicht den Namen",
+          "datei": "backend/src/modules/users/routes.ts",
+          "vorher": "const publicText = [patch.name, patch.bio]",
+          "nachher": "const publicText = [patch.bio]",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Name bei der Registrierung wird im Code gar nicht moderiert (auth.ts ruft moderate nirgends auf), obwohl backend/README.md die Prüfung von Name und Bio nennt."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„Texte“ umfasst laut README Name und Bio, geprüft wird nur die Bio. Fällt die Namensprüfung weg, bleibt der Test grün. Vorschlag: PATCH /me mit auffälligem Namen ergänzen."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::cors > erlaubt PATCH im Preflight für /api/v1/me",
+      "verhalten": "Der Preflight für PATCH von http://localhost:8081 antwortet 204, erlaubt den Origin und nennt PATCH in Allow-Methods.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, API-Tabelle (PATCH-Routen); frontend läuft als Expo Web auf Port 8081 (CLAUDE.md, Docker / Compose)"
+      },
+      "assertionen": [
+        "expect(res.statusCode).toBe(204)",
+        "expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\")",
+        "expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.statusCode).toBe(204)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "await app.register(cors, {",
+          "nachher": "await app.register(cors, {\n    optionsSuccessStatus: 200,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 674: expect(res.statusCode).toBe(204);\nAssertionError: expected 200 to be 204 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\")",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "origin: env.TRUSTED_ORIGINS.length > 0 ? env.TRUSTED_ORIGINS : env.NODE_ENV !== \"production\",",
+          "nachher": "origin: \"*\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 675: expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\");\nAssertionError: expected '*' to be 'http://localhost:8081' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "\"POST\", \"PATCH\", \"DELETE\"]",
+          "nachher": "\"POST\", \"DELETE\"]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 676: expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method);\nAssertionError: expected [ 'GET', 'HEAD', 'POST', 'DELETE' ] to include 'PATCH'"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "methods-Option fehlt, @fastify/cors erlaubt dann nur GET, HEAD, POST",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "    methods: [\"GET\", \"HEAD\", \"POST\", \"PATCH\", \"DELETE\"],\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 676: expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method);\nAssertionError: expected [ 'GET', 'HEAD', 'POST' ] to include 'PATCH'"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Access-Control-Allow-Credentials wird nicht geprüft; ohne ihn blockiert der Browser Anfragen mit Cookie.",
+          "beweis": {
+            "datei": "backend/src/http/app.ts",
+            "vorher": "credentials: true",
+            "nachher": "credentials: false",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::cors > erlaubt DELETE im Preflight für /api/v1/posts/00000000-0000-0000-0000-000000000000",
+      "verhalten": "Der Preflight für DELETE von http://localhost:8081 antwortet 204, erlaubt den Origin und nennt DELETE in Allow-Methods.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, API-Tabelle (DELETE-Routen); frontend läuft als Expo Web auf Port 8081 (CLAUDE.md, Docker / Compose)"
+      },
+      "assertionen": [
+        "expect(res.statusCode).toBe(204)",
+        "expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\")",
+        "expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(res.statusCode).toBe(204)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "await app.register(cors, {",
+          "nachher": "await app.register(cors, {\n    optionsSuccessStatus: 200,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 674: expect(res.statusCode).toBe(204);\nAssertionError: expected 200 to be 204 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\")",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "origin: env.TRUSTED_ORIGINS.length > 0 ? env.TRUSTED_ORIGINS : env.NODE_ENV !== \"production\",",
+          "nachher": "origin: \"*\",",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 675: expect(res.headers[\"access-control-allow-origin\"]).toBe(\"http://localhost:8081\");\nAssertionError: expected '*' to be 'http://localhost:8081' // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method)",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "\"POST\", \"PATCH\", \"DELETE\"]",
+          "nachher": "\"POST\", \"PATCH\"]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 676: expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method);\nAssertionError: expected [ 'GET', 'HEAD', 'POST', 'PATCH' ] to include 'DELETE'"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "methods-Option fehlt, @fastify/cors erlaubt dann nur GET, HEAD, POST",
+          "datei": "backend/src/http/app.ts",
+          "vorher": "    methods: [\"GET\", \"HEAD\", \"POST\", \"PATCH\", \"DELETE\"],\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 676: expect(String(res.headers[\"access-control-allow-methods\"]).split(/,\\s*/)).toContain(method);\nAssertionError: expected [ 'GET', 'HEAD', 'POST' ] to include 'DELETE'"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Access-Control-Allow-Credentials wird nicht geprüft; ohne ihn blockiert der Browser Anfragen mit Cookie.",
+          "beweis": {
+            "datei": "backend/src/http/app.ts",
+            "vorher": "credentials: true",
+            "nachher": "credentials: false",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "backend/src/test/app.int.test.ts::ledger: ausgaben > bucht nie mehr aus, als da ist, auch bei gleichzeitigen Käufen",
+      "verhalten": "Von zwei gleichzeitigen Ausgaben des ganzen Guthabens gelingt genau eine, die andere meldet insufficient_funds, und die verdienten LP bleiben erhalten.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Tabelle Module (points: Ausgaben) und „Bewusst nicht im MVP“ (Points.spend ist vorbereitet)"
+      },
+      "assertionen": [
+        "expect(results.filter((r) => r.ok)).toHaveLength(1)",
+        "expect(results.find((r) => !r.ok)).toMatchObject({ error: \"insufficient_funds\" })",
+        "expect((await api(t, u).get(\"/me\")).body.progress).toMatchObject({ lifepoints: 0, totalEarnedLifepoints: balance })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(results.filter((r) => r.ok)).toHaveLength(1)",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": "  const [balance] = await tx\n    .update(users)\n    .set({ lifepoints: sql`${users.lifepoints} - ${input.amount}` })\n    .where(and(eq(users.id, input.userId), gte(users.lifepoints, input.amount)))",
+          "nachher": "  const [balance] = await tx\n    .update(users)\n    .set({ lifepoints: sql`greatest(${users.lifepoints} - ${input.amount}, 0)` })\n    .where(eq(users.id, input.userId))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 698: expect(results.filter((r) => r.ok)).toHaveLength(1);\nAssertionError: expected [ { ok: true, value: { …(2) } }, …(1) ] to have a length of 1 but got 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(results.find((r) => !r.ok)).toMatchObject({ error: \"insufficient_funds\" })",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": "if (!balance) return err(\"insufficient_funds\");",
+          "nachher": "if (!balance) return err(\"duplicate\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 699: expect(results.find((r) => !r.ok)).toMatchObject({ error: \"insufficient_funds\" });\nAssertionError: expected { ok: false, error: 'duplicate' } to match object { error: 'insufficient_funds' }\n(1 matching property omitted from actual)"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await api(t, u).get(\"/me\")).body.progress).toMatchObject({ lifepoints: 0, totalEarnedLifepoints: balance })",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": ".set({ lifepoints: sql`${users.lifepoints} - ${input.amount}` })",
+          "nachher": ".set({ lifepoints: sql`${users.lifepoints} - ${input.amount}`, totalEarnedLifepoints: sql`${users.totalEarnedLifepoints} - ${input.amount}` })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 700: expect((await api(t, u).get(\"/me\")).body.progress).toMatchObject({ lifepoints: 0, totalEarnedLifepoints: balance });\nAssertionError: expected { lifepoints: +0, …(5) } to match object { lifepoints: +0, …(1) }\n(4 matching properties omitted from actual)"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Guthaben wird erst gelesen und dann ohne Bedingung abgezogen (Race bei gleichzeitigen Käufen)",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": "  const [balance] = await tx\n    .update(users)\n    .set({ lifepoints: sql`${users.lifepoints} - ${input.amount}` })\n    .where(and(eq(users.id, input.userId), gte(users.lifepoints, input.amount)))",
+          "nachher": "  const current = await getBalance(tx, input.userId);\n  if (!current || current.lifepoints < input.amount) return err(\"insufficient_funds\");\n  const [balance] = await tx\n    .update(users)\n    .set({ lifepoints: sql`greatest(${users.lifepoints} - ${input.amount}, 0)` })\n    .where(eq(users.id, input.userId))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 698: expect(results.filter((r) => r.ok)).toHaveLength(1);\nAssertionError: expected [ { ok: true, value: { …(2) } }, …(1) ] to have a length of 1 but got 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Keine Gegenprobe in einem anderen Test; die gelungene Ausgabe steckt in diesem Test (Zeile 698)."
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Points.spend hat keinen Aufrufer im Produktivcode (nur dieser Test; backend/README.md: Ausgaben folgen mit dem Shop nach dem MVP). Nach Rubrik toter Code. Produktentscheidung: Wer spend als vorbereitete Funktion behält, sollte auch den Test behalten."
+    }
+  ]
+}
