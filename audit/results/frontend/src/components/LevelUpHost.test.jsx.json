@@ -1,0 +1,240 @@
+{
+  "datei": "frontend/src/components/LevelUpHost.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > shows the new level from GET /me on any screen once a level-up is flagged",
+      "verhalten": "Ist showLevelUpModal gesetzt, zeigt LevelUpHost auf jedem Screen (laut Name; aufgebaut ist nur /tasks) das Level-Up-Fenster mit dem Level aus useMyProfile.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“ (LevelUpHost: Fenster erscheint auf dem Screen des Aufstiegs, Level aus GET /me); MVP-SCOPE.md, Tabelle DRIN, Zeile Belohnung (LevelUp-Modal)"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"level-up-modal\")).toBeTruthy()",
+        "expect(screen.getByTestId(\"level-up-level\")).toHaveTextContent(\"5\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"level-up-modal\")).toBeTruthy()",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "visible={showLevelUpModal && !isDeferred}",
+          "nachher": "visible={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: Unable to find an element with testID: level-up-modal"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"level-up-level\")).toHaveTextContent(\"5\")",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "level={myProfile?.level}",
+          "nachher": "level={myProfile?.level - 1}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: Error: expect(instance).toHaveTextContent()\n\nExpected instance to have text content:\n  5\nReceived:\n  4"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fenster erscheint nur auf den vier Tab-Screens, nicht z. B. auf task/[id], journal oder user/[username]; der Name sagt „on any screen“ zu",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);",
+          "nachher": "const isDeferred = ![\"/\", \"/tasks\", \"/social\", \"/profile\"].includes(pathname);",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Level, das sich ändert, während der Host gemountet ist (der Normalfall im Root-Layout), wird nicht aufgebaut: Ein beim Mount eingefrorenes Level bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/LevelUpHost.jsx",
+            "vorher": "level={myProfile?.level}",
+            "nachher": "level={require(\"react\").useState(myProfile?.level)[0]}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass src/app/_layout.jsx den LevelUpHost rendert (nur im App-Guard), prüft diese Datei nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Fenster und Level sind an den Assertions abgesichert. Der Name sagt aber „on any screen“ zu, geprüft wird nur /tasks: Eine Einschränkung auf die Tab-Screens bleibt grün. Ein zweiter Screen außerhalb der Tabs (z. B. /task/abc) würde das schließen."
+    },
+    {
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > shows nothing without a level-up",
+      "verhalten": "Ohne gesetztes showLevelUpModal zeigt LevelUpHost kein Level-Up-Fenster, auch wenn GET /me ein Level liefert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“ (showLevelUpModal wird nur bei reward.leveledUp bzw. Level-Anstieg gesetzt); MVP-SCOPE.md, „das LevelUp-Modal kommt über reward.leveledUp“"
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > shows the new level from GET /me on any screen once a level-up is flagged",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "visible={showLevelUpModal && !isDeferred}",
+          "nachher": "visible={!isDeferred}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: Error: expect(received).toBeNull()\n\nReceived: <View testID=\"level-up-modal\"><Text testID=\"level-up-level\">5</Text><View accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": undefined, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onClick={[Function onClick]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das erste Laden von GET /me gilt als Aufstieg und setzt das Flag",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);",
+          "nachher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n  require(\"react\").useEffect(() => {\n    if (myProfile?.level) setShowLevelUpModal(true);\n  }, [myProfile?.level, setShowLevelUpModal]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: Error: expect(received).toBeNull()\n\nReceived: <View testID=\"level-up-modal\"><Text testID=\"level-up-level\">5</Text><View accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": undefined, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onClick={[Function onClick]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind an der Assertion rot; die Gegenprobe im ersten Test zeigt, dass das Fenster mit Flag erscheint."
+    },
+    {
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > waits until the task-completed screen is closed",
+      "verhalten": "Ein geflaggtes Level-Up bleibt auf /task-completed verborgen und erscheint, sobald der Screen verlassen ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“: „it waits while `/task-completed` is open“"
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()",
+        "expect(screen.getByTestId(\"level-up-modal\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > shows the new level from GET /me on any screen once a level-up is flagged",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);",
+          "nachher": "const isDeferred = false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toBeNull()\n\nReceived: <View testID=\"level-up-modal\"><Text testID=\"level-up-level\">5</Text><View accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": undefined, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onClick={[Function onClick]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"level-up-modal\")).toBeTruthy()",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);",
+          "nachher": "const isDeferred = require(\"react\").useState(() => DEFERRING_PATHNAMES.includes(pathname))[0];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: Error: Unable to find an element with testID: level-up-modal"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Auf /task-completed wird das Flag verworfen statt aufgeschoben: Das Level-Up geht verloren",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);",
+          "nachher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n  require(\"react\").useEffect(() => {\n    if (isDeferred) setShowLevelUpModal(false);\n  }, [isDeferred, setShowLevelUpModal]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: Error: Unable to find an element with testID: level-up-modal"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "usePathname ist gemockt: Ob der Pfad \"/task-completed\" zur echten Route passt, prüft der Test nicht. Als Ziel nach dem Schließen wird nur /tasks aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Aufschieben und späteres Anzeigen sind beide an ihrer Assertion abgesichert, auch gegen das Verwerfen des Flags."
+    },
+    {
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > clears the flag when closed",
+      "verhalten": "Schließen des Fensters setzt showLevelUpModal im Store zurück und blendet das Fenster aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“ (ein Fenster je Aufstieg, gerendert von LevelUpHost); Testkommentar „Pro Aufstieg genau einmal“"
+      },
+      "assertionen": [
+        "expect(useStore.getState().showLevelUpModal).toBe(false)",
+        "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "onTransitionEnd={() => setShowLevelUpModal(false)}",
+          "nachher": "onTransitionEnd={() => setShowLevelUpModal(true)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "visible={showLevelUpModal && !isDeferred}",
+          "nachher": "visible={require(\"react\").useState(showLevelUpModal)[0] && !isDeferred}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: Error: expect(received).toBeNull()\n\nReceived: <View testID=\"level-up-modal\"><Text testID=\"level-up-level\">5</Text><View accessibilityRole=\"button\" accessibilityState={{\"busy\": undefined, \"checked\": undefined, \"disabled\": undefined, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onClick={[Function onClick]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResponderRelease]}"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onTransitionEnd von LevelUpHost an LevelUpModal (dessen Mock reicht ihn an den nativen Button weiter; das echte Pressable liegt im gemockten Modul)",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "onTransitionEnd={() => setShowLevelUpModal(false)}",
+          "nachher": "onTransitionEnd={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fenster wird nur über lokalen Zustand geschlossen, das Flag im Store bleibt gesetzt",
+          "datei": "frontend/src/components/LevelUpHost.jsx",
+          "vorher": "const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n\n  return (\n    <LevelUpModal\n      visible={showLevelUpModal && !isDeferred}\n      level={myProfile?.level}\n      onTransitionEnd={() => setShowLevelUpModal(false)}",
+          "nachher": "const [closed, setClosed] = require(\"react\").useState(false);\n  const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n\n  return (\n    <LevelUpModal\n      visible={showLevelUpModal && !isDeferred && !closed}\n      level={myProfile?.level}\n      onTransitionEnd={() => setClosed(true)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "LevelUpModal ist gemockt: Ob das echte Modal onTransitionEnd an seinen Button weitergibt, prüft erst LevelUpModal.test.jsx; in dieser Datei bleibt ein Bruch dort unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/LevelUpModal.jsx",
+            "vorher": "onPress={onTransitionEnd} fullWidth",
+            "nachher": "onPress={undefined} fullWidth",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Store-Reset, Ausblenden und Weitergabe des Handlers durch den Host sind jeweils an der Assertion rot."
+    }
+  ]
+}
