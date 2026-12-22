@@ -1,0 +1,258 @@
+{
+  "datei": "frontend/src/api/client/api.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/api.test.js::apiRequest > clears the local session on 401",
+      "verhalten": "Bei einer 401-Antwort für einen eingeloggten Nutzer räumt apiRequest die lokale Session genau einmal auf und wirft einen Fehler mit Status 401 und Code unauthorized.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „API & error contract“: apiRequest wirft Error mit status und code, 401 clears the local session"
+      },
+      "assertionen": [
+        "expect(apiRequest(\"/me\")).rejects.toMatchObject({ status: 401, code: \"unauthorized\" })",
+        "expect(clearLocalSession).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(apiRequest(\"/me\")).rejects.toMatchObject({ status: 401, code: \"unauthorized\" })",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "error.code = code;",
+          "nachher": "error.code = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"unauthorized\",\n+   \"code\": undefined,\n    \"status\": 401,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur useStore.logout() statt clearLocalSession(): Query-Cache und Run-Sync des alten Kontos bleiben stehen",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      useStore.getState().logout();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein einzelner Request. Mehrere parallele 401 (Aufräumen nur einmal) prüft kein Test: Wird der Login-Status schon vor dem fetch gelesen, bleibt alles grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/api.js",
+            "vorher": "    const response = await fetch(`${API_URL}${endpoint}`, {\n      ...options,\n      headers,\n      credentials: authCredentials\n    });\n\n    // Session abgelaufen oder ungültig: zurück zum Login.\n    // Nur einmal aufräumen, auch wenn mehrere parallele Requests gleichzeitig 401 bekommen.\n    if (response.status === 401 && useStore.getState().isAuthenticated) {\n",
+            "nachher": "    const wasAuthenticated = useStore.getState().isAuthenticated;\n    const response = await fetch(`${API_URL}${endpoint}`, {\n      ...options,\n      headers,\n      credentials: authCredentials\n    });\n\n    // Session abgelaufen oder ungültig: zurück zum Login.\n    // Nur einmal aufräumen, auch wenn mehrere parallele Requests gleichzeitig 401 bekommen.\n    if (response.status === 401 && wasAuthenticated) {\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "401 mit leerem oder nicht als JSON lesbarem Body wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten aus CLAUDE.md. Beide Assertions und der naheliegende Fehler werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/api/client/api.test.js::apiRequest > does not clear again when already logged out",
+      "verhalten": "Ist der Nutzer schon ausgeloggt, wirft apiRequest bei 401 den Fehler, ohne die lokale Session erneut aufzuräumen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(apiRequest(\"/me\")).rejects.toMatchObject({ status: 401 })",
+        "expect(clearLocalSession).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/client/api.test.js::apiRequest > clears the local session on 401",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(apiRequest(\"/me\")).rejects.toMatchObject({ status: 401 })",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "error.status = status;",
+          "nachher": "error.status = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"status\": 401,\n+   \"status\": undefined,\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(clearLocalSession).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "response.status === 401 && useStore.getState().isAuthenticated",
+          "nachher": "response.status === 401",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sperre fragt das falsche Store-Feld (!needsOnboarding statt isAuthenticated)",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "response.status === 401 && useStore.getState().isAuthenticated",
+          "nachher": "response.status === 401 && !useStore.getState().needsOnboarding",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der im Code genannte Fall (parallele Requests bekommen gleichzeitig 401) wird nicht aufgebaut: Wird isAuthenticated vor dem fetch gelesen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/api.js",
+            "vorher": "    const response = await fetch(`${API_URL}${endpoint}`, {\n      ...options,\n      headers,\n      credentials: authCredentials\n    });\n\n    // Session abgelaufen oder ungültig: zurück zum Login.\n    // Nur einmal aufräumen, auch wenn mehrere parallele Requests gleichzeitig 401 bekommen.\n    if (response.status === 401 && useStore.getState().isAuthenticated) {\n",
+            "nachher": "    const wasAuthenticated = useStore.getState().isAuthenticated;\n    const response = await fetch(`${API_URL}${endpoint}`, {\n      ...options,\n      headers,\n      credentials: authCredentials\n    });\n\n    // Session abgelaufen oder ungültig: zurück zum Login.\n    // Nur einmal aufräumen, auch wenn mehrere parallele Requests gleichzeitig 401 bekommen.\n    if (response.status === 401 && wasAuthenticated) {\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Sperre ist durch die Probe belegt, die Gegenprobe steht in derselben Datei. Parallele Requests liegen außerhalb der aufgebauten Situation und sind eine Lücke."
+    },
+    {
+      "id": "frontend/src/api/client/api.test.js::apiRequest > keeps the session on other errors",
+      "verhalten": "Bei einem anderen Fehler als 401 (hier 409 task_already_active) wirft apiRequest Status und Code und lässt die Session bestehen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „API & error contract“: Error mit status und code; nur 401 clears the local session"
+      },
+      "assertionen": [
+        "expect(apiRequest(\"/runs\")).rejects.toMatchObject({ status: 409, code: \"task_already_active\" })",
+        "expect(clearLocalSession).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/client/api.test.js::apiRequest > clears the local session on 401",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(apiRequest(\"/runs\")).rejects.toMatchObject({ status: 409, code: \"task_already_active\" })",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "error.code = code;",
+          "nachher": "error.code = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 41: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"task_already_active\",\n+   \"code\": undefined,\n    \"status\": 409,\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(clearLocalSession).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "response.status === 401 && useStore.getState().isAuthenticated",
+          "nachher": "useStore.getState().isAuthenticated",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Session wird bei jeder Fehlerantwort (!response.ok) aufgeräumt",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "response.status === 401 && useStore.getState().isAuthenticated",
+          "nachher": "!response.ok && useStore.getState().isAuthenticated",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur 409 wird geprüft. Würde auch 403 ausloggen, bliebe der Test grün; 500 und Netzwerkfehler fehlen ebenfalls.",
+          "beweis": {
+            "datei": "frontend/src/api/client/api.js",
+            "vorher": "response.status === 401 && useStore.getState().isAuthenticated",
+            "nachher": "(response.status === 401 || response.status === 403) && useStore.getState().isAuthenticated",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion. Weitere Statuscodes sind laut Rubrik (aufgebaute Situation) Lücken, obwohl der Titel allgemein „other errors“ sagt."
+    },
+    {
+      "id": "frontend/src/api/client/api.test.js::apiRequest Auth-Header > sends the awaited session cookie, not a promise",
+      "verhalten": "apiRequest wartet auf authHeaders() und schickt das gelieferte Session-Cookie im Cookie-Header mit.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: App-Routen verlangen eine verifizierte Session; nativ liegt das Session-Cookie in expo-secure-store"
+      },
+      "assertionen": [
+        "expect(global.fetch.mock.calls[0][1].headers.Cookie).toBe(\"lifepoints.session_token=abc\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(global.fetch.mock.calls[0][1].headers.Cookie).toBe(\"lifepoints.session_token=abc\")",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "      ...(await authHeaders()),\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"lifepoints.session_token=abc\"\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "await vor authHeaders() vergessen, es wird ein Promise gespreadet",
+          "datei": "frontend/src/api/client/api.js",
+          "vorher": "...(await authHeaders()),",
+          "nachher": "...authHeaders(),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"lifepoints.session_token=abc\"\nReceived: undefined"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "credentials: authCredentials (Web: include, nativ: omit) wird nicht geprüft; ohne die Zeile bleibt alles grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/api.js",
+            "vorher": ",\n      credentials: authCredentials",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Zusammenführen mit options.headers des Aufrufers und Content-Type werden nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Ohne Cookie wären nativ alle App-Requests unautorisiert. Beide Proben rot an der Assertion. authHeaders.test.js prüft nur authHeaders selbst, kein Duplikat."
+    }
+  ]
+}
