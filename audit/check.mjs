@@ -11,12 +11,18 @@ const RESULTS = path.join(AUDIT, "results");
 const HERKUNFT = ["anforderung", "offensichtlich", "code", "nicht-feststellbar"];
 const ERGEBNIS = ["rot", "gruen", "nicht-moeglich"];
 const URTEIL = ["behalten", "verbessern", "löschen", "unklar"];
+const ART = ["assertion", "naheliegender-fehler", "handler-weitergabe"];
+const LOESCHGRUND = ["toter-code", "duplikat", "kein-sinnvolles-verhalten"];
+// Vor "nur vom Code übernommen" (herkunft "code") zu durchsuchen
+const ANFORDERUNGEN = ["frontend/DESIGN.md", "MVP-SCOPE.md", "CLAUDE.md", "frontend/CLAUDE.md", "backend/CLAUDE.md"];
 
 const errors = [];
 const fail = (rule, text) => errors.push(`[${rule}] ${text}`);
 const git = (...args) => execFileSync("git", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 28 });
 const empty = (value) => typeof value !== "string" || value.trim() === "";
 const list = (value) => (Array.isArray(value) ? value : []);
+// Vergleich ohne Rücksicht auf Leerraum, damit umbrochene Assertions passen
+const squash = (text) => String(text).replace(/\s+/g, "");
 
 const inventory = JSON.parse(readFileSync(path.join(AUDIT, "inventory.json"), "utf8"));
 const base = inventory.basisCommit;
@@ -57,6 +63,8 @@ const baseContent = (file) => {
 const checkProof = (id, proof, index) => {
   const at = `${id}: beweise[${index}]`;
   if (!ERGEBNIS.includes(proof?.ergebnis)) return fail("pflichtfeld", `${at}.ergebnis fehlt oder ist ungültig`);
+  if (!ART.includes(proof.art)) fail("pflichtfeld", `${at}.art fehlt oder ist ungültig`);
+  if (empty(proof.ziel)) fail("pflichtfeld", `${at}.ziel ist leer`);
   if (proof.ergebnis === "nicht-moeglich") {
     if (empty(proof.begruendung)) fail("pflichtfeld", `${at}.begruendung ist leer`);
     return;
@@ -89,6 +97,10 @@ const checkTest = (test) => {
   if (test.erwarteterWert?.herkunft === "anforderung" && empty(test.erwarteterWert.quelle)) {
     fail("pflichtfeld", `${id}: erwarteterWert.quelle ist leer`);
   }
+  if (test.erwarteterWert?.herkunft === "code") {
+    const open = ANFORDERUNGEN.filter((file) => !list(test.erwarteterWert.geprueft).includes(file));
+    if (open.length > 0) fail("herkunft", `${id}: "code", aber nicht geprüft: ${open.join(", ")}`);
+  }
   if (typeof test.nurMocks !== "boolean") fail("pflichtfeld", `${id}: nurMocks fehlt`);
   if (!Array.isArray(test.duplikate)) fail("pflichtfeld", `${id}: duplikate fehlt`);
   for (const other of list(test.duplikate)) {
@@ -98,6 +110,42 @@ const checkTest = (test) => {
   if (proofs.length === 0) fail("pflichtfeld", `${id}: beweise ist leer`);
   proofs.forEach((proof, index) => checkProof(id, proof, index));
 
+  // Je Assertion eine Probe, dazu ein naheliegender Fehler und bei Events die Handler-Weitergabe
+  const source = baseContent(known.get(id).datei) ?? "";
+  const ofKind = (art) => proofs.filter((proof) => proof?.art === art);
+  const assertions = list(test.assertionen);
+  if (assertions.length === 0) fail("pflichtfeld", `${id}: assertionen ist leer`);
+  for (const assertion of assertions) {
+    if (empty(assertion) || !squash(source).includes(squash(assertion))) {
+      fail("assertion", `${id}: Assertion steht nicht in der Testdatei: "${assertion}"`);
+    } else if (!ofKind("assertion").some((proof) => proof.ziel === assertion)) {
+      fail("assertion", `${id}: keine Probe für "${assertion}"`);
+    }
+  }
+  for (const proof of ofKind("assertion")) {
+    if (!assertions.includes(proof.ziel)) fail("assertion", `${id}: Probe mit unbekanntem Ziel "${proof.ziel}"`);
+  }
+  if (ofKind("naheliegender-fehler").length === 0) fail("naheliegend", `${id}: keine Probe "naheliegender-fehler"`);
+  if (/\b(fireEvent|userEvent)\b/.test(source) && typeof test.loestEventAus !== "boolean") {
+    fail("handler", `${id}: loestEventAus fehlt, die Testdatei nutzt fireEvent/userEvent`);
+  }
+  if (test.loestEventAus === true) {
+    const handler = ofKind("handler-weitergabe");
+    if (handler.length === 0) fail("handler", `${id}: keine Probe "handler-weitergabe"`);
+    if (handler.some((proof) => proof.ergebnis === "gruen") && !["verbessern", "löschen"].includes(test.urteil)) {
+      fail("handler", `${id}: grün trotz unterbrochenem Handler, Urteil muss "verbessern" sein (oder "löschen")`);
+    }
+  }
+
+  if (test.urteil === "löschen") {
+    if (!LOESCHGRUND.includes(test.loeschgrund)) fail("löschen", `${id}: loeschgrund fehlt oder ist ungültig`);
+    if (test.loeschgrund === "duplikat" && list(test.duplikate).length === 0) {
+      fail("löschen", `${id}: loeschgrund "duplikat" ohne ID in duplikate`);
+    }
+  } else if (test.loeschgrund !== undefined) {
+    fail("löschen", `${id}: loeschgrund nur beim Urteil "löschen"`);
+  }
+
   if (!URTEIL.includes(test.urteil)) fail("pflichtfeld", `${id}: urteil fehlt oder ist ungültig`);
   if (test.urteil === "behalten") {
     const allRed = proofs.length > 0 && proofs.every((p) => p?.ergebnis === "rot" && p.anAssertion === true);
@@ -105,6 +153,18 @@ const checkTest = (test) => {
     if (test.erwarteterWert?.herkunft === "nicht-feststellbar") {
       fail("behalten", `${id}: "behalten", obwohl die Herkunft des erwarteten Werts nicht feststellbar ist`);
     }
+  }
+};
+
+// Jedes expect( einer fertig bewerteten Testdatei muss in "assertionen" eines Tests vorkommen
+const checkAssertionsListed = (file, tests) => {
+  const listed = tests.flatMap((test) => list(test?.assertionen)).map(squash).filter(Boolean);
+  const source = baseContent(file) ?? "";
+  for (const match of source.matchAll(/\bexpect\(/g)) {
+    const rest = squash(source.slice(match.index));
+    if (listed.some((assertion) => rest.startsWith(assertion))) continue;
+    const line = source.slice(0, match.index).split("\n").length;
+    fail("assertion", `${file}:${line}: Assertion fehlt in "assertionen"`);
   }
 };
 
@@ -138,6 +198,9 @@ for (const file of resultFiles) {
     seen.set(test.id, (seen.get(test.id) ?? 0) + 1);
     if (seen.get(test.id) === 2) fail("doppelt", `${test.id} ist mehrfach bewertet`);
     checkTest(test);
+  }
+  if (inventory.tests.filter((test) => test.datei === result.datei).every((test) => seen.has(test.id))) {
+    checkAssertionsListed(result.datei, result.tests);
   }
 }
 

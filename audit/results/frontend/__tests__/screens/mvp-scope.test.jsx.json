@@ -8,38 +8,59 @@
         "herkunft": "anforderung",
         "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeilen „Tasks › Today“ und „Tasks › Catalog“ (Reihenfolge nur aus dem Code)"
       },
+      "assertionen": [
+        "expect(getByTestId(\"today-tab\")).toBeTruthy()",
+        "expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }))"
+      ],
       "beweise": [
         {
-          "datei": "frontend/src/app/(tabs)/tasks.jsx",
-          "vorher": "{ key: \"catalog\", label: \"Catalog\" }",
-          "nachher": "{ key: \"catalog\", label: \"Catalog\" },\n  { key: \"routines\", label: \"Routines\" }",
-          "ergebnis": "rot",
-          "anAssertion": true,
-          "fehlermeldung": "Error: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Today\", \"Catalog\", \"Routines\"]}\n\nNumber of calls: 1"
-        },
-        {
-          "datei": "frontend/src/app/(tabs)/tasks.jsx",
-          "vorher": "  { key: \"today\", label: \"Today\" },\n  { key: \"catalog\", label: \"Catalog\" }",
-          "nachher": "  { key: \"catalog\", label: \"Catalog\" },\n  { key: \"today\", label: \"Today\" }",
-          "ergebnis": "rot",
-          "anAssertion": true,
-          "fehlermeldung": "Error: Unable to find an element with testID: today-tab"
-        },
-        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"today-tab\")).toBeTruthy()",
           "datei": "frontend/src/app/(tabs)/tasks.jsx",
           "vorher": "useState(0)",
           "nachher": "useState(1)",
           "ergebnis": "rot",
           "anAssertion": true,
-          "fehlermeldung": "Error: Unable to find an element with testID: today-tab"
+          "fehlermeldung": "Zeile 79: expect(getByTestId(\"today-tab\")).toBeTruthy();\nError: Unable to find an element with testID: today-tab"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }))",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "{ key: \"catalog\", label: \"Catalog\" }",
+          "nachher": "{ key: \"catalog\", label: \"Catalog\" },\n  { key: \"routines\", label: \"Routines\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Today\", \"Catalog\", \"Routines\"]}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }))",
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "TAB_CONFIG.map((tab) => tab.label)",
+          "nachher": "TAB_CONFIG.map((tab) => tab.label).reverse()",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Catalog\", \"Today\"]}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zusätzlicher Unter-Tab kommt über das gemeinsame SegmentedTabScreen statt über den Tasks-Screen",
+          "datei": "frontend/src/components/layout/SegmentedTabScreen.jsx",
+          "vorher": "tabs={tabs}",
+          "nachher": "tabs={[...tabs, \"Routines\"]}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Today\", \"Catalog\", \"Routines\"]}\n\nNumber of calls: 1"
         }
       ],
       "nurMocks": false,
       "duplikate": [
-        "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the initial Today tab with modals hidden"
+        "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the initial Today tab with modals hidden",
+        "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the Catalog tab when catalog button is pressed"
       ],
       "urteil": "behalten",
-      "begruendung": "Fängt zusätzliche, vertauschte oder falsch vorausgewählte Unter-Tabs ab. NavigationRow ist gemockt, die geprüften Props kommen aber aus dem echten Screen. tasks.test.jsx prüft nur den Startzustand, nicht die Tab-Liste."
+      "begruendung": "Fängt zusätzliche, vertauschte oder falsch vorausgewählte Unter-Tabs ab, auch wenn sie erst im gemeinsamen SegmentedTabScreen dazukommen. NavigationRow ist gemockt, die geprüften Props kommen aber aus dem echten Screen. Kein vollständiges Duplikat: tasks.test.jsx prüft Startzustand und Wechsel zum Catalog, nicht die Tab-Liste."
     },
     {
       "id": "frontend/__tests__/screens/mvp-scope.test.jsx::MVP scope > Navbar: renders the four MVP tabs in a fixed order",
@@ -48,32 +69,43 @@
         "herkunft": "anforderung",
         "quelle": "frontend/DESIGN.md, Abschnitt Navbar: „Four tabs: Home, Tasks, Social, Profile“"
       },
+      "assertionen": [
+        "expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual(["
+      ],
       "beweise": [
         {
+          "art": "assertion",
+          "ziel": "expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([",
           "datei": "frontend/src/components/layout/Navbar.jsx",
           "vorher": "[\"home\", \"tasks\", \"social\", \"profile\"]",
           "nachher": "[\"home\", \"social\", \"tasks\", \"profile\"]",
           "ergebnis": "rot",
           "anAssertion": true,
-          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n-   \"navbar-item-tasks\",\n    \"navbar-item-social\",\n+   \"navbar-item-tasks\",\n    \"navbar-item-profile\",\n  ]"
+          "fehlermeldung": "Zeile 89: expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n-   \"navbar-item-tasks\",\n    \"navbar-item-social\",\n+   \"navbar-item-tasks\",\n    \"navbar-item-profile\",\n  ]"
         },
         {
+          "art": "assertion",
+          "ziel": "expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([",
           "datei": "frontend/src/components/layout/Navbar.jsx",
           "vorher": "[...state.routes].sort(",
           "nachher": "state.routes.filter((r) => r.name !== \"social\").sort(",
           "ergebnis": "rot",
           "anAssertion": true,
-          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n-   \"navbar-item-social\",\n    \"navbar-item-profile\",\n  ]"
+          "fehlermeldung": "Zeile 89: expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n-   \"navbar-item-social\",\n    \"navbar-item-profile\",\n  ]"
         },
         {
+          "art": "assertion",
+          "ziel": "expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([",
           "datei": "frontend/src/components/layout/Navbar.jsx",
           "vorher": "{orderedRoutes.map((route) => {",
           "nachher": "{[...orderedRoutes, { key: \"shop-key\", name: \"shop\" }].map((route) => {",
           "ergebnis": "rot",
           "anAssertion": true,
-          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n    \"navbar-item-social\",\n    \"navbar-item-profile\",\n+   \"navbar-item-shop\",\n  ]"
+          "fehlermeldung": "Zeile 89: expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n    \"navbar-item-social\",\n    \"navbar-item-profile\",\n+   \"navbar-item-shop\",\n  ]"
         },
         {
+          "art": "naheliegender-fehler",
+          "ziel": "Fünfter Tab im echten (tabs)/_layout.jsx",
           "datei": "frontend/src/app/(tabs)/_layout.jsx",
           "vorher": "<Tabs.Screen name=\"social\"",
           "nachher": "<Tabs.Screen name=\"shop\" />\n      <Tabs.Screen name=\"social\"",
