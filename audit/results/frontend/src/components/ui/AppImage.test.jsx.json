@@ -1,0 +1,180 @@
+{
+  "datei": "frontend/src/components/ui/AppImage.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/AppImage.test.jsx::AppImage > shows the damaged-file icon when the image fails to load",
+      "verhalten": "Meldet expo-image einen Ladefehler, zeigt AppImage ohne fallbackSource das Icon fileDamage.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "<Icon name={\"fileDamage\"} />",
+          "nachher": "{null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(getByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeTruthy();\nError: Unable to find an element with text: icon:fileDamage\n\n<View\n  accessibilityElementsHidden={true}\n  accessible={false}\n  importantForAccessibility=\"no-hide-descendants\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler wird am Quellobjekt statt an der URI festgemacht; bei String-Quellen entsteht es bei jedem Rendern neu, der Fehlerzustand greift nie",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "const sourceKey = formattedSource?.uri ?? formattedSource ?? null;",
+          "nachher": "const sourceKey = formattedSource ?? null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(getByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeTruthy();\nError: Unable to find an element with text: icon:fileDamage\n\n<View\n  accessibilityElementsHidden={true}\n  accessible={false}\n  importantForAccessibility=\"no-hide-descendants\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass das Icon ohne Ladefehler nicht erscheint, prüft dieser Test nicht (nur der Folgetest nach dem Quellwechsel).",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppImage.jsx",
+            "vorher": "{hasError && !fallbackSource && (",
+            "nachher": "{!fallbackSource && (",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Sichtbarkeit wird nicht geprüft: wegen includeHiddenElements bleibt der Test auch mit display:none an der Fehlerfläche grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppImage.jsx",
+            "vorher": "styles.errorContainer, { backgroundColor: theme.border }]",
+            "nachher": "styles.errorContainer, { backgroundColor: theme.border, display: \"none\" }]",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur String-Quelle ohne fallbackSource: Objekt-Quellen, require-Quellen, fallbackSource und der Aufruf von onImageError sind nicht abgedeckt."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert die sichtbare Fehleranzeige eines genutzten Bausteins (u. a. Avatar, Feed-Bild); beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppImage.test.jsx::AppImage > clears the error as soon as a different source is shown",
+      "verhalten": "Nach einem Ladefehler verschwindet das Fehler-Icon, sobald AppImage eine andere Quelle bekommt, ohne auf deren Laden zu warten.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(queryByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeNull()",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "const hasError = failedSource !== null && failedSource === sourceKey;",
+          "nachher": "const hasError = failedSource !== null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(queryByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text>icon:fileDamage</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler wird erst zurückgesetzt, wenn die neue Quelle geladen ist (onLoad), statt sofort beim Quellwechsel",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "const hasError = failedSource !== null && failedSource === sourceKey;\n    const finalSource = hasError && fallbackSource ? fallbackSource : formattedSource;\n\n    const variantStyles = VARIANT_STYLES[variant] || {};\n    const combinedStyle = StyleSheet.flatten([styles.base, variantStyles, style]);\n    const skeletonRadius = combinedStyle.borderRadius || 0;\n\n    return (\n      <View\n        style={combinedStyle}\n        accessible={Boolean(alt)}\n        accessibilityRole={alt ? \"image\" : undefined}\n        accessibilityLabel={alt}\n        importantForAccessibility={alt ? \"yes\" : \"no-hide-descendants\"}\n        accessibilityElementsHidden={!alt}\n      >\n        <Image\n          style={StyleSheet.absoluteFill}\n          source={finalSource}\n          contentFit={contentFit}\n          transition={reduceMotion ? 0 : Duration.normal}\n          onLoadStart={() => setIsLoading(true)}\n          onLoad={() => setIsLoading(false)}",
+          "nachher": "const hasError = failedSource !== null;\n    const finalSource = hasError && fallbackSource ? fallbackSource : formattedSource;\n\n    const variantStyles = VARIANT_STYLES[variant] || {};\n    const combinedStyle = StyleSheet.flatten([styles.base, variantStyles, style]);\n    const skeletonRadius = combinedStyle.borderRadius || 0;\n\n    return (\n      <View\n        style={combinedStyle}\n        accessible={Boolean(alt)}\n        accessibilityRole={alt ? \"image\" : undefined}\n        accessibilityLabel={alt}\n        importantForAccessibility={alt ? \"yes\" : \"no-hide-descendants\"}\n        accessibilityElementsHidden={!alt}\n      >\n        <Image\n          style={StyleSheet.absoluteFill}\n          source={finalSource}\n          contentFit={contentFit}\n          transition={reduceMotion ? 0 : Duration.normal}\n          onLoadStart={() => setIsLoading(true)}\n          onLoad={() => {\n            setFailedSource(null);\n            setIsLoading(false);\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(queryByText(\"icon:fileDamage\", { includeHiddenElements: true })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text>icon:fileDamage</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Vor dem Quellwechsel wird nicht geprüft, dass das Icon da war; entsteht gar kein Fehlerzustand, bleibt der Test grün (das fängt der erste Test ab).",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppImage.jsx",
+            "vorher": "setFailedSource(sourceKey);",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass expo-image die neue Quelle bekommt, und das Verhalten beim erneuten Rendern mit derselben Quelle werden nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert das Zurücksetzen des Fehlerzustands beim Quellwechsel (früherer Fix 811fac3); beide Proben scheitern an der Assertion. Die fehlende Vorbedingung ist im ersten Test derselben Datei abgedeckt."
+    },
+    {
+      "id": "frontend/src/components/ui/AppImage.test.jsx::AppImage > passes no placeholder to expo-image while loading",
+      "verhalten": "AppImage gibt expo-image beim Laden keinen placeholder mit.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockImageProps.placeholder).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockImageProps.placeholder).toBeUndefined()",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "          contentFit={contentFit}\n",
+          "nachher": "          contentFit={contentFit}\n          placeholder={{ blurhash: \"LEHV6nWB2yk8\" }}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(mockImageProps.placeholder).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: {\"blurhash\": \"LEHV6nWB2yk8\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fester Blurhash als blanker String kommt für URL-Quellen zurück (expo-image lädt ihn als URL)",
+          "datei": "frontend/src/components/ui/AppImage.jsx",
+          "vorher": "          contentFit={contentFit}\n",
+          "nachher": "          contentFit={contentFit}\n          placeholder={formattedSource?.uri ? \"LEHV6nWB2yk8\" : undefined}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(mockImageProps.placeholder).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: \"LEHV6nWB2yk8\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur variant custom ohne weitere Props: ein Platzhalter nur für andere Varianten bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppImage.jsx",
+            "vorher": "          contentFit={contentFit}\n",
+            "nachher": "          contentFit={contentFit}\n          placeholder={variant === \"fill\" ? \"LEHV6nWB2yk8\" : undefined}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Dokumente nennen keine Vorgabe zum Platzhalter; die Absicht steht im Testkommentar und in Commit 3655b12 (ein fester Blurhash lag hinter jedem Bild und wurde als URL angefragt). Beide Proben scheitern an der Assertion."
+    }
+  ]
+}
