@@ -1,0 +1,846 @@
+{
+  "datei": "frontend/src/api/client/queryClient.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 400 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 400 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 400) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Untergrenze der 4xx-Regel um eins verschoben (status > 400)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status > 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 401 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 401 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 401) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "401 wird einmal wiederholt (vermeintlich abgelaufenes Token)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 401) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 401 genau eine Anfrage"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 403 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 403 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 403) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur 401 und 404 werden als endgültig behandelt, 403 wird vergessen",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 401 || status === 404) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 403 genau eine Anfrage"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 404 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 404 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 404) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "404 wird einmal wiederholt (Datensatz vermeintlich noch nicht da)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 404) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 404 genau eine Anfrage"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 409 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 409 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 409) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Obergrenze der 4xx-Regel zu niedrig (status < 409)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 409) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 422 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 422 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 422) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Obergrenze der 4xx-Regel zu niedrig (status < 422)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 422) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 429 nicht",
+      "verhalten": "shouldRetryQuery lehnt nach dem ersten Fehlschlag mit HTTP-Status 429 eine Wiederholung ab.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, httpError(status))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, httpError(status))).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 429) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "429 (Rate-Limit) wird einmal wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 429) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur failureCount 0. Ein 4xx nach einem vorherigen Fehlschlag (z. B. erst 500, dann 401) könnte wiederholt werden, ohne dass der Test es merkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/queryClient.js",
+            "vorher": "if (status >= 400 && status < 500) return false;",
+            "nachher": "if (status >= 400 && status < 500 && failureCount === 0) return false;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Regel wird direkt aufgerufen; Ausnahme des Status und ein realistischer Fehler scheitern an der Assertion. Ob 429 nicht wiederholt werden soll, steht in keinem Anforderungsdokument, nur im Code-Kommentar."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 500 bis zu dreimal",
+      "verhalten": "shouldRetryQuery erlaubt bei Status 500 bis zu drei Wiederholungen und keine vierte.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, error)).toBe(true)",
+        "expect(shouldRetryQuery(2, error)).toBe(true)",
+        "expect(shouldRetryQuery(3, error)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 500 && failureCount === 0) return false;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(2, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === 500 ? 2 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(3, error)).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === 500 ? 4 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Obergrenze um eins verschoben (status <= 500): 500 gilt als endgültig",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status <= 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 500 die erste Anfrage plus drei Wiederholungen"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Untere und obere Grenze sind geprüft; alle Proben scheitern an der jeweiligen Assertion. Die Zahl drei stammt aus dem Code (TanStack-Standard)."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 503 bis zu dreimal",
+      "verhalten": "shouldRetryQuery erlaubt bei Status 503 bis zu drei Wiederholungen und keine vierte.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, error)).toBe(true)",
+        "expect(shouldRetryQuery(2, error)).toBe(true)",
+        "expect(shouldRetryQuery(3, error)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 503 && failureCount === 0) return false;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(2, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === 503 ? 2 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(3, error)).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === 503 ? 4 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur 500 gilt als vorübergehend, 502/503 werden nicht wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status > 500) return false;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Untere und obere Grenze sind geprüft; alle Proben scheitern an der jeweiligen Assertion. Die Zahl drei stammt aus dem Code (TanStack-Standard)."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt Netzwerkfehler ohne Status bis zu dreimal",
+      "verhalten": "shouldRetryQuery erlaubt bei einem Netzwerkfehler ohne Status bis zu drei Wiederholungen und keine vierte.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(shouldRetryQuery(0, error)).toBe(true)",
+        "expect(shouldRetryQuery(2, error)).toBe(true)",
+        "expect(shouldRetryQuery(3, error)).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(0, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === undefined && failureCount === 0) return false;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(2, error)).toBe(true)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === undefined ? 2 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(shouldRetryQuery(3, error)).toBe(false)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < (status === undefined ? 4 : MAX_QUERY_RETRIES);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehler ohne Status (Netzwerk) werden nicht wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (!status || status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Untere und obere Grenze sind geprüft; alle Proben scheitern an der jeweiligen Assertion. Die Zahl drei stammt aus dem Code (TanStack-Standard)."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > ist die Standard-Retry-Regel des app-weiten QueryClient",
+      "verhalten": "Der exportierte app-weite queryClient nutzt shouldRetryQuery als Standard-Retry für Queries.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryClient.getDefaultOptions().queries.retry).toBe(shouldRetryQuery)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getDefaultOptions().queries.retry).toBe(shouldRetryQuery)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "queries: { retry: shouldRetryQuery }",
+          "nachher": "queries: { retry: 3 }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: [Function shouldRetryQuery]\nReceived: 3"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Regel unter mutations statt queries eingetragen",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "queries: { retry: shouldRetryQuery }",
+          "nachher": "queries: {},\n    mutations: { retry: shouldRetryQuery }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: [Function shouldRetryQuery]\nReceived: undefined"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob _layout.jsx genau diesen queryClient an den QueryClientProvider gibt, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/_layout.jsx",
+            "vorher": "<QueryClientProvider client={queryClient}>",
+            "nachher": "<QueryClientProvider client={new (queryClient.constructor)()}>",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert die Verdrahtung der Regel in den Client, den _layout.jsx verwendet; beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 401 genau eine Anfrage",
+      "verhalten": "Ein QueryClient mit shouldRetryQuery führt eine Query, die mit 401 scheitert, genau einmal aus und reicht den Fehler mit Status an den Aufrufer weiter.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+        "expect(queryFn).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "const status = error?.status;",
+          "nachher": "const status = error?.status;\n  if (status === 401) error.status = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"status\": 401,\n+   \"status\": undefined,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryFn).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 401) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 4"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "401 wird einmal wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 401) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 401 nicht"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Prüft die Wirkung der Regel in TanStack Query (Anzahl echter Aufrufe), nicht nur den Rückgabewert; deshalb kein vollständiges Duplikat des Regel-Tests."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 403 genau eine Anfrage",
+      "verhalten": "Ein QueryClient mit shouldRetryQuery führt eine Query, die mit 403 scheitert, genau einmal aus und reicht den Fehler mit Status an den Aufrufer weiter.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+        "expect(queryFn).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "const status = error?.status;",
+          "nachher": "const status = error?.status;\n  if (status === 403) error.status = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"status\": 403,\n+   \"status\": undefined,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryFn).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 403) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 4"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "403 wird einmal wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 403) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 403 nicht"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Prüft die Wirkung der Regel in TanStack Query (Anzahl echter Aufrufe), nicht nur den Rückgabewert; deshalb kein vollständiges Duplikat des Regel-Tests."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 404 genau eine Anfrage",
+      "verhalten": "Ein QueryClient mit shouldRetryQuery führt eine Query, die mit 404 scheitert, genau einmal aus und reicht den Fehler mit Status an den Aufrufer weiter.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+        "expect(queryFn).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(client.fetchQuery({ queryKey: [\"test\", status], queryFn })).rejects.toMatchObject({ status })",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "const status = error?.status;",
+          "nachher": "const status = error?.status;\n  if (status === 404) error.status = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"status\": 404,\n+   \"status\": undefined,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryFn).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status >= 400 && status < 500 && status !== 404) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 4"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "404 wird einmal wiederholt",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "if (status >= 400 && status < 500) return false;",
+          "nachher": "if (status === 404) return failureCount < 1;\n  if (status >= 400 && status < 500) return false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 404 nicht"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Prüft die Wirkung der Regel in TanStack Query (Anzahl echter Aufrufe), nicht nur den Rückgabewert; deshalb kein vollständiges Duplikat des Regel-Tests."
+    },
+    {
+      "id": "frontend/src/api/client/queryClient.test.js::Anzahl Anfragen mit shouldRetryQuery > schickt bei 500 die erste Anfrage plus drei Wiederholungen",
+      "verhalten": "Ein QueryClient mit shouldRetryQuery führt eine dauerhaft mit 500 scheiternde Query viermal aus und reicht danach den Fehler weiter.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(client.fetchQuery({ queryKey: [\"test\", 500], queryFn })).rejects.toMatchObject({ status: 500 })",
+        "expect(queryFn).toHaveBeenCalledTimes(4)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(client.fetchQuery({ queryKey: [\"test\", 500], queryFn })).rejects.toMatchObject({ status: 500 })",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "const status = error?.status;",
+          "nachher": "const status = error?.status;\n  if (status === 500 && failureCount === 3) error.status = undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"status\": 500,\n+   \"status\": undefined,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryFn).toHaveBeenCalledTimes(4)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount < 2;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 4\nReceived number of calls: 3"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Off-by-one: eine Wiederholung zu viel (<=)",
+          "datei": "frontend/src/api/client/queryClient.js",
+          "vorher": "return failureCount < MAX_QUERY_RETRIES;",
+          "nachher": "return failureCount <= MAX_QUERY_RETRIES;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 4\nReceived number of calls: 5"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 500 bis zu dreimal"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Prüft die tatsächliche Anzahl Anfragen in TanStack Query; alle Proben scheitern an der Assertion. Kein vollständiges Duplikat des Regel-Tests."
+    }
+  ]
+}
