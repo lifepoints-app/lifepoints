@@ -1,0 +1,267 @@
+{
+  "datei": "frontend/src/api/profile/profileMappers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/profile/profileMappers.test.js::profileMappers > maps GET /me to the profile shape of the app",
+      "verhalten": "mapMe übernimmt aus GET /me Name, Benutzername, Bio (als description), leeres Profilbild (als avatar) und den Fortschritt (Level, XP, LP, Streak) in die Profilform der App.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: useProfileView nimmt Stammdaten und Fortschritt aus GET /me"
+      },
+      "assertionen": [
+        "expect(mapMe(me)).toEqual(\n      expect.objectContaining({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapMe(me)).toEqual(\n      expect.objectContaining({",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "description: me.bio,",
+          "nachher": "description: me.description,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  2\n+ Received  + 12\n\n- ObjectContaining {\n+ Object {\n    \"avatar\": null,\n-   \"description\": \"Hallo\",\n+   \"avatarStatus\": null,\n+   \"counts\": Object {\n+     \"completedTasks\": 5,\n+     \"followers\": 1,\n+     \"following\": 2,\n+     \"posts\": 0,\n+   },\n+   \"description\": undefined,\n+   \"email\": \"test@lifepoints.local\",\n+   \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"level\": 3,\n    \"lifepoints\": 120,\n    \"maxXp\": 100,\n    \"name\": \"Tester\",\n    \"profileXp\": 40,\n    \"streak\": 2,\n+   \"totalEarnedLifepoints\": 150,\n    \"userna"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "LP zeigen die insgesamt verdienten Punkte (totalEarnedLifepoints) statt des Kontostands",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "lifepoints: progress.lifepoints,",
+          "nachher": "lifepoints: progress.totalEarnedLifepoints,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  2\n+ Received  + 12\n\n- ObjectContaining {\n+ Object {\n    \"avatar\": null,\n+   \"avatarStatus\": null,\n+   \"counts\": Object {\n+     \"completedTasks\": 5,\n+     \"followers\": 1,\n+     \"following\": 2,\n+     \"posts\": 0,\n+   },\n    \"description\": \"Hallo\",\n+   \"email\": \"test@lifepoints.local\",\n+   \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"level\": 3,\n-   \"lifepoints\": 120,\n+   \"lifepoints\": 150,\n    \"maxXp\": 100,\n    \"name\": \"Tester\",\n    \"profileXp\": 40,\n    \"streak\": 2,\n+   \"totalEarnedLifepoints\": 150,\n    \"username\": \"t"
+        }
+      ],
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur image: null wird aufgebaut: Geht die URL eines vorhandenen Profilbilds verloren, bleibt der Test grün (useUpdateProfile.test.js wird bei derselben Änderung rot).",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileMappers.js",
+            "vorher": "avatar: me.image,",
+            "nachher": "avatar: null,",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "objectContaining lässt id, email, counts und totalEarnedLifepoints ungeprüft: Ohne id bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileMappers.js",
+            "vorher": "  id: me.id,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "mapMe wird von GET /me, PATCH /me und POST /me/onboarding genutzt. Beide Proben scheitern an der Assertion. Bild-URL und die nicht genannten Felder baut der Test nicht auf bzw. prüft er nicht (Lücken)."
+    },
+    {
+      "id": "frontend/src/api/profile/profileMappers.test.js::profileMappers > takes over the avatar status of GET /me and defaults to null",
+      "verhalten": "mapMe übernimmt avatarStatus (rejected, processing) aus GET /me und setzt null, wenn das Feld fehlt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Punkt „Profile picture“: GET /me avatarStatus (processing | rejected | null); backend/README.md, Abschnitt Medien-Upload"
+      },
+      "assertionen": [
+        "expect(mapMe(me).avatarStatus).toBeNull()",
+        "expect(mapMe({ ...me, avatarStatus: \"rejected\" }).avatarStatus).toBe(\"rejected\")",
+        "expect(mapMe({ ...me, avatarStatus: \"processing\" }).avatarStatus).toBe(\"processing\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapMe(me).avatarStatus).toBeNull()",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "me.avatarStatus ?? null",
+          "nachher": "me.avatarStatus",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(received).toBeNull()\n\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mapMe({ ...me, avatarStatus: \"rejected\" }).avatarStatus).toBe(\"rejected\")",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "me.avatarStatus ?? null",
+          "nachher": "me.avatarStatus === \"processing\" ? \"processing\" : null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rejected\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mapMe({ ...me, avatarStatus: \"processing\" }).avatarStatus).toBe(\"processing\")",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "me.avatarStatus ?? null",
+          "nachher": "me.avatarStatus === \"rejected\" ? \"rejected\" : null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"processing\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Falscher Feldname (avatar_status): Der Status kommt nie an, ein abgelehntes Bild bleibt unbemerkt",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "me.avatarStatus ?? null",
+          "nachher": "me.avatar_status ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rejected\"\nReceived: null"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > replaces a cached rejected status with the processing status of the new upload"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle drei Assertions und der naheliegende Fehler werden rot. Der Hook-Test prüft nur processing nebenbei, weder rejected noch den Ersatzwert null, also kein vollständiges Duplikat."
+    },
+    {
+      "id": "frontend/src/api/profile/profileMappers.test.js::profileMappers > maps the progress of a run reward like GET /me",
+      "verhalten": "mapProgress bildet reward.progress vollständig auf die Fortschrittsfelder der App ab (level, profileXp, maxXp, lifepoints, totalEarnedLifepoints, streak).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md: die App zeigt LP, XP und Level aus GET /me und übernimmt reward.progress sofort in den Cache; frontend/CLAUDE.md, Punkt „Progress“"
+      },
+      "assertionen": [
+        "expect(mapProgress(me.progress)).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapProgress(me.progress)).toEqual({",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "  totalEarnedLifepoints: progress.totalEarnedLifepoints,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n@@ -2,7 +2,6 @@\n    \"level\": 3,\n    \"lifepoints\": 120,\n    \"maxXp\": 100,\n    \"profileXp\": 40,\n    \"streak\": 2,\n-   \"totalEarnedLifepoints\": 150,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "totalEarnedLifepoints wird aus dem Kontostand lifepoints gefüllt",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "totalEarnedLifepoints: progress.totalEarnedLifepoints,",
+          "nachher": "totalEarnedLifepoints: progress.lifepoints,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -2,7 +2,7 @@\n    \"level\": 3,\n    \"lifepoints\": 120,\n    \"maxXp\": 100,\n    \"profileXp\": 40,\n    \"streak\": 2,\n-   \"totalEarnedLifepoints\": 150,\n+   \"totalEarnedLifepoints\": 120,\n  }"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the progress of the reward into the GET /me cache"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "mapProgress wird von mapMe, useRunMutations und useQuests genutzt. Der exakte Vergleich wird bei beiden Proben rot. Der Hook-Test ist kein vollständiges Duplikat: Er hat lifepoints = totalEarnedLifepoints = 175 und bleibt bei der Vertauschung grün."
+    },
+    {
+      "id": "frontend/src/api/profile/profileMappers.test.js::profileMappers > builds the PATCH /me body from the edit form",
+      "verhalten": "toUpdateMeBody baut aus dem Formular den PATCH-/me-Body mit getrimmtem Namen und Benutzernamen, description als bio und ohne das Feld avatar.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: „Profil bearbeiten“ speichert über PATCH /me (Name, Benutzername, Bio); Trimmen wie UpdateMeBody in backend/src/contracts/users.ts"
+      },
+      "assertionen": [
+        "expect(toUpdateMeBody({ name: \" Tester \", username: \" tester \", description: \"Bio\", avatar: \"file://x\" })).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(toUpdateMeBody({ name: \" Tester \", username: \" tester \", description: \"Bio\", avatar: \"file://x\" })).toEqual({",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "name: name?.trim(),",
+          "nachher": "name,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"bio\": \"Bio\",\n-   \"name\": \"Tester\",\n+   \"name\": \" Tester \",\n    \"username\": \"tester\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Benutzername wird nicht getrimmt",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "username: username?.trim(),",
+          "nachher": "username,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"bio\": \"Bio\",\n    \"name\": \"Tester\",\n-   \"username\": \"tester\",\n+   \"username\": \" tester \",\n  }"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > saves name, username and bio without an upload when the picture is unchanged"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlende description (undefined → \"\") wird nicht aufgebaut; der einzige Aufrufer edit-profile.jsx liefert immer einen String.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileMappers.js",
+            "vorher": "bio: description ?? \"\",",
+            "nachher": "bio: description,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion. Kein vollständiges Duplikat: Der Hook-Test nutzt einen Benutzernamen ohne Leerzeichen und bleibt ohne dessen Trimmen grün."
+    },
+    {
+      "id": "frontend/src/api/profile/profileMappers.test.js::profileMappers > adds the avatarMediaId of a new picture to PATCH /me",
+      "verhalten": "Mit neuem Profilbild enthält der PATCH-/me-Body zusätzlich avatarMediaId; eine leere Bio wird als leerer String mitgesendet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Core-Loop-Fixes in diesem Branch“, Punkt zum Profil: POST /media/uploads, dann PATCH /me mit avatarMediaId; frontend/CLAUDE.md, Punkt „Profile picture“"
+      },
+      "assertionen": [
+        "expect(toUpdateMeBody({ name: \"Tester\", username: \"tester\", description: \"\" }, \"media-1\")).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(toUpdateMeBody({ name: \"Tester\", username: \"tester\", description: \"\" }, \"media-1\")).toEqual({",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "...(avatarMediaId ? { avatarMediaId } : {})",
+          "nachher": "...{}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n-   \"avatarMediaId\": \"media-1\",\n    \"bio\": \"\",\n    \"name\": \"Tester\",\n    \"username\": \"tester\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eine leere Bio wird weggelassen: Die Bio lässt sich nicht mehr löschen",
+          "datei": "frontend/src/api/profile/profileMappers.js",
+          "vorher": "bio: description ?? \"\",",
+          "nachher": "...(description ? { bio: description } : {}),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"avatarMediaId\": \"media-1\",\n-   \"bio\": \"\",\n    \"name\": \"Tester\",\n    \"username\": \"tester\",\n  }"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/profile/useUpdateProfile.test.js::useUpdateProfile > uploads a new picture first and sends its mediaId in the same PATCH"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion. avatarMediaId prüft auch der Hook-Test, die leere Bio aber nicht (bleibt bei dieser Probe grün), also kein vollständiges Duplikat."
+    }
+  ]
+}
