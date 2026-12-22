@@ -1,0 +1,334 @@
+{
+  "datei": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint when the backend rejected a picture uploaded in this session",
+      "verhalten": "Meldet GET /me avatarStatus „rejected“ und wurde in dieser Sitzung ein Bild hochgeladen, erscheint der Hinweistext.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Absatz zum Profilbild (Zeile 33): „AvatarRejectedNotice (profile tab + edit profile) then shows a hint, but only after an upload in this app session“"
+      },
+      "assertionen": [
+        "expect(getByText(MESSAGE)).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(MESSAGE)).toBeTruthy()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "\"Your profile picture could not be used. Please choose a different one.\"",
+          "nachher": "\"Your profile picture could not be used.\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: Error: Unable to find an element with text: Your profile picture could not be used. Please choose a different one.\n\n<Text\n  accessibilityRole=\"alert\"\n>\n  Your profile picture could not be used.\n</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Hinweis erscheint nur noch in der wegtippbaren Variante (Profil-Tab), in „Profil bearbeiten“ nicht mehr",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "if (!dismissible) return notice;",
+          "nachher": "if (!dismissible) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: Error: Unable to find an element with text: Your profile picture could not be used. Please choose a different one."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der Profil-Tab den Hinweis überhaupt einbindet, prüft dieser Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/profile.jsx",
+            "vorher": "      <AvatarRejectedNotice dismissible />\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Hinweis bei Ablehnung ist gefordertes Verhalten; beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows nothing without an upload in this session (e.g. after an app restart)",
+      "verhalten": "Ohne Upload in dieser App-Sitzung erscheint trotz avatarStatus „rejected“ kein Hinweis.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Absatz zum Profilbild (Zeile 33): „only after an upload in this app session … gone after an app restart“"
+      },
+      "assertionen": [
+        "expect(queryByText(MESSAGE)).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint when the backend rejected a picture uploaded in this session",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByText(MESSAGE)).toBeNull()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "!attempted || ",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein fehlender Sitzungsmerker (undefined nach Neustart) zählt als „hochgeladen“",
+          "datei": "frontend/src/api/profile/useAvatarUpload.js",
+          "vorher": ".data === true;",
+          "nachher": ".data !== false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sperre entfernt und falsch ausgewerteter Merker werden an der Assertion rot; Gegenprobe ist der erste Test."
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows nothing while the picture is processing, finished or missing",
+      "verhalten": "Bei avatarStatus „processing“, null oder undefined erscheint trotz Upload in der Sitzung kein Hinweis.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Absatz zum Profilbild (Zeile 33): Hinweis nur beim Status „rejected“ („`GET /me` `avatarStatus` … ends that wait at once on `rejected`; `AvatarRejectedNotice` … then shows a hint“)"
+      },
+      "assertionen": [
+        "expect(queryByText(MESSAGE)).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint when the backend rejected a picture uploaded in this session",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByText(MESSAGE)).toBeNull()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": " || data?.avatarStatus !== \"rejected\"",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Jeder gesetzte Status (auch „processing“) gilt als Ablehnung",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "data?.avatarStatus !== \"rejected\"",
+          "nachher": "!data?.avatarStatus",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sperre entfernt und zu weite Statusprüfung werden an der Assertion rot; Gegenprobe ist der erste Test."
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > hides the hint once a new picture is chosen in the form",
+      "verhalten": "Mit hidden={true} erscheint der Hinweis nicht, auch wenn alle anderen Bedingungen erfüllt sind.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(queryByText(MESSAGE)).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint when the backend rejected a picture uploaded in this session",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByText(MESSAGE)).toBeNull()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "hidden || !attempted",
+          "nachher": "!attempted",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "hidden wirkt nur in der wegtippbaren Variante, nicht in „Profil bearbeiten“",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "hidden || !attempted",
+          "nachher": "(hidden && dismissible) || !attempted",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Verdrahtung in edit-profile.jsx (hidden={avatarImage !== null}) prüft der Test nicht; bei hidden={false} bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/edit-profile.jsx",
+            "vorher": "hidden={avatarImage !== null}",
+            "nachher": "hidden={false}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wechsel von sichtbar zu ausgeblendet wird nicht aufgebaut: Merkt sich die Komponente nur den ersten hidden-Wert, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+            "vorher": "  const attempted = useAvatarAttempt();\n\n  if (hidden ||",
+            "nachher": "  const attempted = useAvatarAttempt();\n  const [initiallyHidden] = require(\"react\").useState(hidden);\n\n  if (initiallyHidden ||",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Für die aufgebaute Situation (hidden gesetzt) werden die Proben an der Assertion rot; Formular-Verdrahtung und Wechsel sind Lücken."
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > can be dismissed by tapping when dismissible",
+      "verhalten": "Ein Tipp auf den wegtippbaren Hinweis blendet ihn aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Absatz zum Profilbild (Zeile 33): „gone … until the next upload or after a tap on the profile tab“"
+      },
+      "assertionen": [
+        "expect(queryByText(MESSAGE)).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(MESSAGE)).toBeNull()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "avatarAttempt, false)}",
+          "nachher": "avatarAttempt, true)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Merker wird per removeQueries entfernt statt auf false gesetzt, die Anzeige aktualisiert sich nicht",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "onPress={() => queryClient.setQueryData(profileKeys.avatarAttempt, false)}",
+          "nachher": "onPress={() => queryClient.removeQueries({ queryKey: profileKeys.avatarAttempt })}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 81: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppPressable an das native Pressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Hinweis nach erneutem Einhängen (Tab neu aufgebaut) weg bleibt, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+            "vorher": "  const queryClient = useQueryClient();\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => queryClient.setQueryData(profileKeys.avatarAttempt, false)}",
+            "nachher": "  const queryClient = useQueryClient();\n  const [dismissed, setDismissed] = require(\"react\").useState(false);\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (dismissed || hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => setDismissed(true)}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass ohne dismissible nichts wegtippbar ist, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+            "vorher": "  if (!dismissible) return notice;\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Reicht AppPressable onPress nicht an das Pressable weiter, bleibt der Test grün (fireEvent nimmt die Prop der umgebenden Komponente): Wegtippen wäre in der App wirkungslos. Der Test sollte den Handler am nativen Element prüfen, z. B. über userEvent."
+    },
+    {
+      "id": "frontend/src/components/profile/AvatarRejectedNotice.test.jsx::AvatarRejectedNotice > shows the hint again when a new upload is rejected after dismissing",
+      "verhalten": "Nach dem Wegtippen erscheint der Hinweis wieder, sobald der Upload-Merker erneut gesetzt wird und der Status „rejected“ ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Absatz zum Profilbild (Zeile 33): „gone … until the next upload“ (Komponentenkommentar: ein neuer, wieder abgelehnter Upload zeigt ihn erneut)"
+      },
+      "assertionen": [
+        "expect(queryByText(MESSAGE)).toBeNull()",
+        "expect(getByText(MESSAGE)).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(MESSAGE)).toBeNull()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "avatarAttempt, false)}",
+          "nachher": "avatarAttempt, true)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: Error: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>Your profile picture could not be used. Please choose a different one.</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(MESSAGE)).toBeTruthy()",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "  const queryClient = useQueryClient();\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => queryClient.setQueryData(profileKeys.avatarAttempt, false)}",
+          "nachher": "  const queryClient = useQueryClient();\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (queryClient.dismissed || hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => {\n        queryClient.dismissed = true;\n        queryClient.setQueryData(profileKeys.avatarAttempt, false);\n      }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: Error: Unable to find an element with text: Your profile picture could not be used. Please choose a different one."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wegtippen wird in lokalem State gemerkt, den ein neuer Upload nicht zurücksetzt",
+          "datei": "frontend/src/components/profile/AvatarRejectedNotice.jsx",
+          "vorher": "  const queryClient = useQueryClient();\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => queryClient.setQueryData(profileKeys.avatarAttempt, false)}",
+          "nachher": "  const queryClient = useQueryClient();\n  const [dismissed, setDismissed] = require(\"react\").useState(false);\n  const { data } = useProfileView();\n  const attempted = useAvatarAttempt();\n\n  if (dismissed || hidden || !attempted || data?.avatarStatus !== \"rejected\") return null;\n\n  const notice = <FormError message={t(\"Your profile picture could not be used. Please choose a different one.\")} />;\n  if (!dismissible) return notice;\n\n  return (\n    <AppPressable\n      onPress={() => setDismissed(true)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: Error: Unable to find an element with text: Your profile picture could not be used. Please choose a different one."
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppPressable an das native Pressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Status bleibt durchgehend „rejected“; der reale Ablauf processing → rejected nach dem neuen Upload wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Wiederanzeige ist abgesichert, das vorausgehende Wegtippen aber nur scheinbar: Ohne weitergereichtes onPress am Pressable bleibt der Test grün."
+    }
+  ]
+}
