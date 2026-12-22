@@ -1,0 +1,406 @@
+{
+  "datei": "frontend/src/components/ui/AppPressable.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > löst onPress aus und ist standardmäßig ein Button",
+      "verhalten": "Ein AppPressable mit onPress ist ohne eigene Rolle ein Button und ruft onPress beim Tippen genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Accessibility: Pressables have accessibilityRole=\"button\" and a label"
+      },
+      "assertionen": [
+        "expect(onPress).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={() => {}}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(onPress).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Standardrolle button fehlt",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "const role = accessibilityRole ?? (onPress ? \"button\" : undefined);",
+          "nachher": "const role = accessibilityRole;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: fireEvent.press(getByRole(\"button\"));\nError: Unable to find an element with role: button\n\n<View\n  accessibilityLabel=\"Tippen\"\n  accessibilityState={\n    {\n      \"disabled\": false,\n    }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Handler hängt am langen statt am normalen Tippen",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onLongPress={onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress von AppPressable an Pressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Button-Rolle ist abgesichert, die Auslösung nicht: Der Test bleibt grün, wenn AppPressable onPress gar nicht an den Pressable weitergibt oder nur auf langes Tippen reagiert, dann wäre jedes darauf gebaute Element in der App tot. fireEvent ruft ersatzweise onPress direkt an AppPressable auf. Den Handler zusätzlich am nativen Element prüfen."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > hat ohne onPress und ohne Rolle keine Button-Rolle",
+      "verhalten": "Ohne onPress und ohne eigene Rolle bekommt das Element keine accessibilityRole.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByTestId(\"target\").props.accessibilityRole).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"target\").props.accessibilityRole).toBeUndefined()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "const role = accessibilityRole ?? (onPress ? \"button\" : undefined);",
+          "nachher": "const role = accessibilityRole ?? \"button\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(getByTestId(\"target\").props.accessibilityRole).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: \"button\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Falscher Vergleich (!== null) macht auch ein fehlendes onPress zum Button",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "const role = accessibilityRole ?? (onPress ? \"button\" : undefined);",
+          "nachher": "const role = accessibilityRole ?? (onPress !== null ? \"button\" : undefined);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(getByTestId(\"target\").props.accessibilityRole).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: \"button\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Genutztes Verhalten (FeedItemHeader.jsx: Task-Zeile ohne onTaskPress); beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > übernimmt eine eigene Rolle",
+      "verhalten": "Eine übergebene accessibilityRole (hier link, ohne onPress) wird übernommen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByRole(\"link\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"link\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "accessibilityRole={role}",
+          "nachher": "accessibilityRole={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(getByRole(\"link\")).toBeTruthy();\nError: Unable to find an element with role: link\n\n<View\n  accessibilityLabel=\"Profil\"\n  accessibilityState={\n    {\n      \"disabled\": false,\n    }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die eigene Rolle wird ignoriert, die Rolle hängt nur an onPress",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "const role = accessibilityRole ?? (onPress ? \"button\" : undefined);",
+          "nachher": "const role = onPress ? \"button\" : undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(getByRole(\"link\")).toBeTruthy();\nError: Unable to find an element with role: link\n\n<View\n  accessibilityLabel=\"Profil\"\n  accessibilityState={\n    {\n      \"disabled\": false,\n    }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Eigene Rolle zusammen mit onPress wird nicht geprüft, obwohl die Aufrufer mit eigener Rolle onPress übergeben: Überschreibt button dann die Rolle, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppPressable.jsx",
+            "vorher": "const role = accessibilityRole ?? (onPress ? \"button\" : undefined);",
+            "nachher": "const role = onPress ? \"button\" : accessibilityRole;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Genutztes Verhalten (z. B. FriendsTab link, NavbarItem tab); beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > löst bei disabled nichts aus und meldet den Zustand",
+      "verhalten": "Ein deaktiviertes AppPressable löst onPress beim Tippen nicht aus und meldet disabled im accessibilityState.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(onPress).not.toHaveBeenCalled()",
+        "expect(button.props.accessibilityState).toMatchObject({ disabled: true })"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > löst onPress aus und ist standardmäßig ein Button",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onPress).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          disabled={disabled}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(onPress).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(button.props.accessibilityState).toMatchObject({ disabled: true })",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          disabled={disabled}\n          onPress={onPress}\n          accessibilityRole={role}\n          accessibilityState={{ disabled, ...accessibilityState }}",
+          "nachher": "          onPress={disabled ? () => {} : onPress}\n          accessibilityRole={role}\n          accessibilityState={accessibilityState}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 41: expect(button.props.accessibilityState).toMatchObject({ disabled: true });\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"disabled\": true,\n+   \"disabled\": undefined,"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Sperre hängt nur am mitgegebenen accessibilityState statt am Prop disabled",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          disabled={disabled}\n",
+          "nachher": "          disabled={accessibilityState?.disabled}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(onPress).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Genutztes Verhalten (TaskPickerSheet, SettingsRow, FeedItemHeader, AppText). Entfernte Sperre, falsche Sperrbedingung und fehlender Zustand werden an den Assertions erkannt. Die eigene disabled-Angabe im accessibilityState allein ist redundant, weil Pressable sie aus dem Prop ergänzt."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > dunkelt beim Drücken ab (Standard)",
+      "verhalten": "Ohne feedback-Angabe hat das Element gedrückt die Deckkraft Press.opacity und ungedrückt keine.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Pressables, Tabellenzeile AppPressable"
+      },
+      "assertionen": [
+        "expect((await styleOf({ testOnly_pressed: true })).opacity).toBe(Press.opacity)",
+        "expect((await styleOf({})).opacity).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await styleOf({ testOnly_pressed: true })).opacity).toBe(Press.opacity)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"opacity\" && { opacity: Press.opacity }",
+          "nachher": "state.pressed && feedback === \"opacity\" && {}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect((await styleOf({ testOnly_pressed: true })).opacity).toBe(Press.opacity);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0.7\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect((await styleOf({})).opacity).toBeUndefined()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"opacity\" && { opacity: Press.opacity }",
+          "nachher": "feedback === \"opacity\" && { opacity: Press.opacity }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect((await styleOf({})).opacity).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: 0.7"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Falscher Press-Wert (cardOpacity statt opacity)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"opacity\" && { opacity: Press.opacity }",
+          "nachher": "state.pressed && feedback === \"opacity\" && { opacity: Press.cardOpacity }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect((await styleOf({ testOnly_pressed: true })).opacity).toBe(Press.opacity);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0.7\nReceived: 0.8"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert von Press.opacity wird nicht geprüft, der Test vergleicht mit der Konstante: Bei opacity 1 dunkelt nichts mehr ab und er bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/constants/Motion.js",
+            "vorher": "  opacity: 0.7, // Zeilen",
+            "nachher": "  opacity: 1, // Zeilen",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Standard-Feedback fast aller Aufrufer; alle Proben sind rot an den Assertions."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > highlight hinterlegt beim Drücken mit Glas",
+      "verhalten": "Mit feedback highlight bekommt das gedrückte Element den Glas-Hintergrund und keine abgedunkelte Deckkraft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Pressables, Tabellenzeile AppPressable"
+      },
+      "assertionen": [
+        "expect(style.backgroundColor).toBe(Colors.glass)",
+        "expect(style.opacity).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style.backgroundColor).toBe(Colors.glass)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"highlight\" && { backgroundColor: MyTheme.glass }",
+          "nachher": "state.pressed && feedback === \"highlight\" && {}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: expect(style.backgroundColor).toBe(Colors.glass);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(255, 255, 255, 0.05)\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(style.opacity).toBeUndefined()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"opacity\" && { opacity: Press.opacity }",
+          "nachher": "state.pressed && feedback !== \"none\" && { opacity: Press.opacity }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(style.opacity).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: 0.7"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Falsches Farb-Token (surface statt glass)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"highlight\" && { backgroundColor: MyTheme.glass }",
+          "nachher": "state.pressed && feedback === \"highlight\" && { backgroundColor: MyTheme.surface }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: expect(style.backgroundColor).toBe(Colors.glass);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(255, 255, 255, 0.05)\"\nReceived: \"rgb(26, 34, 53)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der ungedrückte Zustand wird für highlight nicht geprüft: Ein dauerhaft hinterlegter Glas-Hintergrund bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppPressable.jsx",
+            "vorher": "state.pressed && feedback === \"highlight\" && { backgroundColor: MyTheme.glass }",
+            "nachher": "feedback === \"highlight\" && { backgroundColor: MyTheme.glass }",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Genutzt in SettingsRow, TaskPickerSheet und AppPopupMenu; alle Proben sind rot an den Assertions."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > none ändert beim Drücken nichts",
+      "verhalten": "Mit feedback none bleibt der Style beim Drücken unverändert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Pressables, Tabellenzeile AppPressable"
+      },
+      "assertionen": [
+        "expect(await styleOf({ feedback: \"none\", testOnly_pressed: true })).toEqual({ padding: 4 })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await styleOf({ feedback: \"none\", testOnly_pressed: true })).toEqual({ padding: 4 })",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"opacity\" && { opacity: Press.opacity }",
+          "nachher": "state.pressed && feedback !== \"highlight\" && { opacity: Press.opacity }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(await styleOf({ feedback: \"none\", testOnly_pressed: true })).toEqual({ padding: 4 });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n+   \"opacity\": 0.7,\n    \"padding\": 4,"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Glas-Hinterlegung greift für alles außer opacity, also auch für none",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "state.pressed && feedback === \"highlight\" && { backgroundColor: MyTheme.glass }",
+          "nachher": "state.pressed && feedback !== \"opacity\" && { backgroundColor: MyTheme.glass }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(await styleOf({ feedback: \"none\", testOnly_pressed: true })).toEqual({ padding: 4 });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n+   \"backgroundColor\": \"rgba(255, 255, 255, 0.05)\",\n    \"padding\": 4,"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Genutzt in AppModal, AppPopupMenu, NavbarItem und FeedImageContainer; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppPressable.test.jsx::AppPressable > reicht einen Style als Funktion mit dem Zustand weiter",
+      "verhalten": "Ein als Funktion übergebener style wird mit dem Pressable-Zustand aufgerufen und sein Ergebnis angewendet.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(style.margin).toBe(2)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style.margin).toBe(2)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "typeof style === \"function\" ? style(state) : style",
+          "nachher": "typeof style === \"function\" ? style({ ...state, pressed: false }) : style",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(style.margin).toBe(2);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Style-Funktion wird nicht aufgerufen, sondern ins Style-Array gelegt",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "typeof style === \"function\" ? style(state) : style",
+          "nachher": "style",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(style.margin).toBe(2);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 2\nReceived: undefined"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Kein Aufrufer im Produktivcode übergibt AppPressable eine Style-Funktion (alle Verwendungen in frontend/src geprüft, auch die durchgereichten Styles über Icon, LpPoints und AppBadge); die Funktions-Styles in AppIconButton und BaseCard gehen direkt an Pressable. Der Test sichert also nur einen ungenutzten Zweig. Ob der Zweig als Teil der Pressable-Schnittstelle bleiben soll, ist eine Entscheidung beim Aufräumen."
+    }
+  ]
+}
