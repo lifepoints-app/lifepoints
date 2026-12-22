@@ -61,24 +61,22 @@
           "ergebnis": "rot",
           "anAssertion": true,
           "fehlermeldung": "Zeile 10: expect(periodStart(\"week\", \"2026-11-28\")).toBe(\"2026-11-23\"); // Samstag → Montag\nAssertionError: expected '2026-11-22' to be '2026-11-23' // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sonntag (getUTCDay() ist 0) falsch behandelt: Die Woche beginnt sonntags erst am folgenden Montag",
+          "datei": "backend/src/lib/dates.ts",
+          "vorher": "(parse(day).getUTCDay() + 6) % 7",
+          "nachher": "parse(day).getUTCDay() - 1",
+          "ergebnis": "gruen"
         }
       ],
       "nurMocks": false,
       "duplikate": [],
-      "luecken": [
-        {
-          "art": "sonstige",
-          "beschreibung": "Sonntag als Eingabe prüft der Test nicht: Rechnet startOfWeek mit getUTCDay() - 1, liegt der Wochenstart sonntags auf dem Folgetag, und der Test bleibt grün.",
-          "beweis": {
-            "datei": "backend/src/lib/dates.ts",
-            "vorher": "(parse(day).getUTCDay() + 6) % 7",
-            "nachher": "parse(day).getUTCDay() - 1",
-            "ergebnis": "gruen"
-          }
-        }
-      ],
-      "urteil": "behalten",
-      "begruendung": "periodStart wird in quests.ts beim Auflisten und Einlösen genutzt, der Wert ist Teil des Idempotenzschlüssels. Alle Assertion-Proben und der naheliegende Fehler sind rot. Die geprüften Anforderungsdokumente verlangen Daily/Weekly nach dem Kalender des Users, nennen aber den Montag nicht; er steht nur im Code (Kommentar in dates.ts, ISO-Woche). Ermessen: Der Sonntag zählt als weitere Eingabe und damit als Lücke."
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "periodStart wird in quests.ts beim Auflisten und Einlösen genutzt, der Wert ist Teil des Idempotenzschlüssels. Der Name sagt allgemein zu, dass Wochen am Montag beginnen, geprüft werden aber nur Samstag und Montag. Der typische Sonntagsfehler bleibt grün, auch in allen 50 Backend-Tests: Sonntags würde kein Abschluss für Wochenquests zählen. Vorschlag: expect(periodStart(\"week\", \"2026-11-29\")).toBe(\"2026-11-23\"). Der Montag steht nur im Code (Kommentar in dates.ts, ISO-Woche). Korrigiert nach Gegenprüfung (REVIEW.md Nr. 39), vorher „behalten“ mit dem Sonntag als Lücke."
     },
     {
       "id": "backend/src/modules/quests/catalog.test.ts::quests > zählt nur Abschlüsse im laufenden Zeitraum",

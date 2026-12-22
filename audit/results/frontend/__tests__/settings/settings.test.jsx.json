@@ -15,11 +15,12 @@
         "expect(router.push).not.toHaveBeenCalled()"
       ],
       "loestEventAus": true,
-      "negativtest": false,
+      "negativtest": true,
+      "gegenprobe": null,
       "nurMocks": false,
       "duplikate": [],
       "urteil": "verbessern",
-      "prioritaet": "hoch",
+      "prioritaet": "niedrig",
       "beweise": [
         {
           "art": "assertion",
@@ -42,7 +43,7 @@
           "fehlermeldung": "Zeile 28: expect(authClient.signOut).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
         },
         {
-          "art": "assertion",
+          "art": "sperre-entfernt",
           "ziel": "expect(router.replace).not.toHaveBeenCalled()",
           "datei": "frontend/src/app/setting/index.jsx",
           "vorher": "      clearLocalSession();\n",
@@ -52,7 +53,7 @@
           "fehlermeldung": "Zeile 29: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
         },
         {
-          "art": "assertion",
+          "art": "sperre-entfernt",
           "ziel": "expect(router.push).not.toHaveBeenCalled()",
           "datei": "frontend/src/app/setting/index.jsx",
           "vorher": "      clearLocalSession();\n",
@@ -80,6 +81,10 @@
       ],
       "luecken": [
         {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass der Settings-Screen überhaupt über den gemockten Router navigiert."
+        },
+        {
           "art": "sonstige",
           "beschreibung": "Die Reihenfolge ist nicht geprüft: clearLocalSession vor signOut bleibt unbemerkt.",
           "beweis": {
@@ -90,7 +95,7 @@
           }
         }
       ],
-      "begruendung": "Alle Assertions greifen, aber der Test bleibt grün, wenn das native Pressable kein onPress bekommt (fireEvent nutzt ersatzweise das Prop der umgebenden Komponente), und auch bei eigener Navigation per router.dismissAll(), obwohl der Name „ohne eigene Navigation“ zusagt. Auch die Tests in protectedRoutes und AppPressable bleiben bei der Handler-Probe grün. Teilweise Überschneidung mit protectedRoutes „Logout führt zu /auth/login“, das aber signOut nicht prüft."
+      "begruendung": "Alle Assertions greifen, aber der Test bleibt grün, wenn das native Pressable kein onPress bekommt (fireEvent nutzt ersatzweise das Prop der umgebenden Komponente), und auch bei eigener Navigation per router.dismissAll(), obwohl der Name „ohne eigene Navigation“ zusagt. Auch die Tests in protectedRoutes und AppPressable bleiben bei der Handler-Probe grün. Teilweise Überschneidung mit protectedRoutes „Logout führt zu /auth/login“, das aber signOut nicht prüft. Niedrig: Der Test prüft auch, dass nicht navigiert wird, und ist damit ein Negativtest; die Handler-Probe zählt dann nicht. Übrig bleibt die zusätzliche Navigation, deren Folgen der Guard im Root-Layout abfängt. Korrigiert nach Gegenprüfung (REVIEW.md Nr. 40), vorher „hoch“ und nicht als Negativtest geführt."
     },
     {
       "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout bei Netzwerkfehler meldet lokal ab",

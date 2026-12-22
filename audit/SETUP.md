@@ -27,6 +27,14 @@ Node ≥ 22. Nur `npm ci`, nie `npm install`.
 git fetch origin chore/test-audit && git switch chore/test-audit
 ```
 
+Im frischen, flachen Klon (Cloud) fehlt der Basis-Commit, und `check.mjs` bricht ab. Deshalb einmal nachladen (ist er
+schon da, passiert nichts):
+
+```bash
+BASE=$(node -p 'require("./audit/inventory.json").basisCommit')
+git cat-file -e "$BASE^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BASE"
+```
+
 ```bash
 (cd backend && npm ci) & (cd frontend && npm ci) & wait
 ```

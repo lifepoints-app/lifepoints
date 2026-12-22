@@ -1,5 +1,5 @@
 {
-  "beschreibung": "Ursachen der 242 Tests mit Urteil \"verbessern\", siehe SUMMARY.md. Bei mehreren Ursachen steht die Handler-Weitergabe vorn.",
+  "beschreibung": "Ursachen der 243 Tests mit Urteil \"verbessern\", siehe SUMMARY.md. Bei mehreren Ursachen steht die Handler-Weitergabe vorn.",
   "tests": [
     {
       "id": "backend/src/test/app.int.test.ts::auth > meldet eine bereits registrierte E-Mail und verschickt keine zweite Mail",
@@ -344,7 +344,7 @@
     },
     {
       "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should keep the session if the reset fails",
-      "prioritaet": "mittel",
+      "prioritaet": "niedrig",
       "ursachen": [
         "handler-nicht-weitergegeben",
         "negativtest-ohne-wirkung"
@@ -862,7 +862,7 @@
     },
     {
       "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout verwirft die Session ohne eigene Navigation",
-      "prioritaet": "hoch",
+      "prioritaet": "niedrig",
       "ursachen": [
         "handler-nicht-weitergegeben",
         "nur-einzelne-router-methode"
@@ -1985,6 +1985,14 @@
     {
       "id": "frontend/src/utils/postImage.test.js::resolvePostImage > re-encodes a JPG gallery photo the same way",
       "prioritaet": "niedrig",
+      "ursachen": [
+        "testdaten-unterscheiden-nicht"
+      ],
+      "erledigtDurchBausteintests": false
+    },
+    {
+      "id": "backend/src/modules/quests/catalog.test.ts::quests > beginnt Wochen am Montag",
+      "prioritaet": "mittel",
       "ursachen": [
         "testdaten-unterscheiden-nicht"
       ],

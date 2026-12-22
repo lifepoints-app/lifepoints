@@ -121,8 +121,9 @@
       "nurMocks": false,
       "duplikate": [],
       "luecken": [],
-      "urteil": "behalten",
-      "begruendung": "Alle Proben sind rot an den Assertions. Ermessen: defensiver Fall, die heutigen Aufrufer übergeben nur Theme-Farben; gewertet als Robustheit der genutzten Funktion."
+      "urteil": "löschen",
+      "loeschgrund": "kein-sinnvolles-verhalten",
+      "begruendung": "Alle Aufrufer in frontend/src übergeben gültige Farben aus Colors.js, ungültige Farben kommen in der App nicht vor und keine Anforderung nennt sie. Technisch ist der Test scharf (alle Proben rot), er sichert aber kein genutztes Verhalten. Korrigiert nach Gegenprüfung (REVIEW.md Nr. 7), vorher „behalten“."
     },
     {
       "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return formated color for hex values",
