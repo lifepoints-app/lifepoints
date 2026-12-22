@@ -1,0 +1,384 @@
+{
+  "datei": "frontend/src/hooks/useProfileView.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > takes level, XP and LP from GET /me",
+      "verhalten": "Mit geladenem GET /me ist der Ladezustand beendet, und Name, Level, XP, maxXp und LP stammen aus dieser Antwort, auch wenn lokal ein anderer Name gespeichert ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 35 (die App zeigt LP, XP und Level aus GET /me) und Zeile 41 (useProfileView: Stammdaten und Fortschritt aus GET /me)"
+      },
+      "assertionen": [
+        "expect(result.current.isLoading).toBe(false)",
+        "expect(result.current.data).toMatchObject({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isLoading).toBe(false)",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "isLoading: !apiProfile && isLoading,",
+          "nachher": "isLoading: Boolean(apiProfile) || isLoading,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(result.current.isLoading).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data).toMatchObject({",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      ...base,\n",
+          "nachher": "      ...base,\n      level: 1,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(result.current.data).toMatchObject({\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"level\": 3,\n+   \"level\": 1,\n    \"lifepoints\": 120,\n    \"maxXp\": 100,\n    \"name\": \"Tester\",\n    \"profileXp\": 40,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der zuletzt synchronisierte lokale Name hat Vorrang vor GET /me",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "const pick = (key) => base[key] || localProfile?.[key];",
+          "nachher": "const pick = (key) => localProfile?.[key] || base[key];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(result.current.data).toMatchObject({\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"level\": 3,\n    \"lifepoints\": 120,\n    \"maxXp\": 100,\n-   \"name\": \"Tester\",\n+   \"name\": \"Local Name\",\n    \"profileXp\": 40,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der lokale Store enthält keinen Fortschritt: Hätten dort gespeicherte Level/XP Vorrang vor GET /me, bliebe der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": "      ...base,\n",
+            "nachher": "      ...base,\n      level: localProfile?.level ?? base.level,\n      profileXp: localProfile?.profileXp ?? base.profileXp,\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "username wird nicht geprüft: Kommt er nur aus dem lokalen Profil, bleibt die ganze Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": "username: pick(\"username\"),",
+            "nachher": "username: localProfile?.username,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten von Profil-Tab und Profil bearbeiten, alle Proben rot an der Assertion. lifepoints liest heute kein Aufrufer von useProfileView (die LP-Anzeige nutzt useMyProfile direkt); Level und XP werden angezeigt."
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > stays loading without GET /me and shows no progress",
+      "verhalten": "Solange GET /me lädt, meldet der Hook Ladezustand, liefert kein Level und keine XP, aber den zuletzt synchronisierten Namen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 35 (Ladezustand statt „Level 1 / 0 LP“, solange GET /me lädt)"
+      },
+      "assertionen": [
+        "expect(result.current.isLoading).toBe(true)",
+        "expect(result.current.data.level).toBeUndefined()",
+        "expect(result.current.data.profileXp).toBeUndefined()",
+        "expect(result.current.data.name).toBe(\"Local Name\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isLoading).toBe(true)",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "isLoading: !apiProfile && isLoading,",
+          "nachher": "isLoading: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: expect(result.current.isLoading).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.level).toBeUndefined()",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      ...base,\n",
+          "nachher": "      ...base,\n      level: base.level ?? 1,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(result.current.data.level).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.profileXp).toBeUndefined()",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      ...base,\n",
+          "nachher": "      ...base,\n      profileXp: base.profileXp ?? 0,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(result.current.data.profileXp).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.name).toBe(\"Local Name\")",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "const pick = (key) => base[key] || localProfile?.[key];",
+          "nachher": "const pick = (key) => base[key];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(result.current.data.name).toBe(\"Local Name\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Local Name\"\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne GET /me liefert der Hook Platzhalter-Fortschritt: maxXp 100 und 0 LP",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      ...base,\n",
+          "nachher": "      ...base,\n      maxXp: base.maxXp ?? 100,\n      lifepoints: base.lifepoints ?? 0,\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „shows no progress“ zu, geprüft werden aber nur level und profileXp: Geratene Werte für maxXp und lifepoints bleiben unbemerkt. Niedrig, weil ProfileHeader während isLoading ein Skeleton zeigt und lifepoints aus diesem Hook nicht liest. Vorschlag: auch data.maxXp und data.lifepoints auf toBeUndefined prüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > reports an error without data and stops loading",
+      "verhalten": "Schlägt GET /me ohne Daten fehl, meldet der Hook isError und keinen Ladezustand mehr.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.isLoading).toBe(false)",
+        "expect(result.current.isError).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isLoading).toBe(false)",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "isLoading: !apiProfile && isLoading,",
+          "nachher": "isLoading: !apiProfile && (isLoading || isError),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(result.current.isLoading).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "isError: !apiProfile && isError",
+          "nachher": "isError: false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(result.current.isError).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ladezustand hängt nur an fehlenden Daten, sodass er nach einem Fehler nie endet",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "isLoading: !apiProfile && isLoading,",
+          "nachher": "isLoading: !apiProfile,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(result.current.isLoading).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehler beim Nachladen mit vorhandenen Daten wird nicht aufgebaut: Meldet der Hook dann isError, bleibt die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": "isError: !apiProfile && isError",
+            "nachher": "isError",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Das Ende des Ladezustands nutzen Profil-Tab und Profil bearbeiten; beide Assertions scheitern an ihrer Probe. isError aus useProfileView liest heute kein Aufrufer (profile.jsx, edit-profile.jsx, AvatarRejectedNotice.jsx nehmen nur data/isLoading): Dieser Teil sichert ungenutztes Verhalten ab."
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > takes the avatar only from GET /me, also null, never an old local one",
+      "verhalten": "Liefert GET /me avatar null, ist der Avatar null, auch wenn lokal noch ein altes Bild gespeichert ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 41 (Profilbild nur vom Backend, URL oder null); frontend/CLAUDE.md Zeile 33"
+      },
+      "assertionen": [
+        "expect(result.current.data.avatar).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.avatar).toBeNull()",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "(apiProfile.avatar ?? null)",
+          "nachher": "(apiProfile.avatar ?? localProfile?.avatar ?? null)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(result.current.data.avatar).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"file://alt.jpg\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Avatar wird wie die Stammdaten mit lokalem Rückfall (pick) gewählt",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      avatar,\n",
+          "nachher": "      avatar: pick(\"avatar\"),\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(result.current.data.avatar).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"file://alt.jpg\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "URL vom Backend zusammen mit altem lokalem Bild wird nicht aufgebaut: Gewinnt dann das lokale Bild, bleibt die ganze Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": "(apiProfile.avatar ?? null)",
+            "nachher": "(apiProfile.avatar ? (localProfile?.avatar ?? apiProfile.avatar) : null)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichtbares Verhalten (Profilbild auf Profil und Profil bearbeiten), beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > uses the last synced avatar while GET /me has not loaded",
+      "verhalten": "Solange GET /me lädt, liefert der Hook das zuletzt synchronisierte Profilbild.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result.current.data.avatar).toBe(\"https://cdn/alt.webp\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.avatar).toBe(\"https://cdn/alt.webp\")",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": ": (localProfile?.avatar ?? null);",
+          "nachher": ": null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(result.current.data.avatar).toBe(\"https://cdn/alt.webp\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/alt.webp\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Avatar kommt nur aus der GET-/me-Antwort, der lokale Offline-Rückfall fehlt",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "      avatar,\n",
+          "nachher": "      avatar: base.avatar ?? null,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(result.current.data.avatar).toBe(\"https://cdn/alt.webp\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/alt.webp\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "„Nicht geladen“ nach einem Fehler (offline) wird nicht aufgebaut: Greift der Rückfall nur während isLoading, bleibt die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": ": (localProfile?.avatar ?? null);",
+            "nachher": ": ((isLoading && localProfile?.avatar) || null);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Offline-Rückfall, den MVP-SCOPE.md (Zeile 76) für die Stammdaten-Kopie im Store nennt; für das Bild selbst während des Ladens steht die Regel nur im Code-Kommentar. Das Verhalten ist fachlich sinnvoll, beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useProfileView.test.js::useProfileView > shows a just saved picture until the backend has processed it",
+      "verhalten": "Nach dem Speichern zeigt der Hook das neue lokale Bild als Vorschau, solange GET /me noch das alte liefert, und danach die neue URL.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md Zeile 41 (gewähltes Bild als Vorschau, bis der worker es verarbeitet hat); frontend/CLAUDE.md Zeile 33"
+      },
+      "assertionen": [
+        "expect(result.current.data.avatar).toBe(\"file://neu.jpg\")",
+        "expect(result.current.data.avatar).toBe(\"https://cdn/neu.webp\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.avatar).toBe(\"file://neu.jpg\")",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "const avatar = isAvatarProcessing(avatarUpload, apiProfile) ? avatarUpload.uri : backendAvatar;",
+          "nachher": "const avatar = backendAvatar;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(result.current.data.avatar).toBe(\"file://neu.jpg\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://neu.jpg\"\nReceived: \"https://cdn/alt.webp\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.avatar).toBe(\"https://cdn/neu.webp\")",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "const avatar = isAvatarProcessing(avatarUpload, apiProfile) ? avatarUpload.uri : backendAvatar;",
+          "nachher": "const avatar = avatarUpload ? avatarUpload.uri : backendAvatar;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(result.current.data.avatar).toBe(\"https://cdn/neu.webp\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/neu.webp\"\nReceived: \"file://neu.jpg\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "apiProfile fehlt in den useMemo-Abhängigkeiten, die neue URL kommt nie an",
+          "datei": "frontend/src/hooks/useProfileView.js",
+          "vorher": "[apiProfile, avatarUpload, localProfile]",
+          "nachher": "[avatarUpload, localProfile]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(result.current.data.avatar).toBe(\"https://cdn/neu.webp\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn/neu.webp\"\nReceived: \"file://neu.jpg\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Vorschau besteht schon beim ersten Rendern. Wird sie erst bei montiertem Screen gesetzt (avatarUpload fehlt in den useMemo-Abhängigkeiten), bleibt die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useProfileView.js",
+            "vorher": "[apiProfile, avatarUpload, localProfile]",
+            "nachher": "[apiProfile, localProfile]",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Abgelehntes Bild (avatarStatus \"rejected\") und Höchstdauer werden hier nicht aufgebaut; isAvatarProcessing prüft beides in profileOptions.test.js."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernablauf beim Wechsel des Profilbilds, alle drei Proben rot an der Assertion. profileOptions.test.js prüft nur die Funktion isAvatarProcessing, kein Duplikat des Hook-Verhaltens."
+    }
+  ]
+}
