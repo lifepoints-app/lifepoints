@@ -1,0 +1,1081 @@
+{
+  "datei": "frontend/src/api/media/uploadImage.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'file:///a.jpg', mimeType: 'image/jpeg', fileSize: 1000 }",
+      "verhalten": "getImageError liefert für ein kleines JPEG keinen Fehler.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, MAX_UPLOAD_BYTES (10 MB); frontend/CLAUDE.md, Regel Profile picture: getImageError (type, size) lehnt eine ungeeignete Auswahl ab"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bytes werden gegen das Limit in MB verglichen",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES / 1024 / 1024) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'file:///a.jpg', mimeType: 'image/jpeg' }",
+      "verhalten": "getImageError akzeptiert ein JPEG ohne Größenangabe.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";\n  return null;",
+          "nachher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";\n  return fileSize ? null : \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Größenprüfung so umgedreht, dass eine fehlende Größe abgelehnt wird",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (!(fileSize <= MAX_UPLOAD_BYTES)) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'file:///a.jpg', mimeType: 'image/jpeg', fileSize: 10485760 }",
+      "verhalten": "getImageError akzeptiert ein JPEG, das genau so groß wie MAX_UPLOAD_BYTES ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, MAX_UPLOAD_BYTES (10 MB); frontend/CLAUDE.md, Regel Profile picture: getImageError (type, size) lehnt eine ungeeignete Auswahl ab"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Grenzwert: >= statt >",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize && fileSize >= MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image_too_large\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Den Wert 10 MB selbst prüft der Fall nicht: Die Eingabe wird aus MAX_UPLOAD_BYTES gebildet, ein geändertes Limit ändert nur Eingabe und Testnamen mit."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'file:///a.jpg', mimeType: 'image/jpeg', fileSize: 10485761 }",
+      "verhalten": "getImageError meldet image_too_large für ein Byte über MAX_UPLOAD_BYTES.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, MAX_UPLOAD_BYTES (10 MB); frontend/CLAUDE.md, Regel Profile picture: getImageError (type, size) lehnt eine ungeeignete Auswahl ab"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image_too_large\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vergleich in gerundeten MB statt in Bytes",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) return \"image_too_large\";",
+          "nachher": "if (fileSize && Math.round(fileSize / 1024 / 1024) > MAX_UPLOAD_BYTES / 1024 / 1024) return \"image_too_large\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image_too_large\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Den Wert 10 MB selbst prüft der Fall nicht: Die Eingabe wird aus MAX_UPLOAD_BYTES gebildet, ein geändertes Limit ändert nur Eingabe und Testnamen mit."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'file:///a.heic', mimeType: 'image/heic', fileSize: 1000 }",
+      "verhalten": "getImageError meldet unsupported_image_type für HEIC.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, ImageContentType (jpeg, png, webp); geteilter Vertrag laut CLAUDE.md, Abschnitt Architecture"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return \"unsupported_image_type\";",
+          "nachher": "return \"upload_failed\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"unsupported_image_type\"\nReceived: \"upload_failed\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "HEIC steht fälschlich in der Liste erlaubter Typen",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "webp: \"image/webp\" };",
+          "nachher": "webp: \"image/webp\", heic: \"image/heic\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"unsupported_image_type\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageError > checks { uri: 'blob:http://localhost/123' }",
+      "verhalten": "getImageError meldet unsupported_image_type, wenn weder mimeType noch Endung den Typ verraten.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageError(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageError(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return \"unsupported_image_type\";",
+          "nachher": "return \"upload_failed\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"unsupported_image_type\"\nReceived: \"upload_failed\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unbekannter Typ wird als JPEG angenommen",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return CONTENT_TYPES[extension] ?? null;",
+          "nachher": "return CONTENT_TYPES[extension] ?? \"image/jpeg\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"unsupported_image_type\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'file:///a.jpg', mimeType: 'image/jpeg' }",
+      "verhalten": "getImageContentType liefert für ein JPEG aus dem Picker image/jpeg.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, ImageContentType (jpeg, png, webp); geteilter Vertrag laut CLAUDE.md, Abschnitt Architecture"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fromPicker) return ALLOWED.has(fromPicker) ? fromPicker : null;",
+          "nachher": "if (fromPicker) return ALLOWED.has(fromPicker) ? \"image/png\" : null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/jpeg\"\nReceived: \"image/png\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Normalisierung verdreht (image/jpeg wird zu image/jpg)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "const fromPicker = mimeType === \"image/jpg\" ? \"image/jpeg\" : mimeType;",
+          "nachher": "const fromPicker = mimeType === \"image/jpeg\" ? \"image/jpg\" : mimeType;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/jpeg\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Vorrang des mimeType vor der Dateiendung prüft kein Fall (Eingaben mit widersprüchlichen Angaben fehlen).",
+          "beweis": {
+            "datei": "frontend/src/api/media/uploadImage.js",
+            "vorher": "if (fromPicker) return ALLOWED.has(fromPicker) ? fromPicker : null;",
+            "nachher": "if (fromPicker && !/\\.(jpe?g|png|webp)$/i.test(uri || \"\")) return ALLOWED.has(fromPicker) ? fromPicker : null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'file:///a', mimeType: 'image/jpg' }",
+      "verhalten": "getImageContentType normalisiert image/jpg zu image/jpeg.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fromPicker) return ALLOWED.has(fromPicker) ? fromPicker : null;",
+          "nachher": "if (fromPicker) return ALLOWED.has(fromPicker) ? \"image/png\" : null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/jpeg\"\nReceived: \"image/png\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Normalisierung von image/jpg fehlt",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "const fromPicker = mimeType === \"image/jpg\" ? \"image/jpeg\" : mimeType;",
+          "nachher": "const fromPicker = mimeType;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/jpeg\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'file:///a.PNG' }",
+      "verhalten": "getImageContentType erkennt den Typ auch an einer großgeschriebenen Dateiendung.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return CONTENT_TYPES[extension] ?? null;",
+          "nachher": "return extension === \"png\" ? null : (CONTENT_TYPES[extension] ?? null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/png\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Endung wird nicht kleingeschrieben",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "?.[1]?.toLowerCase();",
+          "nachher": "?.[1];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/png\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'data:image/webp;base64,AAAA' }",
+      "verhalten": "getImageContentType erkennt den Typ einer Data-URI.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (dataUri) return getImageContentType({ mimeType: dataUri[1].toLowerCase() });",
+          "nachher": "if (dataUri) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/webp\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Data-URI-Muster kennt nur JPEG und PNG",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "(image\\/[a-z]+);",
+          "nachher": "(image\\/(?:jpe?g|png));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"image/webp\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'file:///a.heic', mimeType: 'image/heic' }",
+      "verhalten": "getImageContentType liefert null für HEIC.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, ImageContentType (jpeg, png, webp); geteilter Vertrag laut CLAUDE.md, Abschnitt Architecture"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fromPicker) return ALLOWED.has(fromPicker) ? fromPicker : null;",
+          "nachher": "if (fromPicker) return ALLOWED.has(fromPicker) ? fromPicker : \"image/jpeg\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image/jpeg\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "HEIC steht fälschlich in der Liste erlaubter Typen",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "webp: \"image/webp\" };",
+          "nachher": "webp: \"image/webp\", heic: \"image/heic\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image/heic\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::getImageContentType > detects the content type of { uri: 'blob:http://localhost/123' }",
+      "verhalten": "getImageContentType liefert null für eine Blob-URI ohne mimeType.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getImageContentType(image)).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getImageContentType(image)).toBe(expected)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return CONTENT_TYPES[extension] ?? null;",
+          "nachher": "return CONTENT_TYPES[extension] ?? \"image/jpeg\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image/jpeg\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Blob-URIs werden pauschal als JPEG behandelt",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "const fromPicker = mimeType === \"image/jpg\" ? \"image/jpeg\" : mimeType;",
+          "nachher": "if (/^blob:/.test(uri || \"\")) return \"image/jpeg\";\n  const fromPicker = mimeType === \"image/jpg\" ? \"image/jpeg\" : mimeType;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: \"image/jpeg\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben scheitern an der Assertion: Der Test erkennt Fehler im Ergebnis für genau diese Eingabe."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+      "verhalten": "Nativ fordert uploadImage einen signierten Upload an, hängt alle Felder und zuletzt die Datei an, sendet sie genau einmal per XMLHttpRequest mit Zeitlimit und ohne fetch und gibt die mediaId zurück.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Regel Posts and feed: uploadImage = POST /media/uploads, dann Multipart-POST an die Speicher-URL (XMLHttpRequest nativ, fetch im Web); Feldreihenfolge laut Kommentar in backend/src/contracts/media.ts, CreateUploadResponse"
+      },
+      "assertionen": [
+        "expect(mediaId).toBe(\"media-1\")",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/media/uploads\", {",
+        "expect(appended.map(([key]) => key)).toEqual([\"key\", \"Content-Type\", \"Policy\", \"file\"])",
+        "expect(appended[3][1]).toEqual({ uri: \"file:///photo.jpg\", name: \"upload.jpeg\", type: \"image/jpeg\" })",
+        "expect(xhrRequests).toHaveLength(1)",
+        "expect(xhrRequests[0]).toMatchObject({",
+        "expect(global.fetch).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/media/uploadImage.test.js::uploadImage > sends the file as a blob on the web without reading the cross-origin response",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mediaId).toBe(\"media-1\")",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return mediaId;\n};",
+          "nachher": "return upload.fields.key;\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"media-1\"\nReceived: \"uploads/media-1\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/media/uploads\", {",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "body: JSON.stringify({ purpose, contentType })",
+          "nachher": "body: JSON.stringify({ contentType })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 100: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/media/uploads\",\n  Object {\n-   \"body\": \"{\\\"purpose\\\":\\\"post\\\",\\\"contentType\\\":\\\"image/jpeg\\\"}\",\n+   \"body\": \"{\\\"contentType\\\":\\\"image/jpeg\\\"}\",\n    \"method\": \"POST\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(appended.map(([key]) => key)).toEqual([\"key\", \"Content-Type\", \"Policy\", \"file\"])",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));\n  formData.append(\"file\", ...(await toFilePart(uri, contentType)));",
+          "nachher": "formData.append(\"file\", ...(await toFilePart(uri, contentType)));\n  Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n+   \"file\",\n    \"key\",\n    \"Content-Type\",\n    \"Policy\",\n-   \"file\",\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(appended[3][1]).toEqual({ uri: \"file:///photo.jpg\", name: \"upload.jpeg\", type: \"image/jpeg\" })",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "const name = `upload.${contentType.split(\"/\")[1]}`;",
+          "nachher": "const name = `upload.${uri.split(\".\").pop()}`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"name\": \"upload.jpeg\",\n+   \"name\": \"upload.jpg\",\n    \"type\": \"image/jpeg\",\n    \"uri\": \"file:///photo.jpg\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(xhrRequests).toHaveLength(1)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": ": await postFormNative(upload.url, formData);",
+          "nachher": ": (await postFormNative(upload.url, formData), await postFormNative(upload.url, formData));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: Error: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"body\": {Symbol(state): []}, \"method\": \"POST\", \"onabort\": [Function anonymous], \"onerror\": [Function anonymous], \"onload\": [Function anonymous], \"ontimeout\": [Function anonymous], \"status\": 204, \"timeout\": 120000, \"url\": \"http://localhost:9000/lifepoints-media\"}, {\"body\": {Symbol(state): []}, \"method\": \"POST\", \"onabort\": [Function anonymous], \"onerror\": [Function anonymous], \"onload\": [Function anonymous], \"ontimeout\": [Function anonymous], \"status\": 204, \"timeout\": 120000, \"url\": \"http://l"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(xhrRequests[0]).toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "    xhr.timeout = UPLOAD_TIMEOUT_MS;\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"body\": Any<FormData>,\n    \"method\": \"POST\",\n-   \"timeout\": 120000,\n    \"url\": \"http://localhost:9000/lifepoints-media\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(global.fetch).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": ": await postFormNative(upload.url, formData);",
+          "nachher": ": (await fetch(upload.url, { method: \"HEAD\" }).catch(() => null), await postFormNative(upload.url, formData));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 114: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"http://localhost:9000/lifepoints-media\", {\"method\": \"HEAD\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Feldwerte werden verändert (URL-kodiert), die Signatur passt nicht mehr",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));",
+          "nachher": "Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, encodeURIComponent(value)));",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlendes await: die Datei wird erst nach dem Absenden an das Formular gehängt",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "formData.append(\"file\", ...(await toFilePart(uri, contentType)));",
+          "nachher": "toFilePart(uri, contentType).then((part) => formData.append(\"file\", ...part));",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gesendet wird ein anderes, leeres FormData statt des befüllten",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": ": await postFormNative(upload.url, formData);",
+          "nachher": ": await postFormNative(upload.url, new FormData());",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "purpose \"avatar\" wird in dieser Datei nie gebaut: Ein fest verdrahtetes \"post\" bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/media/uploadImage.js",
+            "vorher": "body: JSON.stringify({ purpose, contentType })",
+            "nachher": "body: JSON.stringify({ purpose: \"post\", contentType })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Alle Assertions greifen, aber geprüft werden nur die Feldnamen (nicht die Werte), der Body nur als beliebiges FormData und die Append-Reihenfolge ohne Bezug zum Zeitpunkt des Sendens. Der Upload kann also komplett kaputt sein, ohne dass der Test es merkt. Vorschlag: beim send den Stand der angehängten Paare (Namen und Werte) festhalten und prüfen, dass genau dieses FormData gesendet wird."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > sends the file as a blob on the web without reading the cross-origin response",
+      "verhalten": "Im Web liest uploadImage die Datei als Blob, sendet sie per fetch mit no-cors und gibt trotz unlesbarer Antwort die mediaId zurück.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Regel Posts and feed: uploadImage = POST /media/uploads, dann Multipart-POST an die Speicher-URL (XMLHttpRequest nativ, fetch im Web); Feldreihenfolge laut Kommentar in backend/src/contracts/media.ts, CreateUploadResponse"
+      },
+      "assertionen": [
+        "expect(mediaId).toBe(\"media-1\")",
+        "expect(global.fetch).toHaveBeenNthCalledWith(1, \"blob:http://localhost:8081/1\")",
+        "expect(global.fetch).toHaveBeenNthCalledWith(2, uploadResponse.upload.url, {",
+        "expect(appended[3]).toEqual([\"file\", blob, \"upload.png\"])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mediaId).toBe(\"media-1\")",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return mediaId;\n};",
+          "nachher": "return isWeb ? upload.fields.key : mediaId;\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"media-1\"\nReceived: \"uploads/media-1\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(global.fetch).toHaveBeenNthCalledWith(1, \"blob:http://localhost:8081/1\")",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "await (await fetch(uri)).blob();",
+          "nachher": "await (await fetch(uri, { mode: \"no-cors\" })).blob();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 129: Error: expect(jest.fn()).toHaveBeenNthCalledWith(n, ...expected)\n\nn: 1\nExpected: \"blob:http://localhost:8081/1\"\nReceived\n->     1: \"blob:http://localhost:8081/1\", {\"mode\": \"no-cors\"}\n       2: \"http://localhost:9000/lifepoints-media\", {\"body\": {Symbol(state): []}, \"method\": \"POST\", \"mode\": \"no-cors\"}\n\nNumber of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(global.fetch).toHaveBeenNthCalledWith(2, uploadResponse.upload.url, {",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "body: formData, mode: \"no-cors\" })",
+          "nachher": "body: formData })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: Error: expect(jest.fn()).toHaveBeenNthCalledWith(n, ...expected)\n\nn: 2\nExpected: \"http://localhost:9000/lifepoints-media\", {\"body\": Any<FormData>, \"method\": \"POST\", \"mode\": \"no-cors\"}\nReceived\n       1: \"blob:http://localhost:8081/1\"\n->     2\n          \"http://localhost:9000/lifepoints-media\",\n          Object {\n        -   \"body\": Any<FormData>,\n        +   \"body\": FormData {\n        +     Symbol(state): Array [],\n        +   },\n            \"method\": \"POST\",\n        -   \"mode\": \"no-cors\",\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(appended[3]).toEqual([\"file\", blob, \"upload.png\"])",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return [blob, name];",
+          "nachher": "return [blob];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"file\",\n    Object {\n      \"size\": 1000,\n    },\n-   \"upload.png\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gesendet wird ein anderes, leeres FormData statt des befüllten",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "body: formData, mode: \"no-cors\" })",
+          "nachher": "body: new FormData(), mode: \"no-cors\" })",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Netzwerkfehler von fetch im Web (upload_failed) wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Assertions greifen, aber der gesendete Body wird nur als beliebiges FormData geprüft: Ob die Datei wirklich gesendet wird (so der Name), bleibt offen. Vorschlag: prüfen, dass das per append befüllte FormData der Body des zweiten fetch ist."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects unsupported formats before asking the server",
+      "verhalten": "uploadImage lehnt HEIC mit unsupported_image_type ab, ohne das Backend anzufragen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, ImageContentType (jpeg, png, webp); geteilter Vertrag laut CLAUDE.md, Abschnitt Architecture"
+      },
+      "assertionen": [
+        "expect(uploadImage({ uri: \"file:///a.heic\", mimeType: \"image/heic\" }, \"post\")).rejects.toMatchObject({",
+        "expect(mockApiRequest).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage({ uri: \"file:///a.heic\", mimeType: \"image/heic\" }, \"post\")).rejects.toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (!contentType) throw uploadError(\"unsupported_image_type\");",
+          "nachher": "if (!contentType) throw uploadError(\"upload_failed\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"unsupported_image_type\",\n+   \"code\": \"upload_failed\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "  if (!contentType) throw uploadError(\"unsupported_image_type\");\n  // Zu große Bilder ablehnen, bevor das Backend einen Upload-Eintrag anlegt\n  if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"image_too_large\");\n\n  const { mediaId, upload, maxBytes } = await apiRequest(\"/media/uploads\", {\n    method: \"POST\",\n    body: JSON.stringify({ purpose, contentType })\n  });",
+          "nachher": "  // Zu große Bilder ablehnen, bevor das Backend einen Upload-Eintrag anlegt\n  if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"image_too_large\");\n\n  const { mediaId, upload, maxBytes } = await apiRequest(\"/media/uploads\", {\n    method: \"POST\",\n    body: JSON.stringify({ purpose, contentType })\n  });\n  if (!contentType) throw uploadError(\"unsupported_image_type\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/media/uploads\", {\"body\": \"{\\\"purpose\\\":\\\"post\\\",\\\"contentType\\\":null}\", \"method\": \"POST\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Unbekannter Typ fällt auf JPEG zurück",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "const contentType = getImageContentType({ uri, mimeType });",
+          "nachher": "const contentType = getImageContentType({ uri, mimeType }) ?? (uri ? \"image/jpeg\" : null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Fehlercode, Reihenfolge vor der Backend-Anfrage und ein JPEG-Fallback werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects images above 10 MB before asking the server",
+      "verhalten": "uploadImage lehnt ein Bild über dem Limit mit image_too_large ab, ohne Backend-Anfrage und ohne Upload.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, MAX_UPLOAD_BYTES (10 MB); frontend/CLAUDE.md, Regel Profile picture: getImageError (type, size) lehnt eine ungeeignete Auswahl ab"
+      },
+      "assertionen": [
+        "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: MAX_UPLOAD_BYTES + 1 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+        "expect(mockApiRequest).not.toHaveBeenCalled()",
+        "expect(xhrRequests).toHaveLength(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: MAX_UPLOAD_BYTES + 1 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"image_too_large\");",
+          "nachher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"upload_failed\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 149: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"image_too_large\",\n+   \"code\": \"upload_failed\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "  if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"image_too_large\");\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 150: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/media/uploads\", {\"body\": \"{\\\"purpose\\\":\\\"post\\\",\\\"contentType\\\":\\\"image/jpeg\\\"}\", \"method\": \"POST\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(xhrRequests).toHaveLength(0)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) throw uploadError(\"image_too_large\");",
+          "nachher": "if (fileSize && fileSize > MAX_UPLOAD_BYTES) {\n    new XMLHttpRequest();\n    throw uploadError(\"image_too_large\");\n  }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 151: Error: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\nReceived array:  [{}]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Limit im Frontend ist 20 MB statt 10 MB",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;",
+          "nachher": "export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt \"above 10 MB\", die Eingabe wird aber aus MAX_UPLOAD_BYTES gebildet: Ein falsches Limit bleibt unbemerkt. Vorschlag: die Größe als Zahl (10 * 1024 * 1024 + 1) angeben. Niedrig, weil maxBytes und das Backend ein zu großes Bild danach noch ablehnen."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > uploads an image of exactly 10 MB",
+      "verhalten": "uploadImage lädt ein Bild an der Größengrenze hoch und fragt das Backend genau einmal an.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/src/contracts/media.ts, MAX_UPLOAD_BYTES (10 MB); frontend/CLAUDE.md, Regel Profile picture: getImageError (type, size) lehnt eine ungeeignete Auswahl ab"
+      },
+      "assertionen": [
+        "expect(mediaId).toBe(\"media-1\")",
+        "expect(mockApiRequest).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mediaId).toBe(\"media-1\")",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "return mediaId;\n};",
+          "nachher": "return upload.fields.key;\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 162: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"media-1\"\nReceived: \"uploads/media-1\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "  const { mediaId, upload, maxBytes }",
+          "nachher": "  await apiRequest(\"/media/uploads\", { method: \"POST\" });\n  const { mediaId, upload, maxBytes }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 163: Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Limit im Frontend ist 5 MB statt 10 MB",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;",
+          "nachher": "export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt \"exactly 10 MB\", die Eingabe wird aber aus MAX_UPLOAD_BYTES gebildet: Mit 5 MB Limit würden Bilder bis 10 MB abgelehnt und der Test bliebe grün. Vorschlag: fileSize als 10 * 1024 * 1024 angeben."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects images above a lower limit reported by the server",
+      "verhalten": "uploadImage lehnt ein Bild über dem vom Server gemeldeten maxBytes mit image_too_large ab, bevor es hochgeladen wird.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: 6 * 1024 * 1024 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+        "expect(xhrRequests).toHaveLength(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: 6 * 1024 * 1024 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 170: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(xhrRequests).toHaveLength(0)",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "  // Zweite Sicherung, falls das Backend ein kleineres Limit meldet\n  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n\n  const formData = new FormData();\n  Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));\n  formData.append(\"file\", ...(await toFilePart(uri, contentType)));\n\n  // Im Web liegt der Speicher auf einer anderen Origin ohne CORS-Header: der Browser sendet den Upload, verbietet aber\n  // das Lesen der Antwort. Mit no-cors bleibt die Antwort unlesbar (opaque); ob die Datei angekommen ist, prüft der\n  // Server beim Verwenden der mediaId (POST /posts → media_not_uploaded).\n  const isWeb = Platform.OS === \"web\";\n  let response;\n  try {\n    response = isWeb\n      ? await fetch(upload.url, { method: \"POST\", body: formData, mode: \"no-cors\" })\n      : await postFormNative(upload.url, formData);\n  } catch (error) {\n    throw uploadError(\"upload_failed\", { cause: error });\n  }\n  // Abgelehnt (z. B. Signatur abgelaufen, Datei größer als erlaubt): S3 antwortet mit 4xx\n  if (!isWeb && !response.ok) throw uploadError(\"upload_failed\", { status: response.status });\n",
+          "nachher": "  // Zweite Sicherung, falls das Backend ein kleineres Limit meldet\n\n  const formData = new FormData();\n  Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));\n  formData.append(\"file\", ...(await toFilePart(uri, contentType)));\n\n  // Im Web liegt der Speicher auf einer anderen Origin ohne CORS-Header: der Browser sendet den Upload, verbietet aber\n  // das Lesen der Antwort. Mit no-cors bleibt die Antwort unlesbar (opaque); ob die Datei angekommen ist, prüft der\n  // Server beim Verwenden der mediaId (POST /posts → media_not_uploaded).\n  const isWeb = Platform.OS === \"web\";\n  let response;\n  try {\n    response = isWeb\n      ? await fetch(upload.url, { method: \"POST\", body: formData, mode: \"no-cors\" })\n      : await postFormNative(upload.url, formData);\n  } catch (error) {\n    throw uploadError(\"upload_failed\", { cause: error });\n  }\n  // Abgelehnt (z. B. Signatur abgelaufen, Datei größer als erlaubt): S3 antwortet mit 4xx\n  if (!isWeb && !response.ok) throw uploadError(\"upload_failed\", { status: response.status });\n  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 173: Error: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\nReceived array:  [{\"body\": {Symbol(state): []}, \"method\": \"POST\", \"onabort\": [Function anonymous], \"onerror\": [Function anonymous], \"onload\": [Function anonymous], \"ontimeout\": [Function anonymous], \"status\": 204, \"timeout\": 120000, \"url\": \"http://localhost:9000/lifepoints-media\"}]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "maxBytes wird aus dem falschen Objekt gelesen",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");",
+          "nachher": "if (fileSize && upload.maxBytes && fileSize > upload.maxBytes) throw uploadError(\"image_too_large\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 170: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Fehlende, falsch verdrahtete und zu späte Prüfung werden jeweils an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > reports upload_failed when the storage rejects the upload",
+      "verhalten": "uploadImage wirft upload_failed, wenn der Speicher mit 403 ablehnt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "ok: xhr.status >= 200 && xhr.status < 300,",
+          "nachher": "ok: true,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur 5xx gilt als Fehlschlag",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "if (!isWeb && !response.ok)",
+          "nachher": "if (!isWeb && response.status >= 500)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ein fälschlich gemeldeter Erfolg und ein Fehler ohne passenden Code werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > reports upload_failed when the network fails",
+      "verhalten": "uploadImage wirft upload_failed, wenn das Netzwerk ausfällt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "xhr.onerror = () => reject(new Error(\"Upload: Netzwerkfehler\"));",
+          "nachher": "xhr.onerror = () => resolve({ ok: true, status: 0 });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der rohe Fehler ohne code wird weitergereicht",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "throw uploadError(\"upload_failed\", { cause: error });",
+          "nachher": "throw error;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"code\": \"upload_failed\",\n- }\n+ [Error: Upload: Netzwerkfehler]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ein fälschlich gemeldeter Erfolg und ein Fehler ohne passenden Code werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > reports upload_failed when the request times out",
+      "verhalten": "uploadImage wirft upload_failed, wenn die Anfrage das Zeitlimit überschreitet.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "xhr.ontimeout = () => reject(new Error(\"Upload: Zeitüberschreitung\"));",
+          "nachher": "xhr.ontimeout = () => resolve({ ok: true, status: 0 });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der rohe Fehler ohne code wird weitergereicht",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "throw uploadError(\"upload_failed\", { cause: error });",
+          "nachher": "throw error;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"code\": \"upload_failed\",\n- }\n+ [Error: Upload: Zeitüberschreitung]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ein fälschlich gemeldeter Erfolg und ein Fehler ohne passenden Code werden an der Assertion erkannt."
+    },
+    {
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > reports upload_failed when the request is aborted",
+      "verhalten": "uploadImage wirft upload_failed, wenn die Anfrage abgebrochen wird.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\" }, \"post\")).rejects.toMatchObject({",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "xhr.onabort = () => reject(new Error(\"Upload: abgebrochen\"));",
+          "nachher": "xhr.onabort = () => resolve({ ok: true, status: 0 });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der rohe Fehler ohne code wird weitergereicht",
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "throw uploadError(\"upload_failed\", { cause: error });",
+          "nachher": "throw error;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 185: Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 3\n+ Received  + 1\n\n- Object {\n-   \"code\": \"upload_failed\",\n- }\n+ [Error: Upload: abgebrochen]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ein fälschlich gemeldeter Erfolg und ein Fehler ohne passenden Code werden an der Assertion erkannt."
+    }
+  ]
+}
