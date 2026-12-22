@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet } from "react-native";
 
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, userEvent } from "@testing-library/react-native";
 
 import { Colors } from "@/constants/Colors";
 import { Press } from "@/constants/Motion";
@@ -18,7 +18,8 @@ describe("AppPressable", () => {
   it("löst onPress aus und ist standardmäßig ein Button", async () => {
     const onPress = jest.fn();
     const { getByRole } = await render(<AppPressable onPress={onPress} accessibilityLabel="Tippen" />);
-    fireEvent.press(getByRole("button"));
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände onPress auch in den Props von AppPressable
+    await userEvent.press(getByRole("button"));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
