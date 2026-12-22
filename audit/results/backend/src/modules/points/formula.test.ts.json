@@ -1,0 +1,189 @@
+{
+  "datei": "backend/src/modules/points/formula.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/modules/points/formula.test.ts::calculateRunPoints > nimmt die Basispunkte der Stufe ohne Boni",
+      "verhalten": "Ohne Event und ohne Erstabschluss entspricht die Gutschrift den Basispunkten, und die Aufschlüsselung nennt Stufe, Basis, Multiplikatoren 1 und Summe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: Abschluss = Basispunkte der Stufe × Event-Multiplikator (MVP: 1) × New-Task-Bonus (1,2 beim ersten Abschluss), mindestens 10 LP"
+      },
+      "negativtest": false,
+      "nurMocks": false,
+      "assertionen": [
+        "expect(calculateRunPoints({ tier: \"easy\", basePoints: 100, eventMultiplier: 1, isFirstCompletion: false })).toEqual("
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(calculateRunPoints({ tier: \"easy\", basePoints: 100, eventMultiplier: 1, isFirstCompletion: false })).toEqual(",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "base: input.basePoints,",
+          "nachher": "base: 0,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(calculateRunPoints({ tier: \"easy\", basePoints: 100, eventMultiplier: 1, isFirstCompletion: false })).toEqual(\nAssertionError: expected { tier: 'easy', base: +0, …(3) } to deeply equal { tier: 'easy', base: 100, …(3) }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "New-Task-Bonus wird immer vergeben, auch ohne Erstabschluss",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "const newTaskBonus = input.isFirstCompletion ? NEW_TASK_BONUS : 1;",
+          "nachher": "const newTaskBonus = NEW_TASK_BONUS;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(calculateRunPoints({ tier: \"easy\", basePoints: 100, eventMultiplier: 1, isFirstCompletion: false })).toEqual(\nAssertionError: expected { tier: 'easy', base: 100, …(3) } to deeply equal { tier: 'easy', base: 100, …(3) }"
+        }
+      ],
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Die Funktion wird von completeRun (runs.ts) genutzt. Der Integrationstest prüft den Fall ohne Bonus nur über die Gesamtpunkte, nicht die ganze Aufschlüsselung."
+    },
+    {
+      "id": "backend/src/modules/points/formula.test.ts::calculateRunPoints > multipliziert Event-Multiplikator und New-Task-Bonus",
+      "verhalten": "Beim Erstabschluss werden Basispunkte, Event-Multiplikator und New-Task-Bonus miteinander multipliziert und der Bonus in der Aufschlüsselung genannt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: Abschluss = Basispunkte der Stufe × Event-Multiplikator (MVP: 1) × New-Task-Bonus (1,2 beim ersten Abschluss), mindestens 10 LP"
+      },
+      "negativtest": false,
+      "nurMocks": false,
+      "assertionen": [
+        "expect(result.total).toBe(Math.round(100 * 2 * NEW_TASK_BONUS))",
+        "expect(result.newTaskBonus).toBe(NEW_TASK_BONUS)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.total).toBe(Math.round(100 * 2 * NEW_TASK_BONUS))",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+          "nachher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * newTaskBonus));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(result.total).toBe(Math.round(100 * 2 * NEW_TASK_BONUS));\nAssertionError: expected 120 to be 240 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.newTaskBonus).toBe(NEW_TASK_BONUS)",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "return { tier: input.tier, base: input.basePoints, eventMultiplier: input.eventMultiplier, newTaskBonus, total };",
+          "nachher": "return { tier: input.tier, base: input.basePoints, eventMultiplier: input.eventMultiplier, newTaskBonus: 1, total };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(result.newTaskBonus).toBe(NEW_TASK_BONUS);\nAssertionError: expected 1 to be 1.2 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Multiplikator und Bonus werden als Zuschläge addiert statt multipliziert",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+          "nachher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * (input.eventMultiplier + newTaskBonus - 1)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(result.total).toBe(Math.round(100 * 2 * NEW_TASK_BONUS));\nAssertionError: expected 220 to be 240 // Object.is equality"
+        }
+      ],
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Felder base und eventMultiplier der Aufschlüsselung werden mit Boni nicht geprüft: base = total bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/points/formula.ts",
+            "vorher": "return { tier: input.tier, base: input.basePoints, eventMultiplier: input.eventMultiplier, newTaskBonus, total };",
+            "nachher": "return { tier: input.tier, base: total, eventMultiplier: input.eventMultiplier, newTaskBonus, total };",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Rundung nicht gebrochener Ergebnisse ist nicht geprüft (240 ist ganzzahlig): Math.floor statt Math.round bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/points/formula.ts",
+            "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+            "nachher": "const total = Math.max(MIN_POINTS, Math.floor(input.basePoints * input.eventMultiplier * newTaskBonus));",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert des Bonus (1,2 laut backend/README.md) ist nicht festgeschrieben, weil der Test die Konstante importiert: 1,5 bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/points/formula.ts",
+            "vorher": "NEW_TASK_BONUS = 1.2;",
+            "nachher": "NEW_TASK_BONUS = 1.5;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Der New-Task-Bonus ist genutztes Verhalten; der Event-Multiplikator ist im MVP fest 1 (runs.ts), die Rechnung bleibt aber Teil der genutzten Formel. Überschneidung mit dem Integrationstest nur beim Bonus."
+    },
+    {
+      "id": "backend/src/modules/points/formula.test.ts::calculateRunPoints > vergibt mindestens MIN_POINTS",
+      "verhalten": "Liegt das Rechenergebnis unter MIN_POINTS, werden MIN_POINTS gutgeschrieben.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: Abschluss = Basispunkte der Stufe × Event-Multiplikator (MVP: 1) × New-Task-Bonus (1,2 beim ersten Abschluss), mindestens 10 LP"
+      },
+      "negativtest": false,
+      "nurMocks": false,
+      "assertionen": [
+        "expect(\n      calculateRunPoints({ tier: \"easy\", basePoints: 1, eventMultiplier: 1, isFirstCompletion: false }).total\n    ).toBe(MIN_POINTS)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(\n      calculateRunPoints({ tier: \"easy\", basePoints: 1, eventMultiplier: 1, isFirstCompletion: false }).total\n    ).toBe(MIN_POINTS)",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+          "nachher": "const total = Math.round(input.basePoints * input.eventMultiplier * newTaskBonus);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: ).toBe(MIN_POINTS);\nAssertionError: expected 1 to be 10 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Mindestwert nur als Ersatz für 0 (|| statt Math.max)",
+          "datei": "backend/src/modules/points/formula.ts",
+          "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+          "nachher": "const total = Math.round(input.basePoints * input.eventMultiplier * newTaskBonus) || MIN_POINTS;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: ).toBe(MIN_POINTS);\nAssertionError: expected 1 to be 10 // Object.is equality"
+        }
+      ],
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert 10 LP (backend/README.md) ist nicht festgeschrieben, weil der Test die Konstante importiert: MIN_POINTS = 5 bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/points/formula.ts",
+            "vorher": "MIN_POINTS = 10;",
+            "nachher": "MIN_POINTS = 5;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Mit Boni nicht geprüft: Wird das Minimum vor statt nach den Multiplikatoren angewendet (Ergebnis beim Erstabschluss 12 statt 10), bleibt der Test grün.",
+          "beweis": {
+            "datei": "backend/src/modules/points/formula.ts",
+            "vorher": "const total = Math.max(MIN_POINTS, Math.round(input.basePoints * input.eventMultiplier * newTaskBonus));",
+            "nachher": "const total = Math.round(Math.max(MIN_POINTS, input.basePoints) * input.eventMultiplier * newTaskBonus);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Die Untergrenze gilt für jede Gutschrift in completeRun; Konstantenwert und Kombination mit Boni sind nur Lücken."
+    }
+  ]
+}
