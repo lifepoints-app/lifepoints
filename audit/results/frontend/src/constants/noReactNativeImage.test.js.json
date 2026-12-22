@@ -1,0 +1,87 @@
+{
+  "datei": "frontend/src/constants/noReactNativeImage.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noReactNativeImage.test.js::Bilder nur über expo-image > kein Image aus react-native im Code",
+      "verhalten": "Keine Quelldatei unter src/ außer components/ui/LpLogo.jsx importiert Image aus react-native, damit Bilder auch iOS-Mediathek-URLs (ph://) laden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Hard constraints: „NEVER use `Image` from `react-native`; use `AppImage` or `Image` from `expo-image`“ (nur LpLogo mit data:-URI ausgenommen)"
+      },
+      "assertionen": [
+        "expect(findViolations(files, (source) => source.match(RN_IMAGE_IMPORT) ?? [])).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findViolations(files, (source) => source.match(RN_IMAGE_IMPORT) ?? [])).toEqual([])",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "// expo-image statt Image aus react-native: nur expo-image lädt auf iOS Mediathek-URLs (ph://)\nimport { Image } from \"expo-image\";\n",
+          "nachher": "import { Image } from \"react-native\";\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(findViolations(files, (source) => source.match(RN_IMAGE_IMPORT) ?? [])).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/post/GalleryGrid.jsx\",\n+     \"found\": Array [\n+       \"import { Image } from \\\"react-native\\\"\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Galerie-Kachel nutzt Animated.Image aus react-native-reanimated (rendert intern Image aus react-native; Animated wird in FeedItemHeader.jsx und ProfileHeader.jsx schon so importiert)",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "// expo-image statt Image aus react-native: nur expo-image lädt auf iOS Mediathek-URLs (ph://)\nimport { Image } from \"expo-image\";\n",
+          "nachher": "import Animated from \"react-native-reanimated\";\nconst Image = Animated.Image;\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Galerie-Kachel nutzt Animated.Image aus react-native",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "// expo-image statt Image aus react-native: nur expo-image lädt auf iOS Mediathek-URLs (ph://)\nimport { Image } from \"expo-image\";\n",
+          "nachher": "import { Animated } from \"react-native\";\nconst Image = Animated.Image;\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein kombinierter Default- und Named-Import (import ReactNative, { Image } from \"react-native\") passt nicht zum Muster; die Form ist im Code unüblich.",
+          "beweis": {
+            "datei": "frontend/src/components/post/GalleryGrid.jsx",
+            "vorher": "// expo-image statt Image aus react-native: nur expo-image lädt auf iOS Mediathek-URLs (ph://)\nimport { Image } from \"expo-image\";\n",
+            "nachher": "import ReactNative, { Image } from \"react-native\";\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "ImageBackground aus react-native (lädt über dasselbe Image) wird nicht erfasst.",
+          "beweis": {
+            "datei": "frontend/src/components/post/GalleryGrid.jsx",
+            "vorher": "// expo-image statt Image aus react-native: nur expo-image lädt auf iOS Mediathek-URLs (ph://)\nimport { Image } from \"expo-image\";\n",
+            "nachher": "import { ImageBackground } from \"react-native\";\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "LpLogo ist als ganze Datei ausgenommen: Ob es weiterhin nur das data:-Bild zeigt, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/LpLogo.jsx",
+            "vorher": "source={{ uri: LP_LOGO_URI }}",
+            "nachher": "source={{ uri: \"ph://probe\" }}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der Ausnahmeeintrag noch existiert bzw. Image noch importiert, prüft der Test nicht (aus dem Code abgeleitet, nicht geprobt)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Regel aus frontend/CLAUDE.md wird genutzt, und ein benannter Image-Import aus react-native wird gefunden. Animated.Image (aus react-native-reanimated oder react-native) ist aber ebenfalls das Image aus react-native und bleibt grün. Niedrig, weil unter src/ heute kein Animated.Image vorkommt. Vorschlag: zusätzlich Animated.Image verbieten."
+    }
+  ]
+}
