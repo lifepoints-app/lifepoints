@@ -1,0 +1,333 @@
+{
+  "datei": "frontend/src/components/social/FriendsTab.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should show followed users, suggestions and the invite card without a search query",
+      "verhalten": "Ohne Suchbegriff zeigt der Freunde-Tab die Zahl und Zeile der gefolgten User, die Vorschläge und die Einladen-Karte.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, Einladen-Karte)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Following (1)\")).toBeTruthy()",
+        "expect(screen.getByText(\"Velo Mindset\")).toBeTruthy()",
+        "expect(screen.getByText(\"Suggestions\")).toBeTruthy()",
+        "expect(screen.getByTestId(\"invite-friend-card\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Following (1)\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "(${followedUsers.length})",
+          "nachher": "(${followedUsers.length + 1})",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(screen.getByText(\"Following (1)\")).toBeTruthy();\nError: Unable to find an element with text: Following (1)\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState="
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Velo Mindset\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "{followedUsers.map((user) => (",
+          "nachher": "{followedUsers.slice(1).map((user) => (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(screen.getByText(\"Velo Mindset\")).toBeTruthy();\nError: Unable to find an element with text: Velo Mindset\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState={"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Suggestions\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "t(\"Suggestions\")",
+          "nachher": "t(\"Ideas\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(screen.getByText(\"Suggestions\")).toBeTruthy();\nError: Unable to find an element with text: Suggestions\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState={\n"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"invite-friend-card\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "<InviteFriendCard referralCode={myUsername} />",
+          "nachher": "{isSearching && <InviteFriendCard referralCode={myUsername} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 41: expect(screen.getByTestId(\"invite-friend-card\")).toBeTruthy();\nError: Unable to find an element with testID: invite-friend-card\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilit"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Vorschlagsliste bleibt unter der Überschrift „Suggestions“ leer",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "{suggestions.map((user) => (",
+          "nachher": "{suggestions.slice(0, 0).map((user) => (",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Leerzustand „You are not following anyone yet“ (niemandem gefolgt) wird von keinem Test der Datei aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Von den Vorschlägen wird nur die Überschrift geprüft. Wird darunter kein einziger vorgeschlagener User angezeigt, bleibt der Test grün. Mindestens eine Vorschlagszeile (z. B. „Jan Pixel“) prüfen."
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should find users by partial username, case-insensitive and with a leading @",
+      "verhalten": "Die Suche „@pixel“ ergibt genau einen Treffer (Jan Pixel) und blendet nicht passende User aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, Einladen-Karte); führendes @ und Groß-/Kleinschreibung stehen dort nicht (nur Code-Kommentar in FriendsTab.jsx), sind aber übliches Suchverhalten"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Search results (1)\")).toBeTruthy()",
+        "expect(screen.getByText(\"Jan Pixel\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Velo Mindset\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Search results (1)\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "(${searchResults.length})",
+          "nachher": "(${searchResults.length + 1})",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(screen.getByText(\"Search results (1)\")).toBeTruthy();\nError: Unable to find an element with text: Search results (1)\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityS"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Jan Pixel\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "            {user.name}\n",
+          "nachher": "            {user.username}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(screen.getByText(\"Jan Pixel\")).toBeTruthy();\nError: Unable to find an element with text: Jan Pixel\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState={\n  "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Velo Mindset\")).toBeNull()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "{searchResults.map((user) => (",
+          "nachher": "{[...searchResults, ...followedUsers.filter((u) => !searchResults.includes(u))].map((user) => (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 50: expect(screen.queryByText(\"Velo Mindset\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text numberOfLines={1} style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Velo Mindset</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Suche berücksichtigt den Benutzernamen nicht, nur den Anzeigenamen",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "user.username.toLowerCase().includes(normalizedQuery) || ",
+          "nachher": "",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Suchbegriff wird nicht in Kleinbuchstaben umgewandelt (Großschreibung in der Eingabe findet nichts)",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": ".replace(/^@/, \"\").toLowerCase();",
+          "nachher": ".replace(/^@/, \"\");",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (setSearchQuery) von AppInput an das native TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "{...props}\n",
+          "nachher": "{...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Zwei Zusagen des Titels sind nicht abgesichert: Die Suche nach dem Benutzernamen kann ganz fehlen, weil „pixel“ auch im Anzeigenamen „Jan Pixel“ steht, und die Eingabe „@pixel“ ist schon klein geschrieben, prüft also die Groß-/Kleinschreibung nicht. Außerdem bleibt der Test grün, wenn das TextInput die Eingabe nicht weitergibt. Mit einem Begriff suchen, der nur im Benutzernamen vorkommt (z. B. „@PIONIER“), und die Eingabe am nativen Element absichern."
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should find users by partial display name",
+      "verhalten": "Die Suche nach einem Teil des Anzeigenamens („elena“) zeigt Elena Nox.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, Einladen-Karte)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Elena Nox\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Elena Nox\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": " || user.name.toLowerCase().includes(normalizedQuery)",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(screen.getByText(\"Elena Nox\")).toBeTruthy();\nError: Unable to find an element with text: Elena Nox\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState={\n  "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Anzeigename wird nur am Anfang verglichen (startsWith statt includes)",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "user.name.toLowerCase().includes(normalizedQuery)",
+          "nachher": "user.name.toLowerCase().startsWith(normalizedQuery)",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (setSearchQuery) von AppInput an das native TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "{...props}\n",
+          "nachher": "{...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„elena“ ist der Anfang des Namens: Eine Suche, die nur den Namensanfang trifft statt eines beliebigen Teils, bleibt unbemerkt. Auch ohne Weitergabe am TextInput bleibt der Test grün. Mit einem Teil aus der Mitte oder vom Ende suchen, der nicht im Benutzernamen steht (z. B. „lena“)."
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should show an empty state when nobody matches",
+      "verhalten": "Passt kein User zum Suchbegriff, erscheint „No users found“.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"No users found\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"No users found\")).toBeTruthy()",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "t(\"No users found\")",
+          "nachher": "t(\"No results\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(screen.getByText(\"No users found\")).toBeTruthy();\nError: Unable to find an element with text: No users found\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leere Trefferliste wird als „Treffer vorhanden“ behandelt (!searchResults statt length === 0)",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "{searchResults.length === 0 ? (",
+          "nachher": "{!searchResults ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(screen.getByText(\"No users found\")).toBeTruthy();\nError: Unable to find an element with text: No users found\n\n<View>\n  <View>\n    <View>\n      <View>\n        <Text\n          accessibilityRole=\"header\"\n        >\n          Find friends\n        </Text>\n      </View>\n    </View>\n    <View>\n      <View>\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-search-line\"\n          />\n        </View>\n        <TextInput\n          accessibilityLabel=\"Search by name or username\"\n          accessibilityState"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (setSearchQuery) von AppInput an das native TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "{...props}\n",
+          "nachher": "{...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Leerzustand bei vorhandenen Treffern nicht erscheint, prüft dieser Test nicht (und kein anderer der Datei ausdrücklich).",
+          "beweis": {
+            "datei": "frontend/src/components/social/FriendsTab.jsx",
+            "vorher": "{searchResults.length === 0 ? (",
+            "nachher": "{searchResults ? (",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Leerzustand selbst ist abgesichert, aber die Sucheingabe nicht: Gibt das TextInput onChangeText nicht weiter, bleibt der Test grün, weil fireEvent den Handler an AppInput aufruft."
+    },
+    {
+      "id": "frontend/src/components/social/FriendsTab.test.jsx::FriendsTab > should follow a user from the search results",
+      "verhalten": "Der Folgen-Button eines Suchtreffers ruft addFriend mit der ID dieses Users auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, Einladen-Karte)"
+      },
+      "assertionen": [
+        "expect(mockAddFriend).toHaveBeenCalledWith(\"user_pixel_02\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockAddFriend).toHaveBeenCalledWith(\"user_pixel_02\")",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "addFriend(user.id);\n",
+          "nachher": "addFriend(user.username);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(mockAddFriend).toHaveBeenCalledWith(\"user_pixel_02\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"user_pixel_02\"\nReceived: \"PixelPionier\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zweige vertauscht: „Follow“ entfolgt, statt zu folgen",
+          "datei": "frontend/src/components/social/FriendsTab.jsx",
+          "vorher": "if (following.includes(user.id)) {",
+          "nachher": "if (!following.includes(user.id)) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(mockAddFriend).toHaveBeenCalledWith(\"user_pixel_02\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"user_pixel_02\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onToggleFollow) von AppButton an das native Pressable, nur Button „Follow“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Follow\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText (setSearchQuery) von AppInput an das native TextInput",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "{...props}\n",
+          "nachher": "{...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Entfolgen (removeFriend bei bereits gefolgtem User) prüft kein Test der Datei.",
+          "beweis": {
+            "datei": "frontend/src/components/social/FriendsTab.jsx",
+            "vorher": "removeFriend(user.id);\n",
+            "nachher": "addFriend(user.id);\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Folgen gehört zum Kern-Loop. Der Test bleibt grün, wenn weder das Pressable den onPress noch das TextInput die Eingabe bekommt: fireEvent ruft die Handler an den umgebenden Komponenten auf. Weitergabe an die nativen Elemente absichern."
+    }
+  ]
+}
