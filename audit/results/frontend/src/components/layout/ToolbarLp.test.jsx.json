@@ -1,0 +1,204 @@
+{
+  "datei": "frontend/src/components/layout/ToolbarLp.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows the LP from GET /me",
+      "verhalten": "Liefert useMyProfile 1250 LP, zeigt die Toolbar-Anzeige den Wert als „1.250“.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Regel zu LP/XP/Level: „die App zeigt sie aus `GET /me`“ (Tausenderpunkt aus dem Code, `LpPoints` mit de-DE)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"1.250\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"1.250\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/LpPoints.jsx",
+          "vorher": "return Number(points).toLocaleString(\"de-DE\");",
+          "nachher": "return String(points);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(screen.getByText(\"1.250\")).toBeTruthy();\nError: Unable to find an element with text: 1.250\n\n<View>\n  <View>\n    <Text>\n      1250\n    </Text>\n    <Image />\n  </View>\n</View>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zeigt die XP statt der LP aus GET /me",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "points={myProfile.lifepoints}",
+          "nachher": "points={myProfile.currentXp}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(screen.getByText(\"1.250\")).toBeTruthy();\nError: Unable to find an element with text: 1.250\n\n<View>\n  <View>\n    <Text>\n      0\n    </Text>\n    <Image />\n  </View>\n</View>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "`useMyProfile` ist gemockt: Fragt GET /me einen falschen Endpunkt ab, merkt dieser Test das nicht.",
+          "beweis": {
+            "datei": "frontend/src/api/profile/profileOptions.js",
+            "vorher": "apiRequest(\"/me\")",
+            "nachher": "apiRequest(\"/users\")",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein Render: Eine Anzeige, die den ersten Wert festhält und spätere LP-Änderungen ignoriert, bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+            "vorher": "if (myProfile?.lifepoints != null) return <LpPoints points={myProfile.lifepoints} />;",
+            "nachher": "const [firstPoints] = React.useState(myProfile?.lifepoints);\n  if (myProfile?.lifepoints != null) return <LpPoints points={firstPoints ?? myProfile.lifepoints} />;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Echte 0 LP (neues Konto) kommt nicht vor: Mit Truthy-Prüfung statt `!= null` verschwindet die Anzeige.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+            "vorher": "if (myProfile?.lifepoints != null) return <LpPoints points={myProfile.lifepoints} />;",
+            "nachher": "if (myProfile?.lifepoints) return <LpPoints points={myProfile.lifepoints} />;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Format ist fest de-DE; ob die englische UI „1,250“ zeigen soll, ist nirgends festgelegt und wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernanzeige laut MVP-Scope; falsches Feld und fehlendes Format machen den Test an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows a placeholder instead of 0 while loading",
+      "verhalten": "Während GET /me ohne Daten lädt, ist ein Platzhalter (testID toolbar-lp-skeleton) da und kein Text „0“.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md: „Solange `GET /me` lädt, zeigen Toolbar und Profil einen Ladezustand statt ‚Level 1 / 0 LP‘“"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"toolbar-lp-skeleton\")).toBeTruthy()",
+        "expect(screen.queryByText(\"0\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows the LP from GET /me",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"toolbar-lp-skeleton\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "  if (isLoading) {",
+          "nachher": "  if (false) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(screen.getByTestId(\"toolbar-lp-skeleton\")).toBeTruthy();\nError: Unable to find an element with testID: toolbar-lp-skeleton"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.queryByText(\"0\")).toBeNull()",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "      <View testID=\"toolbar-lp-skeleton\">\n",
+          "nachher": "      <View testID=\"toolbar-lp-skeleton\">\n        <LpPoints points={myProfile?.lifepoints ?? 0} />\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(screen.queryByText(\"0\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, {\"color\": \"rgb(47, 196, 146)\", \"letterSpacing\": 0.5}]}>0</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Wrapper mit testID bleibt, aber ohne AppSkeleton: Beim Laden ist kein Platzhalter sichtbar",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "<AppSkeleton width={72} height={24} />\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Gegenprobe (Test 1) zeigt nur, dass LP-Text mit Daten erscheint; eine angezeigte „0“ prüft kein Test der Datei positiv."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Geprüft wird nur die testID des umgebenden View. Ein leerer Wrapper ohne sichtbaren Platzhalter bleibt grün, obwohl der Name einen Platzhalter zusagt. Ergänzen: auch den Inhalt des Wrappers (AppSkeleton) prüfen. Niedrig, weil der Fehler unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows nothing when GET /me failed",
+      "verhalten": "Schlägt GET /me ohne Daten fehl, erscheinen weder der Platzhalter mit testID noch ein Text „0“.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull()",
+        "expect(screen.queryByText(\"0\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows a placeholder instead of 0 while loading",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull()",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "  if (isLoading) {",
+          "nachher": "  if (!myProfile) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View testID=\"toolbar-lp-skeleton\"><View accessibilityElementsHidden={true} collapsable={false} importantForAccessibility=\"no-hide-descendants\" jestAnimatedProps={{\"value\": {}}} jestAnimatedStyle={{\"value\": {\"opacity\": 1}}} jestInlineStyle={[{\"backgroundColor\": \"rgb(36, 53, 82)\", \"borderRadius\": 8, \"height\": 24, \"width\": 72}, undefined]} style={[{\"backgroundColor\": \"rgb(36, 53, 82)\", \"borderRadius\": 8, \"height\": 24, \"width\": 72}, {\"opacity\": 1}, undefined]} /></View>"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.queryByText(\"0\")).toBeNull()",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "  return null;\n",
+          "nachher": "  return <LpPoints points={0} />;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(screen.queryByText(\"0\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, {\"color\": \"rgb(47, 196, 146)\", \"letterSpacing\": 0.5}]}>0</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bei Fehler bleibt ein pulsierender Platzhalter (AppSkeleton ohne testID-Wrapper) dauerhaft stehen",
+          "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+          "vorher": "  return null;\n",
+          "nachher": "  return <AppSkeleton width={72} height={24} />;\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehler bei vorhandenem Cache (Daten und isError) kommt nicht vor: Blendet die Anzeige dann aus, bleibt das unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+            "vorher": "const { data: myProfile, isLoading } = useMyProfile();",
+            "nachher": "const { data: myProfile, isLoading, isError } = useMyProfile();\n  if (isError) return null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „nothing“ zu, geprüft werden nur testID und „0“. Ein endloser Platzhalter nach dem Fehler bleibt grün. Ergänzen: expect(screen.toJSON()).toBeNull()."
+    }
+  ]
+}
