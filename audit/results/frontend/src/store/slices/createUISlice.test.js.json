@@ -1,0 +1,262 @@
+{
+  "datei": "frontend/src/store/slices/createUISlice.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should initialize with default UI data",
+      "verhalten": "Ein frischer Store ist nicht eingeloggt und hat kein offenes Onboarding.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(state.needsOnboarding).toBe(false)",
+        "expect(state.isAuthenticated).toBeFalsy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "needsOnboarding: false,\n  isAuthenticated",
+          "nachher": "needsOnboarding: true,\n  isAuthenticated",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: expect(state.needsOnboarding).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBeFalsy()",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "isAuthenticated: false,",
+          "nachher": "isAuthenticated: true,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(state.isAuthenticated).toBeFalsy();\nError: expect(received).toBeFalsy()\n\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Startwert needsOnboarding fehlt im Slice (undefined statt false)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "  needsOnboarding: false,\n  isAuthenticated",
+          "nachher": "  isAuthenticated",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 17: expect(state.needsOnboarding).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: undefined"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die übrigen Startwerte des Slices (trackError, hydrationFailed) nennt und prüft der Test nicht; ein Start mit gesetztem trackError bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createUISlice.js",
+            "vorher": "trackError: null,",
+            "nachher": "trackError: { title: \"\" },",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert die Startwerte, an denen die Guards in _layout.jsx hängen. Beide Assertions und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should update the onboarding status via setNeedsOnboarding",
+      "verhalten": "setNeedsOnboarding übernimmt den übergebenen Wert (true, danach false) in needsOnboarding.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().needsOnboarding).toBe(true)",
+        "expect(store.getState().needsOnboarding).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().needsOnboarding).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "setNeedsOnboarding: (value) => set({ needsOnboarding: value })",
+          "nachher": "setNeedsOnboarding: () => set({ needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(store.getState().needsOnboarding).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "setNeedsOnboarding: (value) => set({ needsOnboarding: value })",
+          "nachher": "setNeedsOnboarding: (value) => set((state) => ({ needsOnboarding: value || state.needsOnboarding }))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(store.getState().needsOnboarding).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Setter ignoriert den übergebenen Wert und schaltet nur um",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "setNeedsOnboarding: (value) => set({ needsOnboarding: value })",
+          "nachher": "setNeedsOnboarding: () => set((state) => ({ needsOnboarding: !state.needsOnboarding }))",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Test ruft vom Startwert false aus abwechselnd true und false auf, das erfüllt auch ein reiner Umschalter. Abhilfe: denselben Wert zweimal setzen (z. B. false zu Beginn) und prüfen, dass er bleibt. Niedrig, weil der Fehler unwahrscheinlich ist. Produktiver Aufrufer ist onboarding.jsx (nur false)."
+    },
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should set isAuthenticated to true on login",
+      "verhalten": "login() setzt den Store auf eingeloggt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().isAuthenticated).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().isAuthenticated).toBeTruthy()",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: false, needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(store.getState().isAuthenticated).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "login setzt ohne Konto-Argument gar nichts",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: (account) => account && set({ isAuthenticated: true, needsOnboarding: !!account.needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(store.getState().isAuthenticated).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/store/slices/createUISlice.test.js::createUISlice > should take the onboarding status of the account on login",
+        "frontend/src/api/client/session.test.js::startLocalSession > kein User → needsOnboarding false"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Die Duplikate prüfen den Login-Status ebenfalls, übergeben aber immer ein Argument (session.test.js blieb bei der Probe login-braucht-konto grün), also kein vollständiges Duplikat. Ermessen: In der App ruft nur startLocalSession login auf, immer mit Argument."
+    },
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should not require the onboarding on a plain login",
+      "verhalten": "login() ohne Argument lässt needsOnboarding auf false (Standardwert des Parameters).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Onboarding belongs to the account … shown once after the first login of a new account“"
+      },
+      "assertionen": [
+        "expect(store.getState().needsOnboarding).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = true } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(store.getState().needsOnboarding).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlende Angabe zählt als offenes Onboarding (needsOnboarding !== false)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding } = {}) => set({ isAuthenticated: true, needsOnboarding: needsOnboarding !== false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(store.getState().needsOnboarding).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Startzustand hat schon needsOnboarding: false; setzt login den Wert nur bei true (ein altes true bliebe stehen), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createUISlice.js",
+            "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+            "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, ...(needsOnboarding && { needsOnboarding }) })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Der geprüfte Fall login() ohne Argument hat keinen Aufrufer im Produktivcode: Einziger Aufrufer ist startLocalSession (session.js), der immer needsOnboarding als Boolean übergibt (frontend/CLAUDE.md: never login() directly). Die Regel für Bestandskonten sichert session.test.js (Feld fehlt / kein User). Ermessen: login selbst ist genutzt, tot ist nur der Standardwert des Parameters."
+    },
+    {
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should take the onboarding status of the account on login",
+      "verhalten": "login({ needsOnboarding: true }) loggt ein und übernimmt das offene Onboarding des Kontos.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile Einstieg: Onboarding-Slides einmal nach dem ersten Login eines neuen Kontos"
+      },
+      "assertionen": [
+        "expect(store.getState().isAuthenticated).toBe(true)",
+        "expect(store.getState().needsOnboarding).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: !needsOnboarding, needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(store.getState().isAuthenticated).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().needsOnboarding).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding: !needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(store.getState().needsOnboarding).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "login ignoriert das Argument und setzt needsOnboarding immer false",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: () => set({ isAuthenticated: true, needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(store.getState().needsOnboarding).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/session.test.js::startLocalSession > neues Konto → needsOnboarding true"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. session.test.js (neues Konto) wurde bei denselben Fehlern ebenfalls rot, prüft aber über startLocalSession und den echten Store ein anderes Modul; der direkte Slice-Test bleibt. Ermessen: Wer die Duplikat-Regel modulübergreifend auslegt, käme auf löschen."
+    }
+  ]
+}
