@@ -1,0 +1,230 @@
+{
+  "datei": "frontend/src/api/tasks/tasksMappers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/tasks/tasksMappers.test.js::tasksMappers > maps a TaskDto to the app task shape",
+      "verhalten": "mapTask übernimmt aus einem TaskDto id, title, categories (als category) und lifepoints (als lifepoints und lp) und setzt requiresInput ohne inputUnit auf false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Tasks › Catalog (Kategorien-Rails aus GET /tasks); Feldnamen des DTO: backend/src/contracts/tasks.ts, TaskDto; Zielform: frontend/CLAUDE.md (DTO → app shape: tasksMappers.js)"
+      },
+      "assertionen": [
+        "expect(mapTask(dto)).toEqual("
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapTask(dto)).toEqual(",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "category: dto.categories,",
+          "nachher": "category: dto.category,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 8\n\n- ObjectContaining {\n-   \"category\": Array [\n-     \"home\",\n-     \"habits\",\n-   ],\n+ Object {\n+   \"category\": undefined,\n+   \"description\": \"Bett machen\",\n+   \"estimatedMinutes\": 5,\n+   \"icon\": \"bed\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"image\": null,\n    \"lifepoints\": 10,\n    \"lp\": 10,\n    \"requiresInput\": false,\n+   \"slug\": \"bed-boost\",\n+   \"substeps\": Array [],\n    \"title\": \"Bed Boost\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur die erste Kategorie wird übernommen (wie normalizeTask es für Today tut): Der Task fehlt im Katalog in den Rails seiner weiteren Kategorien",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "category: dto.categories,",
+          "nachher": "category: dto.categories.slice(0, 1),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 7\n\n- ObjectContaining {\n+ Object {\n    \"category\": Array [\n      \"home\",\n-     \"habits\",\n    ],\n+   \"description\": \"Bett machen\",\n+   \"estimatedMinutes\": 5,\n+   \"icon\": \"bed\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"image\": null,\n    \"lifepoints\": 10,\n    \"lp\": 10,\n    \"requiresInput\": false,\n+   \"slug\": \"bed-boost\",\n+   \"substeps\": Array [],\n    \"title\": \"Bed Boost\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "requiresInput reicht den Rohwert inputUnit (null) statt eines Booleans durch",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "requiresInput: Boolean(dto.inputUnit),",
+          "nachher": "requiresInput: dto.inputUnit,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 8\n\n- ObjectContaining {\n+ Object {\n    \"category\": Array [\n      \"home\",\n      \"habits\",\n    ],\n+   \"description\": \"Bett machen\",\n+   \"estimatedMinutes\": 5,\n+   \"icon\": \"bed\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n+   \"image\": null,\n    \"lifepoints\": 10,\n    \"lp\": 10,\n-   \"requiresInput\": false,\n+   \"requiresInput\": null,\n+   \"slug\": \"bed-boost\",\n+   \"substeps\": Array [],\n    \"title\": \"Bed Boost\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "objectContaining lässt slug, description, icon, image, substeps und estimatedMinutes ungeprüft: Ohne description bleibt der Test grün, obwohl task/[id].jsx sie anzeigt.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "  description: dto.description,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "icon ist nicht geprüft: Ohne icon bleibt der Test grün, obwohl CatalogTab und Today es anzeigen.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "  icon: dto.icon,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "image ist nicht geprüft (und nur als null aufgebaut): Ohne image bleibt der Test grün, obwohl task/[id].jsx es als Hero-Bild nutzt.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "  image: dto.image,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur defaultTier middle wird aufgebaut, lifepoints ist dort gleich points.middle: Fest aus points.middle gelesene LP bleiben unbemerkt; Tasks mit Standardstufe easy oder hard (backend/seed/tasks.json) zeigten dann falsche LP.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "lifepoints: dto.lifepoints,\n  lp: dto.lifepoints",
+            "nachher": "lifepoints: dto.points.middle,\n  lp: dto.points.middle",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "mapTask wird von GET /tasks und GET /tasks/:id (tasksOptions.js) genutzt. Alle Proben zu den geprüften Feldern scheitern an der Assertion. Die nicht genannten Felder und andere Standardstufen sind Lücken. Kein anderer Test führt mapTask ungemockt aus."
+    },
+    {
+      "id": "frontend/src/api/tasks/tasksMappers.test.js::tasksMappers > marks tasks with an input unit as requiring input",
+      "verhalten": "mapTask setzt requiresInput auf true, wenn das TaskDto eine inputUnit hat.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mapTask({ ...dto, inputUnit: \"km\" }).requiresInput).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapTask({ ...dto, inputUnit: \"km\" }).requiresInput).toBe(true)",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "requiresInput: Boolean(dto.inputUnit),",
+          "nachher": "requiresInput: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Liest ein falsches DTO-Feld (unit statt inputUnit)",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "requiresInput: Boolean(dto.inputUnit),",
+          "nachher": "requiresInput: Boolean(dto.unit),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur die Einheit km wird aufgebaut (im Seed kommen u. a. minutes, reps und seconds vor): Eine Prüfung nur auf km bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "requiresInput: Boolean(dto.inputUnit),",
+            "nachher": "requiresInput: dto.inputUnit === \"km\",",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "requiresInput nutzt die App nicht: Der einzige Leser ist CatalogTab.jsx, das den Wert als Prop an TaskItem gibt, und TaskItem.jsx nimmt nur title, lp, icon, onNavigate und isLoading entgegen. In frontend/src gibt es keinen weiteren Verbraucher, und in MVP-SCOPE.md, frontend/DESIGN.md und den CLAUDE.md fand die Suche keine Anforderung zu Eingabewerten. Die Proben sind zwar rot, das abgesicherte Verhalten hat aber keine Wirkung. Test zusammen mit dem Feld (auch in der Erwartung des ersten Tests) und der Prop entfernen."
+    },
+    {
+      "id": "frontend/src/api/tasks/tasksMappers.test.js::tasksMappers > recognizes backend ids (UUID) only",
+      "verhalten": "isServerId liefert für eine UUID true, für die Zahl 1 und den String \"task-1\" false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md (Tasks come only from GET /tasks, UUID ids; keep the isServerId check before backend calls); MVP-SCOPE.md, Core-Loop-Fixes: „Eine ID-Welt“"
+      },
+      "assertionen": [
+        "expect(isServerId(dto.id)).toBe(true)",
+        "expect(isServerId(1)).toBe(false)",
+        "expect(isServerId(\"task-1\")).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(isServerId(dto.id)).toBe(true)",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "[0-9a-f]{12}$/i",
+          "nachher": "[0-9a-f]{11}$/i",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isServerId(1)).toBe(false)",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "typeof id === \"string\" && UUID_RE.test(id)",
+          "nachher": "typeof id !== \"string\" || UUID_RE.test(id)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(isServerId(\"task-1\")).toBe(false)",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "typeof id === \"string\" && UUID_RE.test(id)",
+          "nachher": "typeof id === \"string\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sperrt nur Zahlen-IDs: Jeder nicht rein numerische String gilt als Backend-ID",
+          "datei": "frontend/src/api/tasks/tasksMappers.js",
+          "vorher": "typeof id === \"string\" && UUID_RE.test(id)",
+          "nachher": "typeof id === \"string\" && !/^\\d+$/.test(id)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Kein String mit eingebetteter UUID wird aufgebaut: Ohne die Anker ^ und $ bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i",
+            "nachher": "/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Keine UUID in Großbuchstaben: Ohne das Flag i bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/tasks/tasksMappers.js",
+            "vorher": "[0-9a-f]{12}$/i",
+            "nachher": "[0-9a-f]{12}$/",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "isServerId sperrt in useTaskActions.js, useRuns.js und tasksOptions.js Backend-Aufrufe. Alle vier Proben scheitern an der Assertion. Kein vollständiges Duplikat: useTaskActions.test.js und useRuns.test.js bauen nur Zahlen-IDs auf und blieben bei der Probe „Sperrt nur Zahlen-IDs“ grün."
+    }
+  ]
+}
