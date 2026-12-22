@@ -1,0 +1,350 @@
+{
+  "startwert": 20261222,
+  "tests": [
+    {
+      "nr": 1,
+      "gruppe": 1,
+      "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects images above a lower limit reported by the server",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 2,
+      "gruppe": 1,
+      "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should not require the onboarding on a plain login",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "toter-code"
+      }
+    },
+    {
+      "nr": 3,
+      "gruppe": 1,
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return Weekday if day difference is between 1 to 7",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "toter-code"
+      }
+    },
+    {
+      "nr": 4,
+      "gruppe": 1,
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return empty string on missing or invalid date",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "toter-code"
+      }
+    },
+    {
+      "nr": 5,
+      "gruppe": 1,
+      "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Shadows > sheet",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 6,
+      "gruppe": 2,
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > keeps images unchanged on the web",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 7,
+      "gruppe": 2,
+      "id": "frontend/src/utils/colorHelpers.test.js::addOpacity > should return color on invalid color value",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 8,
+      "gruppe": 2,
+      "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Colors > backgroundBottom",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "duplikat"
+      }
+    },
+    {
+      "nr": 9,
+      "gruppe": 2,
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > new profile data from the server > keeps typed, unsaved text",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 10,
+      "gruppe": 2,
+      "id": "frontend/__tests__/settings/edit-profile.test.jsx::EditProfileScreen > shows the fallback text for unknown errors and network errors",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "mittel"
+      }
+    },
+    {
+      "nr": 11,
+      "gruppe": 3,
+      "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Duration > progress",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 12,
+      "gruppe": 3,
+      "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Typography (Größe) > bodySmall",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 13,
+      "gruppe": 3,
+      "id": "frontend/src/api/client/queryClient.test.js::shouldRetryQuery > wiederholt 422 nicht",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 14,
+      "gruppe": 3,
+      "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Radius > full",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "duplikat"
+      }
+    },
+    {
+      "nr": 15,
+      "gruppe": 3,
+      "id": "frontend/__tests__/auth/forgot-password.test.jsx::ForgotPasswordScreen > should show the confirmation on the screen after sending",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "mittel"
+      }
+    },
+    {
+      "nr": 16,
+      "gruppe": 4,
+      "id": "frontend/src/hooks/useHome.test.js::useHome > hides the error when the next feed page fails",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 17,
+      "gruppe": 4,
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Reset-Link in jedem Status > ausgeloggt: { isAuthenticated: false, needsOnboarding: false } führt nicht auf den Reset-Screen #2",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "duplikat"
+      }
+    },
+    {
+      "nr": 18,
+      "gruppe": 4,
+      "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/layout/StartupLoader.jsx nutzt kein react-native-Easing aus Curve",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 19,
+      "gruppe": 4,
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should show other errors inline",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 20,
+      "gruppe": 4,
+      "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > NavbarItem ist ein beschrifteter Tab mit selected-State",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 21,
+      "gruppe": 5,
+      "id": "frontend/src/store/useStore.test.js::useStore persist > lässt das Flag bei erfolgreicher Hydration unverändert",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 22,
+      "gruppe": 5,
+      "id": "backend/src/modules/runs/rules.test.ts::checkCompletion > prüft die Tageslimits",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 23,
+      "gruppe": 5,
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > ausgeloggt > /auth/reset-password?token=x bleibt mit Token",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "duplikat"
+      }
+    },
+    {
+      "nr": 24,
+      "gruppe": 5,
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie B)",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "duplikat"
+      }
+    },
+    {
+      "nr": 25,
+      "gruppe": 5,
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (Onboarding erledigt)",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 26,
+      "gruppe": 6,
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows backend and network errors inline",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 27,
+      "gruppe": 6,
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a generic error if the request fails",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 28,
+      "gruppe": 6,
+      "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows nothing when GET /me failed",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "mittel"
+      }
+    },
+    {
+      "nr": 29,
+      "gruppe": 6,
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not send another claim while one is pending",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 30,
+      "gruppe": 6,
+      "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > clears the flag when closed",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 31,
+      "gruppe": 7,
+      "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return long Date if day difference is more than 7",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "toter-code"
+      }
+    },
+    {
+      "nr": 32,
+      "gruppe": 7,
+      "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Level-Up-Fenster > /auth/login lädt kein GET /me",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 33,
+      "gruppe": 7,
+      "id": "frontend/src/api/runs/runsOptions.test.js::runsOptions > pages the journal with the cursor from the previous page",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 34,
+      "gruppe": 7,
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should show an inline error if the request fails",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 35,
+      "gruppe": 7,
+      "id": "frontend/__tests__/auth/login.test.jsx::LoginScreen > should pass the onboarding status of the account to the store (neues Konto)",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    },
+    {
+      "nr": 36,
+      "gruppe": 8,
+      "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > eingeloggt > should keep the session if the reset fails",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "mittel"
+      }
+    },
+    {
+      "nr": 37,
+      "gruppe": 8,
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateTaskProgress > should round the progress",
+      "bisher": {
+        "urteil": "löschen",
+        "loeschgrund": "toter-code"
+      }
+    },
+    {
+      "nr": 38,
+      "gruppe": 8,
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should keep the resend button disabled until the timer has run out",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "mittel"
+      }
+    },
+    {
+      "nr": 39,
+      "gruppe": 8,
+      "id": "backend/src/modules/quests/catalog.test.ts::quests > beginnt Wochen am Montag",
+      "bisher": {
+        "urteil": "behalten"
+      }
+    },
+    {
+      "nr": 40,
+      "gruppe": 8,
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout verwirft die Session ohne eigene Navigation",
+      "bisher": {
+        "urteil": "verbessern",
+        "prioritaet": "hoch"
+      }
+    }
+  ]
+}
