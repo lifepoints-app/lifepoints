@@ -1,0 +1,231 @@
+{
+  "datei": "frontend/src/components/layout/DetailScreen.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/layout/DetailScreen.test.jsx::DetailScreen > renders a skeleton instead of content while loading",
+      "verhalten": "Während des Ladens zeigt DetailScreen den Skeleton-Container und weder Inhalt noch Footer.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Layout: „image-hero detail pages use `DetailScreen` (handles loading and not-found)“"
+      },
+      "assertionen": [
+        "expect(getByTestId(\"detail-screen-skeleton\")).toBeTruthy()",
+        "expect(queryByText(\"Inhalt\")).toBeNull()",
+        "expect(queryByText(\"CTA\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"detail-screen-skeleton\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "testID=\"detail-screen-skeleton\"",
+          "nachher": "testID=\"detail-screen-loading\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(getByTestId(\"detail-screen-skeleton\")).toBeTruthy();\nError: Unable to find an element with testID: detail-screen-skeleton"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Inhalt\")).toBeNull()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "<View style={styles.content}>\n            <AppSkeleton width={90}",
+          "nachher": "<View style={styles.content}>\n            {children}\n            <AppSkeleton width={90}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(queryByText(\"Inhalt\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text>Inhalt</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"CTA\")).toBeNull()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "          </View>\n        </ScrollView>\n      );\n    }\n\n    if (isNotFound)",
+          "nachher": "          </View>\n          {footer}\n        </ScrollView>\n      );\n    }\n\n    if (isNotFound)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(queryByText(\"CTA\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text>CTA</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Skeleton-Container bleibt, enthält aber keinen einzigen AppSkeleton: Beim Laden ist der Screen leer",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "          <AppSkeleton height={heroHeight} radius={0} />\n          <View style={styles.content}>\n            <AppSkeleton width={90} height={24} radius={Radius.full} />\n            <AppSkeleton width=\"75%\" height={32} />\n            <AppSkeleton width={80} height={24} />\n            <View style={styles.skeletonParagraph}>\n              <AppSkeleton width=\"40%\" height={20} />\n              <AppSkeleton height={14} />\n              <AppSkeleton height={14} />\n              <AppSkeleton width=\"60%\" height={14} />\n            </View>\n          </View>\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der BackButton auch während des Ladens sichtbar bleibt, wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt ein Skeleton zu, geprüft wird nur die testID des ScrollView. Ein leerer Lade-Screen bleibt grün, obwohl der AppSkeleton-Mock dafür schon testID „skeleton“ liefert (z. B. getAllByTestId(\"skeleton\") ergänzen)."
+    },
+    {
+      "id": "frontend/src/components/layout/DetailScreen.test.jsx::DetailScreen > renders the not-found state with a back action",
+      "verhalten": "Im Nicht-gefunden-Zustand erscheinen der Titel statt des Inhalts und eine „back“-Aktion, die bei vorhandener Historie zurücknavigiert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Layout: „image-hero detail pages use `DetailScreen` (handles loading and not-found)“"
+      },
+      "assertionen": [
+        "expect(getByText(\"Task not found\")).toBeTruthy()",
+        "expect(queryByText(\"Inhalt\")).toBeNull()",
+        "expect(router.back).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Task not found\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "title={notFoundTitle}",
+          "nachher": "title={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(getByText(\"Task not found\")).toBeTruthy();\nError: Unable to find an element with text: Task not found"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Inhalt\")).toBeNull()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "            onAction={() => (router.canGoBack() ? router.back() : router.replace(\"/home\"))}\n          />\n",
+          "nachher": "            onAction={() => (router.canGoBack() ? router.back() : router.replace(\"/home\"))}\n          />\n          {children}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(queryByText(\"Inhalt\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text>Inhalt</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "(router.canGoBack() ? router.back() : router.replace(\"/home\"))",
+          "nachher": "(router.canGoBack() ? router.replace(\"/home\") : router.replace(\"/home\"))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlendes else: Nach router.back() wird zusätzlich router.replace(\"/home\") ausgeführt",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "onAction={() => (router.canGoBack() ? router.back() : router.replace(\"/home\"))}",
+          "nachher": "onAction={() => {\n              if (router.canGoBack()) router.back();\n              router.replace(\"/home\");\n            }}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onAction/onPress der „back“-Aktion am Pressable in AppButton",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"back\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Fallback router.replace(\"/home\") ohne Historie (canGoBack false) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/DetailScreen.jsx",
+            "vorher": "(router.canGoBack() ? router.back() : router.replace(\"/home\"))",
+            "nachher": "router.back()",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "notFoundDescription und der zusätzliche BackButton oben werden nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ein toter „back“-Button (onPress nicht am Pressable) bleibt grün, weil fireEvent den Handler an der umgebenden Komponente findet. Auch ein zusätzliches replace nach back fällt nicht auf. Vorschlag: den Handler am nativen Element absichern und expect(router.replace).not.toHaveBeenCalled() ergänzen."
+    },
+    {
+      "id": "frontend/src/components/layout/DetailScreen.test.jsx::DetailScreen > renders hero, content and footer when data is available",
+      "verhalten": "Mit vorhandenen Daten rendert DetailScreen Hero, Inhalt und Footer.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"Hero\")).toBeTruthy()",
+        "expect(getByText(\"Inhalt\")).toBeTruthy()",
+        "expect(getByText(\"CTA\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Hero\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "            {hero}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(getByText(\"Hero\")).toBeTruthy();\nError: Unable to find an element with text: Hero"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Inhalt\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "<View style={styles.content}>{children}</View>",
+          "nachher": "<View style={styles.content} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(getByText(\"Inhalt\")).toBeTruthy();\nError: Unable to find an element with text: Inhalt"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"CTA\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "<ScreenFooter style={footerStyle}>{footer}</ScreenFooter>",
+          "nachher": "<ScreenFooter style={footerStyle} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(getByText(\"CTA\")).toBeTruthy();\nError: Unable to find an element with text: CTA"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Footer hängt an footerStyle statt an footer und fehlt bei Aufrufern ohne eigenen Stil",
+          "datei": "frontend/src/components/layout/DetailScreen.jsx",
+          "vorher": "{footer && <ScreenFooter",
+          "nachher": "{footerStyle && <ScreenFooter",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(getByText(\"CTA\")).toBeTruthy();\nError: Unable to find an element with text: CTA"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Hero-Höhe (heroHeight) wird nicht geprüft: Ohne Höhe kann ein flächenfüllendes Hero-Bild unsichtbar werden.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/DetailScreen.jsx",
+            "vorher": "<View style={[styles.hero, { height: heroHeight }]}>",
+            "nachher": "<View style={styles.hero}>",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Footer fest unter dem ScrollView steht und der BackButton vorhanden ist, wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion, auch die an footerStyle gekoppelte Footer-Bedingung."
+    }
+  ]
+}
