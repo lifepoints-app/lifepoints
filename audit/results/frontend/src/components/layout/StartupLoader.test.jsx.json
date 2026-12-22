@@ -1,0 +1,236 @@
+{
+  "datei": "frontend/src/components/layout/StartupLoader.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeigt den Loader erst nach der Verzögerung und meldet es",
+      "verhalten": "Vor Ablauf der Verzögerung sind weder Ladeindikator noch onShown-Meldung da; nach Duration.loaderDelay erscheint der Loader und onShown wird genau einmal gerufen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle Components, Zeile `LpLoadingAnimation`: „appears after `Duration.loaderDelay`“; Tabelle Motion, `loaderDelay` 300"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"progressbar\")).toBeNull()",
+        "expect(onShown).not.toHaveBeenCalled()",
+        "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+        "expect(onShown).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeichnet nach dem Start in normaler Geschwindigkeit zu Ende und verschwindet dann",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeNull()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "const timer = setTimeout(() => {",
+          "nachher": "setVisible(true);\n    const timer = setTimeout(() => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(queryByRole(\"progressbar\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Loading\" accessibilityRole=\"progressbar\" accessible={true} style={{\"alignItems\": \"center\", \"flex\": 1, \"justifyContent\": \"center\"}}><View collapsable={false} jestAnimatedProps={{\"value\": {}}} jestAnimatedStyle={{\"value\": {\"opacity\": 1}}} jestInlineStyle={{}} style={[{\"opacity\": 1}]}><RNSVGSvgView align=\"xMidYMid\" bbHeight={256} bbWidth={256} focusable={false} height={256} meetOrSlice={0} minX={0} minY={0} style={[[Object], [Object]]} vbHeight={1024} vbWidth={1024} width={256}><RNSVGGroup fill={[Object]}><RNSVGDefs … /><RNSV"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onShown).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "const timer = setTimeout(() => {",
+          "nachher": "onShown?.();\n    const timer = setTimeout(() => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 26: expect(onShown).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "      setVisible(true);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(queryByRole(\"progressbar\")).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onShown).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "      onShown?.();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(onShown).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Verzögerung geht verloren (Timer mit 0 ms statt Duration.loaderDelay): Auch schnelle Starts zeigen kurz den Loader",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "}, Duration.loaderDelay);",
+          "nachher": "}, 0);",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Gegenprobe (Test „zeichnet nach dem Start …“) zeigt nur das Erscheinen des Loaders; er übergibt kein onShown."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Geprüft wird nur bei 0 ms und bei loaderDelay. Mit einem 0-ms-Timer bleibt der Test grün, die zugesagte Verzögerung ist also nicht abgesichert. Ergänzen: bis loaderDelay - 1 vorspulen und dort noch nichts erwarten."
+    },
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeigt den Loader nie, wenn der Start vor der Verzögerung fertig ist",
+      "verhalten": "Ist der Start vor der Verzögerung fertig, erscheint auch später kein Ladeindikator und onShown wird nicht gerufen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle Motion, `loaderDelay`: „appears only after this delay, so fast starts show no loader“"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"progressbar\")).toBeNull()",
+        "expect(onShown).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeigt den Loader erst nach der Verzögerung und meldet es",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeNull()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (ready || visible) return undefined;",
+          "nachher": "if (visible) return undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(queryByRole(\"progressbar\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Loading\" accessibilityRole=\"progressbar\" accessible={true} style={{\"alignItems\": \"center\", \"flex\": 1, \"justifyContent\": \"center\"}}><View collapsable={false} jestAnimatedProps={{\"value\": {}}} jestAnimatedStyle={{\"value\": {\"opacity\": 1}}} jestInlineStyle={{}} style={[{\"opacity\": 1}]}><RNSVGSvgView align=\"xMidYMid\" bbHeight={256} bbWidth={256} focusable={false} height={256} meetOrSlice={0} minX={0} minY={0} style={[[Object], [Object]]} vbHeight={1024} vbWidth={1024} width={256}><RNSVGGroup fill={[Object]}><RNSVGDefs … /><RNSV"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onShown).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (ready || visible) return undefined;",
+          "nachher": "if (ready && !visible) onShown?.();\n    if (ready || visible) return undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(onShown).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Vollbild-Fläche des Loaders (Hintergrundfarbe, pointerEvents auto, zIndex 10000) bleibt nach schnellem Start stehen und verdeckt die App; nur der Ladeindikator fehlt",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (done || (ready && !visible)) return null;",
+          "nachher": "if (done) return null;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Test sucht nur die progressbar. Bleibt das leere Overlay stehen, ist die App nach jedem schnellen Start blockiert und der Test bleibt grün. Ergänzen: nach fertigem Start darf die Komponente nichts rendern (toJSON() ist null)."
+    },
+    {
+      "id": "frontend/src/components/layout/StartupLoader.test.jsx::StartupLoader > zeichnet nach dem Start in normaler Geschwindigkeit zu Ende und verschwindet dann",
+      "verhalten": "Ein sichtbarer Loader bleibt nach Ladeende bis kurz vor Duration.draw und während des Ausblendens stehen und zeigt danach keinen Ladeindikator mehr.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle Components, Zeile `LpLoadingAnimation`: „once visible it always plays the drawing to the end at normal speed (never accelerated), then fades out“"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+        "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+        "expect(queryByRole(\"progressbar\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (done || (ready && !visible)) return null;",
+          "nachher": "if (done || ready) return null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(queryByRole(\"progressbar\")).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeTruthy()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (reduceMotion) {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 68: expect(queryByRole(\"progressbar\")).toBeTruthy();\nError: expect(received).toBeTruthy()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"progressbar\")).toBeNull()",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (finished) scheduleOnRN(setDone, true);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(queryByRole(\"progressbar\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Loading\" accessibilityRole=\"progressbar\" accessible={true} style={{\"alignItems\": \"center\", \"flex\": 1, \"justifyContent\": \"center\"}}><View collapsable={false} jestAnimatedProps={{\"value\": {}}} jestAnimatedStyle={{\"value\": {\"opacity\": 1}}} jestInlineStyle={{}} style={[{\"opacity\": 1}]}><RNSVGSvgView align=\"xMidYMid\" bbHeight={256} bbWidth={256} focusable={false} height={256} meetOrSlice={0} minX={0} minY={0} style={[[Object], [Object]]} vbHeight={1024} vbWidth={1024} width={256}><RNSVGGroup fill={[Object]}><RNSVGDefs … /><RNSV"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach Ladeende wird das Zeichnen beschleunigt (Rest in Duration.short statt in normaler Geschwindigkeit)",
+          "datei": "frontend/src/components/ui/LpLoadingAnimation.jsx",
+          "vorher": "  // Laden vorbei und LP fertig gezeichnet: ein laufender Puls klingt aus, dann Bescheid geben\n",
+          "nachher": "  useEffect(() => {\n    if (loading || drawn || reduceMotion) return;\n    const run = drawRun.current;\n    progress.value = withTiming(1, { duration: Duration.short, easing: Curve.standardWorklet }, (finished) => {\n      if (finished) scheduleOnRN(markDrawn, run);\n    });\n  }, [loading, drawn, reduceMotion, progress, markDrawn]);\n\n  // Laden vorbei und LP fertig gezeichnet: ein laufender Puls klingt aus, dann Bescheid geben\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Zeichnen dauert nur Duration.short statt Duration.draw",
+          "datei": "frontend/src/components/ui/LpLoadingAnimation.jsx",
+          "vorher": "{ duration: Duration.draw, easing",
+          "nachher": "{ duration: Duration.short, easing",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach dem Ausblenden wird nur die Animation entfernt, die Vollbild-Fläche bleibt stehen und fängt alle Eingaben ab",
+          "datei": "frontend/src/components/layout/StartupLoader.jsx",
+          "vorher": "if (done || (ready && !visible)) return null;\n\n  return (\n    <Animated.View style={[styles.overlay, { backgroundColor: MyTheme.background }, fadeStyle]} pointerEvents=\"auto\">\n      {visible && <",
+          "nachher": "if (ready && !visible) return null;\n\n  return (\n    <Animated.View style={[styles.overlay, { backgroundColor: MyTheme.background }, fadeStyle]} pointerEvents=\"auto\">\n      {visible && !done && <",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Loader solange Eingaben blockiert (pointerEvents), prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/StartupLoader.jsx",
+            "vorher": "pointerEvents=\"auto\"",
+            "nachher": "pointerEvents=\"none\"",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Pfad mit „Bewegung reduzieren“ (sofort weg statt ausblenden) kommt nicht vor.",
+          "beweis": {
+            "datei": "frontend/src/components/layout/StartupLoader.jsx",
+            "vorher": "      setDone(true);\n      return;",
+            "nachher": "      return;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "ready kommt nur direkt beim Erscheinen; ein Ladeende mitten im Zeichnen kommt nicht vor (auf Ebene LpLoadingAnimation in deren Test abgedeckt)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Zusage „in normaler Geschwindigkeit zu Ende“ ist nicht abgesichert: Beschleunigtes oder verkürztes Zeichnen bleibt grün. Vermutete Ursache: Das Vorspulen um draw - 1 läuft in einem einzigen act, das Ausblenden startet deshalb erst danach (derselbe Beschleunigungsfehler macht LpLoadingAnimation.test.jsx rot). Außerdem bleibt ein stehengebliebenes Overlay unbemerkt, die App wäre blockiert. Ergänzen: in kleineren act-Schritten vorspulen und am Ende toJSON() === null prüfen."
+    }
+  ]
+}
