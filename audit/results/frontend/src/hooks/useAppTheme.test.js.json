@@ -1,0 +1,66 @@
+{
+  "datei": "frontend/src/hooks/useAppTheme.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useAppTheme.test.js::useAppTheme > liefert das feste Dark-Theme",
+      "verhalten": "useAppTheme() liefert das eine Farbobjekt Colors (das feste Dark-Theme) mit dem Mint-Akzent rgb(47, 196, 146).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md Zeile 7, 8, 10 (Dark only, ein Akzent, useAppTheme() liefert Colors) und Token-Tabelle Zeile 44 (accent)"
+      },
+      "assertionen": [
+        "expect(result.current).toBe(Colors)",
+        "expect(result.current.accent).toBe(\"rgb(47, 196, 146)\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current).toBe(Colors)",
+          "datei": "frontend/src/hooks/useAppTheme.js",
+          "vorher": "export const useAppTheme = () => Colors;",
+          "nachher": "export const useAppTheme = () => ({ ...Colors });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(result.current).toBe(Colors);\nError: expect(received).toBe(expected) // Object.is equality\n\nIf it should pass with deep equality, replace \"toBe\" with \"toStrictEqual\"\n\nExpected: {\"accent\": \"rgb(47, 196, 146)\", \"background\": \"rgb(15, 23, 41)\", \"backgroundBottom\": \"rgb(18, 18, 18)\", \"border\": \"rgba(255, 255, 255, 0.08)\", \"borderStrong\": \"rgba(255, 255, 255, 0.1)\", \"error\": \"rgb(255, 90, 90)\", \"glass\": \"rgba(255, 255, 255, 0.05)\","
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.accent).toBe(\"rgb(47, 196, 146)\")",
+          "datei": "frontend/src/constants/Colors.js",
+          "vorher": "accent: \"rgb(47, 196, 146)\"",
+          "nachher": "accent: \"rgb(59, 130, 246)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 12: expect(result.current.accent).toBe(\"rgb(47, 196, 146)\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(47, 196, 146)\"\nReceived: \"rgb(59, 130, 246)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Theme ist nicht mehr dunkel: background und backgroundBottom in Colors sind hell",
+          "datei": "frontend/src/constants/Colors.js",
+          "vorher": "\n  background: \"rgb(15, 23, 41)\",\n  backgroundBottom: \"rgb(18, 18, 18)\",",
+          "nachher": "\n  background: \"rgb(255, 255, 255)\",\n  backgroundBottom: \"rgb(240, 240, 240)\",",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Außer accent wird kein einzelner Token-Wert geprüft (z. B. gold).",
+          "beweis": {
+            "datei": "frontend/src/constants/Colors.js",
+            "vorher": "gold: \"#FFD700\"",
+            "nachher": "gold: \"#C0C0C0\"",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Hook wird in der App breit genutzt, Identität und Akzent sind abgesichert. Der Name sagt aber ein Dark-Theme zu, und keine Assertion prüft, dass es dunkel ist: Mit hellem Hintergrund bleibt der Test grün. Niedrige Priorität, weil Colors.test.js genau diese Änderung über die Kontrastprüfungen abfängt (separat gelaufen: 6 rote Tests). Vorschlag: zusätzlich den Token background (rgb(15, 23, 41)) prüfen."
+    }
+  ]
+}
