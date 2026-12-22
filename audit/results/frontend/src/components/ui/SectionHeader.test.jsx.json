@@ -1,0 +1,155 @@
+{
+  "datei": "frontend/src/components/ui/SectionHeader.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/SectionHeader.test.jsx::SectionHeader > gibt rightAccessibilityLabel an den Icon-Button weiter",
+      "verhalten": "rightAccessibilityLabel benennt den Icon-Button rechts: Ein Tipp auf das so beschriftete Element ruft onRightPress genau einmal auf, und AppButton warnt nicht vor einem unbeschrifteten Icon-Button.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt 12 Accessibility: Pressables haben accessibilityRole=\"button\" und ein Label; Icon-Buttons ohne Label warnen in dev"
+      },
+      "assertionen": [
+        "expect(onRightPress).toHaveBeenCalledTimes(1)",
+        "expect(warn).not.toHaveBeenCalledWith(expect.stringContaining(\"Icon-Only-Button\"))"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(onRightPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/SectionHeader.jsx",
+          "vorher": "onPress={onRightPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(onRightPress).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(warn).not.toHaveBeenCalledWith(expect.stringContaining(\"Icon-Only-Button\"))",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "if (__DEV__ && isIconOnly && !accessibilityLabel) {",
+          "nachher": "if (__DEV__ && isIconOnly) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: expect(warn).not.toHaveBeenCalledWith(expect.stringContaining(\"Icon-Only-Button\"));\nError: expect(jest.fn()).not.toHaveBeenCalledWith(...expected)\n\nExpected: not StringContaining \"Icon-Only-Button\"\nReceived:     0, [\"[AppButton] Icon-Only-Button (Icon: \\\"survey\\\") hat kein \\\"accessibilityLabel\\\". Bitte ergänze eine Beschreibung für Screenreader.\"]\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "AppButton setzt das übergebene Label an die umgebende Animated.View statt an das Pressable: Der Icon-Button selbst bleibt ohne Namen",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "      <Animated.View style={[{ transform: [{ scale: scaleAnim }], width: fullWidth ? \"100%\" : undefined }, style]}>\n        <Pressable\n          onPress={onPress}\n          onPressIn={handlePressIn}\n          onPressOut={handlePressOut}\n          disabled={isDisabled}\n          hitSlop={isIconOnly && size === \"sm\" ? 8 : undefined}\n          accessibilityRole=\"button\"\n          accessibilityLabel={accessibilityLabel || title}",
+          "nachher": "      <Animated.View style={[{ transform: [{ scale: scaleAnim }], width: fullWidth ? \"100%\" : undefined }, style]} accessibilityLabel={accessibilityLabel}>\n        <Pressable\n          onPress={onPress}\n          onPressIn={handlePressIn}\n          onPressOut={handlePressOut}\n          disabled={isDisabled}\n          hitSlop={isIconOnly && size === \"sm\" ? 8 : undefined}\n          accessibilityRole=\"button\"\n          accessibilityLabel={title}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "SectionHeader reicht rightAccessibilityLabel nicht an AppButton weiter",
+          "datei": "frontend/src/components/ui/SectionHeader.jsx",
+          "vorher": "accessibilityLabel={rightAccessibilityLabel}",
+          "nachher": "accessibilityLabel={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: await fireEvent.press(getByLabelText(\"Quests öffnen\"));\nError: Unable to find an element with accessibility label: Quests öffnen\n\n<View>\n  <View>\n    <Text\n      accessibilityRole=\"header\"\n    >\n      Aktive Aufgaben\n    </Text>\n  </View>\n  <View>\n    <View\n      accessibilityRole=\"button\"\n      accessibilityState={\n        {\n          \"busy\": false,\n          \"disabled\": false,\n        }\n      }\n      "
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (Weitergabe von onRightPress)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass die Warnung ohne Label überhaupt erscheint; ohne Warnung in AppButton bleibt alles grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppButton.jsx",
+            "vorher": "if (__DEV__ && isIconOnly && !accessibilityLabel) {",
+            "nachher": "if (false) {",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "rightAccessibilityLabel zusammen mit rightLabel (Label hat Vorrang vor dem Text) wird nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/SectionHeader.jsx",
+            "vorher": "accessibilityLabel={rightAccessibilityLabel}",
+            "nachher": "accessibilityLabel={rightLabel ? undefined : rightAccessibilityLabel}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Probe t1 'Label an der Wrapper-View' bleibt grün: getByLabelText findet das Label an einem beliebigen Element, der Test prüft nicht, dass es am Button sitzt, und der Tipp erreicht onRightPress trotzdem. Genau die Zusage im Namen ('an den Icon-Button') ist damit nicht abgesichert. Vorschlag (nicht erprobt): getByRole(\"button\", { name: \"Quests öffnen\" }). Priorität niedrig, weil diese Verschiebung wenig wahrscheinlich ist. Die freiwillige Probe handler-weitergabe bleibt ebenfalls grün und zählt beim Negativtest (Ausbleiben der Warnung) nicht: onRightPress wird auch ohne onPress am Pressable als aufgerufen gemeldet."
+    },
+    {
+      "id": "frontend/src/components/ui/SectionHeader.test.jsx::SectionHeader > nutzt ohne Label den Text des rechten Buttons als Beschriftung",
+      "verhalten": "Ohne rightAccessibilityLabel ist der rechte Text-Button über seinen sichtbaren Text als Beschriftung auffindbar.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByLabelText(\"Alle anzeigen\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByLabelText(\"Alle anzeigen\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "accessibilityLabel={accessibilityLabel || title}",
+          "nachher": "accessibilityLabel={accessibilityLabel}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(getByLabelText(\"Alle anzeigen\")).toBeTruthy();\nError: Unable to find an element with accessibility label: Alle anzeigen\n\n<View>\n  <View>\n    <Text\n      accessibilityRole=\"header\"\n    >\n      Feed\n    </Text>\n  </View>\n  <View>\n    <View\n      accessibilityRole=\"button\"\n      accessibilityState={\n        {\n          \"busy\": false,\n          \"disabled\": false,\n        }\n      }\n      accessible="
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Als Ersatz-Label wird die Abschnittsüberschrift statt des Button-Texts genommen",
+          "datei": "frontend/src/components/ui/SectionHeader.jsx",
+          "vorher": "accessibilityLabel={rightAccessibilityLabel}",
+          "nachher": "accessibilityLabel={rightAccessibilityLabel ?? title}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(getByLabelText(\"Alle anzeigen\")).toBeTruthy();\nError: Unable to find an element with accessibility label: Alle anzeigen\n\n<View>\n  <View>\n    <Text\n      accessibilityRole=\"header\"\n    >\n      Feed\n    </Text>\n  </View>\n  <View>\n    <View\n      accessibilityLabel=\"Feed\"\n      accessibilityRole=\"button\"\n      accessibilityState={\n        {\n          \"busy\": false,\n          \"disabled\": false,\n   "
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Tippen auf den Text-Button wird nicht geprüft: Ohne Weitergabe von onRightPress beim Text-Button bleibt die Datei grün.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/SectionHeader.jsx",
+            "vorher": "onPress={onRightPress}",
+            "nachher": "onPress={rightIcon ? onRightPress : undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "rightLabel ohne onRightPress (kein Button, z. B. JournalPreview ohne Einträge) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/SectionHeader.jsx",
+            "vorher": "((rightLabel && onRightPress) || rightIcon)",
+            "nachher": "(rightLabel || rightIcon)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Fallback auf den Button-Text wird genutzt (JournalPreview übergibt rightLabel ohne rightAccessibilityLabel); beide Proben sind rot an der Assertion."
+    }
+  ]
+}
