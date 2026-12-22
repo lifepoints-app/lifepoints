@@ -1,0 +1,200 @@
+{
+  "datei": "frontend/__tests__/screens/journal.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/journal.test.jsx::JournalPage > shows an error with retry when the journal cannot be loaded",
+      "verhalten": "Ohne geladene Seite zeigt das Journal bei einem Ladefehler eine Fehlermeldung statt des Leerzustands, und „Try again“ lädt neu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Core-Loop-Fixes in diesem Branch“: kann GET /runs nicht laden, zeigen Today und Journal einen Fehler mit „Erneut versuchen“ statt des Leerzustands"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Could not load your journal\")).toBeTruthy()",
+        "expect(screen.queryByText(\"No activity recorded\")).toBeNull()",
+        "expect(mockJournal.refetch).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Could not load your journal\")).toBeTruthy()",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "title={t(\"Could not load your journal\")}",
+          "nachher": "title={t(\"Something went wrong\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.getByText(\"Could not load your journal\")).toBeTruthy();\nError: Unable to find an element with text: Could not load your journal"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"No activity recorded\")).toBeNull()",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "description={t(\"Please check your internet connection and try again.\")}",
+          "nachher": "description={t(\"No activity recorded\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(screen.queryByText(\"No activity recorded\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgba(248, 250, 252, 0.5)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 13, \"lineHeight\": 18}, {\"marginBottom\": 8, \"paddingHorizontal\": 24, \"textAlign\": \"center\"}]}>No activity recorded</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockJournal.refetch).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "onAction={refetch}",
+          "nachher": "onAction={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(mockJournal.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (= onAction/refetch) am Pressable in AppButton, nur für den Button „Try again“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Try again\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlerzweig prüft auf fehlende Liste statt fehlende Seite (entries ist immer ein Array), dadurch erscheint der Leerzustand",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "if (isError && !data) {",
+          "nachher": "if (isError && !activities) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(screen.getByText(\"Could not load your journal\")).toBeTruthy();\nError: Unable to find an element with text: Could not load your journal"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehler beim Nachladen mit bereits geladenen Einträgen (Liste muss stehen bleiben) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/journal.jsx",
+            "vorher": "if (isError && !data) {",
+            "nachher": "if (isError) {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Titel, fehlender Leerzustand und refetch-Aufruf sind rot belegt. Reicht AppButton onPress aber nicht an das Pressable weiter, bleibt der Test grün: Der Retry-Button wäre in der App tot. Der Test sollte den Druck so auslösen, dass er nur über das native Element ankommt. Mittel: sichtbarer Fehler, aber nur im Fehlerzustand des Journals."
+    },
+    {
+      "id": "frontend/__tests__/screens/journal.test.jsx::JournalPage > loads the next page at the end of the list",
+      "verhalten": "Das Journal zeigt geladene Einträge und fordert beim Erreichen des Listenendes genau einmal die nächste Seite an, wenn es eine gibt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „Core-Loop-Fixes in diesem Branch“: Journal-Seite (Cursor-Paginierung)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Task run-1\")).toBeTruthy()",
+        "expect(mockJournal.fetchNextPage).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Task run-1\")).toBeTruthy()",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "title={item.title}",
+          "nachher": "title={item.id}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(screen.getByText(\"Task run-1\")).toBeTruthy();\nError: Unable to find an element with text: Task run-1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockJournal.fetchNextPage).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (hasNextPage && !isFetchingNextPage) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockJournal.fetchNextPage).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onEndReached (handleEndReached) an der SectionList journal-list",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "onEndReached={handleEndReached}",
+          "nachher": "onEndReached={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockJournal.fetchNextPage).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die nächste Seite wird zusätzlich schon beim Öffnen geladen, nicht erst am Listenende",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "  const groupedActivities = useMemo(",
+          "nachher": "  React.useEffect(() => {\n    handleEndReached();\n  }, [handleEndReached]);\n\n  const groupedActivities = useMemo(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockJournal.fetchNextPage).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass während eines laufenden Nachladens (isFetchingNextPage) nicht erneut geladen wird, prüft kein Test der Datei, obwohl der Kommentar über dem Test es nennt.",
+          "beweis": {
+            "datei": "frontend/src/app/journal.jsx",
+            "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+            "nachher": "if (hasNextPage) fetchNextPage();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Anzeige des Eintrags, Nachladen, Verdrahtung von onEndReached und ein zusätzliches Laden beim Öffnen sind rot an der Assertion belegt."
+    },
+    {
+      "id": "frontend/__tests__/screens/journal.test.jsx::JournalPage > does not load more without a next page",
+      "verhalten": "Ohne nächste Seite löst das Erreichen des Listenendes kein Nachladen aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „API & error contract“ (Listen sind cursor-paginiert mit hasNextPage) und MVP-SCOPE.md, „Journal-Seite (Cursor-Paginierung)“"
+      },
+      "assertionen": [
+        "expect(mockJournal.fetchNextPage).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/screens/journal.test.jsx::JournalPage > loads the next page at the end of the list",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockJournal.fetchNextPage).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (!isFetchingNextPage) fetchNextPage();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(mockJournal.fetchNextPage).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "fetchNextPage hängt direkt an onEndReached und umgeht die hasNextPage-Prüfung",
+          "datei": "frontend/src/app/journal.jsx",
+          "vorher": "onEndReached={handleEndReached}",
+          "nachher": "onEndReached={fetchNextPage}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(mockJournal.fetchNextPage).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Entfernte hasNextPage-Sperre und direkt verdrahtetes fetchNextPage sind rot an der Assertion; die Gegenprobe zeigt, dass mit nächster Seite geladen wird."
+    }
+  ]
+}
