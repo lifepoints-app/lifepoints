@@ -1,0 +1,176 @@
+{
+  "datei": "frontend/src/api/quests/questsMappers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/quests/questsMappers.test.js::questsMappers > maps a QuestDto to the shape of the QuestModal",
+      "verhalten": "mapQuest übersetzt ein QuestDto (offen, nicht eingelöst) in die Form der App: progress wird currentProgress, reward wird points, claimed wird collected, die übrigen Felder ohne trigger bleiben gleich.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (QuestModal aus GET /quests, Fortschritt und Reset vom Server); Feldnamen des DTO: backend/src/contracts/quests.ts, QuestDto"
+      },
+      "assertionen": [
+        "expect(mapQuest(dto())).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mapQuest(dto())).toEqual({",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "currentProgress: quest.progress,",
+          "nachher": "currentProgress: quest.target,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,9 +1,9 @@\n  Object {\n    \"collected\": false,\n    \"completed\": false,\n-   \"currentProgress\": 1,\n+   \"currentProgress\": 2,\n    \"id\": \"q_daily_01\",\n    \"period\": \"day\",\n    \"periodStart\": \"2026-12-10\",\n    \"points\": 50,\n    \"resetsOn\": \"2026-12-11\","
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Liest das App-Feld collected statt des DTO-Felds claimed, der Wert ist dann undefined statt false",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "collected: quest.claimed,",
+          "nachher": "collected: quest.collected,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"collected\": false,\n+   \"collected\": undefined,\n    \"completed\": false,\n    \"currentProgress\": 1,\n    \"id\": \"q_daily_01\",\n    \"period\": \"day\",\n    \"periodStart\": \"2026-12-10\","
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "completed und claimed sind beide false: Wird collected aus completed gelesen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/questsMappers.js",
+            "vorher": "collected: quest.claimed,",
+            "nachher": "collected: quest.completed,",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "mapQuest wird von GET /quests (questsOptions.js) und vom Einlösen (useQuests.js) genutzt. toEqual prüft alle Felder, beide Proben scheitern an der Assertion. Der Zustand erfüllt/eingelöst wird hier nicht aufgebaut (Lücke; siehe den nächsten Test)."
+    },
+    {
+      "id": "frontend/src/api/quests/questsMappers.test.js::questsMappers > takes completed and claimed from the server",
+      "verhalten": "mapQuest übernimmt completed und claimed (als collected) aus der Antwort des Servers.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Punkt „Quests: server state only“; MVP-SCOPE.md, Punkt zum QuestModal (Fortschritt und Reset bestimmt der Server, Einlösen über POST /quests/:id/claim)"
+      },
+      "assertionen": [
+        "expect(quest.completed).toBe(true)",
+        "expect(quest.collected).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(quest.completed).toBe(true)",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "completed: quest.completed,",
+          "nachher": "completed: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(quest.collected).toBe(true)",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "collected: quest.claimed,",
+          "nachher": "collected: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "collected kommt aus completed statt aus claimed: Jede erfüllte, noch nicht eingelöste Quest zeigt „Erledigt“ (gesperrt) und lässt sich nicht einlösen",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "collected: quest.claimed,",
+          "nachher": "collected: quest.completed,",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "completed wird lokal aus progress und target berechnet statt vom Server übernommen",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "completed: quest.completed,",
+          "nachher": "completed: quest.progress >= quest.target,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Beide Werte sind true und progress gleich target, deshalb kann der Test die Quelle nicht unterscheiden: collected aus completed und lokal berechnetes completed bleiben grün. Die erste Verwechslung macht das Einlösen unmöglich (QuestItem.jsx, QuestModal.jsx) und bleibt auch in useQuests.test.js, QuestModal.test.jsx und __tests__/screens/tasks.test.jsx grün (Proben gelaufen). Die lokale Berechnung ergibt mit der heutigen Serverlogik (catalog.ts) denselben Wert und wiegt weniger. Vorschlag: zusätzlich completed: true mit claimed: false prüfen, und completed mit einem Wert, der nicht aus progress/target folgt."
+    },
+    {
+      "id": "frontend/src/api/quests/questsMappers.test.js::questsMappers > groups quests into the today and week tabs",
+      "verhalten": "groupQuestsByPeriod legt Tages-Quests unter today und Wochen-Quests unter week ab und liefert ohne Eingabe zwei leere Listen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (Daily/Weekly-Quests im QuestModal); leere Listen ohne Daten sind fachlich offensichtlich"
+      },
+      "assertionen": [
+        "expect(groupQuestsByPeriod([daily, weekly])).toEqual({ today: [daily], week: [weekly] })",
+        "expect(groupQuestsByPeriod()).toEqual({ today: [], week: [] })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(groupQuestsByPeriod([daily, weekly])).toEqual({ today: [daily], week: [weekly] })",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "week: quests.filter((quest) => quest.period === \"week\")",
+          "nachher": "week: quests.filter((quest) => quest.period !== \"week\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 4\n+ Received  + 4\n\n@@ -16,15 +16,15 @@\n    \"week\": Array [\n      Object {\n        \"collected\": false,\n        \"completed\": false,\n        \"currentProgress\": 1,\n-       \"id\": \"q_weekly_03\",\n-       \"period\": \"week\",\n+       \"id\": \"q_daily_01\",\n+       \"period\": \"day\",\n        \"periodStart\": \"2026-12-10\",\n-       \"points\": 300,\n+       \"points\": 50,\n        \"resetsOn\": \"2026-12-11\",\n-       \"target\": 3,\n+       \"target\": 2,\n        \"title\": \"Erledige 2 Tasks\",\n      },\n    ],\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(groupQuestsByPeriod()).toEqual({ today: [], week: [] })",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "(quests = [])",
+          "nachher": "(quests = [{ period: \"day\" }])",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 5\n\n  Object {\n-   \"today\": Array [],\n+   \"today\": Array [\n+     Object {\n+       \"period\": \"day\",\n+     },\n+   ],\n    \"week\": Array [],\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Wochenfilter vergleicht mit „weekly“ statt mit dem Contract-Wert „week“, der Wochen-Tab bleibt leer",
+          "datei": "frontend/src/api/quests/questsMappers.js",
+          "vorher": "week: quests.filter((quest) => quest.period === \"week\")",
+          "nachher": "week: quests.filter((quest) => quest.period === \"weekly\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 14\n+ Received  +  1\n\n@@ -11,20 +11,7 @@\n        \"resetsOn\": \"2026-12-11\",\n        \"target\": 2,\n        \"title\": \"Erledige 2 Tasks\",\n      },\n    ],\n-   \"week\": Array [\n-     Object {\n-       \"collected\": false,\n-       \"completed\": false,\n-       \"currentProgress\": 1,\n-       \"id\": \"q_weekly_03\",\n-       \"period\": \"week\",\n-       \"periodStart\": \"2026-12-10\",\n-       \"points\": 300,\n-       \"resetsOn\": \"2026-12-11\",\n-       \"target\": 3,\n-       \"title\": \"Erledige 2 Tasks\",\n-     },\n-   ],\n+   \"week\": Array [],\n  }"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur eine Quest je Zeitraum (so auch der heutige Katalog): Bleibt je Tab nur die erste Quest übrig, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/questsMappers.js",
+            "vorher": "today: quests.filter((quest) => quest.period === \"day\"),",
+            "nachher": "today: quests.filter((quest) => quest.period === \"day\").slice(0, 1),",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Wird von QuestModal.jsx für die beiden Tabs genutzt. Alle Proben scheitern an der Assertion. QuestModal.test.jsx deckt die Tabs teilweise mit ab, aber nicht den Aufruf ohne Eingabe, daher kein Duplikat."
+    }
+  ]
+}
