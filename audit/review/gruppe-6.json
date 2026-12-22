@@ -1,0 +1,395 @@
+[
+  {
+    "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows backend and network errors inline",
+    "verhalten": "Lehnt das Backend die Passwortänderung ab oder scheitert die Anfrage am Netz, zeigt der Sicherheits-Screen die Fehlermeldung als Text im Screen.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "CLAUDE.md, API & error contract: better-auth-Codes laufen über authErrorKey, Fehler im Frontend nach `code` behandeln"
+    },
+    "assertionen": [
+      "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+      "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+        "datei": "frontend/src/app/setting/security.jsx",
+        "vorher": "setPasswordError(t(`auth:${authErrorKey(error)}`));\n        return;",
+        "nachher": "return;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 59: expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy(); Error: Unable to find an element with text: auth:Something went wrong. Please try again."
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+        "datei": "frontend/src/app/setting/security.jsx",
+        "vorher": "setPasswordError(t(\"auth:Something went wrong. Please try again.\"));",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 64: expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy(); Error: Unable to find an element with text: auth:Something went wrong. Please try again."
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Der Backend-Fehler INVALID_PASSWORD wird nicht nach Code übersetzt, sondern wie ein Netzfehler pauschal gemeldet",
+        "datei": "frontend/src/app/setting/security.jsx",
+        "vorher": "setPasswordError(t(`auth:${authErrorKey(error)}`));",
+        "nachher": "setPasswordError(t(\"auth:Something went wrong. Please try again.\"));",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress des Buttons „Update Password“ am Pressable in AppButton",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText der Passwortfelder am TextInput in AppInput",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n            onFocus",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n            onFocus",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Der Test prüft nicht, dass die Meldung im Formular „Change Password“ steht: Landet der Netzfehler im Löschbereich, bleibt er grün.",
+        "beweis": {
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "setPasswordError(t(\"auth:Something went wrong. Please try again.\"));",
+          "nachher": "setDeleteError(t(\"auth:Something went wrong. Please try again.\"));",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass eine alte Fehlermeldung bei neuer Eingabe verschwindet, prüft der Test nicht.",
+        "beweis": {
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    setPasswordError(null);\n    setIsPasswordChanged(false);\n    setDeleteError(null);",
+          "nachher": "    setIsPasswordChanged(false);\n    setDeleteError(null);",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Sinnvolles Verhalten, beide Assertions greifen einzeln. Der Mock von authErrorKey liefert aber immer den allgemeinen Text, deshalb erwartet der Test für INVALID_PASSWORD und Netzfehler dieselbe Meldung. Zeigt der Screen bei falschem aktuellem Passwort nur noch die allgemeine Meldung statt „Wrong password.“, bleibt der Test grün. Außerdem bleibt er grün, wenn onPress bzw. onChangeText nicht am nativen Element ankommt."
+  },
+  {
+    "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a generic error if the request fails",
+    "verhalten": "Scheitert das erneute Senden der Bestätigungsmail mit einem geworfenen Fehler (z. B. Netz), zeigt der Screen eine allgemeine, übersetzbare Fehlermeldung.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "setResendError(t(\"Something went wrong. Please try again.\"));",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 71: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy(); Error: Unable to find an element with text: Something went wrong. Please try again."
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Zeigt die technische Meldung des Fehlers („Network Error“) statt der allgemeinen",
+        "datei": "frontend/src/app/auth/email-verification.jsx",
+        "vorher": "setResendError(t(\"Something went wrong. Please try again.\"));",
+        "nachher": "setResendError(error.message);",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 71: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy(); Error: Unable to find an element with text: Something went wrong. Please try again."
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress des Buttons „Resend email“ am Pressable in AppButton",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Erscheint neben dem Fehler auch die Erfolgsmeldung, bleibt der Test grün; das Ausbleiben prüft nur der Test zum Backend-Fehler.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "setResendError(t(\"Something went wrong. Please try again.\"));",
+          "nachher": "setResendError(t(\"Something went wrong. Please try again.\"));\n      setIsResent(true);",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass der Button nach dem Fehler den Ladezustand verlässt und wieder nutzbar ist, prüft der Test nicht.",
+        "beweis": {
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "    } finally {\n      setIsSending(false);\n    }",
+          "nachher": "    }",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Sinnvolles Verhalten, und die Assertion erkennt eine fehlende oder technische Meldung. Kommt onPress aber nicht am Pressable an, wäre der Button „Resend email“ in der App tot, und der Test bliebe grün, weil fireEvent.press den Handler in den Props der umgebenden Komponente findet. Auch AppButton.test.jsx fängt das nicht ab."
+  },
+  {
+    "id": "frontend/src/components/layout/ToolbarLp.test.jsx::ToolbarLp > shows nothing when GET /me failed",
+    "verhalten": "Ist GET /me fehlgeschlagen und liegen keine Daten vor, zeigt die LP-Anzeige im Toolbar nichts: weder den Ladeplatzhalter noch „0“.",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull()",
+      "expect(screen.queryByText(\"0\")).toBeNull()"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull()",
+        "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+        "vorher": "if (isLoading) {",
+        "nachher": "if (!myProfile) {",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 36: expect(screen.queryByTestId(\"toolbar-lp-skeleton\")).toBeNull(); Error: expect(received).toBeNull() / Received: <View testID=\"toolbar-lp-skeleton\">…"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.queryByText(\"0\")).toBeNull()",
+        "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+        "vorher": "  return null;\n",
+        "nachher": "  return <LpPoints points={0} />;\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 37: expect(screen.queryByText(\"0\")).toBeNull(); Error: expect(received).toBeNull() / Received: <Text …>0</Text>"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Zeigt ohne geladene Daten ein LP-Badge mit „NaN“ statt nichts",
+        "datei": "frontend/src/components/layout/ToolbarLp.jsx",
+        "vorher": "if (myProfile?.lifepoints != null) return <LpPoints points={myProfile.lifepoints} />;\n  if (isLoading) {",
+        "nachher": "if (!isLoading) return <LpPoints points={Number(myProfile?.lifepoints)} />;\n  if (isLoading) {",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Fehler beim Nachladen mit noch vorhandenen alten Daten (LP bleiben sichtbar) baut der Test nicht auf."
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "niedrig",
+    "begruendung": "Der Name sagt „shows nothing“ zu, geprüft werden aber nur zwei bestimmte Inhalte (Platzhalter und exakt „0“). Ein Badge mit „NaN“ oder ein anderer Inhalt im Fehlerfall bleibt unbemerkt; eine Prüfung auf leere Ausgabe würde das schließen. Priorität niedrig, weil die wahrscheinlichsten Fehler (endloser Platzhalter, „0“ über den Standardwert von LpPoints) erkannt werden. Für „nichts anzeigen“ im Fehlerfall gibt es nur den Codekommentar; MVP-SCOPE.md verlangt lediglich einen Ladezustand statt „0 LP“, solange GET /me lädt."
+  },
+  {
+    "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not send another claim while one is pending",
+    "verhalten": "Solange eine Quest eingelöst wird, löst ein Tipp auf eine andere fertige Quest kein weiteres Einlösen aus und schließt das Modal nicht; die laufende Quest zeigt ihren LP-Button nicht mehr.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(queryByText(\"+50 LP\")).toBeNull()",
+      "expect(mockClaimQuest).not.toHaveBeenCalled()",
+      "expect(onClose).not.toHaveBeenCalled()"
+    ],
+    "loestEventAus": true,
+    "negativtest": true,
+    "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(queryByText(\"+50 LP\")).toBeNull()",
+        "datei": "frontend/src/components/tasks/QuestModal.jsx",
+        "vorher": "isClaiming={isClaiming && claimingQuestId === quest.id}",
+        "nachher": "isClaiming={false}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 187: expect(queryByText(\"+50 LP\")).toBeNull(); Error: expect(received).toBeNull() / Received: <Text …>+50 LP</Text>"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(mockClaimQuest).not.toHaveBeenCalled()",
+        "datei": "frontend/src/components/tasks/QuestModal.jsx",
+        "vorher": "        if (isClaiming) return;\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 191: expect(mockClaimQuest).not.toHaveBeenCalled(); Error: Expected number of calls: 0 / Received number of calls: 1 / 1: \"q_daily_02\", {…}"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(onClose).not.toHaveBeenCalled()",
+        "datei": "frontend/src/components/tasks/QuestModal.jsx",
+        "vorher": "        if (isClaiming) return;\n",
+        "nachher": "        if (isClaiming) return onClose();\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 192: expect(onClose).not.toHaveBeenCalled(); Error: Expected number of calls: 0 / Received number of calls: 1"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Die Sperre gilt nur für die gerade eingelöste Quest, eine zweite Quest lässt sich parallel einlösen",
+        "datei": "frontend/src/components/tasks/QuestModal.jsx",
+        "vorher": "        if (isClaiming) return;\n",
+        "nachher": "        if (isClaiming && claimingQuestId === quest.id) return;\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 191: expect(mockClaimQuest).not.toHaveBeenCalled(); Error: Expected number of calls: 0 / Received number of calls: 1 / 1: \"q_daily_02\", {…}"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress des Quest-Buttons am Pressable in AppButton (freiwillig, zählt bei Negativtests nicht)",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Den Übergang von „nicht ausstehend“ zu „ausstehend“ baut der Test nicht auf (isPending ist von Anfang an true): Ein veralteter Callback ohne isClaiming in den Abhängigkeiten bleibt unbemerkt.",
+        "beweis": {
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "[claimQuest, isClaiming, onClose, t]",
+          "nachher": "[claimQuest, onClose, t]",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Den im Kommentar genannten Doppeltipp auf dieselbe Quest löst der Test nicht aus."
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass statt des Titels wirklich ein Spinner erscheint, sagt nur ein Kommentar im Test; ohne Spinner bleibt er grün.",
+        "beweis": {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "<AppLoadingSpinner size={\"small\"} color={isPrimary ? MyTheme.textOnAccent : undefined} />",
+          "nachher": "null",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Sinnvolles Verhalten im genutzten QuestModal. Ohne die Sperre wird der Test an der richtigen Assertion rot, ebenso bei einer Sperre nur für dieselbe Quest, bei fehlendem Ladezustand und wenn der Tipp das Modal schließt. Die Gegenprobe in derselben Datei zeigt, dass ohne laufendes Einlösen eingelöst wird."
+  },
+  {
+    "id": "frontend/src/components/LevelUpHost.test.jsx::LevelUpHost > clears the flag when closed",
+    "verhalten": "Schließt der User das Level-Up-Fenster, setzt LevelUpHost das Flag showLevelUpModal im Store zurück und das Fenster verschwindet.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(useStore.getState().showLevelUpModal).toBe(false)",
+      "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(useStore.getState().showLevelUpModal).toBe(false)",
+        "datei": "frontend/src/components/LevelUpHost.jsx",
+        "vorher": "onTransitionEnd={() => setShowLevelUpModal(false)}",
+        "nachher": "onTransitionEnd={() => {}}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 67: expect(useStore.getState().showLevelUpModal).toBe(false); Error: expect(received).toBe(expected) / Expected: false / Received: true"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(screen.queryByTestId(\"level-up-modal\")).toBeNull()",
+        "datei": "frontend/src/components/LevelUpHost.jsx",
+        "vorher": "visible={showLevelUpModal && !isDeferred}",
+        "nachher": "visible={!isDeferred}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 68: expect(screen.queryByTestId(\"level-up-modal\")).toBeNull(); Error: expect(received).toBeNull() / Received: <View testID=\"level-up-modal\">…"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Das Fenster schließt nur über lokalen State, das Flag im Store bleibt gesetzt und ein späterer Screen zeigt es erneut",
+        "datei": "frontend/src/components/LevelUpHost.jsx",
+        "vorher": "  const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n\n  return (\n    <LevelUpModal\n      visible={showLevelUpModal && !isDeferred}\n      level={myProfile?.level}\n      onTransitionEnd={() => setShowLevelUpModal(false)}",
+        "nachher": "  const isDeferred = DEFERRING_PATHNAMES.includes(pathname);\n  const [isClosed, setIsClosed] = require(\"react\").useState(false);\n\n  return (\n    <LevelUpModal\n      visible={showLevelUpModal && !isDeferred && !isClosed}\n      level={myProfile?.level}\n      onTransitionEnd={() => setIsClosed(true)}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 67: expect(useStore.getState().showLevelUpModal).toBe(false); Error: expect(received).toBe(expected) / Expected: false / Received: true"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onTransitionEnd von LevelUpHost an das Fenster; dessen Mock reicht ihn direkt an den nativen Button",
+        "datei": "frontend/src/components/LevelUpHost.jsx",
+        "vorher": "onTransitionEnd={() => setShowLevelUpModal(false)}",
+        "nachher": "onTransitionEnd={undefined}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 67: expect(useStore.getState().showLevelUpModal).toBe(false); Error: expect(received).toBe(expected) / Expected: false / Received: true"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "LevelUpModal ist durch einen Mock ersetzt: Ob der echte Button „Continue“ onTransitionEnd auslöst, prüft LevelUpModal.test.jsx (dort wird dieselbe Probe rot), nicht dieser Test.",
+        "beweis": {
+          "datei": "frontend/src/components/LevelUpModal.jsx",
+          "vorher": " onPress={onTransitionEnd} fullWidth",
+          "nachher": " onPress={undefined} fullWidth",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Kommt onPress im gemeinsamen AppButton nicht am Pressable an, bleibt dieser Test grün, weil AppButton hier nicht gerendert wird.",
+        "beweis": {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "LevelUpHost wird im Root-Layout genutzt, der Test läuft gegen den echten Store. Beide Assertions greifen einzeln: Flag nicht zurückgesetzt, Fenster bleibt offen, nur lokal geschlossen und fehlender Handler werden jeweils rot. Der Store-Test prüft nur den Setter und das Modal nur den Callback, deshalb ist der Test kein Duplikat."
+  }
+]
