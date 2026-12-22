@@ -1,0 +1,536 @@
+{
+  "datei": "frontend/src/api/runs/useRunMutations.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the progress of the reward into the GET /me cache",
+      "verhalten": "Ein Insta-Abschluss sendet POST /runs mit complete: true, schreibt den Fortschritt der Belohnung in den GET /me-Cache, öffnet ohne Levelaufstieg kein Modal und lädt GET /me neu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „LP, XP und Level vergibt nur der Server … übernimmt reward.progress sofort in den Cache, das LevelUp-Modal kommt über reward.leveledUp“; frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“"
+      },
+      "assertionen": [
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/runs\", {",
+        "expect(queryClient.getQueryData(profileKeys.me)).toEqual({",
+        "expect(useStore.getState().showLevelUpModal).toBe(false)",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/runs\", {",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "body: JSON.stringify({ taskId, complete }) }),",
+          "nachher": "body: JSON.stringify({ taskId }) }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/runs\",\n  Object {\n-   \"body\": \"{\\\"taskId\\\":\\\"task-1\\\",\\\"complete\\\":true}\",\n+   \"body\": \"{\\\"taskId\\\":\\\"task-1\\\"}\",\n    \"method\": \"POST\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toEqual({",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "profile ? { ...profile, ...mapProgress(reward.progress) } : profile",
+          "nachher": "profile",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 6\n+ Received  + 4\n\n  Object {\n-   \"level\": 2,\n-   \"lifepoints\": 175,\n-   \"maxXp\": 200,\n+   \"level\": 1,\n+   \"lifepoints\": 100,\n+   \"maxXp\": 1000,\n    \"name\": \"Tester\",\n-   \"profileXp\": 25,\n-   \"streak\": 1,\n-   \"totalEarnedLifepoints\": 175,\n+   \"profileXp\": 900,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "if (reward?.leveledUp) {",
+          "nachher": "if (reward) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"profile\", \"me\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"profile\",\n        -     \"me\",\n        +     \"runs\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"profile\",\n        -     \"me\",\n        +     \"quests\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "LP werden lokal addiert (Profil + reward.lifepoints) statt aus reward.progress übernommen",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "profile ? { ...profile, ...mapProgress(reward.progress) } : profile",
+          "nachher": "profile ? { ...profile, ...mapProgress(reward.progress), lifepoints: profile.lifepoints + reward.lifepoints } : profile",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Testdaten machen 100 (Cache) + 75 (Belohnung) = 175 (progress.lifepoints): Eine lokale LP-Rechnung bleibt unbemerkt, obwohl der Test die Übernahme aus reward.progress zusagt. Ein progress.lifepoints, das von der Summe abweicht, behebt das. Niedrig, weil GET /me direkt danach neu geladen wird."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > opens the level-up modal when the server reports a level up",
+      "verhalten": "useCompleteRun sendet POST /runs/:id/complete und öffnet bei leveledUp das Level-Up-Modal mit Erfolgs-Haptik.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „LP, XP und Level vergibt nur der Server … übernimmt reward.progress sofort in den Cache, das LevelUp-Modal kommt über reward.leveledUp“; frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“; frontend/DESIGN.md §11 (triggerHaptic mit success)"
+      },
+      "assertionen": [
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/runs/run-1/complete\", expect.objectContaining({ method: \"POST\" }))",
+        "expect(useStore.getState().showLevelUpModal).toBe(true)",
+        "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/runs/run-1/complete\", expect.objectContaining({ method: \"POST\" }))",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "apiRequest(`/runs/${runId}/complete`,",
+          "nachher": "apiRequest(`/runs/${runId}`,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 103: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/runs/run-1/complete\", ObjectContaining {\"method\": \"POST\"}\nReceived: \"/runs/run-1\", {\"body\": \"{}\", \"method\": \"POST\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(true)",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "      useStore.getState().setShowLevelUpModal(true);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "triggerHaptic(\"success\");",
+          "nachher": "triggerHaptic(\"light\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"success\"\nReceived: \"light\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Flag wird an der falschen Stelle gelesen (result.leveledUp statt reward.leveledUp)",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "if (reward?.leveledUp) {",
+          "nachher": "if (result?.leveledUp) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test trennt das Server-Flag nicht von einem lokalen Levelvergleich (Cache Level 1, progress Level 2): Ein Vergleich statt reward.leveledUp bleibt in diesem Test grün (der erste Test der Datei wird dabei rot).",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useRunMutations.js",
+            "vorher": "    if (reward?.progress) {\n      queryClient",
+            "nachher": "    if (reward) reward.leveledUp = reward?.progress?.level > queryClient.getQueryData(profileKeys.me)?.level;\n    if (reward?.progress) {\n      queryClient",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben scheitern an der Assertion. Dass ohne leveledUp nichts aufgeht, prüft der erste Test der Datei."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the quests after a completion (useStartRun with complete)",
+      "verhalten": "Nach einem Abschluss über useStartRun mit complete: true werden die Quests invalidiert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Quests: server state only“ (every completion invalidates questsKeys.all); MVP-SCOPE.md, „Ein Task-Abschluss markiert die Quests als veraltet“"
+      },
+      "assertionen": [
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"quests\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"runs\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"profile\",\n        +     \"me\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Quests werden nur bei einem Levelaufstieg neu geladen",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "nachher": "    if (reward?.leveledUp) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"quests\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"runs\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"profile\",\n        +     \"me\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Quests werden schon vor der Server-Antwort invalidiert statt nach dem Abschluss",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: applyRunResult\n  });\n};\n",
+          "nachher": "  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) => {\n      if (complete) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n      return apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) });\n    },\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => {\n      queryClient.invalidateQueries({ queryKey: questsKeys.all });\n      return apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) });\n    },\n    onSuccess: applyRunResult\n  });\n};\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Titel sagt „after a completion“ zu, die Assertion prüft aber erst nach dem Ende der Mutation und nicht den Zeitpunkt: Eine Invalidierung vor der Server-Antwort bleibt grün. Abhilfe: Antwort zurückhalten und vorher not.toHaveBeenCalled prüfen. Niedrig, weil das QuestModal bei jedem Öffnen neu lädt."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the quests after a completion (useCompleteRun)",
+      "verhalten": "Nach einem Abschluss über useCompleteRun werden die Quests invalidiert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Quests: server state only“ (every completion invalidates questsKeys.all); MVP-SCOPE.md, „Ein Task-Abschluss markiert die Quests als veraltet“"
+      },
+      "assertionen": [
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"quests\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"runs\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"profile\",\n        +     \"me\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Quests werden nur bei einem Levelaufstieg neu geladen",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "nachher": "    if (reward?.leveledUp) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"quests\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"runs\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"quests\",\n        +     \"profile\",\n        +     \"me\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Quests werden schon vor der Server-Antwort invalidiert statt nach dem Abschluss",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: applyRunResult\n  });\n};\n",
+          "nachher": "  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) => {\n      if (complete) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n      return apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) });\n    },\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => {\n      queryClient.invalidateQueries({ queryKey: questsKeys.all });\n      return apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) });\n    },\n    onSuccess: applyRunResult\n  });\n};\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Titel sagt „after a completion“ zu, die Assertion prüft aber erst nach dem Ende der Mutation und nicht den Zeitpunkt: Eine Invalidierung vor der Server-Antwort bleibt grün. Abhilfe: Antwort zurückhalten und vorher not.toHaveBeenCalled prüfen. Niedrig, weil das QuestModal bei jedem Öffnen neu lädt."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > keeps the cached progress when the run has no reward",
+      "verhalten": "Ein Start ohne Belohnung lässt Level und LP im Profil-Cache, öffnet kein Modal und invalidiert die Quests nicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „LP, XP und Level vergibt nur der Server … übernimmt reward.progress sofort in den Cache, das LevelUp-Modal kommt über reward.leveledUp“; frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“; frontend/CLAUDE.md, Zeile „Quests: server state only“ (every completion invalidates questsKeys.all); MVP-SCOPE.md, „Ein Task-Abschluss markiert die Quests als veraltet“"
+      },
+      "assertionen": [
+        "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ level: 1, lifepoints: 100 })",
+        "expect(useStore.getState().showLevelUpModal).toBe(false)",
+        "expect(queryClient.invalidateQueries).not.toHaveBeenCalledWith({ queryKey: questsKeys.all })"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the progress of the reward into the GET /me cache",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ level: 1, lifepoints: 100 })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward?.progress) {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward.progress) } : profile\n      );\n    }\n    if (reward?.leveledUp) {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)",
+          "nachher": "    {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward?.progress ?? {}) } : profile\n      );\n    }\n    if (reward?.leveledUp) {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      applyRunResult(result)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   \"level\": 1,\n-   \"lifepoints\": 100,\n+   \"level\": undefined,\n+   \"lifepoints\": undefined,\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward?.progress) {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward.progress) } : profile\n      );\n    }\n    if (reward?.leveledUp) {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)",
+          "nachher": "    if (reward?.progress) {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward.progress) } : profile\n      );\n    }\n    {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      applyRunResult(result)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 129: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.invalidateQueries).not.toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (reward?.progress) {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward.progress) } : profile\n      );\n    }\n    if (reward?.leveledUp) {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)",
+          "nachher": "    if (reward?.progress) {\n      queryClient.setQueryData(profileKeys.me, (profile) =>\n        profile ? { ...profile, ...mapProgress(reward.progress) } : profile\n      );\n    }\n    if (reward?.leveledUp) {\n      triggerHaptic(\"success\");\n      useStore.getState().setShowLevelUpModal(true);\n    }\n    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      applyRunResult(result)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: Error: expect(jest.fn()).not.toHaveBeenCalledWith(...expected)\n\nExpected: not {\"queryKey\": [\"quests\"]}\nReceived\n       3:     {\"queryKey\": [\"quests\"]}\n\nNumber of calls: 3"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Start führt den Cache mit reward.progress über falsche Feldnamen zusammen: XP (profileXp, maxXp) gehen verloren",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "export const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)",
+          "nachher": "export const useStartRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      {\n      if (!variables?.complete) { queryClient.setQueryData(profileKeys.me, (profile) => ({ ...profile, ...mapProgress({ ...profile, ...result?.reward?.progress }) })); }\n      return variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId);\n    }",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Abschluss (complete: true) mit reward: null wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "„keeps the cached progress“ umfasst auch XP, geprüft werden per toMatchObject nur level und lifepoints: Gelöschte XP bleiben unbemerkt. toEqual mit dem ganzen Profil behebt das. Die Sperren-Proben leiten den Start zusätzlich durch die Belohnungslogik, weil er sie sonst nie erreicht. Gegenproben für Modal und Quests stehen in weiteren Tests derselben Datei."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > writes the run id of a started run into Today without reloading",
+      "verhalten": "Die Antwort auf einen Start schreibt die Run-ID in den Today-Eintrag, ohne Queries neu zu laden.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Task track/complete“: useStartRun writes the run id into that cache entry instead of refetching"
+      },
+      "assertionen": [
+        "expect(queryClient.getQueryData(runsKeys.active)).toEqual([{ id: \"task-1\", runId: \"run-1\", title: \"Bed Boost\" }])",
+        "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the active runs when the started task is not in Today",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(runsKeys.active)).toEqual([{ id: \"task-1\", runId: \"run-1\", title: \"Bed Boost\" }])",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "? { ...run, runId } : run",
+          "nachher": "? { ...run } : run",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    Object {\n      \"id\": \"task-1\",\n-     \"runId\": \"run-1\",\n+     \"runId\": null,\n      \"title\": \"Bed Boost\",\n    },\n  ]"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }",
+          "nachher": "queryClient.invalidateQueries({ queryKey: runsKeys.active });\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      return;\n    }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"queryKey\": [\"runs\", \"active\"]}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Today wird nach dem Schreiben trotzdem per refetchQueries neu geladen",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n",
+          "nachher": "current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n    queryClient.refetchQueries({ queryKey: runsKeys.active });\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein Eintrag in Today: Dass die Run-ID nicht auch in andere Einträge geschrieben wird, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useRunMutations.js",
+            "vorher": "String(run.id) === key && !run.runId",
+            "nachher": "!run.runId",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "„without reloading“ wird nur über invalidateQueries geprüft: Ein Neuladen per refetchQueries bleibt grün. Zusätzlich prüfen, dass apiRequest nur einmal aufgerufen wird (mit aktivem Beobachter) oder refetchQueries nicht. Niedrig, weil dieser Weg unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the active runs when the started task is not in Today",
+      "verhalten": "Fehlt der gestartete Task in Today, werden die aktiven Durchläufe invalidiert.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.active })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;",
+          "nachher": "      return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 154: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"runs\", \"active\"]}\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nachgeladen wird nur, wenn Today gar nicht im Cache ist, nicht wenn der Eintrag fehlt",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "if (!runId || !runs?.some((run) => String(run.id) === key)) {",
+          "nachher": "if (!runId || !runs) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 154: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"runs\", \"active\"]}\n\nNumber of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Today mit anderen Einträgen, aber ohne den gestarteten Task, wird nicht aufgebaut.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useRunMutations.js",
+            "vorher": "!runs?.some((run) => String(run.id) === key)",
+            "nachher": "!runs || runs.length === 0",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sinnvolles Verhalten (useStartRun wird von useTaskActions genutzt); beide Proben scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > does not reload while the task is being completed",
+      "verhalten": "Läuft für den Task ein Abschluss, ändert die Antwort auf den Start Today nicht und lädt nichts nach.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()",
+        "expect(queryClient.getQueryData(runsKeys.active)).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads the active runs when the started task is not in Today",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.invalidateQueries).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (getRunSync(queryClient).completing.has(key)) return;\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 166: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"queryKey\": [\"runs\", \"active\"]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(runsKeys.active)).toEqual([])",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (getRunSync(queryClient).completing.has(key)) return;\n",
+          "nachher": "    if (getRunSync(queryClient).completing.has(key)) {\n      queryClient.setQueryData(runsKeys.active, [{ id: key, runId: result?.run?.id }]);\n      return;\n    }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 167: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 6\n\n- Array []\n+ Array [\n+   Object {\n+     \"id\": \"task-1\",\n+     \"runId\": \"run-1\",\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Während des Abschlusses wird Today per refetchQueries statt gar nicht geladen",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    if (getRunSync(queryClient).completing.has(key)) return;\n",
+          "nachher": "    if (getRunSync(queryClient).completing.has(key)) {\n      queryClient.refetchQueries({ queryKey: runsKeys.active });\n      return;\n    }\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "„does not reload“ wird nur über invalidateQueries geprüft: Ein Neuladen per refetchQueries bleibt grün. Niedrig, weil createActiveRunsQueryOptions abschließende Tasks ohnehin herausfiltert."
+    },
+    {
+      "id": "frontend/src/api/runs/useRunMutations.test.js::useRunMutations > reloads all runs after a completion",
+      "verhalten": "Nach einem Insta-Abschluss werden alle Run-Queries (Today, Journal, Historie) invalidiert.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.all })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: runsKeys.all })",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"queryKey\": [\"runs\"]}\nReceived\n       1\n          Object {\n            \"queryKey\": Array [\n        -     \"runs\",\n        +     \"profile\",\n        +     \"me\",\n            ],\n          },\n       2\n          Object {\n            \"queryKey\": Array [\n        -     \"runs\",\n        +     \"quests\",\n            ],\n          },\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Runs werden schon vor der Server-Antwort invalidiert statt nach dem Abschluss",
+          "datei": "frontend/src/api/runs/useRunMutations.js",
+          "vorher": "    queryClient.invalidateQueries({ queryKey: runsKeys.all });\n    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) =>\n      apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) }),\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: applyRunResult\n  });\n};\n",
+          "nachher": "    queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    if (reward) queryClient.invalidateQueries({ queryKey: questsKeys.all });\n  };\n};\n\n// Gestarteter Durchlauf (ohne Abschluss): Run-ID direkt in den Eintrag im Today-Tab schreiben, kein Nachladen.\n// Ein GET /runs?status=active direkt nach dem Start könnte einen Task zurückbringen, dessen Abschluss gerade\n// unterwegs ist. Nachgeladen wird nur, wenn der Eintrag fehlt und kein Abschluss für den Task läuft.\nconst useApplyStartedRun = () => {\n  const queryClient = useQueryClient();\n  return (result, taskId) => {\n    const key = String(taskId);\n    if (getRunSync(queryClient).completing.has(key)) return;\n\n    const runs = queryClient.getQueryData(runsKeys.active);\n    const runId = result?.run?.id;\n    if (!runId || !runs?.some((run) => String(run.id) === key)) {\n      queryClient.invalidateQueries({ queryKey: runsKeys.active });\n      return;\n    }\n    queryClient.setQueryData(runsKeys.active, (current) =>\n      current?.map((run) => (String(run.id) === key && !run.runId ? { ...run, runId } : run))\n    );\n  };\n};\n\n// POST /runs: Task starten; mit complete: true sofort abschließen (Insta-Track).\n// `completionRef` (optional) kennzeichnet den Abschluss für den Erfolgsscreen und geht nicht an den Server.\nexport const useStartRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  const applyStartedRun = useApplyStartedRun();\n  return useMutation({\n    mutationKey: runsKeys.start,\n    mutationFn: ({ taskId, complete = false }) => {\n      if (complete) queryClient.invalidateQueries({ queryKey: runsKeys.all });\n      return apiRequest(\"/runs\", { method: \"POST\", body: JSON.stringify({ taskId, complete }) });\n    },\n    onSuccess: (result, variables) =>\n      variables?.complete ? applyRunResult(result) : applyStartedRun(result, variables?.taskId)\n  });\n};\n\n// POST /runs/:id/complete (`completionRef` wie bei useStartRun)\nexport const useCompleteRun = () => {\n  const queryClient = useQueryClient();\n  const applyRunResult = useApplyRunResult();\n  return useMutation({\n    mutationKey: runsKeys.complete,\n    mutationFn: ({ runId }) => {\n      queryClient.invalidateQueries({ queryKey: runsKeys.all });\n      return apiRequest(`/runs/${runId}/complete`, { method: \"POST\", body: JSON.stringify({}) });\n    },\n    onSuccess: applyRunResult\n  });\n};\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Titel sagt „after a completion“ zu, der Zeitpunkt wird aber nicht geprüft: Eine Invalidierung vor der Server-Antwort (Journal lädt ohne den neuen Eintrag) bleibt grün. Abhilfe: Antwort zurückhalten und vorher prüfen, dass nichts invalidiert ist. Niedrig, weil unwahrscheinlich."
+    }
+  ]
+}
