@@ -1,0 +1,238 @@
+{
+  "datei": "frontend/__tests__/settings/settings.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout verwirft die Session ohne eigene Navigation",
+      "verhalten": "Ein Druck auf „Log out“ ruft authClient.signOut und genau einmal clearLocalSession auf, ohne dass der Screen selbst navigiert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Architektur („Screens set status only … they never navigate after it“) und „Logout/session end: always clearLocalSession()“; MVP-SCOPE.md, Zeile Settings › Logout"
+      },
+      "assertionen": [
+        "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+        "expect(authClient.signOut).toHaveBeenCalled()",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 27: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.signOut).toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      await authClient.signOut();\n",
+          "nachher": "      await Promise.resolve();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(authClient.signOut).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      router.replace(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 29: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      router.push(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 30: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen navigiert beim Logout selbst per router.dismissAll() (Stack schließen), geprüft werden nur replace und push",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      router.dismissAll();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am nativen Pressable in AppPressable wird nicht weitergegeben (Zeile „Log out“ ist tot)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Reihenfolge ist nicht geprüft: clearLocalSession vor signOut bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/index.jsx",
+            "vorher": "    try {\n      await authClient.signOut();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    } finally {\n      // Kein eigenes Navigieren: der Guard im Root-Layout leitet zum Login um\n      clearLocalSession();\n    }\n",
+            "nachher": "    clearLocalSession();\n    try {\n      await authClient.signOut();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    }\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "begruendung": "Alle Assertions greifen, aber der Test bleibt grün, wenn das native Pressable kein onPress bekommt (fireEvent nutzt ersatzweise das Prop der umgebenden Komponente), und auch bei eigener Navigation per router.dismissAll(), obwohl der Name „ohne eigene Navigation“ zusagt. Auch die Tests in protectedRoutes und AppPressable bleiben bei der Handler-Probe grün. Teilweise Überschneidung mit protectedRoutes „Logout führt zu /auth/login“, das aber signOut nicht prüft."
+    },
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout bei Netzwerkfehler meldet lokal ab",
+      "verhalten": "Wirft signOut (offline), ruft „Log out“ trotzdem genau einmal clearLocalSession auf und navigiert nicht per router.replace.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Logout/session end: always clearLocalSession()“ und „Auth“ (signOut beendet die Gerätesession auch offline)"
+      },
+      "assertionen": [
+        "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      router.replace(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "clearLocalSession läuft nur nach erfolgreichem signOut (im try statt finally)",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "    try {\n      await authClient.signOut();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    } finally {\n      // Kein eigenes Navigieren: der Guard im Root-Layout leitet zum Login um\n      clearLocalSession();\n    }\n",
+          "nachher": "    try {\n      await authClient.signOut();\n      clearLocalSession();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am nativen Pressable in AppPressable wird nicht weitergegeben (Zeile „Log out“ ist tot)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Navigation per router.push im Fehlerfall ist nicht geprüft (nur router.replace).",
+          "beweis": {
+            "datei": "frontend/src/app/setting/index.jsx",
+            "vorher": "      console.warn(\"Logout Fehler: \", error.message);\n",
+            "nachher": "      console.warn(\"Logout Fehler: \", error.message);\n      router.push(\"/auth/login\");\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "begruendung": "Das Abmelden trotz Fehler ist abgesichert, aber der Test bleibt grün, wenn das native Pressable kein onPress bekommt (fireEvent nutzt ersatzweise das Prop der umgebenden Komponente): Der Logout-Knopf kann tot sein. Auch protectedRoutes und AppPressable.test bemerken das nicht."
+    },
+    {
+      "id": "frontend/__tests__/settings/settings.test.jsx::SettingsScreen > Logout bei Serverfehler meldet lokal ab",
+      "verhalten": "Liefert signOut einen Serverfehler, ruft „Log out“ trotzdem genau einmal clearLocalSession auf und navigiert nicht per router.replace.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, „Logout/session end: always clearLocalSession()“ und „Auth“ (signOut beendet die Gerätesession auch offline)"
+      },
+      "assertionen": [
+        "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      router.replace(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "clearLocalSession läuft nur, wenn signOut kein error-Feld liefert",
+          "datei": "frontend/src/app/setting/index.jsx",
+          "vorher": "    try {\n      await authClient.signOut();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    } finally {\n      // Kein eigenes Navigieren: der Guard im Root-Layout leitet zum Login um\n      clearLocalSession();\n    }\n",
+          "nachher": "    try {\n      const result = await authClient.signOut();\n      if (!result?.error) clearLocalSession();\n    } catch (error) {\n      console.warn(\"Logout Fehler: \", error.message);\n    }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am nativen Pressable in AppPressable wird nicht weitergegeben (Zeile „Log out“ ist tot)",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Navigation per router.push im Fehlerfall ist nicht geprüft (nur router.replace).",
+          "beweis": {
+            "datei": "frontend/src/app/setting/index.jsx",
+            "vorher": "      await authClient.signOut();\n",
+            "nachher": "      const result = await authClient.signOut();\n      if (result?.error) router.push(\"/auth/login\");\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "begruendung": "Das Abmelden trotz Fehler ist abgesichert, aber der Test bleibt grün, wenn das native Pressable kein onPress bekommt (fireEvent nutzt ersatzweise das Prop der umgebenden Komponente): Der Logout-Knopf kann tot sein. Auch protectedRoutes und AppPressable.test bemerken das nicht."
+    }
+  ]
+}
