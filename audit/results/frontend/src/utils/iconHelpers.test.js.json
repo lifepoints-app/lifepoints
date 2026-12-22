@@ -1,0 +1,230 @@
+{
+  "datei": "frontend/src/utils/iconHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/iconHelpers.test.js::getName > should never display exceptions in outline style",
+      "verhalten": "getName liefert für spotify, google, apple, facebook und x auch bei outline=true den Namen mit -fill.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getName(\"spotify\", true)).toBe(\"spotify-fill\")",
+        "expect(getName(\"google\", true)).toBe(\"google-fill\")",
+        "expect(getName(\"apple\", true)).toBe(\"apple-fill\")",
+        "expect(getName(\"facebook\", true)).toBe(\"facebook-fill\")",
+        "expect(getName(\"x\", true)).toBe(\"x-fill\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"spotify\", true)).toBe(\"spotify-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\", \"x\"];",
+          "nachher": "const exceptions = [\"google\", \"apple\", \"facebook\", \"x\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(getName(\"spotify\", true)).toBe(\"spotify-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"spotify-fill\"\nReceived: \"spotify-line\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"google\", true)).toBe(\"google-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\", \"x\"];",
+          "nachher": "const exceptions = [\"spotify\", \"apple\", \"facebook\", \"x\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 6: expect(getName(\"google\", true)).toBe(\"google-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"google-fill\"\nReceived: \"google-line\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"apple\", true)).toBe(\"apple-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\", \"x\"];",
+          "nachher": "const exceptions = [\"spotify\", \"google\", \"facebook\", \"x\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(getName(\"apple\", true)).toBe(\"apple-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"apple-fill\"\nReceived: \"apple-line\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"facebook\", true)).toBe(\"facebook-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\", \"x\"];",
+          "nachher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"x\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 8: expect(getName(\"facebook\", true)).toBe(\"facebook-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"facebook-fill\"\nReceived: \"facebook-line\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"x\", true)).toBe(\"x-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\", \"x\"];",
+          "nachher": "const exceptions = [\"spotify\", \"google\", \"apple\", \"facebook\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(getName(\"x\", true)).toBe(\"x-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"x-fill\"\nReceived: \"x-line\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ausnahmeliste greift nur bei gefülltem statt auch bei Outline-Stil (Bedingung mit !outline)",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "if (exceptions.includes(baseName)) return",
+          "nachher": "if (!outline && exceptions.includes(baseName)) return",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(getName(\"spotify\", true)).toBe(\"spotify-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"spotify-fill\"\nReceived: \"spotify-line\""
+        }
+      ],
+      "luecken": [],
+      "urteil": "löschen",
+      "loeschgrund": "toter-code",
+      "begruendung": "Der Ausnahmezweig ist im Produktivcode unerreichbar: Einziger Aufrufer von getName ist iconMap.jsx, alle 99 Aufrufe übergeben feste Namen, keiner davon ist spotify, google, apple, facebook oder x. Die Proben sind rot, schützen aber nichts, was die App heute nutzt. Sinnvoll wäre, die Ausnahmeliste samt Test zu entfernen; falls Marken-Icons (z. B. Social Login) geplant sind, ist das eine Produktentscheidung."
+    },
+    {
+      "id": "frontend/src/utils/iconHelpers.test.js::getName > should return -line if outline is true",
+      "verhalten": "getName hängt bei outline=true -line an den Basisnamen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §10 Icons and images: „`outline` switches between `-line` and `-fill`“"
+      },
+      "assertionen": [
+        "expect(getName(\"ball\", true)).toBe(\"ball-line\")",
+        "expect(getName(\"home\", true)).toBe(\"home-line\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"ball\", true)).toBe(\"ball-line\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline ? (baseName === \"ball\" ? `${baseName}-fill` : `${baseName}-line`) : `${baseName}-fill`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: expect(getName(\"ball\", true)).toBe(\"ball-line\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"ball-line\"\nReceived: \"ball-fill\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"home\", true)).toBe(\"home-line\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline ? (baseName === \"home\" ? `${baseName}-fill` : `${baseName}-line`) : `${baseName}-fill`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(getName(\"home\", true)).toBe(\"home-line\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"home-line\"\nReceived: \"home-fill\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "outline wird gegen den String \"line\" statt als Wahrheitswert geprüft",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline === \"line\" ? `${baseName}-line` : `${baseName}-fill`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: expect(getName(\"ball\", true)).toBe(\"ball-line\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"ball-line\"\nReceived: \"ball-fill\""
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Verhalten ohne outline-Argument (heute -fill) prüft kein Test.",
+          "beweis": {
+            "datei": "frontend/src/utils/iconHelpers.js",
+            "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+            "nachher": "return outline !== false ? `${baseName}-line` : `${baseName}-fill`;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die IconMap das outline-Prop richtig an getName weitergibt, prüft der Test nicht (home mit invertiertem outline bleibt grün).",
+          "beweis": {
+            "datei": "frontend/src/components/icons/iconMap.jsx",
+            "vorher": "name={getName(\"home\", outline)}",
+            "nachher": "name={getName(\"home\", !outline)}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Outline-Variante wird genutzt (Icon hat outline=true als Vorgabe); beide Assertions und der naheliegende Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/utils/iconHelpers.test.js::getName > should return -fill if outline is false",
+      "verhalten": "getName hängt bei outline=false -fill an den Basisnamen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §10 Icons and images: „`outline` switches between `-line` and `-fill`“"
+      },
+      "assertionen": [
+        "expect(getName(\"ball\", false)).toBe(\"ball-fill\")",
+        "expect(getName(\"home\", false)).toBe(\"home-fill\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"ball\", false)).toBe(\"ball-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline ? `${baseName}-line` : (baseName === \"ball\" ? `${baseName}-line` : `${baseName}-fill`);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(getName(\"ball\", false)).toBe(\"ball-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"ball-fill\"\nReceived: \"ball-line\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getName(\"home\", false)).toBe(\"home-fill\")",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline ? `${baseName}-line` : (baseName === \"home\" ? `${baseName}-line` : `${baseName}-fill`);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(getName(\"home\", false)).toBe(\"home-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"home-fill\"\nReceived: \"home-line\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüft nur, ob outline gesetzt ist, statt seinen Wert: false ergibt -line",
+          "datei": "frontend/src/utils/iconHelpers.js",
+          "vorher": "return outline ? `${baseName}-line` : `${baseName}-fill`;",
+          "nachher": "return outline !== undefined ? `${baseName}-line` : `${baseName}-fill`;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 18: expect(getName(\"ball\", false)).toBe(\"ball-fill\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"ball-fill\"\nReceived: \"ball-line\""
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die IconMap das outline-Prop richtig an getName weitergibt, prüft der Test nicht (home mit invertiertem outline bleibt grün).",
+          "beweis": {
+            "datei": "frontend/src/components/icons/iconMap.jsx",
+            "vorher": "name={getName(\"home\", outline)}",
+            "nachher": "name={getName(\"home\", !outline)}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die gefüllte Variante wird für den aktiven Tab genutzt (NavbarItem: outline={!isFocused}); beide Assertions und der naheliegende Fehler scheitern an der Assertion."
+    }
+  ]
+}
