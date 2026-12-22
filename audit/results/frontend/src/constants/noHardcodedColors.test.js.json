@@ -1,0 +1,92 @@
+{
+  "datei": "frontend/src/constants/noHardcodedColors.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/noHardcodedColors.test.js::keine hardcodierten Farben > keine Farbliterale außerhalb der Allowlist",
+      "verhalten": "In den gescannten Dateien unter src/ (ohne Tests, Mocks, Colors.js, Progression.js, colorHelpers.js) stehen keine Farbliterale.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §3.2: „No color literals outside `Colors.js`“, ausgenommen Datenpaletten (Progression.js, mocks/)"
+      },
+      "assertionen": [
+        "expect(violations).toEqual([])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(violations).toEqual([])",
+          "datei": "frontend/src/components/ui/AppCheckbox.jsx",
+          "vorher": "backgroundColor: \"transparent\"",
+          "nachher": "backgroundColor: \"#ff0000\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(violations).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppCheckbox.jsx\",\n+     \"found\": Array [\n+       \"#ff0000\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Benannte Farbe außerhalb der Regex-Liste (white/black/gray/grey/red) in einer Komponente: \"blue\"",
+          "datei": "frontend/src/components/ui/AppCheckbox.jsx",
+          "vorher": "backgroundColor: \"transparent\"",
+          "nachher": "backgroundColor: \"blue\"",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "hsl()-Farbliteral in einer Komponente",
+          "datei": "frontend/src/components/ui/AppCheckbox.jsx",
+          "vorher": "backgroundColor: \"transparent\"",
+          "nachher": "backgroundColor: \"hsl(240, 100%, 50%)\"",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "utils/colorHelpers.js ist komplett ausgenommen, obwohl DESIGN.md §3.2 nur die Datenpaletten ausnimmt; ein Farbliteral als Rückgabewert dort bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/colorHelpers.js",
+            "vorher": "if (!color) return \"transparent\";",
+            "nachher": "if (!color) return \"#ff0000\";",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Hex-Literale werden an der Assertion gefunden, aber benannte Farben wie \"blue\" und hsl()-Werte bleiben grün, obwohl der Name Farbliterale allgemein ausschließt. Niedrig, weil eine Suche in src/ (ohne Tests) nach hsl/hwb und den Namen blue, green, orange, yellow, purple und pink keinen Treffer ergab. Ein breiteres Muster müsste \"transparent\" weiter zulassen."
+    },
+    {
+      "id": "frontend/src/constants/noHardcodedColors.test.js::keine hardcodierten Farben > Allowlist enthält nur existierende Dateien",
+      "verhalten": "Jeder Dateiname in der Allowlist ALLOWED des Tests gehört zu einer gescannten Quelldatei.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(Object.keys(ALLOWED).filter((file) => !files.includes(file))).toEqual([])",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "ALLOWED ist in der Testdatei ein leeres Objekt, die gefilterte Liste ist damit immer leer. Keine Änderung am Produktivcode kann die Assertion scheitern lassen."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Eine in der Allowlist genannte Datei wird umbenannt oder gelöscht",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Die Allowlist nennt keine Datei, es gibt nichts umzubenennen oder zu löschen."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "unklar",
+      "begruendung": "Unklar: Kein Beweis möglich, weil ALLOWED in der Testdatei leer ist. Ob der Test als Mechanismus für künftige Ausnahmen bleiben soll oder ohne sinnvolles Verhalten ist, ist offen. Bisherige Einschätzung: Prüft nur eine leere Konstante der Testdatei und kein Verhalten der App; der Test kann derzeit nicht rot werden. Sinnvoll würde er erst wieder, wenn ALLOWED Einträge bekommt: Wer die Allowlist als Mechanismus behalten will, sollte den Test zusammen mit ihr behalten."
+    }
+  ]
+}
