@@ -1,0 +1,502 @@
+{
+  "datei": "frontend/src/store/slices/createProfileSlice.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > keeps no local progress (LP, level, XP) in the store",
+      "verhalten": "Der Profil-Slice hält keinen lokalen Fortschritt: weder profileLp, profileXp oder level im Profil noch die Aktionen addLp und addExperience.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP): only from GET /me … never computed or stored locally“; MVP-SCOPE.md, „LP, XP und Level vergibt nur der Server“"
+      },
+      "assertionen": [
+        "expect(state.profile).not.toHaveProperty(\"profileLp\")",
+        "expect(state.profile).not.toHaveProperty(\"profileXp\")",
+        "expect(state.profile).not.toHaveProperty(\"level\")",
+        "expect(state.addLp).toBeUndefined()",
+        "expect(state.addExperience).toBeUndefined()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile).not.toHaveProperty(\"profileLp\")",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  friends: []\n};",
+          "nachher": "  friends: [],\n  profileLp: 0\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(state.profile).not.toHaveProperty(\"profileLp\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"profileLp\"\n\nReceived value: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile).not.toHaveProperty(\"profileXp\")",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  friends: []\n};",
+          "nachher": "  friends: [],\n  profileXp: 0\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 21: expect(state.profile).not.toHaveProperty(\"profileXp\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"profileXp\"\n\nReceived value: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile).not.toHaveProperty(\"level\")",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  friends: []\n};",
+          "nachher": "  friends: [],\n  level: 1\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(state.profile).not.toHaveProperty(\"level\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"level\"\n\nReceived value: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.addLp).toBeUndefined()",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  showInstaTrackingModal: true,\n",
+          "nachher": "  showInstaTrackingModal: true,\n  addLp: () => {},\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(state.addLp).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: [Function addLp]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.addExperience).toBeUndefined()",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  showInstaTrackingModal: true,\n",
+          "nachher": "  showInstaTrackingModal: true,\n  addExperience: () => {},\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(state.addExperience).toBeUndefined();\nError: expect(received).toBeUndefined()\n\nReceived: [Function addExperience]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Level liegt als eigener Store-Schlüssel neben dem Profil (state.level); der Name sagt „in the store“ zu",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  showInstaTrackingModal: true,\n",
+          "nachher": "  showInstaTrackingModal: true,\n  level: 1,\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fortschritt unter anderen Namen im Profil (lp, xp) prüft dieser Test nicht; rot wird dann nur der Test „should initialise store with initial profile data“.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "  friends: []\n};",
+            "nachher": "  friends: [],\n  lp: 0,\n  xp: 0\n};",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die alten Feld- und Aktionsnamen sind abgesichert. Der Name sagt aber „in the store“ zu, geprüft werden LP/XP/Level nur unter state.profile: ein level direkt im Store bleibt grün, auch in der gesamten Frontend-Suite (855 grün). Priorität niedrig, weil ein solcher Rückfall unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > should initialise store with initial profile data",
+      "verhalten": "Ein neuer Store startet mit genau den Stammdaten-Platzhaltern, avatar null und leerer friends-Liste (keine weiteren Felder) und mit eingeschaltetem Insta-Track-Modal.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(state.profile).toEqual({",
+        "expect(state.showInstaTrackingModal).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile).toEqual({",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "description: \"\",\n  // Nur",
+          "nachher": "description: null,\n  // Nur",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: expect(state.profile).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"avatar\": null,\n-   \"description\": \"\",\n+   \"description\": null,\n    \"friends\": Array [],\n    \"name\": \"New User\",\n    \"username\": \"newuser\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.showInstaTrackingModal).toBe(true)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  showInstaTrackingModal: true,\n",
+          "nachher": "  showInstaTrackingModal: false,\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(state.showInstaTrackingModal).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein entferntes V1.1-Feld (unlockedTrophies) kommt wieder in den Startzustand",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  friends: []\n};",
+          "nachher": "  friends: [],\n  unlockedTrophies: []\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: expect(state.profile).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n    \"avatar\": null,\n    \"description\": \"\",\n    \"friends\": Array [],\n    \"name\": \"New User\",\n+   \"unlockedTrophies\": Array [],\n    \"username\": \"newuser\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Startwert von showLevelUpModal (false) wird nicht geprüft."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein zusätzliches Feld mit Wert undefined übersieht toEqual."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion. Die Platzhalterwerte stammen aus dem Code; das Fehlen von V1.1-Feldern folgt aus MVP-SCOPE.md („Nicht in diesem Branch“)."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > should update specific profile data via updateProfile",
+      "verhalten": "updateProfile übernimmt die übergebenen Felder name und username ins Profil.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, „Bekannte Restpunkte“: Das Profil hält eine Kopie der Stammdaten aus GET /me und die rein lokale Liste friends"
+      },
+      "assertionen": [
+        "expect(state.profile.name).toBe(\"TestName\")",
+        "expect(state.profile.username).toBe(\"test_user\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile.name).toBe(\"TestName\")",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "profile: { ...state.profile, ...newData }\n",
+          "nachher": "profile: { ...state.profile, ...newData, name: state.profile.name }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(state.profile.name).toBe(\"TestName\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"TestName\"\nReceived: \"New User\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile.username).toBe(\"test_user\")",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "profile: { ...state.profile, ...newData }\n",
+          "nachher": "profile: { ...state.profile, ...newData, username: state.profile.username }\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(state.profile.username).toBe(\"test_user\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"test_user\"\nReceived: \"newuser\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "updateProfile ersetzt das Profil statt einzelne Felder zu aktualisieren (friends, avatar, description gehen verloren)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "profile: { ...state.profile, ...newData }\n",
+          "nachher": "profile: { ...newData }\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Test sagt das Aktualisieren bestimmter Felder zu, prüft aber nicht, dass die übrigen erhalten bleiben. Ersetzt updateProfile das Profil, bleibt er und die gesamte Frontend-Suite grün (855). useSyncProfile ruft updateProfile nach GET /me ohne friends auf: Die lokale Folgen-Liste wäre weg. Deshalb hoch. Abhilfe: vorher addFriend und danach das ganze Profil mit toEqual prüfen."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Initialization & Basic Management > replaces the whole profile on reset and closes the level-up modal",
+      "verhalten": "getProfileResetState liefert das Start-Profil ohne nachträglich gesetzte Felder und showLevelUpModal false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Logout/session end“ (logout() verwirft alle Kontodaten); MVP-SCOPE.md, „Ein Logout leert das ganze Profil“"
+      },
+      "assertionen": [
+        "expect(reset.profile).toEqual(initialProfile)",
+        "expect(reset.showLevelUpModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(reset.profile).toEqual(initialProfile)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+          "nachher": "  profile: { ...initialUserState, extraField: \"x\" },\n  showLevelUpModal: false\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(reset.profile).toEqual(initialProfile);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n    \"avatar\": null,\n    \"description\": \"\",\n+   \"extraField\": \"x\",\n    \"friends\": Array [],\n    \"name\": \"New User\",\n    \"username\": \"newuser\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(reset.showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+          "nachher": "  profile: initialUserState,\n  showLevelUpModal: true\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(reset.showLevelUpModal).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "updateProfile verändert das Start-Profil in place (Object.assign); der Reset liefert dann die Daten des alten Kontos",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "set((state) => ({\n      profile: { ...state.profile, ...newData }\n    })),",
+          "nachher": "set((state) => ({\n      profile: Object.assign(state.profile, newData)\n    })),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/client/session.test.js::clearLocalSession > drops all account data from the store"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Reset wird nicht auf den Store angewendet; das übernimmt logout() in useStore.js (geprüft in session.test.js)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Verglichen wird mit der Objektreferenz initialProfile statt mit erwarteten Werten. Wird das Start-Objekt mutiert, sind beide Seiten dasselbe veränderte Objekt und der Test bleibt grün, obwohl der Reset ChangedName, user-2 und extraField behält. Im selben Lauf wurden nur zwei Social-Tests rot, weil der Zustand zwischen Tests durchsickert; deshalb niedrig. Abhilfe: gegen ein Literal oder eine vorher gezogene Kopie vergleichen."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Level-up modal > should toggle the visibility of the level up modal via setShowLevelUpModal",
+      "verhalten": "setShowLevelUpModal öffnet mit true und schließt mit false das Level-Up-Modal.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Progress (LP, level, XP)“ (showLevelUpModal wird bei reward.leveledUp gesetzt); MVP-SCOPE.md, Zeile Belohnung (LevelUp-Modal)"
+      },
+      "assertionen": [
+        "expect(store.getState().showLevelUpModal).toBe(true)",
+        "expect(store.getState().showLevelUpModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().showLevelUpModal).toBe(true)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: visible }),",
+          "nachher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: false }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(store.getState().showLevelUpModal).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: visible }),",
+          "nachher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: true }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(store.getState().showLevelUpModal).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Einmal geöffnet lässt sich das Modal nicht mehr schließen (visible || bisheriger Wert)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: visible }),",
+          "nachher": "setShowLevelUpModal: (visible) => set((state) => ({ showLevelUpModal: visible || state.showLevelUpModal })),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(store.getState().showLevelUpModal).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Umschalter, der das Argument ignoriert, bleibt grün: Zweimal derselbe Wert hintereinander wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "setShowLevelUpModal: (visible) => set({ showLevelUpModal: visible }),",
+            "nachher": "setShowLevelUpModal: () => set((state) => ({ showLevelUpModal: !state.showLevelUpModal })),",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Öffnen und Schließen sind an den Assertions abgesichert."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Social > should add a friend to the friends list and prevent duplicate entries",
+      "verhalten": "addFriend trägt eine ID in friends ein; ein zweiter Aufruf mit derselben ID erzeugt keinen doppelten Eintrag.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“: einseitig folgen) und „Bekannte Restpunkte“ (lokale Liste friends)"
+      },
+      "assertionen": [
+        "expect(store.getState().profile.friends).toEqual([\"user_123\"])",
+        "expect(store.getState().profile.friends).toEqual([\"user_123\"])"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Social > should remove a friend from the friends list",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().profile.friends).toEqual([\"user_123\"])",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "friends: [...state.profile.friends, userId]",
+          "nachher": "friends: state.profile.friends",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 76: expect(store.getState().profile.friends).toEqual([\"user_123\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"user_123\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(store.getState().profile.friends).toEqual([\"user_123\"])",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "if (profile.friends.includes(userId)) return;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(store.getState().profile.friends).toEqual([\"user_123\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"user_123\",\n+   \"user_123\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "addFriend bei schon gefolgter ID wirkt als Umschalter und leert die Liste",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "if (profile.friends.includes(userId)) return;",
+          "nachher": "if (profile.friends.includes(userId)) {\n      set((state) => ({ profile: { ...state.profile, friends: [] } }));\n      return;\n    }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(store.getState().profile.friends).toEqual([\"user_123\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"user_123\",\n- ]\n+ Array []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Anfügen an eine nicht leere Liste prüft der Test nicht: Ersetzt addFriend die Liste durch [userId], bleibt er grün. Auch „should remove a friend from the friends list“ blieb im selben Lauf grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "friends: [...state.profile.friends, userId]",
+            "nachher": "friends: [userId]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Eintragen und Duplikatsperre sind an beiden Assertions rot."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Social > should remove a friend from the friends list",
+      "verhalten": "removeFriend entfernt die ID user_1 und lässt user_2 in friends.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social (folgen); Entfolgen: MVP-SCOPE.md, „POST/DELETE /users/:id/follow“"
+      },
+      "assertionen": [
+        "expect(store.getState().profile.friends).toEqual([\"user_2\"])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().profile.friends).toEqual([\"user_2\"])",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "friends: state.profile.friends.filter((id) => id !== userId)",
+          "nachher": "friends: state.profile.friends",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(store.getState().profile.friends).toEqual([\"user_2\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n+   \"user_1\",\n    \"user_2\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Filterbedingung vertauscht: Es bleibt nur die zu entfernende ID",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "friends: state.profile.friends.filter((id) => id !== userId)",
+          "nachher": "friends: state.profile.friends.filter((id) => id === userId)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(store.getState().profile.friends).toEqual([\"user_2\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"user_2\",\n+   \"user_1\",\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Entfernt wird nur der erste Eintrag: Ein removeFriend, das immer den ersten entfernt, bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "friends: state.profile.friends.filter((id) => id !== userId)",
+            "nachher": "friends: state.profile.friends.slice(1)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine unbekannte ID wird nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/slices/createProfileSlice.test.js::createProfileSlice > Settings > should disable the insta tracking modal via disableInstaTrackingModal",
+      "verhalten": "disableInstaTrackingModal setzt showInstaTrackingModal auf false.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(store.getState().showInstaTrackingModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(store.getState().showInstaTrackingModal).toBe(false)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "disableInstaTrackingModal: () => set({ showInstaTrackingModal: false }),",
+          "nachher": "disableInstaTrackingModal: () => {},",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(store.getState().showInstaTrackingModal).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Aktion schreibt in einen falsch benannten Schlüssel (showInstaTrackingModel)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "disableInstaTrackingModal: () => set({ showInstaTrackingModal: false }),",
+          "nachher": "disableInstaTrackingModal: () => set({ showInstaTrackingModel: false }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(store.getState().showInstaTrackingModal).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein zweiter Aufruf wird nicht geprüft: Ein Umschalter bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "disableInstaTrackingModal: () => set({ showInstaTrackingModal: false }),",
+            "nachher": "disableInstaTrackingModal: () => set((state) => ({ showInstaTrackingModal: !state.showInstaTrackingModal })),",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben rot an der Assertion."
+    }
+  ]
+}
