@@ -1,0 +1,204 @@
+{
+  "datei": "frontend/src/components/ui/BackButton.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call a custom onPress handler if provided, ignoring router",
+      "verhalten": "Ein übergebener onPress wird beim Tippen genau einmal aufgerufen, ohne dass zusätzlich zurücknavigiert oder ersetzt wird.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(customOnPress).toHaveBeenCalledTimes(1)",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call router.back() if canGoBack returns true and no custom onPress is given",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(customOnPress).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "onPress();\n",
+          "nachher": "\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(customOnPress).toHaveBeenCalledTimes(1); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) Expected number of calls: 1 Received number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "        onPress();\n      } else {\n",
+          "nachher": "        onPress();\n      }\n      {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(router.back).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() Expected number of calls: 0 Received number of calls: 1 1: called with 0 arguments"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "onPress();\n",
+          "nachher": "onPress();\n        router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(router.replace).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() Expected number of calls: 0 Received number of calls: 1 1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der eigene onPress greift nur ohne Historie, sonst gewinnt die Standardnavigation",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "if (onPress) {",
+          "nachher": "if (onPress && !router.canGoBack()) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(customOnPress).toHaveBeenCalledTimes(1); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) Expected number of calls: 1 Received number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppIconButton (Weitergabe des von BackButton gereichten handlePress)",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Eigener onPress bei canGoBack() === false: Der Test baut nur den Fall mit Historie auf (Standardwert des Mocks, nicht im Test gesetzt).",
+          "beweis": {
+            "datei": "frontend/src/components/ui/BackButton.jsx",
+            "vorher": "if (onPress) {",
+            "nachher": "if (onPress && router.canGoBack()) {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Vorrang des eigenen onPress vor der Router-Navigation ist in der aufgebauten Situation abgesichert; alle entscheidenden Proben sind rot an der Assertion. Die freiwillige Probe handler-weitergabe bleibt grün: Auch ohne onPress am Pressable besteht der Test samt seiner positiven Assertion. Nach der Rubrik zählt sie bei Negativtests nicht für das Urteil."
+    },
+    {
+      "id": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call router.back() if canGoBack returns true and no custom onPress is given",
+      "verhalten": "Ohne eigenen onPress und mit vorhandener Historie ruft Tippen router.back() genau einmal auf und ersetzt die Route nicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(router.back).toHaveBeenCalledTimes(1)",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call router.replace('/home') as a fallback if canGoBack returns false",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "router.back();",
+          "nachher": "{}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(router.back).toHaveBeenCalledTimes(1); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) Expected number of calls: 1 Received number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "router.back();\n        } else {\n          router.replace(\"/home\");\n        }",
+          "nachher": "router.back();\n        }\n        router.replace(\"/home\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(router.replace).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() Expected number of calls: 0 Received number of calls: 1 1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "canGoBack() wird negiert ausgewertet",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "router.canGoBack()",
+          "nachher": "!router.canGoBack()",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(router.back).toHaveBeenCalledTimes(1); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) Expected number of calls: 1 Received number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppIconButton (Weitergabe des von BackButton gereichten handlePress)",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten des Zurück-Buttons (genutzt in Toolbar und DetailScreen); alle entscheidenden Proben sind rot an der Assertion. Die freiwillige Probe handler-weitergabe bleibt grün: Auch ohne onPress am Pressable besteht der Test samt seiner positiven Assertion. Nach der Rubrik zählt sie bei Negativtests nicht für das Urteil."
+    },
+    {
+      "id": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call router.replace('/home') as a fallback if canGoBack returns false",
+      "verhalten": "Ohne eigenen onPress und ohne Historie ersetzt Tippen die Route durch /home und ruft router.back() nicht auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/home\")",
+        "expect(router.back).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/BackButton.test.jsx::BackButton > should call router.back() if canGoBack returns true and no custom onPress is given",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/home\")",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "router.replace(\"/home\")",
+          "nachher": "router.replace(\"/\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(router.replace).toHaveBeenCalledWith(\"/home\"); … Error: expect(jest.fn()).toHaveBeenCalledWith(...expected) Expected: \"/home\" Received: \"/\" Number of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "if (router.canGoBack()) {\n          router.back();\n",
+          "nachher": "router.back();\n        if (router.canGoBack()) {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(router.back).not.toHaveBeenCalled(); … Error: expect(jest.fn()).not.toHaveBeenCalled() Expected number of calls: 0 Received number of calls: 1 1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "canGoBack wird ohne Aufruf als Funktionsreferenz geprüft (immer wahr)",
+          "datei": "frontend/src/components/ui/BackButton.jsx",
+          "vorher": "router.canGoBack()",
+          "nachher": "router.canGoBack",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(router.replace).toHaveBeenCalledWith(\"/home\"); … Error: expect(jest.fn()).toHaveBeenCalledWith(...expected) Expected: \"/home\" Number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppIconButton (Weitergabe des von BackButton gereichten handlePress)",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Der Fallback verhindert, dass der Button ohne Historie ins Leere führt; alle entscheidenden Proben sind rot an der Assertion. Die freiwillige Probe handler-weitergabe bleibt grün: Auch ohne onPress am Pressable besteht der Test samt seiner positiven Assertion. Nach der Rubrik zählt sie bei Negativtests nicht für das Urteil."
+    }
+  ]
+}
