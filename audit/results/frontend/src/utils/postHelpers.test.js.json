@@ -1,0 +1,1250 @@
+{
+  "datei": "frontend/src/utils/postHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > returns tasks completed in the last 24 h, newest first, with completion time and points",
+      "verhalten": "getRecentlyCompletedTasks liefert die in den letzten 24 h erledigten Tasks, neueste zuerst, mit runId, Titel, Icon, LP und Zeitpunkt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(getRecentlyCompletedTasks(activities, NOW)).toEqual(["
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks(activities, NOW)).toEqual([",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "      points: entry.points,",
+          "nachher": "      points: 20,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(getRecentlyCompletedTasks(activities, NOW)).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Array [\n    Object {\n      \"completedAt\": \"2026-12-04T11:00:00.000Z\",\n      \"icon\": \"leaf\",\n      \"id\": \"t-1\",\n-     \"points\": 15,\n+     \"points\": 20,\n      \"runId\": \"run-t-1-1\",\n      \"title\": \"Joggen\",\n    },\n    Object {\n      \"completedAt\": \"2026-12-04T07:00:00.000Z\",\n      \"icon\": \"leaf\",\n      \"id\": \"t-2\",\n-     \"points\": 40,\n+     \"points\": 20,\n      \"runId\": \"run-t-2-5\",\n      \"title\": \"Müll sa"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sortiert per Subtraktion der ISO-Strings (NaN): die Liste bleibt in Eingabereihenfolge",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "return [...byTask.values()].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));",
+          "nachher": "return [...byTask.values()].sort((a, b) => b.completedAt - a.completedAt);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(getRecentlyCompletedTasks(activities, NOW)).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 8\n+ Received  + 8\n\n  Array [\n    Object {\n-     \"completedAt\": \"2026-12-04T11:00:00.000Z\",\n-     \"icon\": \"leaf\",\n-     \"id\": \"t-1\",\n-     \"points\": 15,\n-     \"runId\": \"run-t-1-1\",\n-     \"title\": \"Joggen\",\n-   },\n-   Object {\n      \"completedAt\": \"2026-12-04T07:00:00.000Z\",\n      \"icon\": \"leaf\",\n      \"id\": \"t-2\",\n      \"points\": 40,\n      \"runId\": \"run-t-2-5\",\n      \"title\": \"Müll sammeln\",\n+   },\n+   Object {\n+     \"compl"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Eingabe steht nur älteste zuerst. Ein bloßes Umdrehen statt Sortieren bleibt grün, obwohl useJournal in der App neueste zuerst liefert (dann stünde der älteste Task oben).",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "return [...byTask.values()].sort((a, b) => new Date(b.completedAt) - new Date(a.completedAt));",
+            "nachher": "return [...byTask.values()].reverse();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Kernverhalten von post/create und post/details. Ermessen: Die umgekehrte Eingabereihenfolge ist als nicht aufgebaute Variante eine Lücke."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > includes the 24 h boundary and excludes anything older or in the future",
+      "verhalten": "Das 24-h-Fenster schließt genau 24 h ein und ältere oder in der Zukunft liegende Abschlüsse aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (ein in den letzten 24 h erledigter Task); Grenzwert wie POST_WINDOW_MS in backend/src/modules/social/posts.ts"
+      },
+      "assertionen": [
+        "expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-edge\"])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-edge\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "age > POST_TASK_WINDOW_MS",
+          "nachher": "age >= POST_TASK_WINDOW_MS",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-edge\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"t-edge\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Alter wird auf volle Stunden abgerundet: 24 h + 1 min gilt noch als innerhalb",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "age > POST_TASK_WINDOW_MS",
+          "nachher": "Math.floor(age / 3600000) > 24",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-edge\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"t-edge\",\n+   \"t-over\",\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Zukunft wird nur mit +1 h geprüft; kleine Uhrabweichungen zwischen Gerät und Server (gerade erledigter Task liegt wenige Sekunden in der Zukunft) sind nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Grenzen des Fensters, in dem das Backend einen Post annimmt."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > lists a task completed twice only once, with its newest completion and run",
+      "verhalten": "Ein zweimal erledigter Task erscheint einmal, mit Zeitpunkt und runId des neuesten Durchlaufs.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt Project, Shared contract: backend/src/contracts/posts.ts CreatePostBody.taskRunId (genau ein Durchlauf); MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(result).toHaveLength(1)",
+        "expect(result[0].completedAt).toBe(hoursAgo(2))",
+        "expect(result[0].runId).toBe(\"run-t-1-2\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toHaveLength(1)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const key = String(entry.taskId);",
+          "nachher": "const key = String(entry.runId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: expect(result).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"completedAt\": \"2026-12-04T10:00:00.000Z\", \"icon\": \"leaf\", \"id\": \"t-1\", \"points\": 15, \"runId\": \"run-t-1-2\", \"title\": \"Joggen\"}, {\"completedAt\": \"2026-12-04T04:00:00.000Z\", \"icon\": \"leaf\", \"id\": \"t-1\", \"points\": 15, \"runId\": \"run-t-1-8\", \"title\": \"Joggen\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[0].completedAt).toBe(hoursAgo(2))",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (known && new Date(known.completedAt).getTime() >= completedAt) continue;",
+          "nachher": "if (known && new Date(known.completedAt).getTime() <= completedAt) continue;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(result[0].completedAt).toBe(hoursAgo(2));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"2026-12-04T10:00:00.000Z\"\nReceived: \"2026-12-04T04:00:00.000Z\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result[0].runId).toBe(\"run-t-1-2\")",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "      runId: entry.runId,",
+          "nachher": "      runId: entries[entries.length - 1].runId,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(result[0].runId).toBe(\"run-t-1-2\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"run-t-1-2\"\nReceived: \"run-t-1-8\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der zuletzt gelesene Eintrag überschreibt den neueren",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (known && new Date(known.completedAt).getTime() >= completedAt) continue;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(result[0].completedAt).toBe(hoursAgo(2));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"2026-12-04T10:00:00.000Z\"\nReceived: \"2026-12-04T04:00:00.000Z\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der neuere Durchlauf steht in der Eingabe zuerst. „Erster Eintrag gewinnt“ statt „neuester gewinnt“ bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "if (known && new Date(known.completedAt).getTime() >= completedAt) continue;",
+            "nachher": "if (known) continue;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. POST /posts braucht den richtigen Durchlauf. Ermessen: Die umgekehrte Eingabereihenfolge ist eine nicht aufgebaute Variante."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > treats numeric and string task ids as the same task",
+      "verhalten": "Die Task-IDs 7 und \"7\" gelten als derselbe Task.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getRecentlyCompletedTasks(activities, NOW)).toHaveLength(1)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks(activities, NOW)).toHaveLength(1)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const key = String(entry.taskId);",
+          "nachher": "const key = entry.taskId;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: expect(getRecentlyCompletedTasks(activities, NOW)).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"completedAt\": \"2026-12-04T11:00:00.000Z\", \"icon\": \"leaf\", \"id\": 7, \"points\": 20, \"runId\": \"run-7-1\", \"title\": \"Lokaler Task\"}, {\"completedAt\": \"2026-12-04T09:00:00.000Z\", \"icon\": \"leaf\", \"id\": \"7\", \"points\": 20, \"runId\": \"run-7-3\", \"title\": \"Lokaler Task\"}]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur String-IDs werden normalisiert, Zahlen-IDs bleiben roh",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const key = String(entry.taskId);",
+          "nachher": "const key = typeof entry.taskId === \"number\" ? entry.taskId : entry.taskId.trim();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: expect(getRecentlyCompletedTasks(activities, NOW)).toHaveLength(1);\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"completedAt\": \"2026-12-04T11:00:00.000Z\", \"icon\": \"leaf\", \"id\": 7, \"points\": 20, \"runId\": \"run-7-1\", \"title\": \"Lokaler Task\"}, {\"completedAt\": \"2026-12-04T09:00:00.000Z\", \"icon\": \"leaf\", \"id\": \"7\", \"points\": 20, \"runId\": \"run-7-3\", \"title\": \"Lokaler Task\"}]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Eine Normalisierung per Number() besteht den Test, obwohl sie alle UUID-Tasks zu einem zusammenfassen würde (im Test „newest first“ rot).",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "const key = String(entry.taskId);",
+            "nachher": "const key = Number(entry.taskId);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Kommentar im Test („lokale Katalog-IDs sind Zahlen“) ist veraltet."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Ermessen: Zahlen-IDs liefert heute nichts mehr (MVP-SCOPE.md: lokaler Mock-Katalog entfernt, GET /runs liefert UUIDs); gewertet als Robustheit der genutzten Funktion. Wer den Zahlen-Zweig als unerreichbar ansieht, käme auf löschen (toter-code)."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > ignores entries without a task",
+      "verhalten": "Einträge ohne taskId werden übersprungen, die übrigen bleiben.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-1\"])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-1\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (entry?.taskId === undefined || entry?.taskId === null) continue;",
+          "nachher": "if (!entry) continue;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-1\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n+   undefined,\n    \"t-1\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der erste Eintrag ohne Task beendet die Schleife (break statt continue)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (entry?.taskId === undefined || entry?.taskId === null) continue;",
+          "nachher": "if (entry?.taskId === undefined || entry?.taskId === null) break;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 82: expect(getRecentlyCompletedTasks(activities, NOW).map((task) => task.id)).toEqual([\"t-1\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"t-1\",\n- ]\n+ Array []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "taskId: null ist nicht aufgebaut, nur ein fehlendes Feld."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Ermessen: defensiver Fall, mapDoneRun liefert immer eine taskId; gewertet als Robustheit der genutzten Funktion."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getRecentlyCompletedTasks > returns an empty list for no activities",
+      "verhalten": "Ohne Journal-Einträge ([] oder undefined) kommt eine leere Liste zurück.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getRecentlyCompletedTasks([], NOW)).toEqual([])",
+        "expect(getRecentlyCompletedTasks(undefined, NOW)).toEqual([])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks([], NOW)).toEqual([])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "for (const entry of entries ?? []) {",
+          "nachher": "if (entries?.length === 0) return null;\n  for (const entry of entries ?? []) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: expect(getRecentlyCompletedTasks([], NOW)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\nExpected: []\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getRecentlyCompletedTasks(undefined, NOW)).toEqual([])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "for (const entry of entries ?? []) {",
+          "nachher": "if (entries === undefined) return undefined;\n  for (const entry of entries ?? []) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(getRecentlyCompletedTasks(undefined, NOW)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\nExpected: []\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Frühe Rückgabe null bei leerem Journal",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "for (const entry of entries ?? []) {",
+          "nachher": "if (!entries?.length) return null;\n  for (const entry of entries ?? []) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: expect(getRecentlyCompletedTasks([], NOW)).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\nExpected: []\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "null als Eingabe ist nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Leerzustand neuer Konten."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::buildTaskMenuSections > puts completed tasks on top and the rest of the catalog below as disabled",
+      "verhalten": "buildTaskMenuSections liefert erledigte Tasks wählbar in recent und den übrigen Katalog deaktiviert mit LP aus lp in all.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(recent.map((task) => task.id)).toEqual([\"t-1\"])",
+        "expect(recent[0].disabled).toBe(false)",
+        "expect(all).toEqual(["
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(recent.map((task) => task.id)).toEqual([\"t-1\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));",
+          "nachher": "const recent = getRecentlyCompletedTasks(entries, now).slice(1).map((task) => ({ ...task, disabled: false }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 110: expect(recent.map((task) => task.id)).toEqual([\"t-1\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"t-1\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(recent[0].disabled).toBe(false)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));",
+          "nachher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: true }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: expect(recent[0].disabled).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(all).toEqual([",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": ".filter((task) => !recentIds.has(String(task.id)))",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: expect(all).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 7\n\n@@ -1,8 +1,15 @@\n  Array [\n    Object {\n      \"disabled\": true,\n+     \"icon\": \"fitnessCat\",\n+     \"id\": \"t-1\",\n+     \"points\": 15,\n+     \"title\": \"Joggen\",\n+   },\n+   Object {\n+     \"disabled\": true,\n      \"icon\": \"bicycle\",\n      \"id\": \"t-3\",\n      \"points\": 30,\n      \"title\": \"Fahrrad statt Auto\",\n    },"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Katalog-LP aus points statt aus lp gelesen",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "points: task.lp, disabled: true",
+          "nachher": "points: task.points, disabled: true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: expect(all).toEqual([\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Array [\n    Object {\n      \"disabled\": true,\n      \"icon\": \"bicycle\",\n      \"id\": \"t-3\",\n-     \"points\": 30,\n+     \"points\": undefined,\n      \"title\": \"Fahrrad statt Auto\",\n    },\n    Object {\n      \"disabled\": true,\n      \"icon\": \"leaf\",\n      \"id\": \"t-4\",\n-     \"points\": 5,\n+     \"points\": undefined,\n      \"title\": \"Pflanze gießen\",\n    },\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "LP der erledigten Tasks werden nicht geprüft: Katalog-LP statt der verdienten LP bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));",
+            "nachher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({\n    ...task,\n    points: (catalog ?? []).find((c) => c.id === task.id)?.lp ?? task.points,\n    disabled: false\n  }));",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein erledigter Task; disabled weiterer Einträge in recent ist nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Grundlage des Task-Menüs."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::buildTaskMenuSections > shows the whole catalog as disabled when nothing was completed in the last 24 h",
+      "verhalten": "Ist in 24 h nichts erledigt, ist recent leer und der ganze Katalog deaktiviert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(recent).toEqual([])",
+        "expect(all.map((task) => task.id)).toEqual([\"t-1\", \"t-3\", \"t-4\"])",
+        "expect(all.every((task) => task.disabled)).toBe(true)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(recent).toEqual([])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "age > POST_TASK_WINDOW_MS",
+          "nachher": "false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: expect(recent).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 11\n\n- Array []\n+ Array [\n+   Object {\n+     \"completedAt\": \"2026-12-03T06:00:00.000Z\",\n+     \"disabled\": false,\n+     \"icon\": \"leaf\",\n+     \"id\": \"t-1\",\n+     \"points\": 20,\n+     \"runId\": \"run-t-1-30\",\n+     \"title\": \"Joggen\",\n+   },\n+ ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(all.map((task) => task.id)).toEqual([\"t-1\", \"t-3\", \"t-4\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recentIds = new Set(recent.map((task) => String(task.id)));",
+          "nachher": "const recentIds = new Set((entries ?? []).map((entry) => String(entry.taskId)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: expect(all.map((task) => task.id)).toEqual([\"t-1\", \"t-3\", \"t-4\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"t-1\",\n    \"t-3\",\n    \"t-4\",\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(all.every((task) => task.disabled)).toBe(true)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "points: task.lp, disabled: true",
+          "nachher": "points: task.lp, disabled: recent.length > 0",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 129: expect(all.every((task) => task.disabled)).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Jeder je erledigte Task wird aus „Alle Tasks“ gefiltert, auch ein vor 30 h erledigter",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recentIds = new Set(recent.map((task) => String(task.id)));",
+          "nachher": "const recentIds = new Set((entries ?? []).map((entry) => String(entry.taskId)));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: expect(all.map((task) => task.id)).toEqual([\"t-1\", \"t-3\", \"t-4\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"t-1\",\n    \"t-3\",\n    \"t-4\",\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Kein älterer Abschluss darf wählbar werden oder aus dem Katalog verschwinden."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::buildTaskMenuSections > keeps completed tasks that are not in the catalog (e.g. catalog not loaded yet)",
+      "verhalten": "Ein erledigter Task bleibt in recent, auch wenn der Katalog noch nicht geladen ist; all ist dann leer.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(recent.map((task) => task.id)).toEqual([\"t-9\"])",
+        "expect(all).toEqual([])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(recent.map((task) => task.id)).toEqual([\"t-9\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));",
+          "nachher": "const recent = getRecentlyCompletedTasks(entries, now)\n    .filter((task) => (catalog ?? []).some((c) => c.id === task.id))\n    .map((task) => ({ ...task, disabled: false }));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(recent.map((task) => task.id)).toEqual([\"t-9\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"t-9\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(all).toEqual([])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const all = (catalog ?? [])",
+          "nachher": "const all = (catalog ?? [{ id: \"platzhalter\" }])",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: expect(all).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 9\n\n- Array []\n+ Array [\n+   Object {\n+     \"disabled\": true,\n+     \"icon\": undefined,\n+     \"id\": \"platzhalter\",\n+     \"points\": undefined,\n+     \"title\": undefined,\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne geladenen Katalog wird recent leer",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));",
+          "nachher": "const recent = catalog ? getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false })) : [];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(recent.map((task) => task.id)).toEqual([\"t-9\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"t-9\",\n- ]\n+ Array []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geladener Katalog, dem der erledigte Task fehlt, ist trotz Titel nicht aufgebaut (nur undefined)."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Der Katalog lädt unabhängig vom Journal."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::filterTasksByQuery > matches the title case-insensitively and ignores surrounding spaces",
+      "verhalten": "Die Suche findet Titel unabhängig von Groß-/Kleinschreibung und Leerzeichen am Rand.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(filterTasksByQuery(tasks, \"  jogg \").map((task) => task.id)).toEqual([\"a\"])",
+        "expect(filterTasksByQuery(tasks, \"MÜLL\").map((task) => task.id)).toEqual([\"b\"])",
+        "expect(filterTasksByQuery(tasks, \"jo\").map((task) => task.id)).toEqual([\"a\", \"c\"])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"  jogg \").map((task) => task.id)).toEqual([\"a\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const needle = (query ?? \"\").trim().toLocaleLowerCase();",
+          "nachher": "const needle = (query ?? \"\").toLocaleLowerCase();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 157: expect(filterTasksByQuery(tasks, \"  jogg \").map((task) => task.id)).toEqual([\"a\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"a\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"MÜLL\").map((task) => task.id)).toEqual([\"b\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const needle = (query ?? \"\").trim().toLocaleLowerCase();",
+          "nachher": "const needle = (query ?? \"\").trim();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(filterTasksByQuery(tasks, \"MÜLL\").map((task) => task.id)).toEqual([\"b\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"b\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"jo\").map((task) => task.id)).toEqual([\"a\", \"c\"])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "return tasks.filter((task) => (task.title ?? \"\").toLocaleLowerCase().includes(needle));",
+          "nachher": "return tasks.filter((task) => (task.title ?? \"\").toLocaleLowerCase().includes(needle)).slice(0, 1);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 159: expect(filterTasksByQuery(tasks, \"jo\").map((task) => task.id)).toEqual([\"a\", \"c\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"a\",\n-   \"c\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nur führende Leerzeichen werden entfernt",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const needle = (query ?? \"\").trim().toLocaleLowerCase();",
+          "nachher": "const needle = (query ?? \"\").trimStart().toLocaleLowerCase();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 157: expect(filterTasksByQuery(tasks, \"  jogg \").map((task) => task.id)).toEqual([\"a\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"a\",\n- ]\n+ Array []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Alle Suchbegriffe sind Titelanfänge: startsWith statt includes bleibt grün („park“ fände nichts).",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": ".includes(needle)",
+            "nachher": ".startsWith(needle)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Suchfeld des Task-Menüs. Ermessen: Treffer mitten im Titel sagt weder Name noch Assertion zu."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::filterTasksByQuery > returns all tasks for an empty query and none for no match",
+      "verhalten": "Leere oder nur aus Leerzeichen bestehende Suche zeigt alle Tasks, eine Suche ohne Treffer keine.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(filterTasksByQuery(tasks, \"\")).toEqual(tasks)",
+        "expect(filterTasksByQuery(tasks, \"   \")).toEqual(tasks)",
+        "expect(filterTasksByQuery(tasks, \"schwimmen\")).toEqual([])"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"\")).toEqual(tasks)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (!needle) return tasks;",
+          "nachher": "if (query === \"\") return [];\n  if (!needle) return tasks;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 165: expect(filterTasksByQuery(tasks, \"\")).toEqual(tasks);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 14\n+ Received  +  1\n\n- Array [\n-   Object {\n-     \"id\": \"a\",\n-     \"title\": \"Joggen im Park\",\n-   },\n-   Object {\n-     \"id\": \"b\",\n-     \"title\": \"Müll sammeln\",\n-   },\n-   Object {\n-     \"id\": \"c\",\n-     \"title\": \"JOGA am Morgen\",\n-   },\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"   \")).toEqual(tasks)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (!needle) return tasks;",
+          "nachher": "if (!needle) return query ? [] : tasks;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 166: expect(filterTasksByQuery(tasks, \"   \")).toEqual(tasks);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 14\n+ Received  +  1\n\n- Array [\n-   Object {\n-     \"id\": \"a\",\n-     \"title\": \"Joggen im Park\",\n-   },\n-   Object {\n-     \"id\": \"b\",\n-     \"title\": \"Müll sammeln\",\n-   },\n-   Object {\n-     \"id\": \"c\",\n-     \"title\": \"JOGA am Morgen\",\n-   },\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(filterTasksByQuery(tasks, \"schwimmen\")).toEqual([])",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "return tasks.filter((task) => (task.title ?? \"\").toLocaleLowerCase().includes(needle));",
+          "nachher": "const matches = tasks.filter((task) => (task.title ?? \"\").toLocaleLowerCase().includes(needle));\n  return matches.length > 0 ? matches : tasks;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 167: expect(filterTasksByQuery(tasks, \"schwimmen\")).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  1\n+ Received  + 14\n\n- Array []\n+ Array [\n+   Object {\n+     \"id\": \"a\",\n+     \"title\": \"Joggen im Park\",\n+   },\n+   Object {\n+     \"id\": \"b\",\n+     \"title\": \"Müll sammeln\",\n+   },\n+   Object {\n+     \"id\": \"c\",\n+     \"title\": \"JOGA am Morgen\",\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leere Suche liefert eine leere Liste",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "if (!needle) return tasks;",
+          "nachher": "if (!needle) return [];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 165: expect(filterTasksByQuery(tasks, \"\")).toEqual(tasks);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 14\n+ Received  +  1\n\n- Array [\n-   Object {\n-     \"id\": \"a\",\n-     \"title\": \"Joggen im Park\",\n-   },\n-   Object {\n-     \"id\": \"b\",\n-     \"title\": \"Müll sammeln\",\n-   },\n-   Object {\n-     \"id\": \"c\",\n-     \"title\": \"JOGA am Morgen\",\n-   },\n- ]\n+ Array []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "query undefined/null und Tasks ohne Titel sind nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Ausgangszustand und Keine-Treffer-Hinweis des Menüs."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::canContinueToDetails > needs both an image and a task",
+      "verhalten": "„→“ ist nur mit Bild-URI und Task-ID freigeschaltet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“ (Bild aus der Galerie und ein in den letzten 24 h erledigter Task)"
+      },
+      "assertionen": [
+        "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: \"t-1\" })).toBe(true)",
+        "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: 7 })).toBe(true)",
+        "expect(canContinueToDetails({ media: null, taskId: \"t-1\" })).toBe(false)",
+        "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: null })).toBe(false)",
+        "expect(canContinueToDetails({ media: { uri: \"\" }, taskId: \"t-1\" })).toBe(false)",
+        "expect(canContinueToDetails({})).toBe(false)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: \"t-1\" })).toBe(true)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && typeof taskId === \"number\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 176: expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: \"t-1\" })).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: 7 })).toBe(true)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && typeof taskId === \"string\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: 7 })).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({ media: null, taskId: \"t-1\" })).toBe(false)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  media?.uri !== \"\" && taskId !== undefined && taskId !== null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 178: expect(canContinueToDetails({ media: null, taskId: \"t-1\" })).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: null })).toBe(false)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 179: expect(canContinueToDetails({ media: { uri: \"file://a.jpg\" }, taskId: null })).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({ media: { uri: \"\" }, taskId: \"t-1\" })).toBe(false)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media) && taskId !== undefined && taskId !== null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 180: expect(canContinueToDetails({ media: { uri: \"\" }, taskId: \"t-1\" })).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(canContinueToDetails({})).toBe(false)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media = { uri: \"x\" }, taskId = \"x\" } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 181: expect(canContinueToDetails({})).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bild oder Task genügt",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+          "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) || (taskId !== undefined && taskId !== null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 178: expect(canContinueToDetails({ media: null, taskId: \"t-1\" })).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Bild ohne taskId-Feld (undefined) ist nicht aufgebaut; create.jsx übergibt in diesem Fall null.",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== undefined && taskId !== null;",
+            "nachher": "export const canContinueToDetails = ({ media, taskId } = {}) =>\n  Boolean(media?.uri) && taskId !== null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Sperre vor Screen 2."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::CAPTION_MAX_LENGTH > matches the backend limit of CreatePostBody.caption",
+      "verhalten": "CAPTION_MAX_LENGTH ist 500; der Name sagt die Übereinstimmung mit dem Backend-Limit zu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt Project, Shared contract: backend/src/contracts/posts.ts, CreatePostBody.caption max(500)"
+      },
+      "assertionen": ["expect(CAPTION_MAX_LENGTH).toBe(500)"],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(CAPTION_MAX_LENGTH).toBe(500)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "CAPTION_MAX_LENGTH = 500",
+          "nachher": "CAPTION_MAX_LENGTH = 501",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 189: expect(CAPTION_MAX_LENGTH).toBe(500);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 500\nReceived: 501"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Backend-Limit sinkt auf 280, die App erlaubt weiter 500",
+          "datei": "backend/src/contracts/posts.ts",
+          "vorher": "caption: z.string().trim().max(500).default(\"\")",
+          "nachher": "caption: z.string().trim().max(280).default(\"\")",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/store/slices/createPostDraftSlice.test.js::createPostDraftSlice > cuts the caption at 500 characters"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „matches the backend limit“ zu, verglichen wird nur mit der Zahl 500: Ändert sich der Vertrag, bleibt der Test grün. Niedrig, weil unwahrscheinlich; das Limit aus dem Vertrag lesen. Der Wert 500 ist zusätzlich durch createPostDraftSlice.test.js (501 und 499 dort rot) und details.test.jsx gesichert. Ermessen: Wer die Duplikat-Regel modulübergreifend auslegt, käme auf löschen (duplikat)."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > uses a 4:5 preview, capped at 55 % of the screen height",
+      "verhalten": "Die Vorschauhöhe ist Breite × 1,25, höchstens 55 % der Bildschirmhöhe.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getCreatePostLayout(devices[\"iPhone 14\"]).previewHeight).toBeCloseTo(844 * 0.55)",
+        "expect(getCreatePostLayout(devices[\"iPhone SE\"]).previewHeight).toBeCloseTo(667 * 0.55)",
+        "expect(getCreatePostLayout({ width: 300, height: 1000, insets: { top: 0, bottom: 0 } }).previewHeight).toBeCloseTo("
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout(devices[\"iPhone 14\"]).previewHeight).toBeCloseTo(844 * 0.55)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "previewHeight: Math.min(width * PREVIEW_ASPECT, height * PREVIEW_MAX_SHARE),",
+          "nachher": "previewHeight: Math.min(width * PREVIEW_ASPECT, (height - (insets?.bottom ?? 0)) * PREVIEW_MAX_SHARE),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: expect(getCreatePostLayout(devices[\"iPhone 14\"]).previewHeight).toBeCloseTo(844 * 0.55);\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 464.20000000000005\nReceived: 445.50000000000006\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   18.69999999999999"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout(devices[\"iPhone SE\"]).previewHeight).toBeCloseTo(667 * 0.55)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "previewHeight: Math.min(width * PREVIEW_ASPECT, height * PREVIEW_MAX_SHARE),",
+          "nachher": "previewHeight: Math.min(width * PREVIEW_ASPECT, Math.max(height * PREVIEW_MAX_SHARE, 400)),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 205: expect(getCreatePostLayout(devices[\"iPhone SE\"]).previewHeight).toBeCloseTo(667 * 0.55);\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 366.85\nReceived: 400\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   33.14999999999998"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout({ width: 300, height: 1000, insets: { top: 0, bottom: 0 } }).previewHeight).toBeCloseTo(",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const PREVIEW_ASPECT = 5 / 4;",
+          "nachher": "const PREVIEW_ASPECT = 4 / 3;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 207: expect(getCreatePostLayout({ width: 300, height: 1000, insets: { top: 0, bottom: 0 } }).previewHeight).toBeCloseTo(\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 375\nReceived: 400\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   25"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Seitenverhältnis vertauscht (4/5 statt 5/4)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const PREVIEW_ASPECT = 5 / 4;",
+          "nachher": "const PREVIEW_ASPECT = 4 / 5;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: expect(getCreatePostLayout(devices[\"iPhone 14\"]).previewHeight).toBeCloseTo(844 * 0.55);\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 464.20000000000005\nReceived: 312\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   152.20000000000005"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "create.jsx rendert die Vorschau mit previewHeight + insets.top; die tatsächliche Höhe auf dem Screen (über 55 %) prüft kein Test."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Layout von Screen 1."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > splits the width into 4 square tiles with 2 pt gaps",
+      "verhalten": "Die Kachelgröße ist (Breite − 3 × 2) / 4; der Name sagt 4 Spalten mit 2 pt Abstand zu.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getCreatePostLayout(devices[\"iPhone 14\"]).tileSize).toBeCloseTo((390 - 3 * 2) / 4)",
+        "expect(getCreatePostLayout(devices[\"iPhone SE\"]).tileSize).toBeCloseTo((375 - 3 * 2) / 4)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout(devices[\"iPhone 14\"]).tileSize).toBeCloseTo((390 - 3 * 2) / 4)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "tileSize: (width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "nachher": "tileSize: (width - GALLERY_COLUMNS * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 215: expect(getCreatePostLayout(devices[\"iPhone 14\"]).tileSize).toBeCloseTo((390 - 3 * 2) / 4);\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 96\nReceived: 95.5\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   0.5"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout(devices[\"iPhone SE\"]).tileSize).toBeCloseTo((375 - 3 * 2) / 4)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "tileSize: (width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "nachher": "tileSize: (width < 380 ? width - 8 : width - 6) / GALLERY_COLUMNS,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 216: expect(getCreatePostLayout(devices[\"iPhone SE\"]).tileSize).toBeCloseTo((375 - 3 * 2) / 4);\nError: expect(received).toBeCloseTo(expected)\n\nExpected: 92.25\nReceived: 91.75\n\nExpected precision:    2\nExpected difference: < 0.005\nReceived difference:   0.5"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zurückgegebener galleryGap ist 8 statt 2, die Kachelgröße rechnet weiter mit 2",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "galleryGap: GALLERY_GAP,",
+          "nachher": "galleryGap: 8,",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "galleryGap und galleryColumns, die GalleryGrid tatsächlich rendert, werden nicht geprüft: Mit 8 pt Abstand passen vier Kacheln nicht mehr in die Breite, der Test bleibt grün. Zusätzlich beide Werte prüfen."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > has a 64 pt action bar and pads the gallery so the last row clears it",
+      "verhalten": "Die Aktionsleiste ist 64 pt hoch und der Galerie-Innenabstand 64 + 12 + Safe-Area; laut Name wird die letzte Reihe frei.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(layout.actionBarHeight).toBe(64)",
+        "expect(layout.galleryBottomPadding).toBe(64 + 12 + 34)",
+        "expect(getCreatePostLayout(devices[\"iPhone SE\"]).galleryBottomPadding).toBe(64 + 12)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(layout.actionBarHeight).toBe(64)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const ACTION_BAR_HEIGHT = 64;",
+          "nachher": "const ACTION_BAR_HEIGHT = 65;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 223: expect(layout.actionBarHeight).toBe(64);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 64\nReceived: 65"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(layout.galleryBottomPadding).toBe(64 + 12 + 34)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "galleryBottomPadding: ACTION_BAR_HEIGHT + ACTION_BAR_OFFSET + (insets?.bottom ?? 0)",
+          "nachher": "galleryBottomPadding: ACTION_BAR_HEIGHT + ACTION_BAR_OFFSET",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: expect(layout.galleryBottomPadding).toBe(64 + 12 + 34);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 110\nReceived: 76"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getCreatePostLayout(devices[\"iPhone SE\"]).galleryBottomPadding).toBe(64 + 12)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "galleryBottomPadding: ACTION_BAR_HEIGHT + ACTION_BAR_OFFSET + (insets?.bottom ?? 0)",
+          "nachher": "galleryBottomPadding: ACTION_BAR_HEIGHT + ACTION_BAR_OFFSET + (insets?.bottom || 20)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 225: expect(getCreatePostLayout(devices[\"iPhone SE\"]).galleryBottomPadding).toBe(64 + 12);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 76\nReceived: 96"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Leiste sitzt höher (actionBarOffset), galleryBottomPadding bleibt gleich: sie verdeckt die letzte Reihe",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "actionBarOffset: ACTION_BAR_OFFSET + (insets?.bottom ?? 0),",
+          "nachher": "actionBarOffset: ACTION_BAR_OFFSET * 3 + (insets?.bottom ?? 0),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„so the last row clears it“ hängt auch an actionBarOffset, das create.jsx als Position nutzt; es wird nicht geprüft. Zusätzlich galleryBottomPadding >= actionBarOffset + actionBarHeight prüfen."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on iPhone SE",
+      "verhalten": "Auf iPhone SE ist der Galerie-Kopf 36 pt hoch und zwei Kachelreihen enden über dem Galerie-Innenabstand.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(galleryHeaderHeight).toBe(36)",
+        "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(galleryHeaderHeight).toBe(36)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const GALLERY_HEADER_HEIGHT = 36;",
+          "nachher": "const GALLERY_HEADER_HEIGHT = 37;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 235: expect(galleryHeaderHeight).toBe(36);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 36\nReceived: 37"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "tileSize: (width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "nachher": "tileSize: ((width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS) * 1.5,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding);\nError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 591\nReceived:    681.6"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Leiste sitzt höher (actionBarOffset), galleryBottomPadding bleibt gleich: sie verdeckt die letzte Reihe bzw. die zweite Reihe",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "actionBarOffset: ACTION_BAR_OFFSET + (insets?.bottom ?? 0),",
+          "nachher": "actionBarOffset: ACTION_BAR_OFFSET * 3 + (insets?.bottom ?? 0),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„visible above the action bar“ wird gegen galleryBottomPadding statt gegen die Position der Leiste (actionBarOffset) gerechnet; die Vorschauhöhe des Screens (+ insets.top) fehlt. Rechnerisch (nicht am Gerät geprüft) trifft das schon heute nicht zu: create.jsx rendert die Vorschau mit previewHeight + insets.top, die zweite Reihe endet bei ca. 609 pt, die Leiste beginnt bei 591 pt. Gegen actionBarOffset + actionBarHeight rechnen und insets.top einbeziehen."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on iPhone 14",
+      "verhalten": "Auf iPhone 14 ist der Galerie-Kopf 36 pt hoch und zwei Kachelreihen enden über dem Galerie-Innenabstand.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(galleryHeaderHeight).toBe(36)",
+        "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(galleryHeaderHeight).toBe(36)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const GALLERY_HEADER_HEIGHT = 36;",
+          "nachher": "const GALLERY_HEADER_HEIGHT = 37;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 235: expect(galleryHeaderHeight).toBe(36);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 36\nReceived: 37"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "tileSize: (width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "nachher": "tileSize: ((width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS) * 1.5,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding);\nError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 734\nReceived:    790.2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Leiste sitzt höher (actionBarOffset), galleryBottomPadding bleibt gleich: sie verdeckt die letzte Reihe bzw. die zweite Reihe",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "actionBarOffset: ACTION_BAR_OFFSET + (insets?.bottom ?? 0),",
+          "nachher": "actionBarOffset: ACTION_BAR_OFFSET * 3 + (insets?.bottom ?? 0),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„visible above the action bar“ wird gegen galleryBottomPadding statt gegen die Position der Leiste (actionBarOffset) gerechnet; die Vorschauhöhe des Screens (+ insets.top) fehlt. Rechnerisch (nicht am Gerät geprüft) trifft das schon heute nicht zu: create.jsx rendert die Vorschau mit previewHeight + insets.top, die zweite Reihe endet bei ca. 741 pt, die Leiste beginnt bei 734 pt. Gegen actionBarOffset + actionBarHeight rechnen und insets.top einbeziehen."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCreatePostLayout > keeps two full gallery rows visible above the action bar on Pixel 7",
+      "verhalten": "Auf Pixel 7 ist der Galerie-Kopf 36 pt hoch und zwei Kachelreihen enden über dem Galerie-Innenabstand.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(galleryHeaderHeight).toBe(36)",
+        "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(galleryHeaderHeight).toBe(36)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "const GALLERY_HEADER_HEIGHT = 36;",
+          "nachher": "const GALLERY_HEADER_HEIGHT = 37;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 235: expect(galleryHeaderHeight).toBe(36);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 36\nReceived: 37"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding)",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "tileSize: (width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS,",
+          "nachher": "tileSize: ((width - (GALLERY_COLUMNS - 1) * GALLERY_GAP) / GALLERY_COLUMNS) * 1.5,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 236: expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding);\nError: expect(received).toBeLessThanOrEqual(expected)\n\nExpected: <= 815\nReceived:    845.75"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Leiste sitzt höher (actionBarOffset), galleryBottomPadding bleibt gleich: sie verdeckt die letzte Reihe bzw. die zweite Reihe",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "actionBarOffset: ACTION_BAR_OFFSET + (insets?.bottom ?? 0),",
+          "nachher": "actionBarOffset: ACTION_BAR_OFFSET * 3 + (insets?.bottom ?? 0),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "„visible above the action bar“ wird gegen galleryBottomPadding statt gegen die Position der Leiste (actionBarOffset) gerechnet; die Vorschauhöhe des Screens (+ insets.top) fehlt. Auf diesem Gerät reicht der Platz rechnerisch auch mit insets.top. Gegen actionBarOffset + actionBarHeight rechnen und insets.top einbeziehen."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCompletedLabelKey > returns today for a completion earlier the same day",
+      "verhalten": "Ein Abschluss am selben Kalendertag (Berlin) heißt „Completed today“.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getCompletedLabelKey(\"2026-12-10T00:30:00+01:00\", now)).toBe(\"Completed today\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getCompletedLabelKey(\"2026-12-10T00:30:00+01:00\", now)).toBe(\"Completed today\")",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "return isToday ? \"Completed today\" : \"Completed yesterday\";",
+          "nachher": "return isToday ? \"Completed yesterday\" : \"Completed yesterday\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 245: expect(getCompletedLabelKey(\"2026-12-10T00:30:00+01:00\", now)).toBe(\"Completed today\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Completed today\"\nReceived: \"Completed yesterday\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Kalendertag in UTC statt in der Ortszeit verglichen",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "  const isToday =\n    completed.getFullYear() === today.getFullYear() &&\n    completed.getMonth() === today.getMonth() &&\n    completed.getDate() === today.getDate();",
+          "nachher": "  const isToday = completed.toISOString().slice(0, 10) === today.toISOString().slice(0, 10);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 245: expect(getCompletedLabelKey(\"2026-12-10T00:30:00+01:00\", now)).toBe(\"Completed today\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Completed today\"\nReceived: \"Completed yesterday\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Vergleich nur des Wochentags statt des Datums bleibt grün (im 24-h-Fenster ohne Wirkung).",
+          "beweis": {
+            "datei": "frontend/src/utils/postHelpers.js",
+            "vorher": "  const isToday =\n    completed.getFullYear() === today.getFullYear() &&\n    completed.getMonth() === today.getMonth() &&\n    completed.getDate() === today.getDate();",
+            "nachher": "  const isToday = completed.getDay() === today.getDay();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Chip auf post/details; TZ Europe/Berlin setzt jest.globalSetup.js."
+    },
+    {
+      "id": "frontend/src/utils/postHelpers.test.js::getCompletedLabelKey > returns yesterday for a completion before midnight",
+      "verhalten": "Ein Abschluss am Vortag, weniger als 24 h her, heißt „Completed yesterday“.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getCompletedLabelKey(\"2026-12-09T22:00:00+01:00\", now)).toBe(\"Completed yesterday\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getCompletedLabelKey(\"2026-12-09T22:00:00+01:00\", now)).toBe(\"Completed yesterday\")",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "return isToday ? \"Completed today\" : \"Completed yesterday\";",
+          "nachher": "return isToday ? \"Completed today\" : \"Completed today\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 249: expect(getCompletedLabelKey(\"2026-12-09T22:00:00+01:00\", now)).toBe(\"Completed yesterday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Completed yesterday\"\nReceived: \"Completed today\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "„Heute“ als „weniger als 24 h her“ berechnet",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "  const isToday =\n    completed.getFullYear() === today.getFullYear() &&\n    completed.getMonth() === today.getMonth() &&\n    completed.getDate() === today.getDate();",
+          "nachher": "  const isToday = today.getTime() - completed.getTime() < 24 * 60 * 60 * 1000;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 249: expect(getCompletedLabelKey(\"2026-12-09T22:00:00+01:00\", now)).toBe(\"Completed yesterday\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Completed yesterday\"\nReceived: \"Completed today\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion. Sichert Kalendertag statt 24-h-Abstand."
+    }
+  ]
+}
