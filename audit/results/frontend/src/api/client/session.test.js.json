@@ -1,0 +1,1053 @@
+{
+  "datei": "frontend/src/api/client/session.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > clears the query cache and the login state",
+      "verhalten": "clearLocalSession verwirft die gecachten Daten zu Profil, Runs, Quests und Feed und setzt den Login-Status auf ausgeloggt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Logout/session end: always `clearLocalSession()`“"
+      },
+      "assertionen": [
+        "expect(queryClient.getQueryData([\"profile\", \"me\"])).toBeUndefined()",
+        "expect(queryClient.getQueryData([\"runs\"])).toBeUndefined()",
+        "expect(queryClient.getQueryData([\"quests\"])).toBeUndefined()",
+        "expect(queryClient.getQueryData([\"posts\", \"feed\"])).toBeUndefined()",
+        "expect(useStore.getState().isAuthenticated).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData([\"profile\", \"me\"])).toBeUndefined()",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  queryClient.clear();\n",
+          "nachher": "  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== \"profile\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: Error: expect(received).toBeUndefined()\n\nReceived: {\"username\": \"mira.lp\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData([\"runs\"])).toBeUndefined()",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  queryClient.clear();\n",
+          "nachher": "  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== \"runs\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: Error: expect(received).toBeUndefined()\n\nReceived: [{\"id\": \"run-1\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData([\"quests\"])).toBeUndefined()",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  queryClient.clear();\n",
+          "nachher": "  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== \"quests\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: Error: expect(received).toBeUndefined()\n\nReceived: [{\"collected\": true, \"id\": \"q_daily_01\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData([\"posts\", \"feed\"])).toBeUndefined()",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  queryClient.clear();\n",
+          "nachher": "  queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== \"posts\" });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: Error: expect(received).toBeUndefined()\n\nReceived: {\"pages\": [{\"posts\": [{\"id\": \"post-1\"}]}]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().isAuthenticated).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => set({ ...getAccountResetState(), needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 63: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Logout invalidiert den Cache nur, statt ihn zu leeren; alte Daten bleiben sichtbar",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  queryClient.clear();\n",
+          "nachher": "  queryClient.invalidateQueries();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: Error: expect(received).toBeUndefined()\n\nReceived: {\"username\": \"mira.lp\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Queries mit aktivem Observer (gemounteter Screen) baut der Test nicht auf; ein Leeren nur inaktiver Queries bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/client/session.js",
+            "vorher": "  queryClient.clear();\n",
+            "nachher": "  queryClient.removeQueries({ type: \"inactive\" });\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Mutation-Cache wird nicht geprüft; removeQueries() statt clear() bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/session.js",
+            "vorher": "  queryClient.clear();\n",
+            "nachher": "  queryClient.removeQueries();\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Jede Assertion und der naheliegende Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > drops all account data from the store",
+      "verhalten": "Nach clearLocalSession stehen Profil, Post-Entwurf und Track-Fehler wieder auf dem Startzustand.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Logout/session end: always `clearLocalSession()`“ (logout() drops all account data)"
+      },
+      "assertionen": [
+        "expect(state.profile).toEqual(emptyProfile)",
+        "expect(state.postDraft).toEqual(initialState.postDraft)",
+        "expect(state.trackError).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.profile).toEqual(emptyProfile)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+          "nachher": "  showLevelUpModal: false\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 4\n+ Received  + 6\n\n  Object {\n-   \"avatar\": null,\n+   \"avatar\": \"file:///mira.jpg\",\n    \"description\": \"\",\n-   \"friends\": Array [],\n-   \"name\": \"New User\",\n-   \"username\": \"newuser\",\n+   \"friends\": Array [\n+     \"user-2\",\n+   ],\n+   \"name\": \"Mira\",\n+   \"username\": \"mira.lp\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.postDraft).toEqual(initialState.postDraft)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "({ postDraft: EMPTY_DRAFT });\n\nexport const createPostDraftSlice",
+          "nachher": "({});\n\nexport const createPostDraftSlice",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 5\n\n  Object {\n-   \"caption\": \"\",\n-   \"media\": null,\n-   \"taskId\": null,\n+   \"caption\": \"Heute 5 km\",\n+   \"media\": Object {\n+     \"uri\": \"file:///post.jpg\",\n+   },\n+   \"taskId\": \"task-1\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.trackError).toBeNull()",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "  trackError: null,\n  ...getProfileResetState(),",
+          "nachher": "  ...getProfileResetState(),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 76: Error: expect(received).toBeNull()\n\nReceived: {\"title\": \"Bed Boost\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Folge-Liste (friends) des alten Kontos bleibt erhalten",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "  ...getPostDraftResetState()\n});",
+          "nachher": "  ...getPostDraftResetState(),\n  profile: { ...getProfileResetState().profile, friends: useStore.getState().profile.friends }\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n  Object {\n    \"avatar\": null,\n    \"description\": \"\",\n-   \"friends\": Array [],\n+   \"friends\": Array [\n+     \"user-2\",\n+   ],\n    \"name\": \"New User\",\n    \"username\": \"newuser\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das offene Onboarding des alten Kontos (needsOnboarding, im Seed als Kontodatum gesetzt) wird nicht zurückgesetzt",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false })",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "showLevelUpModal gehört zum Konto-Reset, wird aber weder gesetzt noch geprüft.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createProfileSlice.js",
+            "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+            "nachher": "  profile: initialUserState\n});",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Name und Kommentar sagen „alle Kontodaten“ zu, der Seed setzt needsOnboarding: true als Kontodatum, geprüft wird es nicht: Ohne Reset bleibt der Test grün. Niedrig, weil der Persist-Test derselben Datei den Fehler fängt. Ergänzen: expect(state.needsOnboarding).toBe(false)."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > drops pending starts and completions of the old account",
+      "verhalten": "Nach clearLocalSession liefert getRunSync einen neuen, leeren Abgleich ohne vorgemerkte Starts und laufende Abschlüsse.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(next).not.toBe(sync)",
+        "expect(next.pendingStarts.size).toBe(0)",
+        "expect(next.completing.size).toBe(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(next).not.toBe(sync)",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "  resetRunSync(queryClient);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: Error: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not {\"completing\": Set {\"task-2\"}, \"pendingCompletions\": Set {}, \"pendingStarts\": Map {\"task-1\" => {}}}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(next.pendingStarts.size).toBe(0)",
+          "datei": "frontend/src/api/runs/runsSync.js",
+          "vorher": "  states.delete(queryClient);",
+          "nachher": "  const old = states.get(queryClient);\n  states.set(queryClient, { pendingStarts: old?.pendingStarts ?? new Map(), completing: new Set(), pendingCompletions: new Set() });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(next.completing.size).toBe(0)",
+          "datei": "frontend/src/api/runs/runsSync.js",
+          "vorher": "  states.delete(queryClient);",
+          "nachher": "  const old = states.get(queryClient);\n  states.set(queryClient, { pendingStarts: new Map(), completing: old?.completing ?? new Set(), pendingCompletions: new Set() });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 91: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Reset leert nur pendingStarts im bestehenden Objekt, laufende Abschlüsse bleiben",
+          "datei": "frontend/src/api/runs/runsSync.js",
+          "vorher": "  states.delete(queryClient);",
+          "nachher": "  states.get(queryClient)?.pendingStarts.clear();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: Error: expect(received).not.toBe(expected) // Object.is equality\n\nExpected: not {\"completing\": Set {\"task-2\"}, \"pendingCompletions\": Set {}, \"pendingStarts\": Map {}}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Das dritte Set pendingCompletions (Abschlüsse, deren Mutation noch kommt) wird weder befüllt noch geprüft; wird es übernommen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/runsSync.js",
+            "vorher": "  states.delete(queryClient);",
+            "nachher": "  const old = states.get(queryClient);\n  states.set(queryClient, { pendingStarts: new Map(), completing: new Set(), pendingCompletions: old?.pendingCompletions ?? new Set() });",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion. Ermessen: Der Titel „completions“ wird als das aufgebaute Set completing gelesen, pendingCompletions daher als Lücke."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > logs out and resets the account data in a single store update",
+      "verhalten": "clearLocalSession meldet ab und setzt Profil und Post-Entwurf in genau einem Store-Update zurück.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Logout/session end: always `clearLocalSession()`“ (drops all account data and the login state in one update)"
+      },
+      "assertionen": [
+        "expect(updates).toHaveLength(1)",
+        "expect(updates[0].isAuthenticated).toBe(false)",
+        "expect(updates[0].profile).toEqual(emptyProfile)",
+        "expect(updates[0].postDraft).toEqual(initialState.postDraft)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(updates).toHaveLength(1)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => {\n          set({ isAuthenticated: false, needsOnboarding: false });\n          set(getAccountResetState());\n        }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: Error: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"addFriend\": [Function addFriend], \"clearPostDraft\": [Function clearPostDraft], \"disableInstaTrackingModal\": [Function disableInstaTrackingModal], \"hydrationFailed\": false, \"isAuthenticated\": false, \"login\": [Function login], \"logout\": [Function logout], \"needsOnboarding\": false, \"postDraft\": {\"caption\": \"Heute 5 km\", \"media\": {\"uri\": \"file:///post.jpg\"}, \"taskId\": \"task-1\"}, \"profile\": {\"ava"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(updates[0].isAuthenticated).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => set({ ...getAccountResetState(), needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(updates[0].profile).toEqual(emptyProfile)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+          "nachher": "  showLevelUpModal: false\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 4\n+ Received  + 6\n\n  Object {\n-   \"avatar\": null,\n+   \"avatar\": \"file:///mira.jpg\",\n    \"description\": \"\",\n-   \"friends\": Array [],\n-   \"name\": \"New User\",\n-   \"username\": \"newuser\",\n+   \"friends\": Array [\n+     \"user-2\",\n+   ],\n+   \"name\": \"Mira\",\n+   \"username\": \"mira.lp\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(updates[0].postDraft).toEqual(initialState.postDraft)",
+          "datei": "frontend/src/store/slices/createPostDraftSlice.js",
+          "vorher": "({ postDraft: EMPTY_DRAFT });\n\nexport const createPostDraftSlice",
+          "nachher": "({});\n\nexport const createPostDraftSlice",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 5\n\n  Object {\n-   \"caption\": \"\",\n-   \"media\": null,\n-   \"taskId\": null,\n+   \"caption\": \"Heute 5 km\",\n+   \"media\": Object {\n+     \"uri\": \"file:///post.jpg\",\n+   },\n+   \"taskId\": \"task-1\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Abmelden und Konto-Reset laufen als zwei getrennte set-Aufrufe (Zwischenstand)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => {\n          set({ isAuthenticated: false, needsOnboarding: false });\n          set(getAccountResetState());\n        }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: Error: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 2\nReceived array:  [{\"addFriend\": [Function addFriend], \"clearPostDraft\": [Function clearPostDraft], \"disableInstaTrackingModal\": [Function disableInstaTrackingModal], \"hydrationFailed\": false, \"isAuthenticated\": false, \"login\": [Function login], \"logout\": [Function logout], \"needsOnboarding\": false, \"postDraft\": {\"caption\": \"Heute 5 km\", \"media\": {\"uri\": \"file:///post.jpg\"}, \"taskId\": \"task-1\"}, \"profile\": {\"ava"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Track-Fehler des alten Kontos wird beim Logout nicht zurückgesetzt",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "  trackError: null,\n  ...getProfileResetState(),",
+          "nachher": "  ...getProfileResetState(),",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Atomarität ist abgesichert, der Name sagt aber auch „resets the account data“ zu: Bleibt der im Seed gesetzte trackError stehen, bleibt der Test grün. Niedrig, weil „drops all account data from the store“ das fängt. Ergänzen: updates[0].trackError (und needsOnboarding) prüfen."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > keeps device settings",
+      "verhalten": "clearLocalSession lässt die ausgeschaltete Insta-Track-Modal-Einstellung ausgeschaltet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Auf dem Gerät gespeichert“: Ein Logout leert das ganze Profil; nur die Insta-Track-Einstellung bleibt"
+      },
+      "assertionen": [
+        "expect(state.showInstaTrackingModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/client/session.test.js::clearLocalSession > drops all account data from the store",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(state.showInstaTrackingModal).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () =>\n          set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false, showInstaTrackingModal: true })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Logout setzt den ganzen Store auf den Startzustand zurück, inklusive Geräteeinstellung",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () =>\n          set({ ...useStore.getInitialState(), ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur der Wert false wird aufgebaut; setzt der Logout die Einstellung fest auf false (Modal danach immer aus), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+            "nachher": "logout: () =>\n          set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false, showInstaTrackingModal: false })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Sperre und naheliegender Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::clearLocalSession > persists the reset so a restart does not bring the old account back",
+      "verhalten": "Der Reset durch clearLocalSession wird gespeichert: leeres Profil, ausgeloggt, kein offenes Onboarding, keine alten Schlüssel, Geräteeinstellung bleibt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Auf dem Gerät gespeichert“: Ein Logout leert das ganze Profil; nur die Insta-Track-Einstellung bleibt"
+      },
+      "assertionen": [
+        "expect((await readPersisted()).profile.username).toBe(\"mira.lp\")",
+        "expect(persisted.profile).toEqual(emptyProfile)",
+        "expect(persisted).not.toHaveProperty(\"activities\")",
+        "expect(persisted).not.toHaveProperty(\"activeTaskIds\")",
+        "expect(persisted).not.toHaveProperty(\"trackedTasks\")",
+        "expect(persisted).not.toHaveProperty(\"questProgress\")",
+        "expect(persisted).not.toHaveProperty(\"questPeriods\")",
+        "expect(persisted).not.toHaveProperty(\"myPosts\")",
+        "expect(persisted.isAuthenticated).toBe(false)",
+        "expect(persisted.needsOnboarding).toBe(false)",
+        "expect(persisted).not.toHaveProperty(\"hasCompletedOnboarding\")",
+        "expect(persisted.showInstaTrackingModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect((await readPersisted()).profile.username).toBe(\"mira.lp\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: { ...state.profile, username: undefined },\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"mira.lp\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted.profile).toEqual(emptyProfile)",
+          "datei": "frontend/src/store/slices/createProfileSlice.js",
+          "vorher": "  profile: initialUserState,\n  showLevelUpModal: false\n});",
+          "nachher": "  showLevelUpModal: false\n});",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 4\n+ Received  + 6\n\n  Object {\n-   \"avatar\": null,\n+   \"avatar\": \"file:///mira.jpg\",\n    \"description\": \"\",\n-   \"friends\": Array [],\n-   \"name\": \"New User\",\n-   \"username\": \"newuser\",\n+   \"friends\": Array [\n+     \"user-2\",\n+   ],\n+   \"name\": \"Mira\",\n+   \"username\": \"mira.lp\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"activities\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          activities: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"activities\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"activeTaskIds\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          activeTaskIds: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"activeTaskIds\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"trackedTasks\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          trackedTasks: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 136: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"trackedTasks\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"questProgress\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          questProgress: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 137: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"questProgress\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"questPeriods\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          questPeriods: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 138: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"questPeriods\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"myPosts\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          myPosts: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 139: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"myPosts\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted.isAuthenticated).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => set({ ...getAccountResetState(), needsOnboarding: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 140: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted.needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false, needsOnboarding: false })",
+          "nachher": "logout: () => set({ ...getAccountResetState(), isAuthenticated: false })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"hasCompletedOnboarding\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          profile: state.profile,\n",
+          "nachher": "          profile: state.profile,\n          hasCompletedOnboarding: [],\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"hasCompletedOnboarding\"\n\nReceived value: []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted.showInstaTrackingModal).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "          showInstaTrackingModal: state.showInstaTrackingModal\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 144: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Speicher wird im ausgeloggten Zustand nicht geschrieben, der Stand des alten Kontos bleibt liegen",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "storage: createJSONStorage(() => AsyncStorage),",
+          "nachher": "storage: createJSONStorage(() => ({\n          ...AsyncStorage,\n          getItem: (key) => AsyncStorage.getItem(key),\n          removeItem: (key) => AsyncStorage.removeItem(key),\n          setItem: async (key, value) => {\n            if (JSON.parse(value).state.isAuthenticated) await AsyncStorage.setItem(key, value);\n          }\n        })),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 4\n+ Received  + 6\n\n  Object {\n-   \"avatar\": null,\n+   \"avatar\": \"file:///mira.jpg\",\n    \"description\": \"\",\n-   \"friends\": Array [],\n-   \"name\": \"New User\",\n-   \"username\": \"newuser\",\n+   \"friends\": Array [\n+     \"user-2\",\n+   ],\n+   \"name\": \"Mira\",\n+   \"username\": \"mira.lp\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Neustart selbst (rehydrate nach dem Logout) wird nicht nachgestellt, nur der gespeicherte Stand gelesen."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::store migration > drops journal and tracked tasks from an old persisted state",
+      "verhalten": "Beim Laden eines gespeicherten Stands der Version 0 ohne Profil fallen Journal-, Task-, Quest- und Post-Felder weg; die Insta-Track-Einstellung bleibt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „New persisted store keys“: beim Entfernen eines Schlüssels version erhöhen und in migrate entfernen"
+      },
+      "assertionen": [
+        "expect(state).not.toHaveProperty(\"activities\")",
+        "expect(state).not.toHaveProperty(\"activeTaskIds\")",
+        "expect(state).not.toHaveProperty(\"completedTaskIds\")",
+        "expect(state).not.toHaveProperty(\"trackedTasks\")",
+        "expect(state).not.toHaveProperty(\"questProgress\")",
+        "expect(state).not.toHaveProperty(\"questPeriods\")",
+        "expect(state).not.toHaveProperty(\"myPosts\")",
+        "expect(state.showInstaTrackingModal).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"activities\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            activities,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"activities\"\n\nReceived value: [{\"id\": \"act-1\", \"title\": \"Bed Boost\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"activeTaskIds\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            activeTaskIds,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 178: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"activeTaskIds\"\n\nReceived value: [\"task-1\"]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"completedTaskIds\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            completedTaskIds,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 179: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"completedTaskIds\"\n\nReceived value: [\"task-2\"]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"trackedTasks\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            trackedTasks,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 180: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"trackedTasks\"\n\nReceived value: {\"task-1\": {\"id\": \"task-1\"}}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"questProgress\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            questProgress,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 181: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"questProgress\"\n\nReceived value: {\"quest-1\": {\"isCollected\": false, \"progress\": 2}}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"questPeriods\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            questPeriods,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 182: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"questPeriods\"\n\nReceived value: {\"daily\": \"2026-12-10\", \"weekly\": \"2026-12-07\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"myPosts\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            myPosts,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 183: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"myPosts\"\n\nReceived value: [{\"id\": \"post-1\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.showInstaTrackingModal).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "delete rest.showInstaTrackingModal;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 184: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stände ohne Profil werden vor dem Entfernen der alten Felder unverändert zurückgegeben",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "        migrate: (persistedState) => {\n",
+          "nachher": "        migrate: (persistedState) => {\n          if (!persistedState?.profile) return persistedState;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"activities\"\n\nReceived value: [{\"id\": \"act-1\", \"title\": \"Bed Boost\"}]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der gespeicherte Stand enthält kein profile (echte alte Installationen schon); behält der Profil-Zweig von migrate die alten Felder, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "return { ...rest, profile:",
+            "nachher": "return { ...persistedState, profile:",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::store migration > drops the device onboarding flag (hasCompletedOnboarding: true)",
+      "verhalten": "Beim Laden eines Stands der Version 1 mit hasCompletedOnboarding: true fällt das Feld weg, der Login bleibt und es ist kein Onboarding offen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „New persisted store keys“: beim Entfernen eines Schlüssels version erhöhen und in migrate entfernen; frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state).not.toHaveProperty(\"hasCompletedOnboarding\")",
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"hasCompletedOnboarding\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            hasCompletedOnboarding,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"hasCompletedOnboarding\"\n\nReceived value: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "delete rest.isAuthenticated;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 202: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "rest.needsOnboarding = true;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der alte Geräte-Wert wird als needsOnboarding übernommen",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "if (hasCompletedOnboarding !== undefined) rest.needsOnboarding = hasCompletedOnboarding;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::store migration > drops the device onboarding flag (hasCompletedOnboarding: false)",
+      "verhalten": "Beim Laden eines Stands der Version 1 mit hasCompletedOnboarding: false fällt das Feld weg, der Login bleibt und es ist kein Onboarding offen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „New persisted store keys“: beim Entfernen eines Schlüssels version erhöhen und in migrate entfernen; frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state).not.toHaveProperty(\"hasCompletedOnboarding\")",
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state).not.toHaveProperty(\"hasCompletedOnboarding\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            hasCompletedOnboarding,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"hasCompletedOnboarding\"\n\nReceived value: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "delete rest.isAuthenticated;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 202: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "rest.needsOnboarding = true;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der alte Geräte-Wert wird invertiert als needsOnboarding übernommen",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "if (hasCompletedOnboarding !== undefined) rest.needsOnboarding = !hasCompletedOnboarding;\n          if (!rest.profile) return rest;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 204: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::startLocalSession > neues Konto → needsOnboarding true",
+      "verhalten": "startLocalSession meldet bei neues Konto (onboardingCompletedAt: null) an und setzt needsOnboarding true.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 223: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(expected)",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüfung auf undefined statt null: neue Konten sehen kein Onboarding",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "user?.onboardingCompletedAt === undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::startLocalSession > Onboarding erledigt → needsOnboarding false",
+      "verhalten": "startLocalSession meldet bei erledigtem Onboarding an und setzt kein Onboarding.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 223: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(expected)",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Jeder vorhandene Wert, auch ein Datum, gilt als offenes Onboarding",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "user?.onboardingCompletedAt !== undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Startzustand hat schon needsOnboarding: false; setzt login den Wert nur bei true (ein altes true bliebe stehen), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createUISlice.js",
+            "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+            "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, ...(needsOnboarding && { needsOnboarding }) })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::startLocalSession > Feld fehlt → needsOnboarding false",
+      "verhalten": "startLocalSession meldet bei fehlendem Feld an und setzt kein Onboarding.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 223: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(expected)",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "== null statt === null: fehlendes Feld öffnet das Onboarding",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "user?.onboardingCompletedAt == null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Startzustand hat schon needsOnboarding: false; setzt login den Wert nur bei true (ein altes true bliebe stehen), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createUISlice.js",
+            "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+            "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, ...(needsOnboarding && { needsOnboarding }) })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der naheliegende Fehler sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/client/session.test.js::startLocalSession > kein User → needsOnboarding false",
+      "verhalten": "startLocalSession meldet bei fehlendem User an und setzt kein Onboarding.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Onboarding belongs to the account“: Onboarding bei user.onboardingCompletedAt === null"
+      },
+      "assertionen": [
+        "expect(state.isAuthenticated).toBe(true)",
+        "expect(state.needsOnboarding).toBe(expected)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(state.isAuthenticated).toBe(true)",
+          "datei": "frontend/src/store/slices/createUISlice.js",
+          "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+          "nachher": "login: ({ needsOnboarding = false } = {}) => set({ needsOnboarding })",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 223: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(state.needsOnboarding).toBe(expected)",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "!user?.onboardingCompletedAt: ohne User öffnet sich das Onboarding",
+          "datei": "frontend/src/api/client/session.js",
+          "vorher": "user?.onboardingCompletedAt === null",
+          "nachher": "!user?.onboardingCompletedAt",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 224: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Startzustand hat schon needsOnboarding: false; setzt login den Wert nur bei true (ein altes true bliebe stehen), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/store/slices/createUISlice.js",
+            "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+            "nachher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, ...(needsOnboarding && { needsOnboarding }) })",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Assertions und der naheliegende Fehler sind rot an der Assertion."
+    }
+  ]
+}
