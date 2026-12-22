@@ -1,0 +1,128 @@
+{
+  "datei": "frontend/src/constants/reducedMotionCoverage.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/constants/reducedMotionCoverage.test.js::Animationen beachten Reduce Motion > findet animierende Dateien",
+      "verhalten": "Der Scan über src/ findet mindestens eine animierende Datei, der Guard-Test daneben läuft also nicht leer.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(animatingFiles.length).toBeGreaterThan(0)"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(animatingFiles.length).toBeGreaterThan(0)",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "animationType={reduceMotion ? \"none\" : \"fade\"}",
+          "nachher": "animationType=\"none\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(animatingFiles.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+          "begruendung": "Vor diesem Lauf wurden in der Kopie alle Treffer in den übrigen 17 animierenden Dateien verhaltensgleich unkenntlich gemacht (z. B. 'Animated.timing (' statt 'Animated.timing('), sodass nur noch AppModal.jsx traf. Die Basis in diesem Zustand war grün; danach wurde die Kopie zurückgesetzt."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die letzte erkannte Animation wird auf eine Reanimated-Layout-Animation (entering) umgestellt, die das Muster nicht kennt: Der Scan läuft leer",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "animationType={reduceMotion ? \"none\" : \"fade\"}",
+          "nachher": "animationType=\"none\" entering={FadeIn}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 16: expect(animatingFiles.length).toBeGreaterThan(0);\nError: expect(received).toBeGreaterThan(expected)\n\nExpected: > 0\nReceived:   0",
+          "begruendung": "Vor diesem Lauf wurden in der Kopie alle Treffer in den übrigen 17 animierenden Dateien verhaltensgleich unkenntlich gemacht (z. B. 'Animated.timing (' statt 'Animated.timing('), sodass nur noch AppModal.jsx traf. Die Basis in diesem Zustand war grün; danach wurde die Kopie zurückgesetzt."
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "'> 0' merkt nicht, wenn der Scan nur noch einen Teil der animierenden Dateien erkennt: Mit nur 1 von 18 erkannten Dateien bleibt der Test grün (Basislauf der Assertion-Probe)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Auch ein Treffer in einem Kommentar zählt als animierende Datei (geprobt im selben Zustand wie oben: nur noch AppModal.jsx traf).",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppModal.jsx",
+            "vorher": "animationType={reduceMotion ? \"none\" : \"fade\"}",
+            "nachher": "animationType=\"none\" /* früher: Animated.timing( */",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert den Guard-Test gegen leeres Durchlaufen ab (ohne Treffer wäre violations immer []). Beide Proben sind rot an der Assertion. Die Teilblindheit des Scans liegt außerhalb dessen, was Name und Assertion zusagen.",
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": []
+    },
+    {
+      "id": "frontend/src/constants/reducedMotionCoverage.test.js::Animationen beachten Reduce Motion > jede animierende Datei nutzt useReducedMotion",
+      "verhalten": "Jede Quelldatei unter src/, die eine zeitgesteuerte Animation enthält, ruft useReducedMotion auf und beachtet so 'Bewegung reduzieren'.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §11 Motion and haptics ('Every timed animation respects Reduce Motion via useReducedMotion') und §13 Guard tests; frontend/CLAUDE.md (NEVER add a timed animation without useReducedMotion)"
+      },
+      "assertionen": [
+        "expect(violations).toEqual([])"
+      ],
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(violations).toEqual([])",
+          "datei": "frontend/src/components/ui/AppModal.jsx",
+          "vorher": "const reduceMotion = useReducedMotion();",
+          "nachher": "const reduceMotion = false;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(violations).toEqual([]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 8\n\n- Array []\n+ Array [\n+   Object {\n+     \"file\": \"components/ui/AppModal.jsx\",\n+     \"found\": Array [\n+       \"useReducedMotion fehlt\",\n+     ],\n+   },\n+ ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Hook wird aufgerufen, der Wert aber nicht beachtet: Der Tab-Pop in NavbarItem läuft trotz Reduce Motion (DESIGN.md: 'skipped with Reduce Motion')",
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "    if (reduceMotion) return;\n",
+          "nachher": "",
+          "ergebnis": "gruen",
+          "begruendung": "Auch der ganze Frontend-Testlauf mit dieser Probe blieb grün (96 Suites, 855 Tests)."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bedingung entfernt: PasswordInput ruft LayoutAnimation.configureNext trotz Reduce Motion auf",
+          "datei": "frontend/src/components/auth/PasswordInput.jsx",
+          "vorher": "if (!reduceMotion) LayoutAnimation",
+          "nachher": "LayoutAnimation",
+          "ergebnis": "gruen",
+          "begruendung": "Auch der ganze Frontend-Testlauf mit dieser Probe blieb grün (96 Suites, 855 Tests)."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Neue Animation ohne Hook über eine Reanimated-Layout-Animation (entering={FadeIn}) in SectionHeader: Das Muster kennt entering/exiting/layout nicht",
+          "datei": "frontend/src/components/ui/SectionHeader.jsx",
+          "vorher": "import { StyleSheet, View } from \"react-native\";\n\nimport { Icon } from \"@/components/icons/Icon\";\nimport AppButton from \"@/components/ui/AppButton\";\nimport AppText from \"@/components/ui/AppText\";\nimport { Spacing } from \"@/constants/Spacing\";\n\nimport SectionHeaderSkeleton from \"./SectionHeaderSkeleton\";\n\nconst SectionHeader = memo(\n  ({\n    title,\n    icon,\n    iconColor,\n    iconOutline = false,\n    rightLabel,\n    rightIcon,\n    onRightPress,\n    // Pflicht bei rightIcon ohne rightLabel: Beschreibung für Screenreader\n    rightAccessibilityLabel,\n    style,\n    textStyle,\n    isLoading\n  }) => {\n    if (isLoading) return <SectionHeaderSkeleton style={style} icon={icon} rightLabel={rightLabel} styles={styles} />;\n\n    return (\n      <View style={[styles.container, style]}>\n        <View style={styles.leftGroup}>\n          {icon && <Icon name={icon} size={20} color={iconColor} outline={iconOutline} />}\n          <AppText type=\"title\" style={textStyle}>\n            {title}\n          </AppText>\n        </View>\n",
+          "nachher": "import { StyleSheet, View } from \"react-native\";\nimport Animated, { FadeIn } from \"react-native-reanimated\";\n\nimport { Icon } from \"@/components/icons/Icon\";\nimport AppButton from \"@/components/ui/AppButton\";\nimport AppText from \"@/components/ui/AppText\";\nimport { Spacing } from \"@/constants/Spacing\";\n\nimport SectionHeaderSkeleton from \"./SectionHeaderSkeleton\";\n\nconst SectionHeader = memo(\n  ({\n    title,\n    icon,\n    iconColor,\n    iconOutline = false,\n    rightLabel,\n    rightIcon,\n    onRightPress,\n    // Pflicht bei rightIcon ohne rightLabel: Beschreibung für Screenreader\n    rightAccessibilityLabel,\n    style,\n    textStyle,\n    isLoading\n  }) => {\n    if (isLoading) return <SectionHeaderSkeleton style={style} icon={icon} rightLabel={rightLabel} styles={styles} />;\n\n    return (\n      <View style={[styles.container, style]}>\n        <Animated.View entering={FadeIn} style={styles.leftGroup}>\n          {icon && <Icon name={icon} size={20} color={iconColor} outline={iconOutline} />}\n          <AppText type=\"title\" style={textStyle}>\n            {title}\n          </AppText>\n        </Animated.View>\n",
+          "ergebnis": "gruen",
+          "begruendung": "Auch der ganze Frontend-Testlauf mit dieser Probe blieb grün (96 Suites, 856 Tests)."
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Laut Muster ebenfalls nicht erfasst (aus dem Code abgeleitet, nicht geprobt): Animated.stagger ohne weiteren Treffer, withDecay, LottieView mit autoPlay, Navigations-Animationen (app/_layout.jsx) und scrollToOffset mit animated: true (app/onboarding.jsx, AnimatedScreenList.jsx)."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird je Datei, nicht je Animation: Eine zweite, ungeschützte Animation in einer Datei mit Hook fällt nicht auf."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Die Regel aus DESIGN.md wird genutzt, und eine Datei ganz ohne Hook wird gefunden. Der bloße Aufruf genügt aber: Wird der Wert nicht beachtet (NavbarItem, PasswordInput), bleiben dieser Test und die übrige Suite grün, ebenso bei einer entering-Animation ohne Hook. Nutzer mit Reduce Motion sähen dann Bewegung (sichtbarer Fehler, daher mittel). Vorschlag: Verhaltenstests je animierender Komponente mit useReducedMotion = true und das Muster um entering/exiting/layout, stagger, withDecay und LottieView erweitern.",
+      "loestEventAus": false,
+      "negativtest": false,
+      "nurMocks": false,
+      "duplikate": []
+    }
+  ]
+}
