@@ -1,0 +1,471 @@
+{
+  "datei": "frontend/src/components/tasks/TodayTab.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows the empty state with a catalog shortcut without active runs",
+      "verhalten": "Ohne laufende Tasks zeigt Today den Leerzustand, und „Browse tasks“ ruft onOpenCatalog genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getByText(\"No Active Tasks\")).toBeTruthy()",
+        "expect(onOpenCatalog).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"No Active Tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={t(\"No Active Tasks\")}",
+          "nachher": "title={t(\"Nothing\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(getByText(\"No Active Tasks\")).toBeTruthy();\nError: Unable to find an element with text: No Active Tasks"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onOpenCatalog).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "variant=\"outline\" onPress={onOpenCatalog} />",
+          "nachher": "variant=\"outline\" onPress={() => { onOpenCatalog(); onOpenCatalog(); }} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: expect(onOpenCatalog).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Leerzustand-Bedingung prüft wieder length === 1 (früherer Empty-State-Bug)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": ") : myActiveTasks.length === 0 ? (",
+          "nachher": ") : myActiveTasks.length === 1 ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(getByText(\"No Active Tasks\")).toBeTruthy();\nError: Unable to find an element with text: No Active Tasks"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „Browse tasks“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Browse tasks\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Button ohne onOpenCatalog fehlt, prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/TodayTab.jsx",
+            "vorher": "{onOpenCatalog && <AppButton",
+            "nachher": "{<AppButton",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob der Tasks-Screen mit onOpenCatalog wirklich auf den Catalog-Tab wechselt, prüft der Test nicht (eigener jest.fn)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn AppButton onPress nicht an das Pressable weitergibt (fireEvent nimmt ersatzweise die Prop am AppButton): Die Abkürzung in den Katalog wäre tot. Den Handler am Pressable selbst prüfen."
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows a placeholder instead of the empty state while loading",
+      "verhalten": "Solange GET /runs lädt, zeigt Today einen Platzhalter und nicht den Leerzustand.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByTestId(\"active-tasks-loading\")).toBeTruthy()",
+        "expect(queryByText(\"No Active Tasks\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByTestId(\"active-tasks-loading\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "testID=\"active-tasks-loading\"",
+          "nachher": "testID=\"tasks-loading\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(getByTestId(\"active-tasks-loading\")).toBeTruthy();\nError: Unable to find an element with testID: active-tasks-loading"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"No Active Tasks\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "<ActiveTaskCard id=\"loading\" isLoading />",
+          "nachher": "<ActiveTaskCard id=\"loading\" isLoading />\n                  <EmptyView title={t(\"No Active Tasks\")} />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(queryByText(\"No Active Tasks\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>No Active Tasks</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Platzhalter ist leer: Die Skeleton-Karte im Wrapper fehlt",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "<ActiveTaskCard id=\"loading\" isLoading />",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Test prüft nur den Wrapper mit testID, nicht dessen Inhalt: Ohne Skeleton-Karte bliebe die Fläche beim Laden leer und der Test grün. Zusätzlich die Skeleton-Karte prüfen. Niedrig, weil der Fehler unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows the active runs from the backend and completes them",
+      "verhalten": "Today zeigt den laufenden Task aus dem Backend; „Finish“ schließt ihn über seine Task-ID ab und öffnet den Erfolgsscreen mit Titel, completionRef und Rücksprung nach Tasks.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle MVP-Umfang, Zeile „Tasks › Today“: laufende Tasks aus GET /runs?status=active, „Erledigt“ → Erfolgsscreen"
+      },
+      "assertionen": [
+        "expect(getByText(\"Bed Boost\")).toBeTruthy()",
+        "expect(mockCompleteTask).toHaveBeenCalledWith(activeRun.id)",
+        "expect(router.push).toHaveBeenCalledWith({"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Bed Boost\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={task.title}\n                      icon",
+          "nachher": "title={task.category}\n                      icon",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(getByText(\"Bed Boost\")).toBeTruthy();\nError: Unable to find an element with text: Bed Boost"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockCompleteTask).toHaveBeenCalledWith(activeRun.id)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "const completed = completeTask(task.id);",
+          "nachher": "const completed = completeTask(task.runId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(mockCompleteTask).toHaveBeenCalledWith(activeRun.id);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"\nReceived: \"run-1\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith({",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "redirectUrl: \"/(tabs)/tasks\"",
+          "nachher": "redirectUrl: \"/(tabs)\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(router.push).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"params\": Object {\n      \"completionRef\": \"ref-1\",\n-     \"redirectUrl\": \"/(tabs)/tasks\",\n+     \"redirectUrl\": \"/(tabs)\",\n      \"title\": \"Bed Boost\",\n    },\n    \"pathname\": \"/task-completed\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Abschluss mit der Run-ID statt der Task-ID",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "const completed = completeTask(task.id);",
+          "nachher": "const completed = completeTask(task.runId);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 98: expect(mockCompleteTask).toHaveBeenCalledWith(activeRun.id);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\"\nReceived: \"run-1\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "completionRef fehlt in den Parametern, der Erfolgsscreen fände die Belohnung nicht",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "          completionRef: completed.completionRef,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(router.push).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"params\": Object {\n-     \"completionRef\": \"ref-1\",\n      \"redirectUrl\": \"/(tabs)/tasks\",\n      \"title\": \"Bed Boost\",\n    },\n    \"pathname\": \"/task-completed\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „Finish“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Finish\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein laufender Task: Schließt jede Karte den ersten Task ab, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/TodayTab.jsx",
+            "vorher": "onAction={() => handleTaskFinished(task)}",
+            "nachher": "onAction={() => handleTaskFinished(myActiveTasks[0])}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der zweite Abschlussweg (Häkchen-Icon im Kartenkopf, ConfirmableIcon) ist nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/ActiveTaskCard.jsx",
+            "vorher": "          onAction={onAction}\n",
+            "nachher": "          onAction={undefined}\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "completeTask gibt null zurück (Doppeltipp): Dass dann nicht navigiert wird, prüft der Test nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Die Assertionen greifen, aber der Test bleibt grün, wenn AppButton onPress nicht an das Pressable weitergibt: „Finish“ täte in der App nichts. Den Handler am Pressable selbst prüfen."
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows an error with retry instead of the empty state when loading fails",
+      "verhalten": "Schlägt GET /runs ohne Cache fehl, zeigt Today einen Fehler statt des Leerzustands, und „Try again“ lädt die laufenden Tasks neu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Core-Loop-Fixes: „Today zeigt die aktiven Durchläufe aus dem Backend … kann `GET /runs` nicht laden, zeigen Today und Journal einen Fehler mit ‚Erneut versuchen‘ statt des Leerzustands.“"
+      },
+      "assertionen": [
+        "expect(getByText(\"Could not load your active tasks\")).toBeTruthy()",
+        "expect(queryByText(\"No Active Tasks\")).toBeNull()",
+        "expect(mockRefetchRuns).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Could not load your active tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={t(\"Could not load your active tasks\")}",
+          "nachher": "title={t(\"Error\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: expect(getByText(\"Could not load your active tasks\")).toBeTruthy();\nError: Unable to find an element with text: Could not load your active tasks"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"No Active Tasks\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={t(\"Could not load your active tasks\")}",
+          "nachher": "title={t(\"Could not load your active tasks\")}\n                  children={<EmptyView title={t(\"No Active Tasks\")} />}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: expect(queryByText(\"No Active Tasks\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>No Active Tasks</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetchRuns).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "onAction={refetchRuns}",
+          "nachher": "onAction={() => { refetchRuns(); refetchRuns(); }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: expect(mockRefetchRuns).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "„Try again“ lädt das Profil statt der laufenden Tasks",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "onAction={refetchRuns}",
+          "nachher": "onAction={refetchProfile}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: expect(mockRefetchRuns).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „Try again“, über EmptyView)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Try again\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn AppButton onPress nicht an das Pressable weitergibt: „Try again“ wäre tot. Den Handler am Pressable selbst prüfen."
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > keeps the loaded runs when a reload fails",
+      "verhalten": "Schlägt nur ein Nachladen fehl, bleiben die geladenen Tasks stehen und es erscheint kein Fehler.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"Bed Boost\")).toBeTruthy()",
+        "expect(queryByText(\"Could not load your active tasks\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Bed Boost\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={task.title}\n                      icon",
+          "nachher": "title={task.category}\n                      icon",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 124: expect(getByText(\"Bed Boost\")).toBeTruthy();\nError: Unable to find an element with text: Bed Boost"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Could not load your active tasks\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "title={t(\"Active Tasks\")}",
+          "nachher": "title={isError ? t(\"Could not load your active tasks\") : t(\"Active Tasks\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 125: expect(queryByText(\"Could not load your active tasks\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-SemiBold\", \"fontSize\": 18, \"lineHeight\": 24}, undefined]}>Could not load your active tasks</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehleransicht schon bei isError, obwohl Daten im Cache liegen",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "const hasLoadError = isError && !activeRuns;",
+          "nachher": "const hasLoadError = isError;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 124: expect(getByText(\"Bed Boost\")).toBeTruthy();\nError: Unable to find an element with text: Bed Boost"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Leere Liste im Cache mit fehlgeschlagenem Nachladen ist nicht abgedeckt.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/TodayTab.jsx",
+            "vorher": "const hasLoadError = isError && !activeRuns;",
+            "nachher": "const hasLoadError = isError && !activeRuns?.length;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion, auch der naheliegende Fehler, den Cache bei isError zu ignorieren."
+    },
+    {
+      "id": "frontend/src/components/tasks/TodayTab.test.jsx::TodayTab > shows the refresh spinner only while pulling to refresh",
+      "verhalten": "Der Refresh-Spinner läuft nur während des Ziehens (nicht bei isRefetching), und Ziehen lädt laufende Tasks und Profil je einmal neu.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getList().props.refreshing).toBe(false)",
+        "expect(getList().props.refreshing).toBe(true)",
+        "expect(mockRefetchRuns).toHaveBeenCalledTimes(1)",
+        "expect(mockRefetchProfile).toHaveBeenCalledTimes(1)",
+        "expect(getList().props.refreshing).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getList().props.refreshing).toBe(false)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "refreshing={isPullRefreshing}",
+          "nachher": "refreshing={!isPullRefreshing}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 136: expect(getList().props.refreshing).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getList().props.refreshing).toBe(true)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "    setIsPullRefreshing(true);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(getList().props.refreshing).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetchRuns).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "await Promise.all([refetchRuns(), refetchProfile()]);",
+          "nachher": "await Promise.all([refetchRuns(), refetchRuns(), refetchProfile()]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: expect(mockRefetchRuns).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetchProfile).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "await Promise.all([refetchRuns(), refetchProfile()]);",
+          "nachher": "await Promise.all([refetchRuns()]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(mockRefetchProfile).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getList().props.refreshing).toBe(false)",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "      setIsPullRefreshing(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 146: expect(getList().props.refreshing).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Spinner hängt zusätzlich an isRefetching und erscheint beim Nachladen ungefragt",
+          "datei": "frontend/src/components/tasks/TodayTab.jsx",
+          "vorher": "refreshing={isPullRefreshing}",
+          "nachher": "refreshing={isPullRefreshing || useActiveRuns().isRefetching}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 136: expect(getList().props.refreshing).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Schlägt das Neuladen fehl, bliebe der Spinner ohne try/finally stehen; der Test baut nur den Erfolgsfall auf.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/TodayTab.jsx",
+            "vorher": "    try {\n      await Promise.all([refetchRuns(), refetchProfile()]);\n    } finally {\n      setIsPullRefreshing(false);\n    }",
+            "nachher": "    await Promise.all([refetchRuns(), refetchProfile()]);\n    setIsPullRefreshing(false);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "AnimatedScreenList ist gemockt: Ob onRefresh und refreshing an der echten FlatList ankommen, prüft der Test nicht."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion, auch der naheliegende Fehler mit isRefetching."
+    }
+  ]
+}
