@@ -47,7 +47,7 @@ Nur Postgres aus dem Compose-Stack starten (Port 5432, eine `.env` ist nicht nö
 (cd backend && docker compose up -d --wait postgres)
 ```
 
-Lehnt Docker Hub den Download ab (`429 Too Many Requests`, in der Cloud häufig), dasselbe Image vom Google-Spiegel holen
+Lehnt Docker Hub den Download ab (`429 Too Many Requests`, in der Cloud vorgekommen), dasselbe Image vom Google-Spiegel holen
 und den Befehl oben wiederholen:
 
 ```bash
