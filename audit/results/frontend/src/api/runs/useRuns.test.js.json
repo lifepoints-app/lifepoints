@@ -1,0 +1,238 @@
+{
+  "datei": "frontend/src/api/runs/useRuns.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/runs/useRuns.test.js::useRuns > merges all journal pages and sorts them by completion time",
+      "verhalten": "useJournal lädt das Journal seitenweise per Cursor (20 je Seite), führt alle geladenen Seiten zu einer nach Abschlusszeit absteigend sortierten Liste zusammen und meldet hasNextPage passend zur letzten Seite.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt zum Profil (Journal-Seite mit Cursor-Paginierung aus GET /runs?status=done); CLAUDE.md, „Lists are cursor-paginated“. „Neueste zuerst“ ist fachlich offensichtlich, die Seitengröße 20 steht nur im Code."
+      },
+      "assertionen": [
+        "expect(result.current.entries).toHaveLength(2)",
+        "expect(result.current.hasNextPage).toBe(true)",
+        "expect(result.current.entries).toHaveLength(3)",
+        "expect(result.current.entries.map((entry) => entry.id)).toEqual([\"run-0\", \"run-2\", \"run-1\"])",
+        "expect(result.current.hasNextPage).toBe(false)",
+        "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20&cursor=run-1\")"
+      ],
+      "loestEventAus": false,
+      "nurMocks": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.entries).toHaveLength(2)",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "page.entries)",
+          "nachher": "page.entries.slice(0, 1))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 50: await waitFor(() => expect(result.current.entries).toHaveLength(2));\nError: expect(received).toHaveLength(expected)\n\nExpected length: 2\nReceived length: 1\nReceived array:  [{\"icon\": \"bed\", \"id\": \"run-2\", \"points\": 75, \"runId\": \"run-2\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"time\": \"2026-12-10T08:00:00.000Z\", \"title\": \"Bed Boost\", \"type\": \"earn\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.hasNextPage).toBe(true)",
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "(lastPage?.pagination?.hasNextPage ? lastPage.pagination.nextCursor : undefined)",
+          "nachher": "(undefined)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: expect(result.current.hasNextPage).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.entries).toHaveLength(3)",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "(query.data?.pages || [])",
+          "nachher": "(query.data?.pages || []).slice(0, 1)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: await waitFor(() => expect(result.current.entries).toHaveLength(3));\nError: expect(received).toHaveLength(expected)\n\nExpected length: 3\nReceived length: 2\nReceived array:  [{\"icon\": \"bed\", \"id\": \"run-2\", \"points\": 75, \"runId\": \"run-2\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"time\": \"2026-12-10T08:00:00.000Z\", \"title\": \"Bed Boost\", \"type\": \"earn\"}, {\"icon\": \"bed\", \"id\": \"run-1\", \"points\": 75, \"runId\": \"run-1\", \"taskId\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", \"time\": \"2026-12-10T06:00:00.000Z\", \"title\": \"Bed Boost\", \"type\": \"earn\"}]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.entries.map((entry) => entry.id)).toEqual([\"run-0\", \"run-2\", \"run-1\"])",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "new Date(b.time) - new Date(a.time)",
+          "nachher": "new Date(a.time) - new Date(b.time)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(result.current.entries.map((entry) => entry.id)).toEqual([\"run-0\", \"run-2\", \"run-1\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Array [\n-   \"run-0\",\n-   \"run-2\",\n    \"run-1\",\n+   \"run-2\",\n+   \"run-0\",\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.hasNextPage).toBe(false)",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "return { ...query, entries };",
+          "nachher": "return { ...query, entries, hasNextPage: true };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 57: expect(result.current.hasNextPage).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20&cursor=run-1\")",
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "&cursor=${",
+          "nachher": "&after=${",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(mockApiRequest).toHaveBeenLastCalledWith(\"/runs?status=done&limit=20&cursor=run-1\");\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: \"/runs?status=done&limit=20&cursor=run-1\"\nReceived\n       1: \"/runs?status=done&limit=20\"\n->     2: \"/runs?status=done&limit=20&after=run-1\"\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sortiert nur innerhalb jeder Seite statt über alle geladenen Seiten: Ein neuerer Abschluss aus Seite 2 stünde unter älteren aus Seite 1.",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "flatMap((page) => page.entries).sort((a, b) => new Date(b.time) - new Date(a.time))",
+          "nachher": "flatMap((page) => [...page.entries].sort((a, b) => new Date(b.time) - new Date(a.time)))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(result.current.entries.map((entry) => entry.id)).toEqual([\"run-0\", \"run-2\", \"run-1\"]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"run-0\",\n    \"run-2\",\n    \"run-1\",\n+   \"run-0\",\n  ]"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/runs/runsOptions.test.js::runsOptions > pages the journal with the cursor from the previous page"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Alle Testdaten liegen am selben Tag: Eine Sortierung nur nach Uhrzeit (ohne Datum) bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useRuns.js",
+            "vorher": "new Date(b.time) - new Date(a.time)",
+            "nachher": "String(b.time).slice(11).localeCompare(String(a.time).slice(11))",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Cursor mit URL-Sonderzeichen wird nicht aufgebaut: Ohne encodeURIComponent bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/runsOptions.js",
+            "vorher": "`&cursor=${encodeURIComponent(pageParam)}`",
+            "nachher": "`&cursor=${pageParam}`",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "useJournal wird von journal.jsx, profile.jsx, post/create.jsx und post/details.jsx genutzt. Alle Assertions und der naheliegende Fehler scheitern gezielt. Die Überschneidung mit runsOptions.test.js betrifft nur das Cursor-Paging; Zusammenführen, Sortieren und hasNextPage prüft nur dieser Test."
+    },
+    {
+      "id": "frontend/src/api/runs/useRuns.test.js::useRuns > loads the history of a backend task",
+      "verhalten": "useTaskHistory ruft für eine UUID GET /runs?status=done&taskId=…&limit=50 auf und liefert bei einem Run in der Antwort genau einen Eintrag; dessen Inhalt prüft keine Assertion.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Task-Detail (eigene Historie) und MVP-SCOPE.md, Zeile „Today, Journal, Task-Historie“ (GET /runs?status=done mit taskId); limit=50 steht nur im Code."
+      },
+      "assertionen": [
+        "expect(result.current.data).toHaveLength(1)",
+        "expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${TASK_ID}&limit=50`)"
+      ],
+      "loestEventAus": false,
+      "nurMocks": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data).toHaveLength(1)",
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "return (page?.data || []).map(mapDoneRun);",
+          "nachher": "return [];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: await waitFor(() => expect(result.current.data).toHaveLength(1));\nError: expect(received).toHaveLength(expected)\n\nExpected length: 1\nReceived length: 0\nReceived array:  []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${TASK_ID}&limit=50`)",
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "&limit=50`",
+          "nachher": "&limit=20`",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${TASK_ID}&limit=50`);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/runs?status=done&taskId=0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e&limit=50\"\nReceived: \"/runs?status=done&taskId=0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e&limit=20\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Antwort wird ohne mapDoneRun durchgereicht: Die Historie auf der Task-Detailseite hätte weder time noch points.",
+          "datei": "frontend/src/api/runs/runsOptions.js",
+          "vorher": "return (page?.data || []).map(mapDoneRun);",
+          "nachher": "return page?.data || [];",
+          "ergebnis": "gruen"
+        }
+      ],
+      "duplikate": [
+        "frontend/src/api/runs/runsOptions.test.js::runsOptions > loads the history of one task"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "task/[id].jsx zeigt aus den Einträgen item.time und item.points. Der Test zählt sie nur: Ohne Mapping bleibt er grün, ein sichtbarer Fehler bliebe unbemerkt. Kein vollständiges Duplikat, denn nur hier wird geprüft, dass über den Hook Einträge ankommen. Vorschlag: id, time und points des Eintrags prüfen."
+    },
+    {
+      "id": "frontend/src/api/runs/useRuns.test.js::useRuns > does not request a history for ids that are no UUID",
+      "verhalten": "useTaskHistory startet für eine ID, die keine UUID ist (\"1\"), keine Anfrage und bleibt im fetchStatus idle.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, „Shared contract: zod schemas in backend/src/contracts/“; dort runs.ts: taskId ist eine Uuid."
+      },
+      "assertionen": [
+        "expect(result.current.fetchStatus).toBe(\"idle\")",
+        "expect(mockApiRequest).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "nurMocks": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/runs/useRuns.test.js::useRuns > loads the history of a backend task",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(result.current.fetchStatus).toBe(\"idle\")",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "useQuery({ ...createTaskHistoryQueryOptions(taskId), enabled: isServerId(taskId) });",
+          "nachher": "useQuery({ ...createTaskHistoryQueryOptions(taskId) });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(result.current.fetchStatus).toBe(\"idle\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"idle\"\nReceived: \"fetching\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "useQuery({ ...createTaskHistoryQueryOptions(taskId), enabled: isServerId(taskId) });",
+          "nachher": "({ ...useQuery({ ...createTaskHistoryQueryOptions(taskId) }), fetchStatus: \"idle\" });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: expect(mockApiRequest).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/runs?status=done&taskId=1&limit=50\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Sperre prüft nur auf den Zahl-Typ, die Route liefert die ID aber als String: Für \"1\" ginge eine Anfrage raus.",
+          "datei": "frontend/src/api/runs/useRuns.js",
+          "vorher": "enabled: isServerId(taskId)",
+          "nachher": "enabled: typeof taskId !== \"number\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(result.current.fetchStatus).toBe(\"idle\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"idle\"\nReceived: \"fetching\""
+        }
+      ],
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur die Zahlen-ID \"1\" wird aufgebaut: Eine Sperre, die nur reine Ziffernfolgen abweist (andere Nicht-UUIDs gingen ans Backend), bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/runs/useRuns.js",
+            "vorher": "enabled: isServerId(taskId)",
+            "nachher": "enabled: !/^\\d+$/.test(String(taskId))",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "task/[id].jsx übergibt die Routen-ID ungeprüft an den Hook, die Sperre wird also genutzt. Ohne Sperre scheitert der Test an der fetchStatus-Assertion. Damit auch die zweite Assertion erreicht wird, maskiert die zweite Probe zusätzlich fetchStatus als idle; dann scheitert not.toHaveBeenCalled. Test 2 ist die Gegenprobe."
+    }
+  ]
+}
