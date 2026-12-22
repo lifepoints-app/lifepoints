@@ -1,0 +1,678 @@
+{
+  "datei": "frontend/__tests__/settings/security.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > blocks the current password as the new one before calling the backend",
+      "verhalten": "Ist das neue Passwort gleich dem aktuellen, erscheint ein Hinweis am Feld, „Update Password“ ist gesperrt und changePassword wird nicht aufgerufen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"auth:Your new password must be different from your old one.\")).toBeTruthy()",
+        "expect(updateButton).toBeDisabled()",
+        "expect(authClient.changePassword).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows success inline after changing the password",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"auth:Your new password must be different from your old one.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "error={isSamePassword ? t(\"auth:Your new password must be different from your old one.\") : null}",
+          "nachher": "error={null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(getByText(\"auth:Your new password must be different from your old one.\")).toBeTruthy();\nError: Unable to find an element with text: auth:Your new password must be different from your old one.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-l"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(updateButton).toBeDisabled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "isSamePassword || isSaving",
+          "nachher": "isSaving",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(updateButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Update Password\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(authClient.changePassword).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    setPasswords((current) => ({ ...current, [field]: value }));\n",
+          "nachher": "    setPasswords((current) => ({ ...current, [field]: value }));\n    if (field === \"new\") authClient.changePassword({ newPassword: value });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(authClient.changePassword).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"newPassword\": \"sehr-geheim-123\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "AppButton sperrt das Pressable nur beim Laden, nicht bei disabled (Button sieht gesperrt aus, ist aber drückbar)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          disabled={isDisabled}\n",
+          "nachher": "          disabled={loading}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(updateButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Update Password\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput (alle drei Passwortfelder)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test drückt den Button nie. not.toHaveBeenCalled wird deshalb bei entfernter Sperre nicht erreicht oder verletzt; die Sperre trägt allein toBeDisabled. Die Probe zu dieser Assertion fügt einen Aufruf beim Tippen ein."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Hinweis, Sperre des Buttons und ausbleibender Aufruf werden bei Verletzung an der jeweiligen Assertion rot."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows success inline after changing the password",
+      "verhalten": "Nach Drücken von „Update Password“ wird changePassword mit altem und neuem Passwort und revokeOtherSessions aufgerufen und die Erfolgsmeldung steht im Screen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(authClient.changePassword).toHaveBeenCalledWith({\n      currentPassword: \"sehr-geheim-123\",\n      newPassword: \"ganz-neu-456\",\n      revokeOtherSessions: true\n    })",
+        "expect(await findByText(\"Your password has been updated.\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.changePassword).toHaveBeenCalledWith({\n      currentPassword: \"sehr-geheim-123\",\n      newPassword: \"ganz-neu-456\",\n      revokeOtherSessions: true\n    })",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "revokeOtherSessions: true",
+          "nachher": "revokeOtherSessions: false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(authClient.changePassword).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"currentPassword\": \"sehr-geheim-123\",\n    \"newPassword\": \"ganz-neu-456\",\n-   \"revokeOtherSessions\": true,\n+   \"revokeOtherSessions\": false,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"Your password has been updated.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "{t(\"Your password has been updated.\")}",
+          "nachher": "{\"\"}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(await findByText(\"Your password has been updated.\")).toBeTruthy();\nError: Unable to find an element with text: Your password has been updated.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n          />\n        "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Aktuelles und neues Passwort vertauscht",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "currentPassword: passwords.current,\n        newPassword: passwords.new,",
+          "nachher": "currentPassword: passwords.new,\n        newPassword: passwords.current,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 44: expect(authClient.changePassword).toHaveBeenCalledWith({\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"currentPassword\": \"sehr-geheim-123\",\n-   \"newPassword\": \"ganz-neu-456\",\n+   \"currentPassword\": \"ganz-neu-456\",\n+   \"newPassword\": \"sehr-geheim-123\",\n    \"revokeOtherSessions\": true,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Feld-Zurücksetzen nach Erfolg läuft über updatePassword und löscht die Erfolgsmeldung gleich wieder",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setIsPasswordChanged(true);\n",
+          "nachher": "      setIsPasswordChanged(true);\n      updatePassword(\"confirm\", \"\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(await findByText(\"Your password has been updated.\")).toBeTruthy();\nError: Unable to find an element with text: Your password has been updated.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n          />\n        "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Erfolg nur per Alert statt inline (im Web unsichtbar)",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setIsPasswordChanged(true);\n",
+          "nachher": "      require(\"react-native\").Alert.alert(t(\"Your password has been updated.\"));\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(await findByText(\"Your password has been updated.\")).toBeTruthy();\nError: Unable to find an element with text: Your password has been updated.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n          />\n        "
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handlePasswordChange) am Pressable in AppButton, nur Button „Update Password“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Update Password\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput (alle drei Passwortfelder)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Meldung erst nach der Antwort erscheint, prüft der Test nicht (fehlendes await bleibt grün).",
+          "beweis": {
+            "datei": "frontend/src/app/setting/security.jsx",
+            "vorher": "await authClient.changePassword(",
+            "nachher": "authClient.changePassword(",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die drei Felder nach Erfolg geleert werden, wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Aufruf und Meldung sind abgesichert, die Bedienung nicht: Ohne onPress am Pressable oder onChangeText am TextInput bleibt der Test grün, das Passwort ließe sich in der App nicht ändern."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > shows backend and network errors inline",
+      "verhalten": "Lehnt das Backend die Passwortänderung ab oder scheitert der Aufruf, erscheint eine Fehlermeldung im Screen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+        "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "        setPasswordError(t(`auth:${authErrorKey(error)}`));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 59: expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: auth:Something went wrong. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n     "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      console.error(\"Passwort ändern fehlgeschlagen:\", error);\n      setPasswordError(t(\"auth:Something went wrong. Please try again.\"));\n",
+          "nachher": "      console.error(\"Passwort ändern fehlgeschlagen:\", error);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(await utils.findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: auth:Something went wrong. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n     "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "authErrorKey bekommt den Fehler nicht: in der App erschiene immer die allgemeine Meldung statt z. B. „Wrong password.“",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "setPasswordError(t(`auth:${authErrorKey(error)}`));",
+          "nachher": "setPasswordError(t(`auth:${authErrorKey()}`));",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handlePasswordChange) am Pressable in AppButton, nur Button „Update Password“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Update Password\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput (alle drei Passwortfelder)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zuordnung Code → Text in authErrorKey ist gemockt und wird hier nicht geprüft."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Button nach einem Fehler wieder bedienbar ist, wird nicht ausdrücklich geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Beide Fehlerwege zeigen nachweislich eine Meldung, aber der Test übersieht, wenn der Fehler nicht an die Zuordnung übergeben wird, und bleibt auch ohne Handler-Weitergabe grün."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > asks for the current password before deleting the account",
+      "verhalten": "Ohne eingegebenes aktuelles Passwort zeigt „Permanently delete account“ einen Hinweis und löscht nichts.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"Please enter your current password above to delete your account.\")).toBeTruthy()",
+        "expect(authClient.deleteUser).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Please enter your current password above to delete your account.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(getByText(\"Please enter your current password above to delete your account.\")).toBeTruthy();\nError: Unable to find an element with text: Please enter your current password above to delete your account.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-ic"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(authClient.deleteUser).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n      return;\n",
+          "nachher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.deleteUser).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n      return;\n",
+          "nachher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n      authClient.deleteUser({ password: passwords.current });\n      return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(authClient.deleteUser).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"password\": \"\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach dem Hinweis fehlt das return: die Löschrückfrage mit „Delete forever“ öffnet sich trotz leerem Passwort",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n      return;\n",
+          "nachher": "      setDeleteError(t(\"Please enter your current password above to delete your account.\"));\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleDeleteAccount) am Pressable in AppButton, nur Button „Permanently delete account“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Permanently delete account\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Netzwerk- oder Backend-Fall mit leerem Passwort wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Hinweis ist abgesichert, die Sperre selbst nicht: Ohne return öffnet sich die Löschrückfrage ohne Passwort und der Test bleibt grün, weil er das Fehlen von „Delete forever“ nicht prüft. Niedrig, weil das Backend ein leeres Passwort ablehnen sollte (nicht geprobt)."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "verhalten": "Nach Bestätigung mit „Delete forever“ wird das Konto mit dem Passwort gelöscht und die lokale Session einmal verworfen, ohne selbst zu navigieren.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Konto löschen“ (better-auth deleteUser); frontend/CLAUDE.md, „Logout/session end: always clearLocalSession()“ und die vier Guards im Root-Layout"
+      },
+      "assertionen": [
+        "expect(authClient.deleteUser).toHaveBeenCalledWith({ password: \"sehr-geheim-123\" })",
+        "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.deleteUser).toHaveBeenCalledWith({ password: \"sehr-geheim-123\" })",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "authClient.deleteUser({ password: passwords.current })",
+          "nachher": "authClient.deleteUser({})",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(authClient.deleteUser).toHaveBeenCalledWith({ password: \"sehr-geheim-123\" });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n- Object {\n-   \"password\": \"sehr-geheim-123\",\n- }\n+ Object {},\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(clearLocalSession).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(clearLocalSession).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      require(\"expo-router\").router.replace(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "      clearLocalSession();\n",
+          "nachher": "      clearLocalSession();\n      require(\"expo-router\").router.push(\"/auth/login\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gelöscht wird schon beim ersten Druck, die Rückfrage erscheint nur noch zum Schein",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    setIsConfirmingDelete(true);\n",
+          "nachher": "    setIsConfirmingDelete(true);\n    deleteAccount();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleDeleteAccount) am Pressable in AppButton, nur Button „Permanently delete account“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Permanently delete account\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (deleteAccount) am Pressable in AppButton, nur Button „Delete forever“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Delete forever\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput (alle drei Passwortfelder)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Statuswechsel > Konto löschen führt zu /auth/login"
+      ],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Keine Gegenprobe: Kein Test der Datei erwartet router.replace oder router.push."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Die Assertions werden rot, aber der Test prüft nicht, dass vor „Delete forever“ noch nichts gelöscht ist: Löschen schon beim ersten Druck bleibt grün, obwohl der Name die Bestätigung zusagt („confirms inline“). Niedrig, weil andere Tests der Datei dabei rot werden. Auch alle drei Handler-Proben bleiben grün (Löschen wäre in der App unmöglich); beim Negativtest zählen sie laut Rubrik nicht."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > can cancel the delete confirmation",
+      "verhalten": "„Cancel“ schließt die Löschrückfrage, ohne das Konto zu löschen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull()",
+        "expect(authClient.deleteUser).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "                  setIsConfirmingDelete(false);\n                  setDeleteError(null);\n",
+          "nachher": "                  setDeleteError(null);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 96: expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Delete forever\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onRe"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(authClient.deleteUser).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "                  setIsConfirmingDelete(false);\n                  setDeleteError(null);\n",
+          "nachher": "                  setIsConfirmingDelete(false);\n                  setDeleteError(null);\n                  deleteAccount();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(authClient.deleteUser).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"password\": \"sehr-geheim-123\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gelöscht wird schon beim ersten Druck auf „Permanently delete account“",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    setIsConfirmingDelete(true);\n",
+          "nachher": "    setIsConfirmingDelete(true);\n    deleteAccount();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 96: expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Delete forever\" accessibilityRole=\"button\" accessibilityState={{\"busy\": true, \"checked\": undefined, \"disabled\": true, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onResp"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (Rückfrage schließen) am Pressable in AppButton, nur Button „Cancel“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Cancel\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ohne onPress am Pressable des Cancel-Buttons bleibt der Test grün (fireEvent nutzt das Prop von AppButton). Bei Negativtests zählt das laut Rubrik nicht für das Urteil.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppButton.jsx",
+            "vorher": "          onPress={onPress}\n",
+            "nachher": "          onPress={title === \"Cancel\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Schließen der Rückfrage und ausbleibendes Löschen werden bei Verletzung an der jeweiligen Assertion rot. Die grüne Handler-Probe zählt laut Rubrik beim Negativtest nicht."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > closes the delete confirmation when the current password changes",
+      "verhalten": "Wird das aktuelle Passwort geleert, schließt sich die offene Löschrückfrage und nichts wird gelöscht.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull()",
+        "expect(authClient.deleteUser).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    if (field === \"current\") setIsConfirmingDelete(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Delete forever\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onRe"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(authClient.deleteUser).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "    if (field === \"current\") setIsConfirmingDelete(false);\n",
+          "nachher": "    if (field === \"current\") setIsConfirmingDelete(false);\n    if (value === \"\") authClient.deleteUser({ password: value });\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 109: expect(authClient.deleteUser).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"password\": \"\"}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Rückfrage hängt am falschen Feld (confirm statt current)",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "field === \"current\") setIsConfirmingDelete",
+          "nachher": "field === \"confirm\") setIsConfirmingDelete",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 108: expect(queryByRole(\"button\", { name: \"Delete forever\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <View accessibilityLabel=\"Delete forever\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible={true} collapsable={false} focusable={true} onBlur={[Function onBlur]} onClick={[Function onClick]} onFocus={[Function onFocus]} onResponderGrant={[Function onResponderGrant]} onResponderMove={[Function onResponderMove]} onResponderRelease={[Function onRe"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onChangeText am TextInput in AppInput (alle drei Passwortfelder)",
+          "datei": "frontend/src/components/ui/AppInput.jsx",
+          "vorher": "            {...props}\n",
+          "nachher": "            {...props}\n            onChangeText={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur das Leeren wird aufgebaut: Schließt die Rückfrage nur bei leerem Feld, nicht bei einem geänderten Passwort, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/setting/security.jsx",
+            "vorher": "field === \"current\") setIsConfirmingDelete",
+            "nachher": "field === \"current\" && !value) setIsConfirmingDelete",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Für die aufgebaute Situation (Feld geleert) werden beide Assertions bei Verletzung rot. Die Änderung auf ein anderes Passwort ist eine nicht aufgebaute Variante (Lücke)."
+    },
+    {
+      "id": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > keeps the confirmation open and shows the error when deleting fails",
+      "verhalten": "Scheitert das Löschen am Backend, bleibt die Rückfrage mit Fehlermeldung und bedienbarem „Delete forever“ offen; Session und Route bleiben.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+        "expect(getByRole(\"button\", { name: \"Delete forever\" })).toBeEnabled()",
+        "expect(clearLocalSession).not.toHaveBeenCalled()",
+        "expect(router.replace).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/settings/security.test.jsx::SecurityScreen > confirms inline, deletes the account and clears the local session",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n        return;\n",
+          "nachher": "        setIsDeleting(false);\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(await findByText(\"auth:Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: auth:Something went wrong. Please try again.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View\n        accessibilityLabel=\"back\"\n        accessibilityRole=\"button\"\n        accessibilityState={\n          {\n            \"disabled\": false,\n          }\n        }\n        accessible={true}\n      >\n        <View\n          accessibilityElementsHidden={true}\n          accessible={false}\n          importantForAccessibility=\"no-hide-descendants\"\n        >\n          <View\n            testID=\"remix-icon-arrow-left-s-line\"\n        "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Delete forever\" })).toBeEnabled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n        return;\n",
+          "nachher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(getByRole(\"button\", { name: \"Delete forever\" })).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Delete forever\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": true,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(clearLocalSession).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n        return;\n",
+          "nachher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 121: expect(clearLocalSession).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n        return;\n",
+          "nachher": "        setDeleteError(t(`auth:${authErrorKey(error)}`));\n        setIsDeleting(false);\n        require(\"expo-router\").router.replace(\"/auth/login\");\n        return;\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 122: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/auth/login\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "authErrorKey bekommt den Fehler nicht: statt „Wrong password.“ erschiene immer die allgemeine Meldung",
+          "datei": "frontend/src/app/setting/security.jsx",
+          "vorher": "setDeleteError(t(`auth:${authErrorKey(error)}`));",
+          "nachher": "setDeleteError(t(`auth:${authErrorKey()}`));",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (deleteAccount) am Pressable in AppButton, nur Button „Delete forever“",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={title === \"Delete forever\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Netzwerkfehler (deleteUser wirft) wird nicht aufgebaut."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zuordnung Code → Text in authErrorKey ist gemockt."
+        },
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Keine Gegenprobe für router.replace: Kein Test der Datei erwartet eine Navigation."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Offene Rückfrage, Meldung und unveränderte Session sind abgesichert, aber der Test übersieht, wenn der Fehler nicht an die Zuordnung übergeben wird; der Nutzer erführe nicht, dass das Passwort falsch war."
+    }
+  ]
+}
