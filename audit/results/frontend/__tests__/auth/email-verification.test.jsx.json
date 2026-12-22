@@ -1,0 +1,349 @@
+{
+  "datei": "frontend/__tests__/auth/email-verification.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should keep the resend button disabled until the timer has run out",
+      "verhalten": "„Resend email“ ist direkt nach dem Öffnen gesperrt und nach 31 Sekunden aktiv.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(resendButton).toBeDisabled()",
+        "expect(resendButton).toBeEnabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resendButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "isSending || timeLeft > 0;",
+          "nachher": "isSending;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(resendButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(resendButton).toBeEnabled()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "isSending || timeLeft > 0;",
+          "nachher": "isSending || timeLeft >= 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(resendButton).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Button wird schon nach der ersten Sekunde freigegeben, lange bevor der Timer abgelaufen ist",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "isSending || timeLeft > 0;",
+          "nachher": "isSending || timeLeft === 30;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Ein Druck auf den gesperrten Button während des Countdowns wird nicht ausgelöst; dass dann nichts gesendet wird, prüft kein Test der Datei."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „gesperrt, bis der Timer abgelaufen ist“, geprüft werden aber nur Anfang und Ende. Eine Freigabe nach einer Sekunde bleibt unbemerkt; eine Prüfung kurz vor Ablauf fehlt. Die 30 Sekunden stehen in keinem Anforderungsdokument.",
+      "nurMocks": false,
+      "duplikate": []
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a confirmation after resending",
+      "verhalten": "Ein Druck auf „Resend email“ sendet die Bestätigungsmail an die übergebene Adresse, zeigt eine Bestätigung und sperrt den Button wieder.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "README.md, Abschnitt „2. E-Mail bestätigen“: „Kein Link angekommen? … E-Mail erneut senden“ (Bestätigungstext und erneute Sperre nur aus dem Code)"
+      },
+      "assertionen": [
+        "expect(await findByText(\"We've sent you a new verification email.\")).toBeTruthy()",
+        "expect(authClient.sendVerificationEmail).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" }))",
+        "expect(resendButton).toBeDisabled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"We've sent you a new verification email.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "setIsResent(true);",
+          "nachher": "setIsResent(false);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(await findByText(\"We've sent you a new verification email.\")).toBeTruthy();\nError: Unable to find an element with text: We've sent you a new verification email."
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(authClient.sendVerificationEmail).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" }))",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "sendVerificationEmail({ email, callbackURL",
+          "nachher": "sendVerificationEmail({ email: \"\", callbackURL",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(authClient.sendVerificationEmail).toHaveBeenCalledWith(expect.objectContaining({ email: \"test@test.test\" }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"email\": \"test@test.test\"}\nReceived: {\"callbackURL\": \"lifepoints://auth/login\", \"email\": \"\"}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(resendButton).toBeDisabled()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "      setTimeLeft(30);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 51: expect(resendButton).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bestätigung wird im finally sofort wieder zurückgesetzt",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "    } finally {\n      setIsSending(false);",
+          "nachher": "    } finally {\n      setIsResent(false);\n      setIsSending(false);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(await findByText(\"We've sent you a new verification email.\")).toBeTruthy();\nError: Unable to find an element with text: We've sent you a new verification email."
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "handleResend bzw. onPress am Pressable in AppButton (Button „Resend email“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Dauer der neuen Sperre wird nicht geprüft (1 Sekunde statt 30 bleibt grün).",
+          "beweis": {
+            "datei": "frontend/src/app/auth/email-verification.jsx",
+            "vorher": "      setTimeLeft(30);\n",
+            "nachher": "      setTimeLeft(1);\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Bleibt isSending hängen (Spinner für immer), sieht der Test nur „gesperrt“.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/email-verification.jsx",
+            "vorher": "    } finally {\n      setIsSending(false);",
+            "nachher": "    } finally {",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Bestätigung vor dem Senden fehlt, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/email-verification.jsx",
+            "vorher": "const [isResent, setIsResent] = useState(false);",
+            "nachher": "const [isResent, setIsResent] = useState(true);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "callbackURL (Ziel des Links in der Mail) wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Ist die Weitergabe von onPress am Pressable in AppButton unterbrochen, bleibt der Test grün (fireEvent findet den Handler an der umgebenden Komponente); auch die komplette Frontend-Suite (855 Tests) blieb mit dieser Änderung grün. Der Button zum erneuten Senden könnte also wirkungslos sein. Die übrigen Proben sind rot an der Assertion.",
+      "nurMocks": false,
+      "duplikate": []
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show the mapped error if the backend rejects the request",
+      "verhalten": "Lehnt das Backend das erneute Senden ab, erscheint die zum Fehler passende Meldung und keine Erfolgsbestätigung.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „API & error contract“: better-auth-Codes werden im Frontend über authErrorKey übersetzt"
+      },
+      "assertionen": [
+        "expect(await findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy()",
+        "expect(queryByText(\"We've sent you a new verification email.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a confirmation after resending",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "setResendError(t(authErrorKey(error)));",
+          "nachher": "setResendError(t(\"Something went wrong. Please try again.\"));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 61: expect(await findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy();\nError: Unable to find an element with text: Too many attempts. Please wait a moment and try again."
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByText(\"We've sent you a new verification email.\")).toBeNull()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "        return;\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(queryByText(\"We've sent you a new verification email.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, [{\"textAlign\": \"center\"}, {\"color\": \"rgb(47, 196, 146)\"}]]}>We've sent you a new verification email.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "authErrorKey bekommt nur error.code statt des Fehlerobjekts; beim Rate Limit (429 ohne Code) ginge die passende Meldung verloren",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "t(authErrorKey(error))",
+          "nachher": "t(authErrorKey(error.code))",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "handleResend bzw. onPress am Pressable in AppButton (Button „Resend email“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die echte Zuordnung in authErrorKey (z. B. status 429) läuft wegen des Mocks nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "authErrorKey ist gemockt und liefert die 429-Meldung unabhängig vom Argument; der Test prüft nicht, womit es aufgerufen wird. So bleibt eine falsche Übergabe des Fehlers unbemerkt, obwohl gerade die passende Meldung zugesagt ist.",
+      "nurMocks": false,
+      "duplikate": []
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should show a generic error if the request fails",
+      "verhalten": "Schlägt die Anfrage beim erneuten Senden fehl (Exception), erscheint eine allgemeine Fehlermeldung.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "      setResendError(t(\"Something went wrong. Please try again.\"));",
+          "nachher": "      setResendError(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Something went wrong. Please try again."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rohe technische Meldung (error.message) statt der allgemeinen Meldung",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "      setResendError(t(\"Something went wrong. Please try again.\"));",
+          "nachher": "      setResendError(error.message || t(\"Something went wrong. Please try again.\"));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(await findByText(\"Something went wrong. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: Something went wrong. Please try again."
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "handleResend bzw. onPress am Pressable in AppButton (Button „Resend email“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Button nach dem Fehler wieder benutzbar ist (isSending zurückgesetzt), wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/auth/email-verification.jsx",
+            "vorher": "    } finally {\n      setIsSending(false);",
+            "nachher": "    } finally {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Ist die Weitergabe von onPress am Pressable in AppButton unterbrochen, bleibt der Test grün (fireEvent findet den Handler an der umgebenden Komponente); auch die komplette Frontend-Suite (855 Tests) blieb mit dieser Änderung grün. Die Proben zur Meldung selbst sind rot an der Assertion.",
+      "nurMocks": false,
+      "duplikate": []
+    },
+    {
+      "id": "frontend/__tests__/auth/email-verification.test.jsx::EmailVerification > should go to the login screen",
+      "verhalten": "„Confirmed – go to login“ ersetzt den Screen durch /auth/login, auch während der Countdown läuft.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "README.md, Abschnitt „2. E-Mail bestätigen“: „auf Bestätigt – zum Login tippen und anmelden“"
+      },
+      "assertionen": [
+        "expect(router.replace).toHaveBeenCalledWith(\"/auth/login\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).toHaveBeenCalledWith(\"/auth/login\")",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "onPress={() => router.replace(\"/auth/login\")}",
+          "nachher": "onPress={() => router.replace(\"/auth/register\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(router.replace).toHaveBeenCalledWith(\"/auth/login\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/auth/login\"\nReceived: \"/auth/register\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Login-Button wird versehentlich wie „Resend email“ während des Countdowns gesperrt",
+          "datei": "frontend/src/app/auth/email-verification.jsx",
+          "vorher": "            variant=\"outline\"\n",
+          "nachher": "            variant=\"outline\"\n            disabled={isResendDisabled}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(router.replace).toHaveBeenCalledWith(\"/auth/login\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/auth/login\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (router.replace) am Pressable in AppButton (Button „Confirmed – go to login“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Button „Use a different email address“ (→ /auth/register) wird in der Datei nicht getestet."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Ist die Weitergabe von onPress am Pressable in AppButton unterbrochen, bleibt der Test grün (fireEvent findet den Handler an der umgebenden Komponente); auch die komplette Frontend-Suite (855 Tests) blieb mit dieser Änderung grün. Der Weg zum Login könnte also tot sein. Ziel und Sperre sind dagegen abgesichert.",
+      "nurMocks": false,
+      "duplikate": []
+    }
+  ]
+}
