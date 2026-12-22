@@ -1,0 +1,123 @@
+{
+  "datei": "frontend/src/utils/textHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/textHelpers.test.js::capitalize > should capitalize the first letter of a string",
+      "verhalten": "capitalize schreibt den ersten Buchstaben eines Strings groß und lässt bei durchgehend kleingeschriebener Eingabe den Rest klein.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(capitalize(\"teststring\")).toBe(\"Teststring\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(capitalize(\"teststring\")).toBe(\"Teststring\")",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "str.charAt(0).toUpperCase()",
+          "nachher": "str.charAt(0)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(capitalize(\"teststring\")).toBe(\"Teststring\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Teststring\"\nReceived: \"teststring\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ganzer Kategoriename wird groß geschrieben statt nur des ersten Buchstabens",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "return str.charAt(0).toUpperCase() + str.slice(1);",
+          "nachher": "return str.toUpperCase();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 5: expect(capitalize(\"teststring\")).toBe(\"Teststring\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Teststring\"\nReceived: \"TESTSTRING\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Eingaben mit Großbuchstaben nach dem ersten Zeichen (z. B. \"iOS\") werden nicht geprüft: Kleinschreiben des Rests bleibt unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/utils/textHelpers.js",
+            "vorher": "str.slice(1)",
+            "nachher": "str.slice(1).toLowerCase()",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Funktion wird in CatalogTab.jsx für die Überschriften der Kategorien genutzt. Beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/utils/textHelpers.test.js::capitalize > should return an empty string and not crash if falsy values are provided",
+      "verhalten": "capitalize liefert für null, undefined und den leeren String einen leeren String, ohne abzustürzen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(capitalize(null)).toBe(\"\")",
+        "expect(capitalize(undefined)).toBe(\"\")",
+        "expect(capitalize(\"\")).toBe(\"\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(capitalize(null)).toBe(\"\")",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "if (!str) return \"\";",
+          "nachher": "if (str === null) return str;\n  if (!str) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(capitalize(null)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(capitalize(undefined)).toBe(\"\")",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "if (!str) return \"\";",
+          "nachher": "if (str === undefined) return str;\n  if (!str) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 10: expect(capitalize(undefined)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(capitalize(\"\")).toBe(\"\")",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "if (!str) return \"\";",
+          "nachher": "if (str === \"\") return null;\n  if (!str) return \"\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(capitalize(\"\")).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Guard gibt die Eingabe zurück statt eines leeren Strings",
+          "datei": "frontend/src/utils/textHelpers.js",
+          "vorher": "if (!str) return \"\";",
+          "nachher": "if (!str) return str;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 9: expect(capitalize(null)).toBe(\"\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: null"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an den Assertions. Ermessen: Der heutige Aufrufer (CatalogTab.jsx) filtert Tasks ohne Kategorie vorher heraus; gewertet als Robustheit der genutzten Funktion."
+    }
+  ]
+}
