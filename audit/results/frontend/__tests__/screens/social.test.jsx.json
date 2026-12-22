@@ -1,0 +1,87 @@
+{
+  "datei": "frontend/__tests__/screens/social.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/social.test.jsx::SocialScreen > should render the friends view",
+      "verhalten": "Der Social-Tab rendert einen ScreenWrapper und die Freunde-Ansicht (FriendsTab).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Social („Freunde“); frontend/DESIGN.md, Regel „Screens are wrapped in ScreenWrapper“ mit fester variant"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy()",
+        "expect(screen.getByTestId(\"friends-tab\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/social.jsx",
+          "vorher": "<ScreenWrapper variant=\"tab\">\n    <FriendsTab />\n  </ScreenWrapper>",
+          "nachher": "<FriendsTab />",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(screen.getByTestId(\"screen-wrapper\")).toBeTruthy();\nError: Unable to find an element with testID: screen-wrapper"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"friends-tab\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/social.jsx",
+          "vorher": "    <FriendsTab />\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(screen.getByTestId(\"friends-tab\")).toBeTruthy();\nError: Unable to find an element with testID: friends-tab"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Screen bindet statt der ganzen Freunde-Ansicht nur deren Einladen-Karte ein (falscher Import)",
+          "datei": "frontend/src/app/(tabs)/social.jsx",
+          "vorher": "import FriendsTab from \"@/components/social/FriendsTab\";",
+          "nachher": "import FriendsTab from \"@/components/profile/InviteFriendCard\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(screen.getByTestId(\"friends-tab\")).toBeTruthy();\nError: Unable to find an element with testID: friends-tab"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Freunde-Ansicht innerhalb des ScreenWrapper liegt, wird nicht geprüft: Beide Elemente werden nur einzeln gesucht.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/social.jsx",
+            "vorher": "<ScreenWrapper variant=\"tab\">\n    <FriendsTab />\n  </ScreenWrapper>",
+            "nachher": "<>\n    <ScreenWrapper variant=\"tab\" />\n    <FriendsTab />\n  </>",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die variant \"tab\" wird nicht geprüft; der ScreenWrapper-Mock verwirft alle Props außer children.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/social.jsx",
+            "vorher": "variant=\"tab\"",
+            "nachher": "variant=\"stack\"",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Inhalt der Freunde-Ansicht wird nicht geprüft, FriendsTab ist gemockt (Inhalt prüft frontend/src/components/social/FriendsTab.test.jsx).",
+          "beweis": {
+            "datei": "frontend/src/components/social/FriendsTab.jsx",
+            "vorher": "export default function FriendsTab() {",
+            "nachher": "export default function FriendsTab() {\n  if (FriendsTab) return null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Social-Tab ist im MVP und wird im Tab-Layout genutzt. Fehlender Wrapper, fehlende Freunde-Ansicht und falsch eingebundene Komponente sind rot an der Assertion belegt. Verschachtelung, variant und Inhalt der Ansicht sagen weder Name noch Assertions zu (Lücken)."
+    }
+  ]
+}
