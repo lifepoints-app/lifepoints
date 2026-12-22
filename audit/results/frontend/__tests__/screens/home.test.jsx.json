@@ -1,0 +1,139 @@
+{
+  "datei": "frontend/__tests__/screens/home.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/home.test.jsx::HomeScreen > should render the feed list while isLoading is true",
+      "verhalten": "Solange der Feed lädt, rendert der Home-Screen die Feed-Liste und ersetzt sie nicht durch nichts oder eine andere Ansicht.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"animated-screen-list\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"animated-screen-list\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "  return (\n    <ScreenWrapper variant=\"list\" scrollY={scrollY} scrollable={false}>",
+          "nachher": "  if (isLoading) return null;\n\n  return (\n    <ScreenWrapper variant=\"list\" scrollY={scrollY} scrollable={false}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(screen.getByTestId(\"animated-screen-list\")).toBeTruthy(); Error: Unable to find an element with testID: animated-screen-list"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Früher Return während des Ladens zeigt nur die Überschrift statt der Feed-Liste",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "  return (\n    <ScreenWrapper variant=\"list\" scrollY={scrollY} scrollable={false}>",
+          "nachher": "  if (isLoading) return <ScreenWrapper variant=\"list\" scrollable={false}><SectionHeader title={\"Feed\"} /></ScreenWrapper>;\n\n  return (\n    <ScreenWrapper variant=\"list\" scrollY={scrollY} scrollable={false}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 60: expect(screen.getByTestId(\"animated-screen-list\")).toBeTruthy(); Error: Unable to find an element with testID: animated-screen-list"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Skeleton-Einträge während des Ladens nennt und prüft der Test nicht: Mit leerer Liste statt SKELETON_ITEMS bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/home.jsx",
+            "vorher": "data={isLoading ? SKELETON_ITEMS : displayedItems}",
+            "nachher": "data={isLoading ? [] : displayedItems}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Name und Assertion sagen nur zu, dass die Liste beim Laden gerendert wird; beide Proben dazu sind rot an der Assertion. Die fehlenden Skeletons liegen außerhalb dieser Zusage (Lücke). Kein anderer Test prüft das."
+    },
+    {
+      "id": "frontend/__tests__/screens/home.test.jsx::HomeScreen > should render the feed items correctly when data is loaded",
+      "verhalten": "Nach dem Laden zeigt der Home-Screen für jeden Eintrag aus feedItems einen FeedItem in der Feed-Liste.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Home-Feed (Bild-Posts im Feed)"
+      },
+      "assertionen": [
+        "expect(screen.getByTestId(\"feed-item-1\")).toBeTruthy()",
+        "expect(screen.getByTestId(\"feed-item-2\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"feed-item-1\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "setDisplayedItems(feedItems);",
+          "nachher": "setDisplayedItems(feedItems.slice(1));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(screen.getByTestId(\"feed-item-1\")).toBeTruthy(); Error: Unable to find an element with testID: feed-item-1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"feed-item-2\")).toBeTruthy()",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "setDisplayedItems(feedItems);",
+          "nachher": "setDisplayedItems(feedItems.slice(0, 1));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 74: expect(screen.getByTestId(\"feed-item-2\")).toBeTruthy(); Error: Unable to find an element with testID: feed-item-2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "renderItem gibt nur die id weiter: Die Posts erscheinen ohne Inhalt",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "({ item }) => <FeedItem {...item} now={now} isLoading={isLoading} />",
+          "nachher": "({ item }) => <FeedItem id={item.id} now={now} isLoading={isLoading} />",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "renderItem setzt isLoading fest auf true: Geladene Posts bleiben Skeletons",
+          "datei": "frontend/src/app/(tabs)/home.jsx",
+          "vorher": "({ item }) => <FeedItem {...item} now={now} isLoading={isLoading} />",
+          "nachher": "({ item }) => <FeedItem {...item} now={now} isLoading={true} />",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Reihenfolge der Posts wird nicht geprüft (Server-Posts zuerst sichert useHome.test.js nur im Hook).",
+          "beweis": {
+            "datei": "frontend/src/app/(tabs)/home.jsx",
+            "vorher": "setDisplayedItems(feedItems);",
+            "nachher": "setDisplayedItems([...feedItems].reverse());",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wechsel von Laden zu geladen auf demselben gerenderten Screen (useEffect übernimmt feedItems) wird nicht geprüft: Daten stehen schon beim ersten Render bereit."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlerhinweis mit „Erneut versuchen“, Aktualisieren und Nachladen am Listenende prüft kein Test dieser Datei; die useHome-Mockdaten enthalten isError, retry, now und loadMore nicht."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Der Name sagt „correctly“ zu, geprüft wird nur die testID aus dem FeedItem-Mock, die allein von der id abhängt. Werden die Post-Daten nicht weitergereicht oder bleiben alle Posts Skeletons, ist der Home-Feed unbrauchbar und der Test grün. FeedItem.test.jsx prüft nur die Komponente, nicht die Verdrahtung im Screen. Vorschlag: im Mock Props (z. B. title und isLoading) ausgeben und prüfen."
+    }
+  ]
+}
