@@ -1,0 +1,369 @@
+{
+  "datei": "frontend/src/store/useStore.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > markiert eine fehlgeschlagene Hydration, damit die App trotzdem startet",
+      "verhalten": "Meldet die Hydration einen Fehler, setzt der Callback aus onRehydrateStorage hydrationFailed auf true.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(useStore.getState().hydrationFailed).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().hydrationFailed).toBe(true)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "useStore.setState({ hydrationFailed: true });",
+          "nachher": "useStore.setState({ hydrationFailed: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(useStore.getState().hydrationFailed).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Flag wird nur gesetzt, wenn zustand auch einen State liefert (bei einem Fehler ist er undefined)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (error) {",
+          "nachher": "if (error && _state) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 15: expect(useStore.getState().hydrationFailed).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die App wegen des Flags wirklich startet, prüft dieser Test nicht: ignoriert useStoreHydrated das Flag, bleibt er grün. Das deckt useStoreHydrated.test.js ab („liefert true, wenn das Laden des gespeicherten Zustands fehlgeschlagen ist“).",
+          "beweis": {
+            "datei": "frontend/src/hooks/useStoreHydrated.js",
+            "vorher": "return hydrated || hydrationFailed;",
+            "nachher": "return hydrated;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein SyntaxError wird geprüft, kein Lesefehler aus AsyncStorage.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "if (error) {",
+            "nachher": "if (error instanceof SyntaxError) {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert das Flag, ohne das die App bei defektem Speicher auf dem Splash-Screen bliebe. Assertion und naheliegender Fehler sind rot. Der Nebensatz „damit die App trotzdem startet“ ist als Zweck gelesen, nicht als eigene Zusage; der Start selbst steht als Lücke."
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > lässt das Flag bei erfolgreicher Hydration unverändert",
+      "verhalten": "Ohne Fehler bleibt hydrationFailed nach dem Callback aus onRehydrateStorage false.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(useStore.getState().hydrationFailed).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().hydrationFailed).toBe(false)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (error) {",
+          "nachher": "if (true) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(useStore.getState().hydrationFailed).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Prüfung auf error !== null: bei Erfolg ist error undefined und gilt als Fehler",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (error) {",
+          "nachher": "if (error !== null) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(useStore.getState().hydrationFailed).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test startet mit false: ein bereits gesetztes Flag, das bei Erfolg zurückgesetzt wird, fällt nicht auf.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "if (error) {",
+            "nachher": "useStore.setState({ hydrationFailed: Boolean(error) });\n          if (error) {",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Gegenstück zum Fehlerfall: Eine erfolgreiche Hydration darf nicht als Fehler gelten. Beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > speichert das Flag nicht",
+      "verhalten": "partialize gibt hydrationFailed nicht an den Speicher weiter.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile 76: Liste der auf dem Gerät gespeicherten Werte (partialize), ohne hydrationFailed"
+      },
+      "assertionen": [
+        "expect(persisted).not.toHaveProperty(\"hydrationFailed\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(persisted).not.toHaveProperty(\"hydrationFailed\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "showInstaTrackingModal: state.showInstaTrackingModal\n",
+          "nachher": "showInstaTrackingModal: state.showInstaTrackingModal,\n          hydrationFailed: state.hydrationFailed\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(persisted).not.toHaveProperty(\"hydrationFailed\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"hydrationFailed\"\n\nReceived value: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "partialize übernimmt den ganzen State per Spread",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "partialize: (state) => ({",
+          "nachher": "partialize: (state) => ({\n          ...state,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 28: expect(persisted).not.toHaveProperty(\"hydrationFailed\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"hydrationFailed\"\n\nReceived value: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Ein gespeichertes Fehler-Flag würde den nächsten Start verfälschen. Beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > verwirft beim Laden alter Stände lokal gewählte Profilbilder",
+      "verhalten": "migrate setzt ein Profilbild mit file://-, blob:- oder leerem Wert auf null und behält https-URLs und die übrigen Profilfelder.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile 41: lokal gewählte Bilder älterer App-Versionen werden beim Update verworfen"
+      },
+      "assertionen": [
+        "expect(migrated(\"file:///data/bild.jpg\")).toEqual({ name: \"Anna\", avatar: null })",
+        "expect(migrated(\"blob:http://localhost:8081/abc\").avatar).toBeNull()",
+        "expect(migrated(\"\").avatar).toBeNull()",
+        "expect(migrated(\"https://cdn.example/avatar.webp\").avatar).toBe(\"https://cdn.example/avatar.webp\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(migrated(\"file:///data/bild.jpg\")).toEqual({ name: \"Anna\", avatar: null })",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "/^https?:\\/\\//i.test(avatar)",
+          "nachher": "/^(https?:\\/\\/|file:)/i.test(avatar)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(migrated(\"file:///data/bild.jpg\")).toEqual({ name: \"Anna\", avatar: null });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"avatar\": null,\n+   \"avatar\": \"file:///data/bild.jpg\",\n    \"name\": \"Anna\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(migrated(\"blob:http://localhost:8081/abc\").avatar).toBeNull()",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "/^https?:\\/\\//i.test(avatar)",
+          "nachher": "/^(https?:\\/\\/|blob:)/i.test(avatar)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(migrated(\"blob:http://localhost:8081/abc\").avatar).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"blob:http://localhost:8081/abc\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(migrated(\"\").avatar).toBeNull()",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "/^https?:\\/\\//i.test(avatar)",
+          "nachher": "(avatar === \"\" || /^https?:\\/\\//i.test(avatar))",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 37: expect(migrated(\"\").avatar).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(migrated(\"https://cdn.example/avatar.webp\").avatar).toBe(\"https://cdn.example/avatar.webp\")",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "/^https?:\\/\\//i.test(avatar)",
+          "nachher": "/^http:\\/\\//i.test(avatar)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 38: expect(migrated(\"https://cdn.example/avatar.webp\").avatar).toBe(\"https://cdn.example/avatar.webp\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"https://cdn.example/avatar.webp\"\nReceived: null"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "URL-Prüfung ohne Anker ^, sodass blob:http://… als Backend-URL durchgeht",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "/^https?:\\/\\//i.test(avatar)",
+          "nachher": "/https?:\\/\\//i.test(avatar)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: expect(migrated(\"blob:http://localhost:8081/abc\").avatar).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"blob:http://localhost:8081/abc\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "data:-URLs (im Code-Kommentar als lokales Bild genannt) prüft der Test nicht; eine Sperrliste nur für file:, blob: und leer bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "/^https?:\\/\\//i.test(avatar)",
+            "nachher": "!/^(file:|blob:|$)/i.test(avatar)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test lädt nur einen Stand der Version 3 (version - 1). Bereinigt migrate Stände vor Version 3 nicht, also die mit lokalen Bildern, bleibt er grün.",
+          "beweis": {
+            "datei": "frontend/src/store/useStore.js",
+            "vorher": "migrate: (persistedState) => {\n          const {\n            hasCompletedOnboarding,\n            activities,\n            activeTaskIds,\n            completedTaskIds,\n            trackedTasks,\n            questProgress,\n            questPeriods,\n            myPosts,\n            ...rest\n          } = persistedState || {};\n          if (!rest.profile) return rest;",
+            "nachher": "migrate: (persistedState, from) => {\n          const {\n            hasCompletedOnboarding,\n            activities,\n            activeTaskIds,\n            completedTaskIds,\n            trackedTasks,\n            questProgress,\n            questPeriods,\n            myPosts,\n            ...rest\n          } = persistedState || {};\n          if (!rest.profile || from < 3) return rest;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert die Bereinigung alter Bildpfade. Alle vier Assertions und der naheliegende Fehler sind rot; data: und ältere Versionen sind weitere Eingaben, die der Test nicht aufbaut."
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > verwirft beim Laden eines Stands der Version 3 die entfernten Profilfelder",
+      "verhalten": "Die Speicher-Version ist 4, und migrate entfernt aus einem Stand der Version 3 die zwölf alten Profilfelder, während Stammdaten, friends und die Werte außerhalb des Profils bleiben.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile 64: beim Entfernen eines gespeicherten Schlüssels version erhöhen und ihn in migrate entfernen"
+      },
+      "assertionen": [
+        "expect(version).toBe(4)",
+        "expect(migrate(stored, 3)).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(version).toBe(4)",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "version: 4,",
+          "nachher": "version: 5,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: expect(version).toBe(4);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 4\nReceived: 5"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(migrate(stored, 3)).toEqual({",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            pushToken,\n            ...profile",
+          "nachher": "            ...profile",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(migrate(stored, 3)).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n@@ -6,9 +6,10 @@\n      \"description\": \"Hallo\",\n      \"friends\": Array [\n        \"user-2\",\n      ],\n      \"name\": \"Anna\",\n+     \"pushToken\": \"ExponentPushToken[abc]\",\n      \"username\": \"anna\",\n    },\n    \"showInstaTrackingModal\": false,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein entferntes Feld (surveyAnswers) wird in migrate vergessen",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "            surveyAnswers,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(migrate(stored, 3)).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 4\n\n@@ -6,9 +6,13 @@\n      \"description\": \"Hallo\",\n      \"friends\": Array [\n        \"user-2\",\n      ],\n      \"name\": \"Anna\",\n+     \"surveyAnswers\": Object {\n+       \"goals\": Array [],\n+       \"interests\": Array [],\n+     },\n      \"username\": \"anna\",\n    },\n    \"showInstaTrackingModal\": false,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "migrate leert beim Aufräumen die Liste friends",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "return { ...rest, profile: { ...profile,",
+          "nachher": "return { ...rest, profile: { ...profile, friends: [],",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(migrate(stored, 3)).toEqual({\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n@@ -2,13 +2,11 @@\n    \"isAuthenticated\": true,\n    \"needsOnboarding\": false,\n    \"profile\": Object {\n      \"avatar\": \"https://cdn.example/avatar.webp\",\n      \"description\": \"Hallo\",\n-     \"friends\": Array [\n-       \"user-2\",\n-     ],\n+     \"friends\": Array [],\n      \"name\": \"Anna\",\n      \"username\": \"anna\",\n    },\n    \"showInstaTrackingModal\": false,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sichert, dass alte Installationen die entfernten Felder verlieren und nichts anderes. Alle Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/store/useStore.test.js::useStore persist > kommt beim Migrieren auch ohne gespeichertes Profil aus",
+      "verhalten": "migrate gibt für einen Stand ohne Profil den Stand ohne neues profile zurück und für undefined ein leeres Objekt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(migrate({ needsOnboarding: false }, 2)).toEqual({ needsOnboarding: false })",
+        "expect(migrate(undefined, 2)).toEqual({})"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(migrate({ needsOnboarding: false }, 2)).toEqual({ needsOnboarding: false })",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;",
+          "nachher": "if (!rest.profile) return { ...rest, profile: {} };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(migrate({ needsOnboarding: false }, 2)).toEqual({ needsOnboarding: false });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n    \"needsOnboarding\": false,\n+   \"profile\": Object {},\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(migrate(undefined, 2)).toEqual({})",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "persistedState || {};",
+          "nachher": "persistedState || { needsOnboarding: false };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 88: expect(migrate(undefined, 2)).toEqual({});\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Object {}\n+ Object {\n+   \"needsOnboarding\": false,\n+ }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Umbau ohne frühes return: migrate liefert profile: undefined, das beim Zusammenführen das Standardprofil überschreibt",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;\n          const {\n            eventStats,\n            unlockedTrophies,\n            justUnlockedTrophies,\n            popupQueue,\n            activeFrame,\n            unlockedCustomizables,\n            justUnlockedCustomizables,\n            surveyAnswers,\n            leagueIndex,\n            rankIndex,\n            hasSeenNotificationPrompt,\n            pushToken,\n            ...profile\n          } = rest.profile;\n          return { ...rest, profile: { ...profile, avatar: toBackendAvatar(profile.avatar) } };",
+          "nachher": "const {\n            eventStats,\n            unlockedTrophies,\n            justUnlockedTrophies,\n            popupQueue,\n            activeFrame,\n            unlockedCustomizables,\n            justUnlockedCustomizables,\n            surveyAnswers,\n            leagueIndex,\n            rankIndex,\n            hasSeenNotificationPrompt,\n            pushToken,\n            ...profile\n          } = rest.profile || {};\n          return { ...rest, profile: rest.profile && { ...profile, avatar: toBackendAvatar(profile.avatar) } };",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schutz entfernt und mit Fallback {} ersetzt: migrate erfindet ein Profil { avatar: null }",
+          "datei": "frontend/src/store/useStore.js",
+          "vorher": "if (!rest.profile) return rest;\n          const {\n            eventStats,\n            unlockedTrophies,\n            justUnlockedTrophies,\n            popupQueue,\n            activeFrame,\n            unlockedCustomizables,\n            justUnlockedCustomizables,\n            surveyAnswers,\n            leagueIndex,\n            rankIndex,\n            hasSeenNotificationPrompt,\n            pushToken,\n            ...profile\n          } = rest.profile;\n          return { ...rest, profile: { ...profile, avatar: toBackendAvatar(profile.avatar) } };",
+          "nachher": "const {\n            eventStats,\n            unlockedTrophies,\n            justUnlockedTrophies,\n            popupQueue,\n            activeFrame,\n            unlockedCustomizables,\n            justUnlockedCustomizables,\n            surveyAnswers,\n            leagueIndex,\n            rankIndex,\n            hasSeenNotificationPrompt,\n            pushToken,\n            ...profile\n          } = rest.profile || {};\n          return { ...rest, profile: { ...profile, avatar: toBackendAvatar(profile.avatar) } };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: expect(migrate({ needsOnboarding: false }, 2)).toEqual({ needsOnboarding: false });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 3\n\n  Object {\n    \"needsOnboarding\": false,\n+   \"profile\": Object {\n+     \"avatar\": null,\n+   },\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "toEqual ignoriert Felder mit undefined: migrate darf profile: undefined liefern, ohne dass der Test es merkt. useStore.js hat kein eigenes merge, und das Standard-merge von zustand ({ ...currentState, ...persistedState }, am Quellcode gelesen, nicht ausgeführt) würde damit das Standardprofil überschreiben. toStrictEqual statt toEqual würde das erkennen (nicht ausgeprobt)."
+    }
+  ]
+}
