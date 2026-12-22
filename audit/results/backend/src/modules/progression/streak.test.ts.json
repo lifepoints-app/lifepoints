@@ -1,0 +1,306 @@
+{
+  "datei": "backend/src/modules/progression/streak.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/modules/progression/streak.test.ts::streak > startet bei 1",
+      "verhalten": "Der erste Abschluss überhaupt ergibt einen Streak von 1 mit dem Abschlusstag als letztem Streak-Tag.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(advanceStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toEqual({ count: 1, lastDay: \"2026-11-28\" })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(advanceStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toEqual({ count: 1, lastDay: \"2026-11-28\" })",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "if (state.lastDay === null) return { count: 1, lastDay: day };",
+          "nachher": "if (state.lastDay === null) return { count: 0, lastDay: day };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(advanceStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toEqual({ count: 1, lastDay: \"2026-11-28\" });\nAssertionError: expected { count: +0, lastDay: '2026-11-28' } to deeply equal { count: 1, lastDay: '2026-11-28' }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der erste Abschluss wird nicht gezählt, der Stand bleibt unverändert",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "if (state.lastDay === null) return { count: 1, lastDay: day };",
+          "nachher": "if (state.lastDay === null) return state;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 7: expect(advanceStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toEqual({ count: 1, lastDay: \"2026-11-28\" });\nAssertionError: expected { count: +0, lastDay: null } to deeply equal { count: 1, lastDay: '2026-11-28' }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > startet, verhindert Doppelstart und vergibt beim Abschluss serverseitig Punkte"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. advanceStreak wird über recordCompletionDay von runs/runs.ts genutzt. Der Integrationstest prüft laut Code streak: 1 nur innerhalb der Abschlussantwort, nicht den gespeicherten Tag, also kein vollständiges Duplikat."
+    },
+    {
+      "id": "backend/src/modules/progression/streak.test.ts::streak > zählt aufeinanderfolgende Tage hoch, auch über Monatsgrenzen",
+      "verhalten": "Ein Abschluss am Folgetag erhöht den Streak um 1 und setzt den letzten Streak-Tag, auch über eine Monatsgrenze.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(advanceStreak({ count: 3, lastDay: \"2026-11-30\" }, \"2026-12-01\")).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(advanceStreak({ count: 3, lastDay: \"2026-11-30\" }, \"2026-12-01\")).toEqual({",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "count: state.count + 1",
+          "nachher": "count: state.count + 2",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(advanceStreak({ count: 3, lastDay: \"2026-11-30\" }, \"2026-12-01\")).toEqual({\nAssertionError: expected { count: 5, lastDay: '2026-12-01' } to deeply equal { count: 4, lastDay: '2026-12-01' }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Folgetag wird nur im Monatstag hochgezählt (ohne Monatsübertrag)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "day === addDays(state.lastDay, 1)",
+          "nachher": "day === state.lastDay.slice(0, 8) + String(Number(state.lastDay.slice(8)) + 1).padStart(2, \"0\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 11: expect(advanceStreak({ count: 3, lastDay: \"2026-11-30\" }, \"2026-12-01\")).toEqual({\nAssertionError: expected { count: 1, lastDay: '2026-12-01' } to deeply equal { count: 4, lastDay: '2026-12-01' }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > zählt Streaks über Tage und berechnet Level aus den verdienten LP"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Den Jahreswechsel (31.12. auf 01.01.) prüft der Test nicht: Wird das Jahr des letzten Tages beibehalten, bleibt er grün.",
+          "beweis": {
+            "datei": "backend/src/modules/progression/streak.ts",
+            "vorher": "day === addDays(state.lastDay, 1)",
+            "nachher": "day === String(Number(state.lastDay.slice(0, 4))) + addDays(state.lastDay, 1).slice(4)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Der Integrationstest prüft das Hochzählen nur innerhalb eines Monats."
+    },
+    {
+      "id": "backend/src/modules/progression/streak.test.ts::streak > bleibt am selben Tag und bei älteren Abschlüssen gleich",
+      "verhalten": "Ein weiterer Abschluss am selben Tag oder ein älterer vom Vortag lässt den Streak-Stand unverändert (dasselbe Objekt).",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(advanceStreak(state, \"2026-11-28\")).toBe(state)",
+        "expect(advanceStreak(state, \"2026-11-27\")).toBe(state)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "backend/src/modules/progression/streak.test.ts::streak > zählt aufeinanderfolgende Tage hoch, auch über Monatsgrenzen",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(advanceStreak(state, \"2026-11-28\")).toBe(state)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "if (day <= state.lastDay) return state;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(advanceStreak(state, \"2026-11-28\")).toBe(state);\nAssertionError: expected { count: 1, lastDay: '2026-11-28' } to be { count: 3, lastDay: '2026-11-28' } // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(advanceStreak(state, \"2026-11-27\")).toBe(state)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "if (day <= state.lastDay) return state;",
+          "nachher": "if (day === state.lastDay) return state;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(advanceStreak(state, \"2026-11-27\")).toBe(state);\nAssertionError: expected { count: 1, lastDay: '2026-11-27' } to be { count: 3, lastDay: '2026-11-28' } // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein älterer Abschluss setzt den letzten Streak-Tag zurück (Anzahl bleibt)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "if (day <= state.lastDay) return state;",
+          "nachher": "if (day === state.lastDay) return state;\n  if (day < state.lastDay) return { count: state.count, lastDay: day };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 20: expect(advanceStreak(state, \"2026-11-27\")).toBe(state);\nAssertionError: expected { count: 3, lastDay: '2026-11-27' } to be { count: 3, lastDay: '2026-11-28' } // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ältere Abschlüsse, die mehr als einen Tag zurückliegen, prüft der Test nicht: Werden nur derselbe Tag und der Vortag abgefangen, bleibt er grün.",
+          "beweis": {
+            "datei": "backend/src/modules/progression/streak.ts",
+            "vorher": "if (day <= state.lastDay) return state;",
+            "nachher": "if (day === state.lastDay || day === addDays(state.lastDay, -1)) return state;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Sperre, zweite Assertion und naheliegender Fehler sind rot an der Assertion. toBe ist sinnvoll: store.ts schreibt nur, wenn after !== before."
+    },
+    {
+      "id": "backend/src/modules/progression/streak.test.ts::streak > beginnt nach einer Lücke neu",
+      "verhalten": "Ein Abschluss nach zwei ausgelassenen Tagen beginnt den Streak bei 1 mit dem neuen Tag.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(advanceStreak({ count: 9, lastDay: \"2026-11-25\" }, \"2026-11-28\")).toEqual({"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(advanceStreak({ count: 9, lastDay: \"2026-11-25\" }, \"2026-11-28\")).toEqual({",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "return { count: 1, lastDay: day };\n};",
+          "nachher": "return { count: 0, lastDay: day };\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(advanceStreak({ count: 9, lastDay: \"2026-11-25\" }, \"2026-11-28\")).toEqual({\nAssertionError: expected { count: +0, lastDay: '2026-11-28' } to deeply equal { count: 1, lastDay: '2026-11-28' }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Neubeginn wird der letzte Streak-Tag nicht fortgeschrieben",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "return { count: 1, lastDay: day };\n};",
+          "nachher": "return { count: 1, lastDay: state.lastDay };\n};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(advanceStreak({ count: 9, lastDay: \"2026-11-25\" }, \"2026-11-28\")).toEqual({\nAssertionError: expected { count: 1, lastDay: '2026-11-25' } to deeply equal { count: 1, lastDay: '2026-11-28' }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die kleinste Lücke (genau ein ausgelassener Tag) prüft der Test nicht: Zählt auch der übernächste Tag weiter, bleibt er grün. Ein Lauf mit derselben Änderung ließ auch app.int.test.ts vollständig grün.",
+          "beweis": {
+            "datei": "backend/src/modules/progression/streak.ts",
+            "vorher": "if (day === addDays(state.lastDay, 1)) return { count: state.count + 1, lastDay: day };",
+            "nachher": "if (day === addDays(state.lastDay, 1) || day === addDays(state.lastDay, 2)) return { count: state.count + 1, lastDay: day };",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Ermessen: Die Grenze von genau einem ausgelassenen Tag ist nach der Rubrik eine weitere Eingabe und damit eine Lücke; sie ist aber der wichtigste fehlende Fall dieser Datei."
+    },
+    {
+      "id": "backend/src/modules/progression/streak.test.ts::streak > gilt bei der Anzeige ab vorgestern als gerissen",
+      "verhalten": "Die Anzeige liefert den Streak, wenn der letzte Streak-Tag heute oder gestern ist, sonst 0 (vorgestern bzw. noch nie).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/README.md, Abschnitt „Punkte, Level, Streaks“: gilt beim Anzeigen als gerissen, wenn der letzte Tag vor gestern liegt"
+      },
+      "assertionen": [
+        "expect(currentStreak({ count: 5, lastDay: \"2026-11-28\" }, \"2026-11-28\")).toBe(5)",
+        "expect(currentStreak({ count: 5, lastDay: \"2026-11-27\" }, \"2026-11-28\")).toBe(5)",
+        "expect(currentStreak({ count: 5, lastDay: \"2026-11-26\" }, \"2026-11-28\")).toBe(0)",
+        "expect(currentStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toBe(0)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(currentStreak({ count: 5, lastDay: \"2026-11-28\" }, \"2026-11-28\")).toBe(5)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+          "nachher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) && state.lastDay < today ? state.count : 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: expect(currentStreak({ count: 5, lastDay: \"2026-11-28\" }, \"2026-11-28\")).toBe(5);\nAssertionError: expected +0 to be 5 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(currentStreak({ count: 5, lastDay: \"2026-11-27\" }, \"2026-11-28\")).toBe(5)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+          "nachher": "state.lastDay !== null && state.lastDay >= today ? state.count : 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 32: expect(currentStreak({ count: 5, lastDay: \"2026-11-27\" }, \"2026-11-28\")).toBe(5);\nAssertionError: expected +0 to be 5 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(currentStreak({ count: 5, lastDay: \"2026-11-26\" }, \"2026-11-28\")).toBe(0)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+          "nachher": "state.lastDay !== null && state.lastDay >= addDays(today, -2) ? state.count : 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(currentStreak({ count: 5, lastDay: \"2026-11-26\" }, \"2026-11-28\")).toBe(0);\nAssertionError: expected 5 to be +0 // Object.is equality"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(currentStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toBe(0)",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+          "nachher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : state.lastDay === null ? 1 : 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(currentStreak({ count: 0, lastDay: null }, \"2026-11-28\")).toBe(0);\nAssertionError: expected 1 to be +0 // Object.is equality"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Verfall fehlt: Jeder je erreichte Streak wird weiter angezeigt",
+          "datei": "backend/src/modules/progression/streak.ts",
+          "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+          "nachher": "state.lastDay !== null ? state.count : 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 33: expect(currentStreak({ count: 5, lastDay: \"2026-11-26\" }, \"2026-11-28\")).toBe(0);\nAssertionError: expected 5 to be +0 // Object.is equality"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "backend/src/test/app.int.test.ts::runs, punkte und level > zählt Streaks über Tage und berechnet Level aus den verdienten LP"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Letzte Streak-Tage vor vorgestern prüft der Test nicht: Gilt nur genau vorgestern als gerissen, bleibt er grün.",
+          "beweis": {
+            "datei": "backend/src/modules/progression/streak.ts",
+            "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+            "nachher": "state.lastDay !== null && state.lastDay !== addDays(today, -2) ? state.count : 0;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Monatsgrenzen prüft der Test bei der Anzeige nicht: Ein Vergleich nur der Monatstage bleibt grün.",
+          "beweis": {
+            "datei": "backend/src/modules/progression/streak.ts",
+            "vorher": "state.lastDay !== null && state.lastDay >= addDays(today, -1) ? state.count : 0;",
+            "nachher": "state.lastDay !== null && Number(state.lastDay.slice(8)) >= Number(today.slice(8)) - 1 ? state.count : 0;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Assertions und der naheliegende Fehler scheitern an der Assertion. currentStreak wird von users/routes.ts, quests/routes.ts und runs/runs.ts genutzt. Ermessen: „ab vorgestern“ im Namen ließe sich auch als Zusage für ältere Tage lesen (dann „verbessern“); gewertet als weitere Eingabe und damit Lücke."
+    }
+  ]
+}
