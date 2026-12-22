@@ -1,0 +1,185 @@
+{
+  "datei": "backend/src/test/module-graph.test.ts",
+  "tests": [
+    {
+      "id": "backend/src/test/module-graph.test.ts::Modulgraph > findet die Module und ihre Importe",
+      "verhalten": "Der Modulgraph-Scan liest die Modulordner unter src/modules (mehr als 5) und erkennt den Import von social nach users, damit die Zyklenprüfung nicht an einem leeren Graphen vorbeiläuft.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(graph.size).toBeGreaterThan(5)",
+        "expect(graph.get(\"social\")).toContain(\"users\")"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(graph.size).toBeGreaterThan(5)",
+          "datei": "backend/src/modules/email/index.ts",
+          "vorher": "export type { SendMail } from \"./mailer.js\";",
+          "nachher": "(Ordner verschoben: src/modules/{email,moderation,points,progression,quests,sync,tasks} → src/features/)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: expect(graph.size).toBeGreaterThan(5);\nAssertionError: expected 5 to be greater than 5"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(graph.get(\"social\")).toContain(\"users\")",
+          "datei": "backend/src/modules/social/posts.ts",
+          "vorher": "import Users from \"../users/index.js\";\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(graph.get(\"social\")).toContain(\"users\");\nAssertionError: expected [ 'media', 'moderation', 'runs', …(2) ] to include 'users'"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Module ziehen aus src/modules um, der Scan-Pfad wird nicht nachgezogen: Der Graph ist leer und die Zyklenprüfung wäre trivial grün",
+          "datei": "backend/src/modules/email/index.ts",
+          "vorher": "export type { SendMail } from \"./mailer.js\";",
+          "nachher": "(Ordner verschoben: alle 12 Modulordner aus src/modules/ → src/features/)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: expect(graph.size).toBeGreaterThan(5);\nAssertionError: expected 0 to be greater than 5"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nicht alle Module werden verlangt, nur mehr als 5 von heute 12: Liegen 6 Modulordner außerhalb von src/modules, bleibt die Datei grün, und deren Importe prüft niemand mehr. Die Schwelle ist eine bewusste Rauchprüfung gegen einen leeren Scan (Ordner-Probe per Hilfsskript in Kopie b).",
+          "beweis": {
+            "datei": "backend/src/modules/email/index.ts",
+            "vorher": "export type { SendMail } from \"./mailer.js\";",
+            "nachher": "(Ordner verschoben: src/modules/{email,moderation,points,progression,quests,sync} → src/features/)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Scan zählt auch auskommentierte Importe: Ist der Import social → users nur noch ein Kommentar, gilt er weiter als gefunden.",
+          "beweis": {
+            "datei": "backend/src/modules/social/posts.ts",
+            "vorher": "import Users from \"../users/index.js\";",
+            "nachher": "// import Users from \"../users/index.js\";",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sichert, dass der Zyklentest derselben Datei nicht an einem leeren Graphen grün wird (im Lauf mit allen Modulen verschoben blieb dieser grün, nur der hier bewertete Test wurde rot). Alle Proben rot an der Assertion. Die beiden Ordner-Proben (graph.size, leerer Scan) liefen per Hilfsskript in Kopie b, da probe.mjs keine Ordner verschieben kann (Vitest mit JSON-Reporter; vorher/nachher benennen eine verschobene Datei über eine Zeile daraus). Die Werte 5 und social → users stammen aus dem Code. Ermessen: Die grüne 6-Module-Probe ist als Lücke gewertet, weil der Name keine Anzahl zusagt; wer „die Module“ als „alle“ liest, käme auf verbessern (niedrig)."
+    },
+    {
+      "id": "backend/src/test/module-graph.test.ts::Modulgraph > erkennt einen Zyklus",
+      "verhalten": "findCycles (in der Testdatei definiert) meldet in einem selbst gebauten Graphen a → b → c → a genau diesen Zyklus.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(findCycles(graph)).toEqual([\"a → b → c → a\"])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findCycles(graph)).toEqual([\"a → b → c → a\"])",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Detektor (findCycles) und Eingabegraph liegen vollständig in der Testdatei; kein Produktivcode fließt ein, eine Produktivcode-Probe ist nicht möglich."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Zyklensuche übersieht einen Zyklus über mehr als zwei Module",
+          "ergebnis": "nicht-moeglich",
+          "begruendung": "Detektor (findCycles) und Eingabegraph liegen vollständig in der Testdatei; kein Produktivcode fließt ein, eine Produktivcode-Probe ist nicht möglich."
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "unklar",
+      "begruendung": "Selbsttest des Detektors, Detektor und Eingaben liegen in der Testdatei: keine Produktivcode-Probe möglich (einheitliche Regel für Guard-Tests)."
+    },
+    {
+      "id": "backend/src/test/module-graph.test.ts::Modulgraph > hat keine Importzyklen zwischen Modulen",
+      "verhalten": "Zwischen den Modulordnern unter src/modules gibt es keinen Importzyklus über relative Importe, auch nicht über `import type` oder dynamische Importe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "backend/CLAUDE.md, Architektur-Regel „NEVER create import cycles between modules (`import type` included); `src/test/module-graph.test.ts` fails on any cycle“"
+      },
+      "assertionen": [
+        "expect(findCycles(moduleGraph())).toEqual([])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(findCycles(moduleGraph())).toEqual([])",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "import Auth from \"../auth/index.js\";",
+          "nachher": "import Auth from \"../auth/index.js\";\nimport Social from \"../social/index.js\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(findCycles(moduleGraph())).toEqual([]);\nAssertionError: expected [ 'social → users → social' ] to deeply equal []"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Zyklus über mehrere Module, nur durch `import type` geschlossen (points → social → … → points)",
+          "datei": "backend/src/modules/points/ledger.ts",
+          "vorher": "import type { Db, Tx } from \"../../db/client.js\";",
+          "nachher": "import type { Db, Tx } from \"../../db/client.js\";\nimport type Social from \"../social/index.js\";",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(findCycles(moduleGraph())).toEqual([]);\nAssertionError: expected [ …(3) ] to deeply equal []"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Zyklus wird mit dynamischem import(\"…\") in einer Funktion „umgangen“ (users → social → users)",
+          "datei": "backend/src/modules/users/users.ts",
+          "vorher": "import Auth from \"../auth/index.js\";",
+          "nachher": "import Auth from \"../auth/index.js\";\nexport const loadSocial = async () => (await import(\"../social/index.js\")).default;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(findCycles(moduleGraph())).toEqual([]);\nAssertionError: expected [ 'social → users → social' ] to deeply equal []"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Zyklen über Dateien außerhalb von src/modules werden nicht verfolgt: users importiert jobs/handlers.ts, das social und users importiert.",
+          "beweis": {
+            "datei": "backend/src/modules/users/users.ts",
+            "vorher": "import Auth from \"../auth/index.js\";",
+            "nachher": "import Auth from \"../auth/index.js\";\nimport { createHandlers } from \"../../jobs/handlers.js\";",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dynamischer Import mit Backticks (import(`../social/index.js`)) wird vom Muster nicht erfasst; unübliche Schreibweise.",
+          "beweis": {
+            "datei": "backend/src/modules/users/users.ts",
+            "vorher": "import Auth from \"../auth/index.js\";",
+            "nachher": "import Auth from \"../auth/index.js\";\nexport const loadSocial = async () => (await import(`../social/index.js`)).default;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Setzt eine dokumentierte Architekturregel durch; direkter, transitiver (nur Typen) und dynamischer Zyklus machen ihn an der Assertion rot. Ermessen: Der Umweg über jobs/handlers ist als Lücke gewertet, weil Name und Regel Zyklen zwischen Modulen nennen und der Weg hier über die Verdrahtungsschicht führt."
+    }
+  ]
+}
