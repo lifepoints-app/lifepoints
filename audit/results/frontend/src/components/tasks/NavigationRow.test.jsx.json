@@ -1,0 +1,87 @@
+{
+  "datei": "frontend/src/components/tasks/NavigationRow.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/tasks/NavigationRow.test.jsx::NavigationRow > keeps the default text color on inactive tabs and the accent on the active tab",
+      "verhalten": "Im Segment-Umschalter steht die Beschriftung des aktiven Tabs in der Akzentfarbe und die des inaktiven Tabs in der normalen Textfarbe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, 3.1 Roles: `accent` für „active tabs“, `text` als „Default text and icons“"
+      },
+      "assertionen": [
+        "expect(StyleSheet.flatten(getByText(\"Today\").props.style).color).toBe(Colors.accent)",
+        "expect(StyleSheet.flatten(getByText(\"Catalog\").props.style).color).toBe(Colors.text)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(StyleSheet.flatten(getByText(\"Today\").props.style).color).toBe(Colors.accent)",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "<AppText style={isActive ? { color: MyTheme.accent } : null} bold={isActive}>",
+          "nachher": "<AppText style={isActive ? { color: MyTheme.success } : null} bold={isActive}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 13: expect(StyleSheet.flatten(getByText(\"Today\").props.style).color).toBe(Colors.accent);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(47, 196, 146)\"\nReceived: \"rgb(0, 240, 160)\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(StyleSheet.flatten(getByText(\"Catalog\").props.style).color).toBe(Colors.text)",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "<AppText style={isActive ? { color: MyTheme.accent } : null} bold={isActive}>",
+          "nachher": "<AppText style={isActive ? { color: MyTheme.accent } : { color: MyTheme.textMuted }} bold={isActive}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(StyleSheet.flatten(getByText(\"Catalog\").props.style).color).toBe(Colors.text);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(248, 250, 252)\"\nReceived: \"rgba(248, 250, 252, 0.5)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Inaktiver Tab bekommt `color: undefined` und überschreibt damit die Textfarbe aus AppText (nativ Schwarz)",
+          "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+          "vorher": "<AppText style={isActive ? { color: MyTheme.accent } : null} bold={isActive}>",
+          "nachher": "<AppText style={{ color: isActive ? MyTheme.accent : undefined }} bold={isActive}>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 14: expect(StyleSheet.flatten(getByText(\"Catalog\").props.style).color).toBe(Colors.text);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(248, 250, 252)\"\nReceived: undefined"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur activeIndex={0} ist geprüft: Ist immer der erste Tab hervorgehoben, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+            "vorher": "const isActive = activeIndex === index;",
+            "nachher": "const isActive = index === 0;",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der selected-State für Screenreader wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+            "vorher": "accessibilityState={{ selected: isActive }}",
+            "nachher": "accessibilityState={{ selected: false }}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Übersetzung der Beschriftung (t(tab)) wird nicht geprüft: Ohne t() bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/NavigationRow.jsx",
+            "vorher": "{t(tab)}",
+            "nachher": "{tab}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Die Farben sind eine sichtbare Designvorgabe an einer genutzten Komponente (SegmentedTabScreen im Tasks-Tab, QuestModal). Beide Assertions und der naheliegende Fehler sind rot an der Assertion. Andere Werte von activeIndex liegen außerhalb der aufgebauten Situation und stehen als Lücke."
+    }
+  ]
+}
