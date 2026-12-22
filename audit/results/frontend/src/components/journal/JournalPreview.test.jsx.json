@@ -1,0 +1,471 @@
+{
+  "datei": "frontend/src/components/journal/JournalPreview.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show the section with an empty state when there are no entries",
+      "verhalten": "Ohne Einträge zeigt die Journal-Vorschau Sektionstitel, Leerzustand mit Titel und Beschreibung und keinen „More“-Link.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"My Impact Journal\")).toBeTruthy()",
+        "expect(screen.getByText(EMPTY_TITLE)).toBeTruthy()",
+        "expect(screen.getByText(\"Complete your first task to fill this section.\")).toBeTruthy()",
+        "expect(screen.queryByText(\"More\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"My Impact Journal\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "title={t(\"My Impact Journal\")}",
+          "nachher": "title={t(\"Journal\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 22: expect(screen.getByText(\"My Impact Journal\")).toBeTruthy();\nError: Unable to find an element with text: My Impact Journal\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(EMPTY_TITLE)).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "t(\"Your journal is still empty\")",
+          "nachher": "t(\"Nothing here\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 23: expect(screen.getByText(EMPTY_TITLE)).toBeTruthy();\nError: Unable to find an element with text: Your journal is still empty\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Complete your first task to fill this section.\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "t(\"Complete your first task to fill this section.\")",
+          "nachher": "t(\"Do a task.\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(screen.getByText(\"Complete your first task to fill this section.\")).toBeTruthy();\nError: Unable to find an element with text: Complete your first task to fill this section.\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"More\")).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "rightLabel={hasEntries ? t(\"More\") : undefined}\n        onRightPress={hasEntries ? () => router.push(\"/journal\") : undefined}",
+          "nachher": "rightLabel={t(\"More\")}\n        onRightPress={() => router.push(\"/journal\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(screen.queryByText(\"More\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(47, 196, 146)\"}]}>More</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "„More“-Link hängt an activities statt an hasEntries (ein leeres Array ist truthy)",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "rightLabel={hasEntries ? t(\"More\") : undefined}\n        onRightPress={hasEntries ? () => router.push(\"/journal\") : undefined}",
+          "nachher": "rightLabel={activities ? t(\"More\") : undefined}\n        onRightPress={activities ? () => router.push(\"/journal\") : undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(screen.queryByText(\"More\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(47, 196, 146)\"}]}>More</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Übersetzung wird nicht geprüft: Ohne t() am Leerzustands-Titel bleibt der Test grün, weil der i18n-Mock den Schlüssel zurückgibt.",
+          "beweis": {
+            "datei": "frontend/src/components/journal/JournalPreview.jsx",
+            "vorher": "title={t(\"Your journal is still empty\")}",
+            "nachher": "title={\"Your journal is still empty\"}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Assertion-Proben und der naheliegende Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show the empty state when activities are undefined",
+      "verhalten": "Ohne activities (undefined) zeigt die Vorschau den Leerzustand statt abzustürzen oder eine leere Liste zu zeigen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByText(EMPTY_TITLE)).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(EMPTY_TITLE)).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "t(\"Your journal is still empty\")",
+          "nachher": "t(\"Nothing here\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: expect(screen.getByText(EMPTY_TITLE)).toBeTruthy();\nError: Unable to find an element with text: Your journal is still empty\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "hasEntries wird aus activities?.length !== 0 abgeleitet, undefined gilt dann als „hat Einträge“",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "const hasEntries = previewData.length > 0;",
+          "nachher": "const hasEntries = activities?.length !== 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 31: expect(screen.getByText(EMPTY_TITLE)).toBeTruthy();\nError: Unable to find an element with text: Your journal is still empty\n<View>\n  <View>\n    <View>\n      <View"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der einzige Aufrufer (app/(tabs)/profile.jsx über useJournal) übergibt immer ein Array; undefined kommt heute in der App nicht vor."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Ermessen: undefined ist nur eine defensive Eingabe (der Aufrufer liefert immer ein Array); gewertet als Robustheit des genutzten Leerzustands, kein vollständiges Duplikat des ersten Tests."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should navigate to the tasks page from the empty state CTA",
+      "verhalten": "Der Button „Browse tasks“ im Leerzustand navigiert zu /tasks.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(router.push).toHaveBeenCalledWith(\"/tasks\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith(\"/tasks\")",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "onAction={() => router.push(\"/tasks\")}",
+          "nachher": "onAction={() => router.push(\"/home\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(router.push).toHaveBeenCalledWith(\"/tasks\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\nExpected: \"/tasks\"\nReceived: \"/home\"\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "CTA führt nach /journal (beim Kopieren vom „More“-Link)",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "onAction={() => router.push(\"/tasks\")}",
+          "nachher": "onAction={() => router.push(\"/journal\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 39: expect(router.push).toHaveBeenCalledWith(\"/tasks\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\nExpected: \"/tasks\"\nReceived: \"/journal\"\nNumber of calls: 1"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „Browse tasks“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Browse tasks\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Pressable in AppButton bekommt kein onPress, der Test bleibt grün: fireEvent ruft ersatzweise den Handler der umgebenden Komponente auf. Der Button wäre in der App tot. Vorschlag (nicht ausprobiert): den Druck so auslösen, dass nur das native Element zählt, z. B. userEvent, und mit der Probe gegenprüfen."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show at most three entries and the More link when entries exist",
+      "verhalten": "Bei vier Einträgen zeigt die Vorschau höchstens die ersten drei, keinen Leerzustand und einen „More“-Link nach /journal.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Activity 1\")).toBeTruthy()",
+        "expect(screen.getByText(\"Activity 3\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Activity 4\")).toBeNull()",
+        "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()",
+        "expect(router.push).toHaveBeenCalledWith(\"/journal\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Activity 1\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "activities?.slice(0, 3)",
+          "nachher": "activities?.slice(1, 4)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(screen.getByText(\"Activity 1\")).toBeTruthy();\nError: Unable to find an element with text: Activity 1\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Activity 3\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "activities?.slice(0, 3)",
+          "nachher": "activities?.slice(0, 2)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 47: expect(screen.getByText(\"Activity 3\")).toBeTruthy();\nError: Unable to find an element with text: Activity 3\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Activity 4\")).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "activities?.slice(0, 3)",
+          "nachher": "activities?.slice(0, 4)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(screen.queryByText(\"Activity 4\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text numberOfLines={1} style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Activity 4</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "<View style={styles.container}>",
+          "nachher": "<View style={styles.container}>\n          <AppText>{t(\"Your journal is still empty\")}</AppText>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(screen.queryByText(EMPTY_TITLE)).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Your journal is still empty</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith(\"/journal\")",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "router.push(\"/journal\")",
+          "nachher": "router.push(\"/history\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(router.push).toHaveBeenCalledWith(\"/journal\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\nExpected: \"/journal\"\nReceived: \"/history\"\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Liste rendert activities statt der auf drei gekürzten previewData",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "{previewData.map((item, i) => (",
+          "nachher": "{activities.map((item, i) => (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(screen.queryByText(\"Activity 4\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text numberOfLines={1} style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Activity 4</Text>"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „More“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"More\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Bei ein bis drei Einträgen wird der „More“-Link nicht geprüft: Erscheint er erst ab vier, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/journal/JournalPreview.jsx",
+            "vorher": "rightLabel={hasEntries ? t(\"More\") : undefined}\n        onRightPress={hasEntries ? () => router.push(\"/journal\") : undefined}",
+            "nachher": "rightLabel={activities?.length > 3 ? t(\"More\") : undefined}\n        onRightPress={activities?.length > 3 ? () => router.push(\"/journal\") : undefined}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Punkte, Zeit und Art der Einträge werden nicht geprüft, nur die Titel.",
+          "beweis": {
+            "datei": "frontend/src/components/journal/JournalPreview.jsx",
+            "vorher": "points={item.points}",
+            "nachher": "points={undefined}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Pressable in AppButton bekommt kein onPress, der Test bleibt grün: fireEvent ruft ersatzweise den Handler der umgebenden Komponente auf. Der Button wäre in der App tot. Vorschlag (nicht ausprobiert): den Druck so auslösen, dass nur das native Element zählt, z. B. userEvent, und mit der Probe gegenprüfen. Die Grenze von drei Einträgen steht in keiner Anforderung (nur Code); die übrigen Proben sind rot."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should not show the empty state while loading",
+      "verhalten": "Während des Ladens erscheint kein Leerzustand.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "if (isLoading) {",
+          "nachher": "if (false) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(screen.queryByText(EMPTY_TITLE)).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>Your journal is still empty</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ladezweig greift nur, wenn schon Einträge da sind (beim ersten Laden erscheint der Leerzustand)",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "if (isLoading) {",
+          "nachher": "if (isLoading && hasEntries) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 58: expect(screen.queryByText(EMPTY_TITLE)).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>Your journal is still empty</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Skeleton selbst wird nicht geprüft: Rendert die Komponente beim Laden nichts, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/components/journal/JournalPreview.jsx",
+            "vorher": "if (isLoading) {",
+            "nachher": "if (isLoading) {\n    return null;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Beide Proben sind rot an der Assertion. Der Name sagt nur das Ausbleiben des Leerzustands zu."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should show an error with retry instead of the empty state when loading fails",
+      "verhalten": "Schlägt das Laden ohne Daten fehl, zeigt die Vorschau einen Fehler statt des Leerzustands, und „Try again“ ruft onRetry genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile 36: „kann `GET /runs` nicht laden, zeigen Today und Journal einen Fehler mit ‚Erneut versuchen‘ statt des Leerzustands“"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Could not load your journal\")).toBeTruthy()",
+        "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()",
+        "expect(onRetry).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Could not load your journal\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "t(\"Could not load your journal\")",
+          "nachher": "t(\"Error\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(screen.getByText(\"Could not load your journal\")).toBeTruthy();\nError: Unable to find an element with text: Could not load your journal\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(EMPTY_TITLE)).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "onAction={onRetry}\n        />",
+          "nachher": "onAction={onRetry}\n        >\n          <AppText>{t(\"Your journal is still empty\")}</AppText>\n        </EmptyView>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(screen.queryByText(EMPTY_TITLE)).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Your journal is still empty</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onRetry).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "onAction={onRetry}",
+          "nachher": "onAction={() => {\n            onRetry();\n            onRetry();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: expect(onRetry).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlerzweig prüft !activities statt !hasEntries (useJournal liefert immer ein Array)",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "{isError && !hasEntries ? (",
+          "nachher": "{isError && !activities ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: expect(screen.getByText(\"Could not load your journal\")).toBeTruthy();\nError: Unable to find an element with text: Could not load your journal\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress am Pressable in AppButton (nur Button „Try again“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Try again\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Pressable in AppButton bekommt kein onPress, der Test bleibt grün: fireEvent ruft ersatzweise den Handler der umgebenden Komponente auf. Der Button wäre in der App tot. Vorschlag (nicht ausprobiert): den Druck so auslösen, dass nur das native Element zählt, z. B. userEvent, und mit der Probe gegenprüfen."
+    },
+    {
+      "id": "frontend/src/components/journal/JournalPreview.test.jsx::JournalPreview > should keep the loaded entries when a reload fails",
+      "verhalten": "Schlägt ein Neuladen fehl, bleiben geladene Einträge sichtbar und es erscheint keine Fehlermeldung.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Activity 1\")).toBeTruthy()",
+        "expect(screen.queryByText(\"Could not load your journal\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Activity 1\")).toBeTruthy()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "{isError && !hasEntries ? (",
+          "nachher": "{isError ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 76: expect(screen.getByText(\"Activity 1\")).toBeTruthy();\nError: Unable to find an element with text: Activity 1\n<View>\n  <View>\n    <View>\n      <View"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Could not load your journal\")).toBeNull()",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "<View style={styles.container}>",
+          "nachher": "<View style={styles.container}>\n          <AppText>{t(\"Could not load your journal\")}</AppText>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(screen.queryByText(\"Could not load your journal\")).toBeNull();\nError: expect(received).toBeNull()\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Could not load your journal</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bei isError werden die geladenen Einträge verworfen",
+          "datei": "frontend/src/components/journal/JournalPreview.jsx",
+          "vorher": "activities?.slice(0, 3) || []",
+          "nachher": "(!isError && activities?.slice(0, 3)) || []",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 76: expect(screen.getByText(\"Activity 1\")).toBeTruthy();\nError: Unable to find an element with text: Activity 1\n<View>\n  <View>\n    <View>\n      <View"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle Proben sind rot an der Assertion."
+    }
+  ]
+}
