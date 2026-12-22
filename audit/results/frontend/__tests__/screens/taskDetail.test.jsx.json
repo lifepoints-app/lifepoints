@@ -1,0 +1,84 @@
+{
+  "datei": "frontend/__tests__/screens/taskDetail.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/taskDetail.test.jsx::TaskDetailScreen > shows the date of every completed run in the history",
+      "verhalten": "Die Task-Detailseite zeigt den Task-Titel und in der Historie das Datum jedes erledigten Durchlaufs (aufgebaut wird nur einer).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Task-Detail („eigene Historie“)"
+      },
+      "assertionen": [
+        "expect(screen.getByText(\"Bed Boost\")).toBeTruthy()",
+        "expect(screen.getByText(formatHistoryDate(\"2026-12-09T08:30:00.000Z\"))).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Bed Boost\")).toBeTruthy()",
+          "datei": "frontend/src/app/task/[id].jsx",
+          "vorher": "<AppText type=\"h1\">{t(task.title)}</AppText>",
+          "nachher": "<AppText type=\"h1\">{null}</AppText>",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(screen.getByText(\"Bed Boost\")).toBeTruthy();\nError: Unable to find an element with text: Bed Boost"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(formatHistoryDate(\"2026-12-09T08:30:00.000Z\"))).toBeTruthy()",
+          "datei": "frontend/src/app/task/[id].jsx",
+          "vorher": "subtitle={formatHistoryDate(item.time)}",
+          "nachher": "subtitle={null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 50: expect(screen.getByText(formatHistoryDate(\"2026-12-09T08:30:00.000Z\"))).toBeTruthy();\nError: Unable to find an element with text: 12/9/2026 • 09:30 AM"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Historie zeigt nur den ersten Durchlauf statt jeden",
+          "datei": "frontend/src/app/task/[id].jsx",
+          "vorher": "taskTrackingHistory.map(",
+          "nachher": "taskTrackingHistory.slice(0, 1).map(",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Historien-Eintrag zeigt nur die Uhrzeit, das Datum fehlt",
+          "datei": "frontend/src/utils/dateHelpers.js",
+          "vorher": "return `${dateString} • ${timeString}`;",
+          "nachher": "return timeString;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Leerzustand „No entries yet.“ ohne Durchläufe wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/task/[id].jsx",
+            "vorher": "{t(\"No entries yet.\")}",
+            "nachher": "{null}",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Historie mit der Task-ID der Route geladen wird, prüft der Test nicht: Der Mock von useTaskHistory ignoriert das Argument.",
+          "beweis": {
+            "datei": "frontend/src/app/task/[id].jsx",
+            "vorher": "useTaskHistory(id)",
+            "nachher": "useTaskHistory(undefined)",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt das Datum jedes erledigten Durchlaufs zu, aufgebaut und geprüft wird nur einer: Zeigt die Seite nur den ersten, bleibt der Test grün. Er bleibt auch grün, wenn das Datum im Eintrag fehlt, weil der erwartete Text mit demselben formatHistoryDate berechnet wird (diesen Fehler fängt dateHelpers.test.js ab). Zusätzlich mindestens zwei Durchläufe mit verschiedenen Tagen aufbauen und das Datum unabhängig von formatHistoryDate prüfen."
+    }
+  ]
+}
