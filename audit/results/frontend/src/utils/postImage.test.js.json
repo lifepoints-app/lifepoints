@@ -1,0 +1,405 @@
+{
+  "datei": "frontend/src/utils/postImage.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > converts a HEIC gallery photo to a resized JPEG",
+      "verhalten": "Ein HEIC-Galerie-Foto wird über seine localUri mit begrenzter Kantenlänge geladen, als JPEG gespeichert und mit neuer uri, Maßen und mimeType ohne fileSize zurückgegeben.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Posts and feed“ (localUri, JPEG, längste Seite 2048 px, Qualität 0.8)"
+      },
+      "assertionen": [
+        "expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\")",
+        "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0001.HEIC\", { maxWidth: POST_IMAGE_MAX_SIZE, maxHeight: POST_IMAGE_MAX_SIZE })",
+        "expect(mockImageRef.saveAsync).toHaveBeenCalledWith({ format: SaveFormat.JPEG, compress: POST_IMAGE_QUALITY })",
+        "expect(result).toEqual({ id: \"p1\", uri: SAVED.uri, width: 1536, height: 2048, mimeType: \"image/jpeg\" })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\")",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "getAssetInfoAsync(media.id)",
+          "nachher": "getAssetInfoAsync(media.uri)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 48: expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith(\"p1\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"p1\"\nReceived: \"ph://p1\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0001.HEIC\", { maxWidth: POST_IMAGE_MAX_SIZE, maxHeight: POST_IMAGE_MAX_SIZE })",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "maxHeight: POST_IMAGE_MAX_SIZE",
+          "nachher": "maxHeight: undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 49: expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0001.HEIC\", {\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"file:///var/mobile/IMG_0001.HEIC\",\n  Object {\n-   \"maxHeight\": 2048,\n+   \"maxHeight\": undefined,\n    \"maxWidth\": 2048,\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockImageRef.saveAsync).toHaveBeenCalledWith({ format: SaveFormat.JPEG, compress: POST_IMAGE_QUALITY })",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "compress: POST_IMAGE_QUALITY",
+          "nachher": "compress: 1",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(mockImageRef.saveAsync).toHaveBeenCalledWith({ format: SaveFormat.JPEG, compress: POST_IMAGE_QUALITY });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n-   \"compress\": 0.8,\n+   \"compress\": 1,\n    \"format\": \"jpeg\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toEqual({ id: \"p1\", uri: SAVED.uri, width: 1536, height: 2048, mimeType: \"image/jpeg\" })",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "const { fileSize, ...rest } = media;",
+          "nachher": "const rest = media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(result).toEqual({ id: \"p1\", uri: SAVED.uri, width: 1536, height: 2048, mimeType: \"image/jpeg\" });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n@@ -1,6 +1,7 @@\n  Object {\n+   \"fileSize\": 3500000,\n    \"height\": 2048,\n    \"id\": \"p1\",\n    \"mimeType\": \"image/jpeg\",\n    \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n    \"width\": 1536,"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ergebnis behält Breite und Höhe des Originals",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "width: result.width, height: result.height",
+          "nachher": "width: media.width, height: media.height",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(result).toEqual({ id: \"p1\", uri: SAVED.uri, width: 1536, height: 2048, mimeType: \"image/jpeg\" });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n-   \"height\": 2048,\n+   \"height\": 4032,\n    \"id\": \"p1\",\n    \"mimeType\": \"image/jpeg\",\n    \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n-   \"width\": 1536,\n+   \"width\": 3024,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Test rechnet mit der Konstante selbst: Die geforderten 2048 px sind nicht festgeschrieben (8192 bleiben grün, das Foto würde dann nicht verkleinert). Dasselbe Muster gilt für die Qualität 0.8.",
+          "beweis": {
+            "datei": "frontend/src/utils/postImage.js",
+            "vorher": "export const POST_IMAGE_MAX_SIZE = 2048;",
+            "nachher": "export const POST_IMAGE_MAX_SIZE = 8192;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Aufgerufen in app/post/details.jsx. Alle vier Assertions und der naheliegende Fehler (Maße des Originals) werden an der Assertion rot. Der Zahlenwert der Grenze ist nicht Teil der Zusage im Namen und steht als Lücke (wie bei anderen Konstanten im Audit)."
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > re-encodes a JPG gallery photo the same way",
+      "verhalten": "Auch ein JPG aus der Galerie wird über die localUri neu gespeichert und mit neuer uri und mimeType image/jpeg zurückgegeben.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Posts and feed“ (Galerie-Fotos werden als JPEG neu kodiert, längste Seite höchstens 2048 px)"
+      },
+      "assertionen": [
+        "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0002.JPG\", expect.any(Object))",
+        "expect(result).toEqual(expect.objectContaining({ uri: SAVED.uri, mimeType: \"image/jpeg\" }))"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0002.JPG\", expect.any(Object))",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "info?.localUri || media.uri",
+          "nachher": "media.uri",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 64: expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///var/mobile/IMG_0002.JPG\", expect.any(Object));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"file:///var/mobile/IMG_0002.JPG\", Any<Object>\nReceived: \"ph://p2\", {\"maxHeight\": 2048, \"maxWidth\": 2048}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result).toEqual(expect.objectContaining({ uri: SAVED.uri, mimeType: \"image/jpeg\" }))",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "mimeType: \"image/jpeg\"",
+          "nachher": "mimeType: /\\.jpe?g$/i.test(info?.localUri) ? media.mimeType : \"image/jpeg\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: expect(result).toEqual(expect.objectContaining({ uri: SAVED.uri, mimeType: \"image/jpeg\" }));\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 5\n\n- ObjectContaining {\n-   \"mimeType\": \"image/jpeg\",\n+ Object {\n+   \"height\": 2048,\n+   \"id\": \"p2\",\n+   \"mimeType\": undefined,\n    \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n+   \"width\": 1536,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "JPG wird ohne Verkleinerung dekodiert",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "ImageManipulator.manipulate(info?.localUri || media.uri, {\n    maxWidth: POST_IMAGE_MAX_SIZE,\n    maxHeight: POST_IMAGE_MAX_SIZE\n  });",
+          "nachher": "ImageManipulator.manipulate(info?.localUri || media.uri, /\\.jpe?g$/i.test(info?.localUri) ? {} : {\n    maxWidth: POST_IMAGE_MAX_SIZE,\n    maxHeight: POST_IMAGE_MAX_SIZE\n  });",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "JPG wird als PNG gespeichert, mimeType bleibt image/jpeg",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "image.saveAsync({ format: SaveFormat.JPEG, compress: POST_IMAGE_QUALITY })",
+          "nachher": "image.saveAsync({ format: /\\.jpe?g$/i.test(info?.localUri) ? SaveFormat.PNG : SaveFormat.JPEG, compress: POST_IMAGE_QUALITY })",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „the same way“ zu, geprüft werden aber nur Quelle, uri und mimeType. Ein JPG ohne Verkleinerung oder als PNG gespeichert (mimeType weiter image/jpeg) bleibt grün; expect.any(Object) durch die Grenzen ersetzen und saveAsync prüfen. Niedrig, weil eine JPG-Sonderbehandlung unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > falls back to the asset uri without a localUri",
+      "verhalten": "Liefert die Mediathek keine localUri, wird die uri des Galerie-Fotos umgewandelt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///storage/DCIM/IMG_0003.heic\", expect.any(Object))"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///storage/DCIM/IMG_0003.heic\", expect.any(Object))",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "info?.localUri || media.uri",
+          "nachher": "info?.localUri",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///storage/DCIM/IMG_0003.heic\", expect.any(Object));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"file:///storage/DCIM/IMG_0003.heic\", Any<Object>\nReceived: undefined, {\"maxHeight\": 2048, \"maxWidth\": 2048}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rückfall auf die Asset-ID statt auf die uri",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "info?.localUri || media.uri",
+          "nachher": "info?.localUri || media.id",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: expect(ImageManipulator.manipulate).toHaveBeenCalledWith(\"file:///storage/DCIM/IMG_0003.heic\", expect.any(Object));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"file:///storage/DCIM/IMG_0003.heic\", Any<Object>\nReceived: \"p3\", {\"maxHeight\": 2048, \"maxWidth\": 2048}\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur Android ist aufgebaut: Gilt der Rückfall nur dort, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postImage.js",
+            "vorher": "info?.localUri || media.uri",
+            "nachher": "info?.localUri || (Platform.OS === \"android\" ? media.uri : undefined)",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Rückgabewert wird nicht geprüft: Wird im Rückfall das Original zurückgegeben, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postImage.js",
+            "vorher": "const context =",
+            "nachher": "if (!info?.localUri) ImageManipulator.manipulate(media.uri, {});\n  if (!info?.localUri) return media;\n  const context =",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Rückfall wird genutzt (app/post/details.jsx → resolvePostImage); fehlender und falscher Rückfallwert werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > releases the native image and rethrows when saving fails",
+      "verhalten": "Scheitert das Speichern, wird der Fehler weitergereicht und Bild und Kontext werden freigegeben.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(resolvePostImage({ id: \"p4\", uri: \"ph://p4\" })).rejects.toThrow(\"save failed\")",
+        "expect(mockImageRef.release).toHaveBeenCalled()",
+        "expect(mockContext.release).toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(resolvePostImage({ id: \"p4\", uri: \"ph://p4\" })).rejects.toThrow(\"save failed\")",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "  } finally {",
+          "nachher": "  } catch {\n    return media;\n  } finally {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 83: await expect(resolvePostImage({ id: \"p4\", uri: \"ph://p4\" })).rejects.toThrow(\"save failed\");\nError: expect(received).rejects.toThrow()\n\nReceived promise resolved instead of rejected\nResolved to value: {\"id\": \"p4\", \"uri\": \"ph://p4\"}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockImageRef.release).toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "image?.release();",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(mockImageRef.release).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockContext.release).toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "context.release();",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(mockContext.release).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Freigabe nur im Erfolgsfall statt in finally",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "    // fileSize des Originals passt nicht mehr zur neuen Datei: weglassen, das Backend prüft die Größe verbindlich\n    const { fileSize, ...rest } = media;\n    return { ...rest, uri: result.uri, mimeType: \"image/jpeg\", width: result.width, height: result.height };\n  } finally {\n    // Native Bilddaten sofort freigeben statt auf die Garbage Collection zu warten\n    image?.release();\n    context.release();",
+          "nachher": "    // fileSize des Originals passt nicht mehr zur neuen Datei: weglassen, das Backend prüft die Größe verbindlich\n    const { fileSize, ...rest } = media;\n    image.release();\n    context.release();\n    return { ...rest, uri: result.uri, mimeType: \"image/jpeg\", width: result.width, height: result.height };\n  } finally {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: expect(mockImageRef.release).toHaveBeenCalled();\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Fehler schon beim Dekodieren (renderAsync, image bleibt undefined) wird nicht geprüft: image.release() ohne ?. bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postImage.js",
+            "vorher": "image?.release();",
+            "nachher": "image.release();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "details.jsx zeigt auf diesen Fehler hin die Meldung an. Verschluckter Fehler, fehlende Freigaben und Freigabe nur im Erfolgsfall werden an den Assertions rot."
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > keeps images from the system picker unchanged",
+      "verhalten": "Ein Bild ohne id (System-Dateidialog) wird unverändert zurückgegeben, ohne Mediathek-Abfrage und Umwandlung.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Zeile „Posts and feed“ („System-picker images stay as they are“)"
+      },
+      "assertionen": [
+        "expect(resolvePostImage(media)).resolves.toBe(media)",
+        "expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled()",
+        "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/utils/postImage.test.js::resolvePostImage > converts a HEIC gallery photo to a resized JPEG",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(resolvePostImage(media)).resolves.toBe(media)",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (Platform.OS === \"web\") return media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 92: await expect(resolvePostImage(media)).resolves.toBe(media);\nError: expect(received).resolves.toBe(expected) // Object.is equality\n\n- Expected  - 4\n+ Received  + 3\n\n  Object {\n-   \"fileSize\": 2048,\n-   \"height\": 1350,\n+   \"height\": 2048,\n    \"mimeType\": \"image/jpeg\",\n-   \"uri\": \"file:///picker/a.jpg\",\n-   \"width\": 1080,\n+   \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n+   \"width\": 1536,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (!media?.id) await MediaLibrary.getAssetInfoAsync(media?.id);\n  if (!media?.id || Platform.OS === \"web\") return media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (!media?.id) ImageManipulator.manipulate(media?.uri, {});\n  if (!media?.id || Platform.OS === \"web\") return media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: expect(ImageManipulator.manipulate).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"file:///picker/a.jpg\", {}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bild ohne id wird als neues Objekt mit überschriebenem mimeType zurückgegeben",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (Platform.OS === \"web\") return media;\n  if (!media?.id) return { ...media, mimeType: \"image/jpeg\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 92: await expect(resolvePostImage(media)).resolves.toBe(media);\nError: expect(received).resolves.toBe(expected) // Object.is equality\n\nIf it should pass with deep equality, replace \"toBe\" with \"toStrictEqual\"\n\nExpected: {\"fileSize\": 2048, \"height\": 1350, \"mimeType\": \"image/jpeg\", \"uri\": \"file:///picker/a.jpg\", \"width\": 1080}\nReceived: serializes to the same string"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlendes media (null/undefined) wird nicht geprüft: !media.id statt !media?.id bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/postImage.js",
+            "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+            "nachher": "if (!media.id || Platform.OS === \"web\") return media;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Sperre und unerwünschte Aufrufe werden an den Assertions rot; dass mit id umgewandelt wird, zeigt die Gegenprobe."
+    },
+    {
+      "id": "frontend/src/utils/postImage.test.js::resolvePostImage > keeps images unchanged on the web",
+      "verhalten": "Im Web wird ein Bild auch mit id unverändert zurückgegeben und nicht umgewandelt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Post erstellen“ (Web: System-Dateidialog); frontend/CLAUDE.md, Zeile „Posts and feed“ („System-picker images stay as they are“)"
+      },
+      "assertionen": [
+        "expect(resolvePostImage(media)).resolves.toBe(media)",
+        "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/utils/postImage.test.js::resolvePostImage > converts a HEIC gallery photo to a resized JPEG",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(resolvePostImage(media)).resolves.toBe(media)",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (!media?.id) return media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: await expect(resolvePostImage(media)).resolves.toBe(media);\nError: expect(received).resolves.toBe(expected) // Object.is equality\n\n- Expected  - 1\n+ Received  + 4\n\n  Object {\n+   \"height\": 2048,\n    \"id\": \"w1\",\n-   \"uri\": \"blob:http://localhost/abc\",\n+   \"mimeType\": \"image/jpeg\",\n+   \"uri\": \"file:///cache/ImageManipulator/abc.jpg\",\n+   \"width\": 1536,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(ImageManipulator.manipulate).not.toHaveBeenCalled()",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (Platform.OS === \"web\") ImageManipulator.manipulate(media.uri, {});\n  if (!media?.id || Platform.OS === \"web\") return media;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 103: expect(ImageManipulator.manipulate).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"blob:http://localhost/abc\", {}"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Web überschreibt den mimeType mit image/jpeg",
+          "datei": "frontend/src/utils/postImage.js",
+          "vorher": "if (!media?.id || Platform.OS === \"web\") return media;",
+          "nachher": "if (!media?.id) return media;\n  if (Platform.OS === \"web\") return { ...media, mimeType: \"image/jpeg\" };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: await expect(resolvePostImage(media)).resolves.toBe(media);\nError: expect(received).resolves.toBe(expected) // Object.is equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Object {\n    \"id\": \"w1\",\n+   \"mimeType\": \"image/jpeg\",\n    \"uri\": \"blob:http://localhost/abc\",\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Entfernte Web-Sperre, Umwandlung trotz Sperre und veränderter Rückgabewert werden an den Assertions rot."
+    }
+  ]
+}
