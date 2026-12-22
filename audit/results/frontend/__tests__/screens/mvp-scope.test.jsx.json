@@ -12,6 +12,7 @@
         "expect(getByTestId(\"today-tab\")).toBeTruthy()",
         "expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }))"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -54,6 +55,7 @@
           "fehlermeldung": "Zeile 80: expect(mockNavigationRow).toHaveBeenLastCalledWith(expect.objectContaining({ tabs: [\"Today\", \"Catalog\"] }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Today\", \"Catalog\", \"Routines\"]}\n\nNumber of calls: 1"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [
         "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the initial Today tab with modals hidden",
@@ -72,6 +74,7 @@
       "assertionen": [
         "expect(getAllByTestId(/^navbar-item-/).map((item) => item.props.testID)).toEqual(["
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -112,12 +115,19 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Veraltete Testdaten: Der Test übergibt navigation, das die Navbar seit expo-router 58 nicht mehr nutzt."
+        }
+      ],
       "nurMocks": false,
       "duplikate": [
         "frontend/__tests__/navigation/navbar.test.jsx::Navbar > zeigt alle vier Tabs"
       ],
       "urteil": "verbessern",
-      "begruendung": "Die Reihenfolge ist rot belegt. Die Behauptung „vier MVP-Tabs“ nicht: Die Routen kommen aus dem Test selbst, ein zusätzlicher Tab im echten (tabs)/_layout.jsx bleibt grün. Der Test sollte die Tabs aus dem echten Layout nehmen. Übergibt außerdem noch navigation, das die Navbar seit expo-router 58 nicht mehr nutzt."
+      "prioritaet": "mittel",
+      "begruendung": "Die Reihenfolge ist rot belegt. Die Zusage „vier MVP-Tabs“ aus dem Namen nicht: Die Routen kommen aus dem Test selbst, ein fünfter Tab im echten (tabs)/_layout.jsx bleibt grün. Der Test sollte die Tabs aus dem echten Layout nehmen. Mittel: Ein zusätzlicher Tab wäre sofort sichtbar, die Navigation funktioniert aber weiter."
     }
   ]
 }

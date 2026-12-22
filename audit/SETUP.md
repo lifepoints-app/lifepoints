@@ -87,8 +87,9 @@ done
 
 ## 5. Proben
 
-**Frontend:** `audit/tools/probe.mjs` prüft die Basis, baut jede Probe einzeln ein, führt die Testdatei aus und nimmt
-die Probe sofort zurück. Es zeigt rote Tests mit gescheiterter Zeile; nicht genannte Tests blieben grün.
+`audit/tools/probe.mjs` prüft die Basis, baut jede Probe einzeln ein, führt die Testdatei aus und nimmt die Probe
+sofort zurück. Es zeigt rote Tests mit gescheiterter Zeile; nicht genannte Tests blieben grün. Ist schon die Basis nicht
+grün, bricht es ab. `ABSTURZ` und `NICHT GELAUFEN` sind kein Beweis. Frontend läuft mit Jest, Backend mit Vitest.
 Beispiel für `$WORK/spec.json`:
 
 ```json
@@ -109,19 +110,11 @@ Beispiel für `$WORK/spec.json`:
 node audit/tools/probe.mjs "$WORK/lanes/a" "$WORK/spec.json" "$WORK/out.json"
 ```
 
-`vorher` muss genau einmal in der Datei stehen. Eine Probe dauert rund 3 Sekunden; große Dateien auf mehrere Kopien
-verteilen (3 parallel bei 4 Kernen).
+`vorher` muss genau einmal in der Datei stehen. Dauer je Probe: Frontend rund 3 Sekunden, Backend-Unit unter 2,
+Integration rund 12. Große Dateien auf mehrere Kopien verteilen (3 parallel bei 4 Kernen).
 
-**Backend:** `probe.mjs` unterstützt Vitest noch nicht. Bis dahin die Probe von Hand in einer Kopie einbauen, die Datei
-testen und sofort zurücknehmen:
-
-```bash
-(cd "$WORK/lanes/a/backend" && npx vitest run --project unit src/modules/runs/rules.test.ts)
-```
-
-```bash
-(cd "$WORK/lanes/a/backend" && TEST_DATABASE_URL=postgres://lifepoints:lifepoints@localhost:5432/postgres npx vitest run --project integration)
-```
+Integrationstests (`*.int.test.ts`) brauchen das Postgres aus Abschnitt 2. Ohne `TEST_DATABASE_URL` nutzt das Werkzeug
+`localhost:5432`. Weil sie alle dieselbe Datenbank neu anlegen, lässt es pro Postgres-Server nur einen Lauf zu.
 
 **Danach** prüfen, dass die Kopie wieder dem Repo entspricht (keine Ausgabe = gleich):
 
@@ -133,7 +126,8 @@ diff -rq frontend/src "$WORK/lanes/a/frontend/src"; diff -rq backend/src "$WORK/
 
 1. Test, Produktivcode, Aufrufer und verwandte Tests lesen. Anforderungen in `frontend/DESIGN.md`, `MVP-SCOPE.md` und
    den drei `CLAUDE.md` suchen.
-2. Proben nach Rubrik: je Assertion, ein naheliegender Fehler, bei `fireEvent`/`userEvent` die Handler-Weitergabe.
+2. Proben nach Rubrik: je Assertion, ein naheliegender Fehler, bei `fireEvent`/`userEvent` die Handler-Weitergabe,
+   bei Negativtests stattdessen die entfernte Sperre. Was außerhalb des abgesicherten Verhaltens liegt, in `luecken`.
 3. Ergebnis nach `audit/results/<Pfad der Testdatei>.json` schreiben, IDs aus dem Inventar kopieren.
 4. `node audit/check.mjs`: Solange Tests fehlen, darf nur die Regel `[fehlt]` erscheinen.
 5. Nur `audit/` committen.

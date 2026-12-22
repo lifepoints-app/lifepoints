@@ -11,6 +11,7 @@
         "expect(calculateTaskProgress(undefined)).toBe(0)",
         "expect(calculateTaskProgress([])).toBe(0)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -41,6 +42,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [],
       "urteil": "löschen",
@@ -56,6 +58,7 @@
       "assertionen": [
         "expect(calculateTaskProgress(mockSteps)).toBe(50)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -76,6 +79,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [],
       "urteil": "löschen",
@@ -98,6 +102,7 @@
       "assertionen": [
         "expect(calculateTaskProgress(mockSteps)).toBe(33)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -118,6 +123,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [],
       "urteil": "löschen",
@@ -144,6 +150,7 @@
         "expect(calculateStepPoints([{ id: \"1\" }], \"100\")).toBe(0)",
         "expect(calculateStepPoints([{ id: \"1\" }], -50)).toBe(0)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -204,6 +211,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [],
       "urteil": "löschen",
@@ -226,6 +234,7 @@
       "assertionen": [
         "expect(calculateStepPoints(mockSteps, 100)).toBe(33)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -246,6 +255,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [],
       "urteil": "löschen",
@@ -261,6 +271,7 @@
       "assertionen": [
         "expect(calculateStepPoints(mockSteps, 100)).toBe(50)"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -281,6 +292,7 @@
           "ergebnis": "gruen"
         }
       ],
+      "luecken": [],
       "nurMocks": false,
       "duplikate": [
         "frontend/src/utils/taskHelpers.test.js::calculateStepPoints > should calculate the correct rouded points per substeps"
@@ -305,6 +317,7 @@
       "assertionen": [
         "expect(normalizeTask({ _id: \"abc\", title: \"T\", lifepoints: 15, category: [\"Health\", \"X\"], icon: \"water\" })).toEqual("
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -358,19 +371,37 @@
         },
         {
           "art": "naheliegender-fehler",
-          "ziel": "description wird nicht übernommen",
+          "ziel": "Nimmt die letzte statt der ersten Kategorie",
           "datei": "frontend/src/utils/taskHelpers.js",
-          "vorher": "    description: task.description,\n",
-          "nachher": "",
-          "ergebnis": "gruen"
+          "vorher": "task.category[0]",
+          "nachher": "task.category.at(-1)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 56: expect(normalizeTask({ _id: \"abc\", title: \"T\", lifepoints: 15, category: [\"Health\", \"X\"], icon: \"water\" })).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n@@ -1,7 +1,7 @@\n  Object {\n-   \"category\": \"Health\",\n+   \"category\": \"X\",\n    \"description\": undefined,\n    \"icon\": \"water\",\n    \"id\": \"abc\",\n    \"lp\": 15,\n    \"title\": \"T\","
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "description ist nicht gesetzt und wird nicht genannt: Fällt das Feld weg, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/utils/taskHelpers.js",
+            "vorher": "    description: task.description,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Veraltete Testdaten: mapTask liefert id und lp, nie _id. Test auf die echte Form umstellen."
         }
       ],
       "nurMocks": false,
       "duplikate": [
         "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize a mapped backend task without XP"
       ],
-      "urteil": "verbessern",
-      "begruendung": "Abbildung von Titel, Icon und Kategorie ist sinnvoll und rot belegt. Der Test nutzt aber eine Form, die es nicht mehr gibt: mapTask liefert immer id und lp, nie _id. Außerdem bleibt er grün, wenn description entfällt, weil toEqual undefined ignoriert. Auf die echte Form von mapTask umstellen, mit gesetzter description."
+      "urteil": "behalten",
+      "begruendung": "Sichert als einziger Test ab, dass Titel und Icon in den Today-Eintrag übernommen werden, dazu LP und erste Kategorie. Alles, was Name und Assertion zusagen, ist rot belegt."
     },
     {
       "id": "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize a mapped backend task without XP",
@@ -383,6 +414,7 @@
         "expect(task).toMatchObject({ id: \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\", lp: 50, category: \"selfcare\" })",
         "expect(task).not.toHaveProperty(\"xp\")"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -426,19 +458,33 @@
         },
         {
           "art": "naheliegender-fehler",
-          "ziel": "Titel wird nicht übernommen",
+          "ziel": "xp aus dem Task wird durchgereicht",
           "datei": "frontend/src/utils/taskHelpers.js",
-          "vorher": "    title: task.title,\n",
-          "nachher": "",
-          "ergebnis": "gruen"
+          "vorher": "    lp\n  };",
+          "nachher": "    lp,\n    xp: task.xp\n  };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 79: expect(task).not.toHaveProperty(\"xp\");\nError: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"xp\"\n\nReceived value: undefined"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Titel steht in der Eingabe, wird aber nicht geprüft. Den Fall fängt der Test mit _id in derselben Datei ab.",
+          "beweis": {
+            "datei": "frontend/src/utils/taskHelpers.js",
+            "vorher": "    title: task.title,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
         }
       ],
       "nurMocks": false,
       "duplikate": [
         "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize an API task (lifepoints, category array, _id)"
       ],
-      "urteil": "verbessern",
-      "begruendung": "Entspricht der Form, die useTaskActions heute übergibt; id, LP, Kategorie und fehlendes XP sind rot belegt. Der Titel steht in der Eingabe, wird aber nicht geprüft: Fällt er weg, bleibt der Test grün. Das fängt nur der Test mit der veralteten _id-Form ab. Beide zu einem Test mit der vollständigen Form von mapTask zusammenlegen."
+      "urteil": "behalten",
+      "begruendung": "Entspricht der Form, die useTaskActions heute übergibt. id, LP, Kategorie und fehlendes XP sind rot belegt."
     },
     {
       "id": "frontend/src/utils/taskHelpers.test.js::normalizeTask > should return null for invalid input",
@@ -458,6 +504,7 @@
         "expect(normalizeTask(\"1\")).toBeNull()",
         "expect(normalizeTask({ title: \"no id\" })).toBeNull()"
       ],
+      "negativtest": false,
       "beweise": [
         {
           "art": "assertion",
@@ -491,19 +538,33 @@
         },
         {
           "art": "naheliegender-fehler",
-          "ziel": "Task mit id: null wird übernommen",
+          "ziel": "Gibt undefined statt null zurück",
           "datei": "frontend/src/utils/taskHelpers.js",
           "vorher": "if (id === undefined || id === null) return null;",
-          "nachher": "if (id === undefined) return null;",
-          "ergebnis": "gruen"
+          "nachher": "if (id === undefined || id === null) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: expect(normalizeTask({ title: \"no id\" })).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: undefined"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "id: null prüft der Test nicht. In der App fängt isServerId solche Tasks zusätzlich ab.",
+          "beweis": {
+            "datei": "frontend/src/utils/taskHelpers.js",
+            "vorher": "if (id === undefined || id === null) return null;",
+            "nachher": "if (id === undefined) return null;",
+            "ergebnis": "gruen"
+          }
         }
       ],
       "nurMocks": false,
       "duplikate": [
         "frontend/src/hooks/useTaskActions.test.js::useTaskActions > returns null for unknown ids and ids that are no UUID"
       ],
-      "urteil": "verbessern",
-      "begruendung": "useTaskActions verlässt sich auf null, alle drei Assertions sind rot belegt. Der Fall id: null, den der Code ausdrücklich abfängt, fehlt: Ohne diese Prüfung bleibt der Test grün. Geringe Priorität, weil isServerId solche Tasks in der App zusätzlich abfängt. Einen Fall ergänzen."
+      "urteil": "behalten",
+      "begruendung": "useTaskActions verlässt sich auf null. Alle drei geprüften Eingaben sind rot belegt. Der Hook-Test deckt nur den String-Fall indirekt ab, also kein vollständiges Duplikat."
     }
   ]
 }
