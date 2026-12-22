@@ -1,0 +1,297 @@
+{
+  "datei": "frontend/src/utils/taskHelpers.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateTaskProgress > should return 0 if no substeps exist",
+      "verhalten": "Ohne Substeps ist der Fortschritt 0 Prozent.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "if (!substeps?.length) return 0;",
+          "nachher": "if (!substeps?.length) return 100;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 100"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateTaskProgress wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateTaskProgress > should calculate the correct progress",
+      "verhalten": "Der Fortschritt ist der Prozentanteil erledigter Substeps.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "substeps.filter((step) => step.completed)",
+          "nachher": "substeps.filter((step) => !step.completed || step.completed)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 50\nReceived: 100"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateTaskProgress wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateTaskProgress > should round the progress",
+      "verhalten": "Der Fortschritt wird auf ganze Prozent gerundet.",
+      "erwarteterWert": {
+        "herkunft": "code"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Math.round((completedSteps / substeps.length) * 100)",
+          "nachher": "((completedSteps / substeps.length) * 100)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 33\nReceived: 33.33333333333333"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateTaskProgress wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateStepPoints > should return 0 on invalid substeps or missing lp",
+      "verhalten": "Ohne Substeps oder ohne gültige positive LP-Zahl gibt es 0 Punkte pro Schritt.",
+      "erwarteterWert": {
+        "herkunft": "code"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "if (!substeps?.length || typeof lp !== \"number\" || lp <= 0) return 0;",
+          "nachher": "if (!substeps?.length) return lp;\n  if (typeof lp !== \"number\" || lp <= 0) return 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 100"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "typeof lp !== \"number\" || lp <= 0",
+          "nachher": "lp <= 0",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: 100"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "typeof lp !== \"number\" || lp <= 0",
+          "nachher": "typeof lp !== \"number\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 0\nReceived: -50"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateStepPoints wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateStepPoints > should calculate the correct rouded points per substeps",
+      "verhalten": "Die LP werden gleichmäßig auf Substeps verteilt und gerundet.",
+      "erwarteterWert": {
+        "herkunft": "code"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Math.round(lp / substeps.length)",
+          "nachher": "lp / substeps.length",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 33\nReceived: 33.333333333333336"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateStepPoints wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::calculateStepPoints > should split the LP if its even",
+      "verhalten": "Gerade LP werden ohne Rest auf die Substeps verteilt.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Math.round(lp / substeps.length)",
+          "nachher": "Math.round(lp)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 50\nReceived: 100"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/utils/taskHelpers.test.js::calculateStepPoints > should calculate the correct rouded points per substeps"
+      ],
+      "urteil": "löschen",
+      "begruendung": "Beweis ist rot, aber calculateStepPoints wird im Produktivcode nirgends aufgerufen (nur in taskHelpers.js definiert und hier getestet). Substeps sind laut MVP-SCOPE.md („Raus“) entfernt. Test zusammen mit der ungenutzten Funktion löschen."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize an API task (lifepoints, category array, _id)",
+      "verhalten": "normalizeTask übernimmt id aus _id, Titel, Icon, LP aus lifepoints und die erste Kategorie.",
+      "erwarteterWert": {
+        "herkunft": "code"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "task._id ?? task.id",
+          "nachher": "task.id ?? null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\nExpected: {\"category\": \"Health\", \"description\": undefined, \"icon\": \"water\", \"id\": \"abc\", \"lp\": 15, \"title\": \"T\"}\nReceived: null"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "task.lp ?? task.lifepoints ?? 0",
+          "nachher": "task.lp ?? 0",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"category\": \"Health\",\n    \"description\": undefined,\n    \"icon\": \"water\",\n    \"id\": \"abc\",\n-   \"lp\": 15,\n+   \"lp\": 0,\n    \"title\": \"T\",\n  }"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Array.isArray(task.category) ? task.category[0] : task.category",
+          "nachher": "task.category",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 4\n\n@@ -1,7 +1,10 @@\n  Object {\n-   \"category\": \"Health\",\n+   \"category\": Array [\n+     \"Health\",\n+     \"X\",\n+   ],\n    \"description\": undefined,\n    \"icon\": \"water\",\n    \"id\": \"abc\",\n    \"lp\": 15,\n    \"title\": \"T\","
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "    title: task.title,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n@@ -2,7 +2,6 @@\n    \"category\": \"Health\",\n    \"description\": undefined,\n    \"icon\": \"water\",\n    \"id\": \"abc\",\n    \"lp\": 15,\n-   \"title\": \"T\",\n  }"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "    icon: task.icon,\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"category\": \"Health\",\n    \"description\": undefined,\n-   \"icon\": \"water\",\n    \"id\": \"abc\",\n    \"lp\": 15,\n    \"title\": \"T\",\n  }"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "    description: task.description,\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize a mapped backend task without XP"
+      ],
+      "urteil": "verbessern",
+      "begruendung": "Abbildung von Titel, Icon und Kategorie ist sinnvoll und rot belegt. Der Test nutzt aber eine Form, die es nicht mehr gibt: mapTask liefert immer id und lp, nie _id. Außerdem bleibt er grün, wenn description entfällt, weil toEqual undefined ignoriert. Auf die echte Form von mapTask umstellen, mit gesetzter description."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize a mapped backend task without XP",
+      "verhalten": "Ein Task aus mapTask behält id, LP und erste Kategorie und bekommt kein eigenes XP.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Core-Loop-Fixes: „normalizeTask macht daraus den Eintrag im Today-Tab“ und „LP, XP und Level vergibt nur der Server“"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "task._id ?? task.id",
+          "nachher": "task._id",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toMatchObject(expected)\n\nMatcher error: received value must be a non-null object\n\nReceived has value: null"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Number(task.lp ?? task.lifepoints ?? 0) || 0",
+          "nachher": "0",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"category\": \"selfcare\",\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n-   \"lp\": 50,\n+   \"lp\": 0,\n  }"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "Array.isArray(task.category) ? task.category[0] : task.category",
+          "nachher": "task.category",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 3\n\n  Object {\n-   \"category\": \"selfcare\",\n+   \"category\": Array [\n+     \"selfcare\",\n+   ],\n    \"id\": \"0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e\",\n    \"lp\": 50,\n  }"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "    lp\n  };",
+          "nachher": "    lp,\n    xp: lp\n  };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).not.toHaveProperty(path)\n\nExpected path: not \"xp\"\n\nReceived value: 50"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/utils/taskHelpers.test.js::normalizeTask > should normalize an API task (lifepoints, category array, _id)"
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entspricht der Form, die useTaskActions heute übergibt. Alle vier Aussagen sind einzeln rot belegt."
+    },
+    {
+      "id": "frontend/src/utils/taskHelpers.test.js::normalizeTask > should return null for invalid input",
+      "verhalten": "Ungültige Eingaben (null, String, Objekt ohne id) ergeben null.",
+      "erwarteterWert": {
+        "herkunft": "code"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "if (!task || typeof task !== \"object\") return null;",
+          "nachher": "if (!task || typeof task !== \"object\") return {};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBeNull()\n\nReceived: {}"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "if (!task || typeof task !== \"object\") return null;",
+          "nachher": "if (!task) return null;\n  if (typeof task !== \"object\") return { id: task };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBeNull()\n\nReceived: {\"id\": \"1\"}"
+        },
+        {
+          "datei": "frontend/src/utils/taskHelpers.js",
+          "vorher": "if (id === undefined || id === null) return null;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBeNull()\n\nReceived: {\"category\": undefined, \"description\": undefined, \"icon\": undefined, \"id\": undefined, \"lp\": 0, \"title\": \"no id\"}"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useTaskActions.test.js::useTaskActions > returns null for unknown ids and ids that are no UUID"
+      ],
+      "urteil": "behalten",
+      "begruendung": "useTaskActions verlässt sich auf null (z. B. completeTask mit unbekannter ID). Alle drei Fälle sind rot belegt. Der Hook-Test deckt nur den String-Fall indirekt ab, also kein vollständiges Duplikat."
+    }
+  ]
+}

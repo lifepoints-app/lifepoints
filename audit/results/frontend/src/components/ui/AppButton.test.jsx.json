@@ -1,0 +1,224 @@
+{
+  "datei": "frontend/src/components/ui/AppButton.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should render title and trigger onPress when clicked",
+      "verhalten": "Der Button zeigt seinen Titel und ruft onPress beim Tippen genau einmal auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "                  {title}\n",
+          "nachher": "                  {null}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: Unable to find an element with text: Click me"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={() => {\n            onPress?.();\n            onPress?.();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}",
+          "nachher": "onPress={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "begruendung": "Bleibt grün, wenn AppButton onPress gar nicht an den Pressable weitergibt, der Button in der App also tot ist. Grund: fireEvent sucht den Handler auch in den Props der umgebenden Komponente und ruft onPress direkt an AppButton auf. Den Handler am Pressable prüfen oder ein Muster nutzen, das AppButton nicht umgeht."
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should not trigger onPress when disabled is true",
+      "verhalten": "Ein deaktivierter Button löst onPress nicht aus.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "const isDisabled = disabled || loading;",
+          "nachher": "const isDisabled = loading;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "disabled={isDisabled}\n",
+          "nachher": "disabled={loading}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Wichtiges Verhalten, an beiden Stellen (isDisabled und Pressable) rot belegt."
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should display loading spinner and not trigger onPress when loading is true",
+      "verhalten": "Beim Laden löst der Button nichts aus, blendet den Titel aus und zeigt laut Testtitel einen Spinner.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "const isDisabled = disabled || loading;",
+          "nachher": "const isDisabled = disabled;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "disabled={isDisabled}\n",
+          "nachher": "disabled={disabled}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"currentTarget\": {\"measure\": [Function measure]}, \"isDefaultPrevented\": [Function isDefaultPrevented], \"isPersistent\": [Function isPersistent], \"isPropagationStopped\": [Function isPropagationStopped], \"nativeEvent\": {\"changedTouches\": [], \"identifier\": 0, \"locationX\": 0, \"locationY\": 0, \"p"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "{loading ? (",
+          "nachher": "{false ? (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: null\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, {\"color\": \"rgb(15, 23, 41)\"}]}>Locked</Text>"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "<AppLoadingSpinner size={\"small\"} color={isPrimary ? MyTheme.textOnAccent : undefined} />",
+          "nachher": "null",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "begruendung": "Sperre und ausgeblendeter Titel sind rot belegt. Der Spinner aus dem Testtitel wird nicht geprüft: Ohne Spinner bleibt der Test grün, der Button wäre dann leer. Assertion auf den ActivityIndicator ergänzen."
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > should render icon when provided",
+      "verhalten": "Der Button zeigt ein übergebenes Icon zusammen mit dem Titel.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt AppButton, Props title und icon"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "{icon && icon}",
+          "nachher": "{null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: Unable to find an element with testID: button-icon"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "{Boolean(title) && (",
+          "nachher": "{Boolean(title) && !icon && (",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: Unable to find an element with text: With Icon"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Icon und Titel sind einzeln rot belegt."
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > link zeigt den Text in Akzentfarbe ohne Hintergrund",
+      "verhalten": "Die Variante link hat Text in Akzentfarbe und einen transparenten Hintergrund.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle AppButton, Zeile link: „Transparent, accent text“"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "if (isLink) return MyTheme.accent;",
+          "nachher": "if (isLink) return MyTheme.textMuted;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(47, 196, 146)\"\nReceived: \"rgba(248, 250, 252, 0.5)\""
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "(isGhost || isLink) && styles.ghost",
+          "nachher": "isGhost && styles.ghost",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"transparent\"\nReceived: undefined"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "{isPrimary && !isDisabled && (",
+          "nachher": "{(isPrimary || isLink) && !isDisabled && (",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "verbessern",
+      "begruendung": "Textfarbe und backgroundColor sind rot belegt. „Ohne Hintergrund“ prüft der Test aber nur über backgroundColor: Bekommt link den Farbverlauf der Primary-Variante, bleibt er grün. Zusätzlich prüfen, dass kein LinearGradient gerendert wird."
+    },
+    {
+      "id": "frontend/src/components/ui/AppButton.test.jsx::AppButton > danger hat einen Rand in der Fehlerfarbe und normalen Text",
+      "verhalten": "Die Variante danger hat einen 1 px breiten Rand in der Fehlerfarbe und normale Textfarbe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Tabelle AppButton, Zeile danger: „1 px error border, text“"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "borderColor: theme.error",
+          "nachher": "borderColor: theme.accent",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(255, 90, 90)\"\nReceived: \"rgb(47, 196, 146)\""
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "borderWidth: 1,\n      borderColor: theme.error",
+          "nachher": "borderWidth: 2,\n      borderColor: theme.error",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 1\nReceived: 2"
+        },
+        {
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "if (isDanger) return MyTheme.text;",
+          "nachher": "if (isDanger) return MyTheme.error;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(248, 250, 252)\"\nReceived: \"rgb(255, 90, 90)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "urteil": "behalten",
+      "begruendung": "Entspricht der Designvorgabe, alle drei Aussagen sind rot belegt."
+    }
+  ]
+}

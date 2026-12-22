@@ -1,0 +1,91 @@
+{
+  "datei": "frontend/__tests__/screens/mvp-scope.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/screens/mvp-scope.test.jsx::MVP scope > Tasks: shows the Today and Catalog sub-tabs",
+      "verhalten": "Der Tasks-Screen startet mit Today und übergibt genau die Unter-Tabs Today und Catalog in dieser Reihenfolge.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeilen „Tasks › Today“ und „Tasks › Catalog“ (Reihenfolge nur aus dem Code)"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "{ key: \"catalog\", label: \"Catalog\" }",
+          "nachher": "{ key: \"catalog\", label: \"Catalog\" },\n  { key: \"routines\", label: \"Routines\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"tabs\": [\"Today\", \"Catalog\"]}\nReceived: {\"activeIndex\": 0, \"onTabChange\": [Function bound dispatchSetState], \"tabs\": [\"Today\", \"Catalog\", \"Routines\"]}\n\nNumber of calls: 1"
+        },
+        {
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "  { key: \"today\", label: \"Today\" },\n  { key: \"catalog\", label: \"Catalog\" }",
+          "nachher": "  { key: \"catalog\", label: \"Catalog\" },\n  { key: \"today\", label: \"Today\" }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: Unable to find an element with testID: today-tab"
+        },
+        {
+          "datei": "frontend/src/app/(tabs)/tasks.jsx",
+          "vorher": "useState(0)",
+          "nachher": "useState(1)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: Unable to find an element with testID: today-tab"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/__tests__/screens/tasks.test.jsx::TasksScreen > should render the initial Today tab with modals hidden"
+      ],
+      "urteil": "behalten",
+      "begruendung": "Fängt zusätzliche, vertauschte oder falsch vorausgewählte Unter-Tabs ab. NavigationRow ist gemockt, die geprüften Props kommen aber aus dem echten Screen. tasks.test.jsx prüft nur den Startzustand, nicht die Tab-Liste."
+    },
+    {
+      "id": "frontend/__tests__/screens/mvp-scope.test.jsx::MVP scope > Navbar: renders the four MVP tabs in a fixed order",
+      "verhalten": "Die Navbar zeigt die übergebenen Routen in der Reihenfolge Home, Tasks, Social, Profil.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md, Abschnitt Navbar: „Four tabs: Home, Tasks, Social, Profile“"
+      },
+      "beweise": [
+        {
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "[\"home\", \"tasks\", \"social\", \"profile\"]",
+          "nachher": "[\"home\", \"social\", \"tasks\", \"profile\"]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n-   \"navbar-item-tasks\",\n    \"navbar-item-social\",\n+   \"navbar-item-tasks\",\n    \"navbar-item-profile\",\n  ]"
+        },
+        {
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "[...state.routes].sort(",
+          "nachher": "state.routes.filter((r) => r.name !== \"social\").sort(",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n-   \"navbar-item-social\",\n    \"navbar-item-profile\",\n  ]"
+        },
+        {
+          "datei": "frontend/src/components/layout/Navbar.jsx",
+          "vorher": "{orderedRoutes.map((route) => {",
+          "nachher": "{[...orderedRoutes, { key: \"shop-key\", name: \"shop\" }].map((route) => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"navbar-item-home\",\n    \"navbar-item-tasks\",\n    \"navbar-item-social\",\n    \"navbar-item-profile\",\n+   \"navbar-item-shop\",\n  ]"
+        },
+        {
+          "datei": "frontend/src/app/(tabs)/_layout.jsx",
+          "vorher": "<Tabs.Screen name=\"social\"",
+          "nachher": "<Tabs.Screen name=\"shop\" />\n      <Tabs.Screen name=\"social\"",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/__tests__/navigation/navbar.test.jsx::Navbar > zeigt alle vier Tabs"
+      ],
+      "urteil": "verbessern",
+      "begruendung": "Die Reihenfolge ist rot belegt. Die Behauptung „vier MVP-Tabs“ nicht: Die Routen kommen aus dem Test selbst, ein zusätzlicher Tab im echten (tabs)/_layout.jsx bleibt grün. Der Test sollte die Tabs aus dem echten Layout nehmen. Übergibt außerdem noch navigation, das die Navbar seit expo-router 58 nicht mehr nutzt."
+    }
+  ]
+}
