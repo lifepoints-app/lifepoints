@@ -1,0 +1,535 @@
+{
+  "datei": "frontend/src/api/posts/usePosts.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > loads the feed page by page with the cursor",
+      "verhalten": "useFeed lädt GET /feed mit limit=20, holt per fetchNextPage die nächste Seite mit dem Cursor des Servers, hängt sie in Server-Reihenfolge an und meldet nach der letzten Seite hasNextPage false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle „Posts mit Bild, Feed, Likes“: GET /feed (eigene + gefolgte, chronologisch, Cursor); CLAUDE.md, „Lists are cursor-paginated“ ({ data, pagination: { nextCursor, hasNextPage } })"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/feed?limit=20\")",
+        "expect(result.current.posts.map((post) => post.id)).toEqual([\"p2\"])",
+        "expect(result.current.posts.map((post) => post.id)).toEqual([\"p2\", \"p1\"])",
+        "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/feed?limit=20&cursor=p2\")",
+        "expect(result.current.hasNextPage).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "const page = await apiRequest(`/feed?limit=${FEED_PAGE_SIZE}${cursor}`);",
+          "nachher": "await apiRequest(`/feed?limit=${FEED_PAGE_SIZE}${cursor}`);\n      const page = await Promise.reject(new Error(\"kaputt\"));",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 65: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/feed?limit=20\")",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "const FEED_PAGE_SIZE = 20;",
+          "nachher": "const FEED_PAGE_SIZE = 10;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 66: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/feed?limit=20\"\nReceived: \"/feed?limit=10\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.posts.map((post) => post.id)).toEqual([\"p2\"])",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "flatMap((page) => page.posts), [query.data]",
+          "nachher": "flatMap((page) => page.posts).slice(1), [query.data]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 1\n\n- Array [\n-   \"p2\",\n- ]\n+ Array []"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.posts.map((post) => post.id)).toEqual([\"p2\", \"p1\"])",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "(query.data?.pages || []).flatMap",
+          "nachher": "(query.data?.pages || []).slice(0, 1).flatMap",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"p2\",\n-   \"p1\",\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenLastCalledWith(\"/feed?limit=20&cursor=p2\")",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "`&cursor=${encodeURIComponent(pageParam)}`",
+          "nachher": "\"\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: Error: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: \"/feed?limit=20&cursor=p2\"\nReceived\n       1: \"/feed?limit=20\"\n->     2: \"/feed?limit=20\"\n\nNumber of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.hasNextPage).toBe(false)",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "return { ...query, posts };",
+          "nachher": "return { ...query, posts, hasNextPage: true };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Seiten in umgekehrter Reihenfolge zusammengesetzt: ältere Posts stünden über den neueren",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "(query.data?.pages || []).flatMap",
+          "nachher": "[...(query.data?.pages || [])].reverse().flatMap",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"p2\",\n    \"p1\",\n+   \"p2\",\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Abbildung der DTOs mit mapPost in der queryFn wird nicht geprüft (nur die IDs): Rohe DTOs im Feed bleiben unbemerkt.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "(page?.data || []).map(mapPost)",
+            "nachher": "(page?.data || [])",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Cursor mit URL-Sonderzeichen wird nicht aufgebaut: Ohne encodeURIComponent bleibt der Test grün (Server-Cursor sind heute UUIDs).",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "`&cursor=${encodeURIComponent(pageParam)}`",
+            "nachher": "`&cursor=${pageParam}`",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "useFeed wird vom Home-Tab genutzt (hooks/useHome.js, dort im Test gemockt). Alle Proben scheitern an der jeweiligen Assertion."
+    },
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > polling while a post is processing > polls only while a new post is processing",
+      "verhalten": "refetchInterval des Feeds liefert das Nachlade-Intervall, solange ein junger Post processing ist, und false bei veröffentlichtem Post oder ohne Daten.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Eigene Posts liegen auf dem Server …“: „Bis der worker das Bild geprüft hat … der Feed lädt so lange alle 5 s nach“"
+      },
+      "assertionen": [
+        "expect(refetchInterval(withPosts([processing(10_000)]))).toBe(PROCESSING_REFETCH_MS)",
+        "expect(refetchInterval(withPosts([{ id: \"p1\", status: \"published\", createdAt: createdAgo(0) }]))).toBe(false)",
+        "expect(refetchInterval({ state: { data: undefined } })).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(refetchInterval(withPosts([processing(10_000)]))).toBe(PROCESSING_REFETCH_MS)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "? PROCESSING_REFETCH_MS : false",
+          "nachher": "? false : false",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 5000\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(refetchInterval(withPosts([{ id: \"p1\", status: \"published\", createdAt: createdAgo(0) }]))).toBe(false)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "post.status === \"processing\" && now",
+          "nachher": "now",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(refetchInterval({ state: { data: undefined } })).toBe(false)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "(poll && hasRecentlyProcessingPost(query.state.data) ?",
+          "nachher": "(poll && (!query.state.data || hasRecentlyProcessingPost(query.state.data)) ?",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "createdAt (ISO-Text) wird ohne Umwandlung in ein Datum verrechnet: Das Alter ist NaN, es wird nie nachgeladen",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "now - new Date(post.createdAt).getTime()",
+          "nachher": "now - post.createdAt",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 85: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: 5000\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test der Datei zeigt, dass refetchInterval nachlädt; die positive Prüfung steht nur in diesem Test selbst."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Seiten mit mehreren Posts werden nicht aufgebaut: every statt some bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "page.posts.some(",
+            "nachher": "page.posts.every(",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur eine Seite wird aufgebaut: Wird nur die erste Seite durchsucht, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "(data?.pages || []).some(",
+            "nachher": "(data?.pages || []).slice(0, 1).some(",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Status hidden wird nicht aufgebaut: „nicht published“ statt „processing“ bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "post.status === \"processing\" &&",
+            "nachher": "post.status !== \"published\" &&",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wert des Intervalls (5 s laut MVP-SCOPE.md) wird nicht geprüft, der Test nutzt die Konstante: 60 s bleiben grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "PROCESSING_REFETCH_MS = 5000;",
+            "nachher": "PROCESSING_REFETCH_MS = 60000;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Vom Home-Feed genutzt. Positive Prüfung und beide Negativfälle werden an ihrer Assertion rot, ebenso der naheliegende Fehler."
+    },
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > polling while a post is processing > stops polling when a post has been processing for too long",
+      "verhalten": "refetchInterval liefert false, wenn ein processing-Post älter als PROCESSING_POLL_MAX_AGE_MS ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Eigene Posts liegen auf dem Server …“: „höchstens 2 Minuten nach dem Posten“"
+      },
+      "assertionen": [
+        "expect(refetchInterval(withPosts([processing(PROCESSING_POLL_MAX_AGE_MS + 1000)]))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/posts/usePosts.test.js::usePosts > polling while a post is processing > polls only while a new post is processing",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(refetchInterval(withPosts([processing(PROCESSING_POLL_MAX_AGE_MS + 1000)]))).toBe(false)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": " && now - new Date(post.createdAt).getTime() < PROCESSING_POLL_MAX_AGE_MS",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Alter wird in Sekunden mit der Grenze in Millisekunden verglichen: Das Nachladen liefe viel zu lange",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "now - new Date(post.createdAt).getTime() <",
+          "nachher": "(now - new Date(post.createdAt).getTime()) / 1000 <",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 94: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Dauer von 2 Minuten wird nicht geprüft, der Test nutzt die Konstante: 2 Stunden bleiben grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/postsOptions.js",
+            "vorher": "= 2 * 60 * 1000;",
+            "nachher": "= 2 * 60 * 60 * 1000;",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Vom Home-Feed genutzt. Ohne Altersgrenze und bei falscher Einheit wird der Test an der Assertion rot; dass junge Posts nachladen, zeigt die Gegenprobe."
+    },
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > polling while a post is processing > does not poll when polling is switched off",
+      "verhalten": "Mit createFeedQueryOptions({ poll: false }) liefert refetchInterval trotz jungem processing-Post false.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Eigene Posts liegen auf dem Server …“: „der Feed lädt so lange alle 5 s nach, solange der Home-Tab sichtbar ist“"
+      },
+      "assertionen": [
+        "expect(refetchInterval(withPosts([processing(10_000)]))).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/posts/usePosts.test.js::usePosts > polling while a post is processing > polls only while a new post is processing",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(refetchInterval(withPosts([processing(10_000)]))).toBe(false)",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "(poll && hasRecentlyProcessingPost",
+          "nachher": "(hasRecentlyProcessingPost",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 101: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "poll mit oder statt und verknüpft: Der abgeschaltete Feed lädt weiter nach",
+          "datei": "frontend/src/api/posts/postsOptions.js",
+          "vorher": "(poll && hasRecentlyProcessingPost",
+          "nachher": "((poll || hasRecentlyProcessingPost(query.state.data)) && hasRecentlyProcessingPost",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 101: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: 5000"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Weitergabe von poll durch useFeed an createFeedQueryOptions wird nicht geprüft: Fällt sie weg, lädt der Feed auch in anderen Tabs nach und der Test bleibt grün (useHome.test.js mockt useFeed).",
+          "beweis": {
+            "datei": "frontend/src/api/posts/usePosts.js",
+            "vorher": "createFeedQueryOptions({ poll })",
+            "nachher": "createFeedQueryOptions()",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "useHome übergibt poll je nach Fokus. Beide Proben werden an der Assertion rot; die Verdrahtung in useFeed baut der Test nicht auf (Lücke)."
+    },
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > useCreatePost > uploads the image, creates the post and puts it on top of the feed",
+      "verhalten": "useCreatePost lädt das Bild als post hoch, sendet POST /posts mit mediaId, taskRunId und getrimmter Beschreibung, setzt den neuen Post oben in den Feed-Cache und invalidiert Feed und Profil.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile „Eigene Posts liegen auf dem Server …“: „Bild per signiertem Direkt-Upload (POST /media/uploads), dann POST /posts mit dem erledigten Durchlauf (taskRunId)“"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(uploadImage).toHaveBeenCalledWith(image, \"post\")",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/posts\", {",
+        "expect(feed.pages[0].posts.map((post) => post.id)).toEqual([\"p-new\", \"p1\"])",
+        "expect(feed.pages[0].posts[0]).toMatchObject({ status: \"processing\", image: null })",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.feed })",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "  return useMutation({\n    mutationKey: postsKeys.create,\n    mutationFn: async ({ image, taskRunId, caption }) => {\n      const mediaId = await uploadImage(image, \"post\");\n      return mapPost(\n        await apiRequest(\"/posts\", {\n          method: \"POST\",\n          body: JSON.stringify(toCreatePostBody({ mediaId, taskRunId, caption }))\n        })\n      );\n    },\n    onSuccess: (post) => {\n      queryClient.setQueryData(postsKeys.feed, (data) =>\n        data?.pages?.length\n          ? { ...data, pages: [{ ...data.pages[0], posts: [post, ...data.pages[0].posts] }, ...data.pages.slice(1)] }\n          : data\n      );\n      queryClient.invalidateQueries({ queryKey: postsKeys.feed });\n      // Zähler „Posts“ im Profil\n      queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    }\n  });\n",
+          "nachher": "  const mutation = useMutation({\n    mutationKey: postsKeys.create,\n    mutationFn: async ({ image, taskRunId, caption }) => {\n      const mediaId = await uploadImage(image, \"post\");\n      return mapPost(\n        await apiRequest(\"/posts\", {\n          method: \"POST\",\n          body: JSON.stringify(toCreatePostBody({ mediaId, taskRunId, caption }))\n        })\n      );\n    },\n    onSuccess: (post) => {\n      queryClient.setQueryData(postsKeys.feed, (data) =>\n        data?.pages?.length\n          ? { ...data, pages: [{ ...data.pages[0], posts: [post, ...data.pages[0].posts] }, ...data.pages.slice(1)] }\n          : data\n      );\n      queryClient.invalidateQueries({ queryKey: postsKeys.feed });\n      // Zähler „Posts“ im Profil\n      queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    }\n  });\n  return { ...mutation, isSuccess: false };\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 124: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(uploadImage).toHaveBeenCalledWith(image, \"post\")",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "uploadImage(image, \"post\")",
+          "nachher": "uploadImage(image, \"avatar\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 126: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  {\"fileSize\": 1000, \"mimeType\": \"image/jpeg\", \"uri\": \"file:///photo.jpg\"},\n- \"post\",\n+ \"avatar\",\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/posts\", {",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "toCreatePostBody({ mediaId, taskRunId, caption })",
+          "nachher": "{ mediaId, taskRunId, caption }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/posts\",\n  Object {\n-   \"body\": \"{\\\"mediaId\\\":\\\"media-1\\\",\\\"taskRunId\\\":\\\"run-1\\\",\\\"caption\\\":\\\"Bett gemacht\\\"}\",\n+   \"body\": \"{\\\"mediaId\\\":\\\"media-1\\\",\\\"taskRunId\\\":\\\"run-1\\\",\\\"caption\\\":\\\" Bett gemacht \\\"}\",\n    \"method\": \"POST\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(feed.pages[0].posts.map((post) => post.id)).toEqual([\"p-new\", \"p1\"])",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "posts: [post, ...data.pages[0].posts]",
+          "nachher": "posts: [...data.pages[0].posts, post]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"p-new\",\n    \"p1\",\n+   \"p-new\",\n  ]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(feed.pages[0].posts[0]).toMatchObject({ status: \"processing\", image: null })",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "posts: [post, ...data.pages[0].posts]",
+          "nachher": "posts: [{ ...post, status: \"published\" }, ...data.pages[0].posts]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 133: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"image\": null,\n-   \"status\": \"processing\",\n+   \"status\": \"published\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.feed })",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "      queryClient.invalidateQueries({ queryKey: postsKeys.feed });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"posts\",\n-     \"feed\",\n+     \"profile\",\n+     \"me\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "      queryClient.invalidateQueries({ queryKey: profileKeys.me });\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"profile\",\n-     \"me\",\n+     \"posts\",\n+     \"feed\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der neue Post ersetzt die geladenen Posts, statt davor zu stehen",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "posts: [post, ...data.pages[0].posts]",
+          "nachher": "posts: [post]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 132: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n    \"p-new\",\n-   \"p1\",\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/api/posts/postsMappers.test.js::postsMappers > builds the body for POST /posts with a trimmed caption"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Vom Eintrag im Cache werden nur id, status und image geprüft: Ohne mapPost (rohes DTO ohne username, taskName, taskPoints) bleibt der Test grün. postsMappers.test.js prüft mapPost, nicht diesen Aufruf.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/usePosts.js",
+            "vorher": "return mapPost(\n        await apiRequest(",
+            "nachher": "return (\n        await apiRequest(",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Cache hat nur eine Seite: Gehen beim Einfügen weitere Seiten verloren, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/posts/usePosts.js",
+            "vorher": ", ...data.pages.slice(1)]",
+            "nachher": "]",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "details.jsx nutzt den Hook (details.test.jsx mockt ihn). Alle Proben werden an der Assertion rot. Der Test überschneidet sich mit dem Body-Test in postsMappers.test.js, ist aber dessen Obermenge und bleibt: Dort ist der andere Test als Duplikat zum Löschen vorgeschlagen."
+    },
+    {
+      "id": "frontend/src/api/posts/usePosts.test.js::usePosts > useCreatePost > does not create a post when the upload fails",
+      "verhalten": "Scheitert der Upload, gibt useCreatePost denselben Fehler weiter, meldet isError, sendet keinen POST /posts und lässt den Feed unverändert.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.mutateAsync({ image, taskRunId: \"run-1\", caption: \"x\" })).rejects.toBe(error)",
+        "expect(result.current.isError).toBe(true)",
+        "expect(mockApiRequest).not.toHaveBeenCalled()",
+        "expect(queryClient.getQueryData(postsKeys.feed).pages[0].posts).toEqual([{ id: \"p1\" }])"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/posts/usePosts.test.js::usePosts > useCreatePost > uploads the image, creates the post and puts it on top of the feed",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.mutateAsync({ image, taskRunId: \"run-1\", caption: \"x\" })).rejects.toBe(error)",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "const mediaId = await uploadImage(image, \"post\");",
+          "nachher": "const mediaId = await uploadImage(image, \"post\").catch(() => undefined);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 144: Error: expect(received).rejects.toBe(expected) // Object.is equality\n\nExpected: [Error: upload_failed]\nReceived: [TypeError: Cannot read properties of undefined (reading 'id')]"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "  return useMutation({\n    mutationKey: postsKeys.create,\n    mutationFn: async ({ image, taskRunId, caption }) => {\n      const mediaId = await uploadImage(image, \"post\");\n      return mapPost(\n        await apiRequest(\"/posts\", {\n          method: \"POST\",\n          body: JSON.stringify(toCreatePostBody({ mediaId, taskRunId, caption }))\n        })\n      );\n    },\n    onSuccess: (post) => {\n      queryClient.setQueryData(postsKeys.feed, (data) =>\n        data?.pages?.length\n          ? { ...data, pages: [{ ...data.pages[0], posts: [post, ...data.pages[0].posts] }, ...data.pages.slice(1)] }\n          : data\n      );\n      queryClient.invalidateQueries({ queryKey: postsKeys.feed });\n      // Zähler „Posts“ im Profil\n      queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    }\n  });\n",
+          "nachher": "  const mutation = useMutation({\n    mutationKey: postsKeys.create,\n    mutationFn: async ({ image, taskRunId, caption }) => {\n      const mediaId = await uploadImage(image, \"post\");\n      return mapPost(\n        await apiRequest(\"/posts\", {\n          method: \"POST\",\n          body: JSON.stringify(toCreatePostBody({ mediaId, taskRunId, caption }))\n        })\n      );\n    },\n    onSuccess: (post) => {\n      queryClient.setQueryData(postsKeys.feed, (data) =>\n        data?.pages?.length\n          ? { ...data, pages: [{ ...data.pages[0], posts: [post, ...data.pages[0].posts] }, ...data.pages.slice(1)] }\n          : data\n      );\n      queryClient.invalidateQueries({ queryKey: postsKeys.feed });\n      // Zähler „Posts“ im Profil\n      queryClient.invalidateQueries({ queryKey: profileKeys.me });\n    }\n  });\n  return { ...mutation, isError: false };\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 146: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockApiRequest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "const mediaId = await uploadImage(image, \"post\");",
+          "nachher": "const mediaId = await uploadImage(image, \"post\").catch(async (error) => {\n        await apiRequest(\"/posts\", { method: \"POST\" });\n        throw error;\n      });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 148: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/posts\", {\"method\": \"POST\"}"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(postsKeys.feed).pages[0].posts).toEqual([{ id: \"p1\" }])",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "onSuccess: (post) => {",
+          "nachher": "onSettled: (post) => {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 149: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n+   undefined,\n    Object {\n      \"id\": \"p1\",\n    },\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Upload-Fehler wird durch einen neuen Error ohne code ersetzt: Der Screen könnte ihn nicht mehr per code übersetzen",
+          "datei": "frontend/src/api/posts/usePosts.js",
+          "vorher": "const mediaId = await uploadImage(image, \"post\");",
+          "nachher": "const mediaId = await uploadImage(image, \"post\").catch(() => {\n        throw new Error(\"upload_failed\");\n      });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 144: Error: expect(received).rejects.toBe(expected) // Object.is equality\n\nIf it should pass with deep equality, replace \"toBe\" with \"toStrictEqual\"\n\nExpected: [Error: upload_failed]\nReceived: serializes to the same string"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Der Fehlerpfad wird von details.jsx genutzt (Meldung je error.code). Alle Proben werden an der Assertion rot, die Gegenprobe ist der Erfolgsfall."
+    }
+  ]
+}
