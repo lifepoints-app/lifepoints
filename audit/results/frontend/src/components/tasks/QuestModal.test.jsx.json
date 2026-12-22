@@ -1,0 +1,799 @@
+{
+  "datei": "frontend/src/components/tasks/QuestModal.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > only loads the quests while visible",
+      "verhalten": "QuestModal übergibt useQuests enabled: false, solange es geschlossen ist, und enabled: true, wenn es offen ist.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37) und frontend/CLAUDE.md, „Quests: server state only“"
+      },
+      "assertionen": [
+        "expect(mockQuestsOptions).toEqual({ enabled: false })",
+        "expect(mockQuestsOptions).toEqual({ enabled: true })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockQuestsOptions).toEqual({ enabled: false })",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "useQuests({ enabled: visible });",
+          "nachher": "useQuests({ enabled: true });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 75: expect(mockQuestsOptions).toEqual({ enabled: false });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"enabled\": false,\n+   \"enabled\": true,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockQuestsOptions).toEqual({ enabled: true })",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "useQuests({ enabled: visible });",
+          "nachher": "useQuests({ enabled: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 78: expect(mockQuestsOptions).toEqual({ enabled: true });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"enabled\": true,\n+   \"enabled\": false,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Effekt „bei jedem Öffnen neu laden“ ruft refetch() auch bei geschlossenem Modal auf und lädt damit trotz enabled: false",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "  const quests = useMemo(",
+          "nachher": "  useEffect(() => {\n    refetch();\n  }, [visible, refetch]);\n\n  const quests = useMemo(",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass useQuests die Option enabled an React Query weitergibt, liegt im gemockten Hook; dort verworfen lädt die App auch bei geschlossenem Modal.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/useQuests.js",
+            "vorher": "useQuery({ ...createQuestsQueryOptions(), ...options })",
+            "nachher": "useQuery(createQuestsQueryOptions())",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Wechsel offen → geschlossen an derselben Instanz wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt zu, dass nur bei offenem Modal geladen wird; geprüft wird nur die Option an useQuests. Ein refetch() beim Mounten lädt auch geschlossen und bleibt hier grün. Vorschlag: im geschlossenen Fall expect(mockRefetch).not.toHaveBeenCalled() ergänzen. Niedrig, weil andere Tests der Datei (Zähler von refetch) diesen Fehler rot machen."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > reloads the quests when the app returns to the foreground while the modal is open",
+      "verhalten": "Kommt die App bei offenem Modal aus dem Hintergrund zurück, wird genau einmal mit cancelRefetch: false neu geladen (nicht schon beim Wechsel in den Hintergrund), und beim Unmount wird der Listener entfernt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37)"
+      },
+      "assertionen": [
+        "expect(mockRefetch).not.toHaveBeenCalled()",
+        "expect(mockRefetch).toHaveBeenCalledTimes(1)",
+        "expect(mockRefetch).toHaveBeenCalledWith({ cancelRefetch: false })",
+        "expect(removeAppStateListener).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockRefetch).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (previousState !== \"active\" && nextState === \"active\") refetch({ cancelRefetch: false });",
+          "nachher": "refetch({ cancelRefetch: false });",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: expect(mockRefetch).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"cancelRefetch\": false}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetch).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (previousState !== \"active\" && nextState === \"active\") refetch({ cancelRefetch: false });",
+          "nachher": "if (previousState !== \"active\" && nextState === \"active\") {\n        refetch({ cancelRefetch: false });\n        refetch({ cancelRefetch: false });\n      }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(mockRefetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetch).toHaveBeenCalledWith({ cancelRefetch: false })",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "refetch({ cancelRefetch: false });",
+          "nachher": "refetch();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(mockRefetch).toHaveBeenCalledWith({ cancelRefetch: false });\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: {\"cancelRefetch\": false}\nReceived: called with 0 arguments\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(removeAppStateListener).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "return () => subscription.remove();",
+          "nachher": "return undefined;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 93: expect(removeAppStateListener).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "previousState wird nicht mehr fortgeschrieben: Auf dem Gerät (Start mit „active“) wird nie neu geladen",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "      previousState = nextState;\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein anderer Test löst den Listener aus. Die Gegenprobe (Wechsel zu „active“ lädt) steht nur in diesem Test selbst."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "In der App ist das Modal immer gemountet und geht erst später auf (app/(tabs)/tasks.jsx). Dieser Weg wird nicht aufgebaut: Ohne visible in den Effekt-Abhängigkeiten wird nie ein Listener registriert, der Test bleibt grün.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/QuestModal.jsx",
+            "vorher": "  }, [visible, refetch]);",
+            "nachher": "    // eslint-disable-next-line react-hooks/exhaustive-deps\n  }, [refetch]);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ohne die Zeile previousState = nextState bleibt der Test grün: AppState.currentState ist im Jest-Mock eine Funktion und damit nie „active“. Auf dem Gerät startet previousState mit „active“, das Modal würde nach dem Zurückkommen nie neu laden. Vorschlag: AppState.currentState im Test auf „active“ setzen."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not watch the app state while the modal is closed",
+      "verhalten": "Bei geschlossenem Modal wird kein AppState-Listener registriert.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37) („wenn die App bei offenem Modal aus dem Hintergrund zurückkommt“)"
+      },
+      "assertionen": [
+        "expect(AppState.addEventListener).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > reloads the quests when the app returns to the foreground while the modal is open",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(AppState.addEventListener).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "    if (!visible) return undefined;\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(AppState.addEventListener).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"change\", [Function anonymous]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Listener wird immer registriert und erst im Callback auf visible geprüft",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "    if (!visible) return undefined;\n    let previousState = AppState.currentState;\n    const subscription = AppState.addEventListener(\"change\", (nextState) => {\n      if (previousState",
+          "nachher": "    let previousState = AppState.currentState;\n    const subscription = AppState.addEventListener(\"change\", (nextState) => {\n      if (visible && previousState",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 99: expect(AppState.addEventListener).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"change\", [Function anonymous]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Entfernen des Listeners beim Schließen (offen → geschlossen ohne Unmount) wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die entfernte Sperre und der naheliegende Fehler werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows the daily quests with the progress from the server and the weekly ones in the second tab",
+      "verhalten": "Das Modal zeigt die Tages-Quests mit dem Fortschritt vom Server und erst nach Tipp auf „This Week“ die Wochen-Quests.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (Daily/Weekly im QuestModal, Fortschritt vom Server)"
+      },
+      "assertionen": [
+        "expect(getByText(\"Log 2 tasks\")).toBeTruthy()",
+        "expect(getByText(\"1/2\")).toBeTruthy()",
+        "expect(queryByText(\"Complete 3 tasks\")).toBeNull()",
+        "expect(getByText(\"Complete 3 tasks\")).toBeTruthy()",
+        "expect(getByText(\"1/3\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Log 2 tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestItem.jsx",
+          "vorher": "{quest.title}",
+          "nachher": "{null}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: expect(getByText(\"Log 2 tasks\")).toBeTruthy();\nError: Unable to find an element with text: Log 2 tasks"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"1/2\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestItem.jsx",
+          "vorher": "{current}/{target}",
+          "nachher": "{0}/{target}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: expect(getByText(\"1/2\")).toBeTruthy();\nError: Unable to find an element with text: 1/2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Complete 3 tasks\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "const quests = useMemo(() => groupQuestsByPeriod(data)[TAB_KEYS[activeIndex]], [data, activeIndex]);",
+          "nachher": "const quests = useMemo(() => (activeIndex === 0 ? data || [] : groupQuestsByPeriod(data).week), [data, activeIndex]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 107: expect(queryByText(\"Complete 3 tasks\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, {\"flex\": 1, \"paddingRight\": 8}]}>Complete 3 tasks</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Complete 3 tasks\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "    setActiveIndex(index);",
+          "nachher": "    setActiveIndex(0);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 111: expect(getByText(\"Complete 3 tasks\")).toBeTruthy();\nError: Unable to find an element with text: Complete 3 tasks"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"1/3\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestItem.jsx",
+          "vorher": "{current}/{target}",
+          "nachher": "{quest.period === \"week\" ? 0 : current}/{target}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: expect(getByText(\"1/3\")).toBeTruthy();\nError: Unable to find an element with text: 1/3"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der zweite Tab zeigt alle Quests, also auch die Tages-Quests",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "const quests = useMemo(() => groupQuestsByPeriod(data)[TAB_KEYS[activeIndex]], [data, activeIndex]);",
+          "nachher": "const quests = useMemo(() => (activeIndex === 0 ? groupQuestsByPeriod(data).today : data || []), [data, activeIndex]);",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (Tab „This Week“ in NavigationRow) von AppPressable an Pressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Zwei Fehler bleiben grün: Der zweite Tab kann zusätzlich die Tages-Quests zeigen (im Wochen-Tab fehlt queryByText(\"Log 2 tasks\")), und die Tabs können tot sein, weil fireEvent den Handler an NavigationRows AppPressable findet. Dann wären die Wochen-Quests nicht erreichbar."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows a spinner while loading instead of an empty list",
+      "verhalten": "Solange keine Daten da sind, zeigt das Modal weder eine Quest noch die Fehleransicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37) („Ladezustand“)"
+      },
+      "assertionen": [
+        "expect(queryByText(\"Log 2 tasks\")).toBeNull()",
+        "expect(queryByText(\"Could not load challenges\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Log 2 tasks\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "return <AppLoadingSpinner centered style={styles.spinner} />;",
+          "nachher": "return <EmptyView title=\"Log 2 tasks\" />;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(queryByText(\"Log 2 tasks\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>Log 2 tasks</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"Could not load challenges\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (!data && isError) {",
+          "nachher": "if (!data) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(queryByText(\"Could not load challenges\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 18, \"lineHeight\": 24}, {\"marginBottom\": 8, \"textAlign\": \"center\"}]}>Could not load challenges</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Während des Ladens wird nichts gerendert (leere Liste statt Spinner)",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "return <AppLoadingSpinner centered style={styles.spinner} />;",
+          "nachher": "return null;",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „spinner instead of an empty list“ zu, der Spinner wird aber nicht geprüft: Mit return null bleibt der Test grün. Vorschlag: den ActivityIndicator prüfen."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows an error with a retry when the quests could not be loaded",
+      "verhalten": "Schlägt das Laden fehl, zeigt das Modal „Could not load challenges“, und „Try again“ lädt genau einmal neu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37) („Fehler mit „Erneut versuchen““)"
+      },
+      "assertionen": [
+        "expect(getByText(\"Could not load challenges\")).toBeTruthy()",
+        "expect(mockRefetch).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Could not load challenges\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (!data && isError) {",
+          "nachher": "if (!data && !isError && isError) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: expect(getByText(\"Could not load challenges\")).toBeTruthy();\nError: Unable to find an element with text: Could not load challenges"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockRefetch).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "onAction={refetch}",
+          "nachher": "onAction={() => {\n            refetch();\n            refetch();\n          }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 129: expect(mockRefetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Ladezustand wird vor dem Fehler geprüft: Nach einem Fehler dreht endlos der Spinner",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "    if (!data && isError) {",
+          "nachher": "    if (!data && !refetch) return null;\n    if (!data) return <AppLoadingSpinner centered style={styles.spinner} />;\n    if (!data && isError) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 127: expect(getByText(\"Could not load challenges\")).toBeTruthy();\nError: Unable to find an element with text: Could not load challenges"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („Try again“ aus EmptyView) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehler bei schon geladenen Daten (Liste bleibt stehen) wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Gibt AppButton onPress nicht an das Pressable weiter, reagiert „Try again“ in der App nicht; der Test bleibt grün, weil fireEvent den Handler an EmptyViews AppButton findet."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+      "verhalten": "Ein Tipp auf „+50 LP“ einer erfüllten Quest ruft die Einlöse-Mutation mit deren ID auf, löst nach Erfolg eine Haptik aus und lässt das Modal offen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Abschnitt „QuestModal lädt die Quests bei jedem Öffnen“ (Zeile 37) („Einlösen über POST /quests/:id/claim“)"
+      },
+      "assertionen": [
+        "expect(mockClaimQuest).toHaveBeenCalledWith(\"q_daily_01\", expect.any(Object))",
+        "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")",
+        "expect(onClose).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not claim a quest that is not completed and closes the modal instead",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockClaimQuest).toHaveBeenCalledWith(\"q_daily_01\", expect.any(Object))",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "claimQuest(quest.id, {",
+          "nachher": "claimQuest(quest.period, {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 141: expect(mockClaimQuest).toHaveBeenCalledWith(\"q_daily_01\", expect.any(Object));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"q_daily_01\", Any<Object>\nReceived: \"day\", {\"onError\": [Function onError], \"onSuccess\": [Function onSuccess]}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "onSuccess: () => triggerHaptic(\"success\"),",
+          "nachher": "onSuccess: () => triggerHaptic(\"error\"),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: expect(triggerHaptic).toHaveBeenCalledWith(\"success\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"success\"\nReceived: \"error\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(onClose).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "          }\n        });\n        return;\n      }\n      onClose();",
+          "nachher": "          }\n        });\n      }\n      onClose();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 143: expect(onClose).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ein Tipp schickt das Einlösen zweimal ab",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "        claimQuest(quest.id, {",
+          "nachher": "        claimQuest(quest.id, { onSuccess: () => {}, onError: () => {} });\n        claimQuest(quest.id, {",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („+50 LP“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass die Haptik erst nach der Serverantwort kommt, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/tasks/QuestModal.jsx",
+            "vorher": "        claimQuest(quest.id, {\n          onSuccess: () => triggerHaptic(\"success\"),",
+            "nachher": "        triggerHaptic(\"success\");\n        claimQuest(quest.id, {\n          onSuccess: () => {},",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Der POST selbst steckt im gemockten useClaimQuest (useQuests.test.js)."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Ein doppelt abgeschicktes Einlösen bleibt grün, weil nur toHaveBeenCalledWith geprüft wird. Vorschlag: toHaveBeenCalledTimes(1) ergänzen. Niedrig, weil unwahrscheinlich und der zweite Aufruf am Server nur quest_already_claimed ergäbe."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows an inline error when claiming fails unexpectedly",
+      "verhalten": "Schlägt das Einlösen unerwartet fehl (internal_error), zeigt das Modal die Fehlermeldung zum Einlösen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(getByText(\"The reward could not be claimed. Please try again.\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"The reward could not be claimed. Please try again.\")).toBeTruthy()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "setClaimError(t(\"The reward could not be claimed. Please try again.\"));",
+          "nachher": "setClaimError(null);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 154: expect(getByText(\"The reward could not be claimed. Please try again.\")).toBeTruthy();\nError: Unable to find an element with text: The reward could not be claimed. Please try again."
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Meldung ersetzt die Quest-Liste, statt inline darüber zu stehen",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "<FormError message={claimError} />\n        {renderContent()}",
+          "nachher": "{claimError ? <FormError message={claimError} /> : renderContent()}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („+50 LP“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehler ohne code (Netzwerkfehler) und das Zurücksetzen der Meldung beim Tabwechsel oder Schließen werden nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Zwei Fehler bleiben grün: Die Meldung kann die Liste ersetzen, obwohl der Name „inline“ zusagt, und der Einlöse-Button kann tot sein (fireEvent findet den Handler an QuestItems AppButton). Hoch, weil dann das Einlösen als Kernfunktion ausfällt; mit dem toten Button bleibt die ganze Testdatei grün."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows no error when the quest was already claimed",
+      "verhalten": "Meldet der Server beim Einlösen quest_already_claimed, erscheint die allgemeine Einlöse-Fehlermeldung nicht.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(queryByText(\"The reward could not be claimed. Please try again.\")).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > shows an inline error when claiming fails unexpectedly",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByText(\"The reward could not be claimed. Please try again.\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (!STALE_CLAIM_ERRORS.has(error?.code)) {",
+          "nachher": "if (error) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 167: expect(queryByText(\"The reward could not be claimed. Please try again.\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" accessibilityRole=\"alert\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(255, 90, 90)\", \"marginHorizontal\": 4}]}>The reward could not be claimed. Please try again.</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Bei veraltetem Stand wird statt nichts der rohe Fehlercode als Meldung gezeigt",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "            if (!STALE_CLAIM_ERRORS.has(error?.code)) {\n              setClaimError(t(\"The reward could not be claimed. Please try again.\"));\n            }",
+          "nachher": "            setClaimError(\n              STALE_CLAIM_ERRORS.has(error?.code) ? error.code : t(\"The reward could not be claimed. Please try again.\")\n            );",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („+50 LP“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "quest_not_completed und quest_not_found aus STALE_CLAIM_ERRORS werden nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Der Name sagt „shows no error“ zu, ausgeschlossen wird aber nur ein bestimmter Text: Zeigt das Modal stattdessen „quest_already_claimed“ an, bleibt der Test grün. Vorschlag: queryByRole(\"alert\") auf null prüfen. Niedrig, weil der Fehler unwahrscheinlich ist."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not send another claim while one is pending",
+      "verhalten": "Läuft ein Einlösen, hat dessen Quest keinen „+50 LP“-Button, und ein Tipp auf eine zweite erfüllte Quest schickt nichts ab und schließt das Modal nicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(queryByText(\"+50 LP\")).toBeNull()",
+        "expect(mockClaimQuest).not.toHaveBeenCalled()",
+        "expect(onClose).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(queryByText(\"+50 LP\")).toBeNull()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "isClaiming={isClaiming && claimingQuestId === quest.id}",
+          "nachher": "isClaiming={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 187: expect(queryByText(\"+50 LP\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 12, \"lineHeight\": 16}, {\"color\": \"rgb(15, 23, 41)\"}]}>+50 LP</Text>"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockClaimQuest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (isClaiming) return;",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 191: expect(mockClaimQuest).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"q_daily_02\", {\"onError\": [Function onError], \"onSuccess\": [Function onSuccess]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onClose).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (isClaiming) return;",
+          "nachher": "if (isClaiming) return onClose();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 192: expect(onClose).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Gesperrt wird nur die laufende Quest, eine zweite Quest lässt sich parallel einlösen",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (isClaiming) return;",
+          "nachher": "if (isClaiming && claimingQuestId === quest.id) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 191: expect(mockClaimQuest).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"q_daily_02\", {\"onError\": [Function onError], \"onSuccess\": [Function onSuccess]}"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („+80 LP“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Der Spinner der laufenden Quest wird nicht geprüft, nur das Fehlen des Buttontexts."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle entscheidenden Proben werden an der Assertion rot. Die grüne Handler-Probe zählt bei Negativtests nicht."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > does not claim a quest that is not completed and closes the modal instead",
+      "verhalten": "Ein Tipp auf „Start“ einer nicht erfüllten Quest löst nichts ein und schließt das Modal genau einmal.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(mockClaimQuest).not.toHaveBeenCalled()",
+        "expect(onClose).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockClaimQuest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (quest.completed && !quest.collected) {",
+          "nachher": "if (!quest.collected) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(mockClaimQuest).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"q_daily_01\", {\"onError\": [Function onError], \"onSuccess\": [Function onSuccess]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(onClose).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "      onClose();\n    },",
+          "nachher": "      onClose();\n      onClose();\n    },",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 202: expect(onClose).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schon ein angefangener Fortschritt gilt als einlösbar",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (quest.completed && !quest.collected) {",
+          "nachher": "if ((quest.completed || quest.currentProgress > 0) && !quest.collected) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 201: expect(mockClaimQuest).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"q_daily_01\", {\"onError\": [Function onError], \"onSuccess\": [Function onSuccess]}"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („Start“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Alle entscheidenden Proben werden an der Assertion rot. Die grüne Handler-Probe zählt laut Rubrik bei Negativtests nicht, obwohl so auch ein toter „Start“-Button unbemerkt bleibt."
+    },
+    {
+      "id": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > disables a claimed quest",
+      "verhalten": "Ein Tipp auf „Done“ einer eingelösten Quest löst nicht erneut ein.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mockClaimQuest).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/tasks/QuestModal.test.jsx::QuestModal > claims a completed quest on the server",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockClaimQuest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestItem.jsx",
+          "vorher": "disabled={quest.completed && quest.collected}",
+          "nachher": "disabled={false}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockClaimQuest).not.toHaveBeenCalled()",
+          "datei": "frontend/src/components/tasks/QuestModal.jsx",
+          "vorher": "if (quest.completed && !quest.collected) {",
+          "nachher": "if (quest.completed) {",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "AppButton sperrt nur beim Laden und ignoriert disabled",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "disabled={isDisabled}",
+          "nachher": "disabled={loading}",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress („Done“ aus QuestItem) von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „disables“ zu, geprüft wird nur, dass nichts eingelöst wird. Ohne disabled bleibt der Test grün (ein Tipp schließt dann das Modal). Auch ohne die Prüfung auf collected im Handler bleibt er grün, weil jede der beiden Sperren die andere verdeckt. Vorschlag: den gesperrten Zustand des Buttons und onClose prüfen."
+    }
+  ]
+}
