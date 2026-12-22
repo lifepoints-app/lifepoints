@@ -6,6 +6,12 @@ export const CAPTION_MAX_LENGTH = 500;
 // Posten ist nur mit einem eigenen, in den letzten 24 Stunden erledigten Task möglich
 export const POST_TASK_WINDOW_MS = 24 * 60 * 60 * 1000;
 
+export const isWithinPostWindow = (completedAt, now = Date.now()) => {
+  if (!completedAt) return false;
+  const age = now - new Date(completedAt).getTime();
+  return age >= 0 && age <= POST_TASK_WINDOW_MS;
+};
+
 // Maße aus dem Ticket (Referenz iPhone 14); alles Weitere ergibt sich aus Bildschirm und Safe-Area
 const PREVIEW_ASPECT = 5 / 4; // Höhe zu Breite (Feed-Format 4:5)
 const PREVIEW_MAX_SHARE = 0.55;
@@ -22,9 +28,8 @@ export const getRecentlyCompletedTasks = (entries, now = Date.now()) => {
 
   for (const entry of entries ?? []) {
     if (entry?.taskId === undefined || entry?.taskId === null) continue;
+    if (!isWithinPostWindow(entry.time, now)) continue;
     const completedAt = new Date(entry.time).getTime();
-    const age = now - completedAt;
-    if (Number.isNaN(completedAt) || age < 0 || age > POST_TASK_WINDOW_MS) continue;
 
     const key = String(entry.taskId);
     const known = byTask.get(key);

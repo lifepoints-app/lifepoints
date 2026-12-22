@@ -589,7 +589,7 @@ describe("konto löschen", () => {
 });
 
 describe("bildverarbeitung", () => {
-  it("lehnt kaputte Bilddaten ab, statt den Job zu wiederholen", async () => {
+  it("lehnt kaputte Bilddaten ab, statt den Job zu wiederholen, und gibt den Task nach dem Löschen frei", async () => {
     const u = await signUp(t);
     const run = (await api(t, u).post("/runs", { taskId: task(12).id, complete: true })).body.run;
     const res = await api(t, u).post("/media/uploads", { purpose: "post", contentType: "image/png" });
@@ -599,6 +599,17 @@ describe("bildverarbeitung", () => {
     const post = await api(t, u).post("/posts", { mediaId: res.body.mediaId, taskRunId: run.id });
     await expect(t.handlers["media.process"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined();
     expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe("hidden");
+
+    // Der versteckte Post belegt den Durchlauf, bis der Autor ihn löscht; danach geht ein neuer Post
+    const retry = await api(t, u).post("/media/uploads", { purpose: "post", contentType: "image/jpeg" });
+    t.storage.objects.set(retry.body.upload.fields.key, valid);
+    const body = { mediaId: retry.body.mediaId, taskRunId: run.id };
+    expect((await api(t, u).post("/posts", body)).body.error).toBe("run_already_posted");
+    expect((await api(t, u).del(`/posts/${post.body.id}`)).status).toBe(204);
+    const reposted = await api(t, u).post("/posts", body);
+    expect(reposted.status).toBe(201);
+    await t.handlers["media.process"]({ mediaId: retry.body.mediaId });
+    expect((await api(t, u).get(`/posts/${reposted.body.id}`)).body.status).toBe("published");
   });
 });
 

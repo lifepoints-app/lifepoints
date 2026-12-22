@@ -14,15 +14,9 @@ import FeedItemActionBar from "./FeedItemActionBar";
 import FeedItemFooter from "./FeedItemFooter";
 import FeedItemHeader from "./FeedItemHeader";
 import FeedItemSkeleton from "./FeedItemSkeleton";
+import HiddenPostNotice from "./HiddenPostNotice";
 import AppText from "../ui/AppText";
 import Separator from "../ui/Separator";
-
-// Eigene Posts, die (noch) nur der Autor sieht: Bild wird geprüft oder wurde abgelehnt.
-// Der Grund (kaputtes Bild, falsches Format, Moderation) steht nicht im PostDto, darum ein neutraler Text.
-const STATUS_HINTS = {
-  processing: "Your post is being checked and will be visible to others shortly.",
-  hidden: "Your image could not be published. Only you can see this post."
-};
 
 const FeedItem = memo(
   ({
@@ -35,6 +29,7 @@ const FeedItem = memo(
     taskName,
     taskId,
     taskPoints,
+    taskCompletedAt,
     createdAt,
     status,
     now,
@@ -88,10 +83,20 @@ const FeedItem = memo(
               onPress={handleDoubleTap}
             />
           ) : null}
-          {STATUS_HINTS[status] ? (
+          {/* Beide Zustände sieht nur der Autor: das Backend liefert anderen nur veröffentlichte Posts */}
+          {status === "processing" ? (
             <AppText type="caption" style={styles.statusHint}>
-              {t(STATUS_HINTS[status])}
+              {t("Your post is being checked and will be visible to others shortly.")}
             </AppText>
+          ) : null}
+          {status === "hidden" ? (
+            <HiddenPostNotice
+              postId={id}
+              taskId={taskId}
+              taskCompletedAt={taskCompletedAt}
+              caption={description}
+              now={now}
+            />
           ) : null}
           <FeedItemActionBar
             handleLike={handleLike}

@@ -6,8 +6,9 @@ import { apiRequest } from "../client/api";
 export const postsKeys = {
   all: ["posts"],
   feed: ["posts", "feed"],
-  // Mutation-Key
-  create: ["posts", "create"]
+  // Mutation-Keys
+  create: ["posts", "create"],
+  delete: ["posts", "delete"]
 };
 
 const FEED_PAGE_SIZE = 20;
