@@ -1,0 +1,1217 @@
+{
+  "datei": "frontend/__tests__/post/create.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "verhalten": "Mit Galerie-Zugriff werden Fotos geladen, und das erste gelieferte Foto ist im Entwurf und als gewählt markiert, das zweite nicht.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media?.uri).toBe(\"file://photos/p1.jpg\")",
+        "expect(MediaLibrary.getAssetsAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaType: \"photo\" }))",
+        "expect(screen.getByTestId(\"gallery-tile-p1\")).toBeSelected()",
+        "expect(screen.getByTestId(\"gallery-tile-p2\")).not.toBeSelected()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media?.uri).toBe(\"file://photos/p1.jpg\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPostDraftMedia(toMedia(result.assets[0]));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 101: await waitFor(() => expect(useStore.getState().postDraft.media?.uri).toBe(\"file://photos/p1.jpg\"));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://photos/p1.jpg\"\nReceived: undefined"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaType: \"photo\" }))",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "mediaType: MediaLibrary.MediaType.photo,",
+          "nachher": "mediaType: undefined,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 102: expect(MediaLibrary.getAssetsAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaType: \"photo\" }));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"mediaType\": \"photo\"}\nReceived: {\"after\": undefined, \"first\": 60, \"mediaType\": undefined, \"sortBy\": [[\"creationTime\", false]]}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"gallery-tile-p1\")).toBeSelected()",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "accessibilityState={{ selected: isSelected }}",
+          "nachher": "accessibilityState={{ selected: false }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 103: expect(screen.getByTestId(\"gallery-tile-p1\")).toBeSelected();\nError: expect(instance).toBeSelected()\n\nReceived instance is not selected\n  <View\n    accessibilityLabel=\"Photo\"\n    accessibilityRole=\"imagebutton\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n    testID=\"gallery-tile-p1\"\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"gallery-tile-p2\")).not.toBeSelected()",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "accessibilityState={{ selected: isSelected }}",
+          "nachher": "accessibilityState={{ selected: true }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 104: expect(screen.getByTestId(\"gallery-tile-p2\")).not.toBeSelected();\nError: expect(instance).not.toBeSelected()\n\nReceived instance is selected\n  <View\n    accessibilityLabel=\"Photo\"\n    accessibilityRole=\"imagebutton\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": true,\n      }\n    }\n    accessible={true}\n    testID=\"gallery-tile-p2\"\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Sortierung aufsteigend: ältestes statt neuestes Foto zuerst",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "[[MediaLibrary.SortBy.creationTime, false]]",
+          "nachher": "[[MediaLibrary.SortBy.creationTime, true]]",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „das neueste“ zu, geprüft wird nur das erste Element der gemockten Seite. Mit aufsteigender Sortierung wird in der App das älteste Foto vorausgewählt, der Test bleibt grün. Zusätzlich sortBy [[\"creationTime\", false]] prüfen."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > selects another photo when it is tapped",
+      "verhalten": "Tippen auf ein anderes Foto legt es mit URI, Breite und Höhe in den Entwurf und verschiebt die Markierung dorthin.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media).toEqual( expect.objectContaining({ uri: \"file://photos/p3.jpg\", width: 1080, height: 1350 }) )",
+        "expect(screen.getByTestId(\"gallery-tile-p3\")).toBeSelected()",
+        "expect(screen.getByTestId(\"gallery-tile-p1\")).not.toBeSelected()"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).toEqual( expect.objectContaining({ uri: \"file://photos/p3.jpg\", width: 1080, height: 1350 }) )",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "(asset) => setPostDraftMedia(toMedia(asset)), [setPostDraftMedia]",
+          "nachher": "(asset) => {}, [setPostDraftMedia]",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 116: expect(useStore.getState().postDraft.media).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 4\n\n- ObjectContaining {\n+ Object {\n    \"height\": 1350,\n-   \"uri\": \"file://photos/p3.jpg\",\n+   \"id\": \"p1\",\n+   \"type\": \"image\",\n+   \"uri\": \"file://photos/p1.jpg\",\n    \"width\": 1080,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"gallery-tile-p3\")).toBeSelected()",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "accessibilityState={{ selected: isSelected }}",
+          "nachher": "accessibilityState={{ selected: false }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: expect(screen.getByTestId(\"gallery-tile-p3\")).toBeSelected();\nError: expect(instance).toBeSelected()\n\nReceived instance is not selected\n  <View\n    accessibilityLabel=\"Photo\"\n    accessibilityRole=\"imagebutton\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n    testID=\"gallery-tile-p3\"\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"gallery-tile-p1\")).not.toBeSelected()",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "accessibilityState={{ selected: isSelected }}",
+          "nachher": "accessibilityState={{ selected: true }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 120: expect(screen.getByTestId(\"gallery-tile-p1\")).not.toBeSelected();\nError: expect(instance).not.toBeSelected()\n\nReceived instance is selected\n  <View\n    accessibilityLabel=\"Photo\"\n    accessibilityRole=\"imagebutton\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": true,\n      }\n    }\n    accessible={true}\n    testID=\"gallery-tile-p1\"\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "selectedUri fehlt in den useCallback-Abhängigkeiten von renderItem: Markierung würde in der App nicht wandern",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "[onSelect, selectedUri, styles, t, tileSize]",
+          "nachher": "[onSelect, styles, t, tileSize]",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Breite und Höhe beim Übernehmen vertauscht",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "uri: asset.uri, width: asset.width, height: asset.height, type",
+          "nachher": "uri: asset.uri, width: asset.height, height: asset.width, type",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 116: expect(useStore.getState().postDraft.media).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 3\n+ Received  + 5\n\n- ObjectContaining {\n-   \"height\": 1350,\n+ Object {\n+   \"height\": 1080,\n+   \"id\": \"p3\",\n+   \"type\": \"image\",\n    \"uri\": \"file://photos/p3.jpg\",\n-   \"width\": 1080,\n+   \"width\": 1350,\n  }"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onSelect) der Galerie-Kachel am Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={rest.testID?.startsWith(\"gallery-tile-\") ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die id des Assets im Entwurf wird nicht geprüft, obwohl utils/postImage.js sie für getAssetInfoAsync beim Upload nutzt.",
+          "beweis": {
+            "datei": "frontend/src/app/post/create.jsx",
+            "vorher": "({ id: asset.id, uri",
+            "nachher": "({ uri",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ob die große Vorschau das gewählte Foto zeigt, wird nicht geprüft (steht nur im Kommentar).",
+          "beweis": {
+            "datei": "frontend/src/app/post/create.jsx",
+            "vorher": "source={{ uri: postDraft.media.uri }}",
+            "nachher": "source={{ uri: assets[0]?.uri }}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Bleibt grün, wenn die Kachel den Tipp gar nicht an das native Element weitergibt (fireEvent findet onPress an AppPressable). Außerdem unbemerkt: fehlendes selectedUri in den Abhängigkeiten von renderItem, weil der globale react-i18next-Mock bei jedem Render ein neues t liefert (Gegenprobe mit stabilem t außerhalb des Audits: rot an Zeile 119)."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads the next page when scrolled to the end",
+      "verhalten": "Am Listenende wird mit dem Cursor der ersten Seite nachgeladen, und das Foto der zweiten Seite erscheint.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await screen.findByTestId(\"gallery-tile-p4\")).toBeTruthy()",
+        "expect(MediaLibrary.getAssetsAsync).toHaveBeenLastCalledWith(expect.objectContaining({ after: \"c1\" }))"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByTestId(\"gallery-tile-p4\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "onEndReached={loadPage}",
+          "nachher": "onEndReached={undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 134: expect(await screen.findByTestId(\"gallery-tile-p4\")).toBeTruthy();\nError: Unable to find an element with testID: gallery-tile-p4\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoImage\n        placeholder={[]}\n      />\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n          "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).toHaveBeenLastCalledWith(expect.objectContaining({ after: \"c1\" }))",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "after: page.endCursor,",
+          "nachher": "after: undefined,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 135: expect(MediaLibrary.getAssetsAsync).toHaveBeenLastCalledWith(expect.objectContaining({ after: \"c1\" }));\nError: expect(jest.fn()).toHaveBeenLastCalledWith(...expected)\n\nExpected: ObjectContaining {\"after\": \"c1\"}\nReceived\n       1: {\"after\": undefined, \"first\": 60, \"mediaType\": \"photo\", \"sortBy\": [[\"creationTime\", false]]}\n->     2: {\"after\": undefined, \"first\": 60, \"mediaType\": \"photo\", \"sortBy\": [[\"creationTime\", false]]}\n\nNumber of calls: 2"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zweite Seite ersetzt die erste, statt angehängt zu werden",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "(isFirstPage ? result.assets : [...current, ...result.assets])",
+          "nachher": "result.assets",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onEndReached (loadPage) von GalleryGrid an die FlatList",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "onEndReached={onEndReached}",
+          "nachher": "onEndReached={undefined}",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "hasNextPage false (keine weitere Anfrage) und doppeltes onEndReached während des Ladens werden nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ersetzt die zweite Seite die erste, statt angehängt zu werden, bleibt der Test grün. Er bleibt auch grün, wenn GalleryGrid onEndReached nicht an die FlatList weitergibt. Zusätzlich prüfen, dass p1 nach dem Nachladen noch da ist, und onEndReached an der Liste absichern."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > keeps an image the user already picked instead of preselecting the newest",
+      "verhalten": "Ein bereits gewähltes Bild im Entwurf bleibt beim Laden der Galerie erhalten und wird dort markiert.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media.uri).toBe(\"file://photos/p2.jpg\")",
+        "expect(screen.getByTestId(\"gallery-tile-p2\")).toBeSelected()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().postDraft.media.uri).toBe(\"file://photos/p2.jpg\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "result.assets.length > 0 && !useStore.getState().postDraft.media)",
+          "nachher": "result.assets.length > 0)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 146: expect(useStore.getState().postDraft.media.uri).toBe(\"file://photos/p2.jpg\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://photos/p2.jpg\"\nReceived: \"file://photos/p1.jpg\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByTestId(\"gallery-tile-p2\")).toBeSelected()",
+          "datei": "frontend/src/components/post/GalleryGrid.jsx",
+          "vorher": "accessibilityState={{ selected: isSelected }}",
+          "nachher": "accessibilityState={{ selected: false }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 147: expect(screen.getByTestId(\"gallery-tile-p2\")).toBeSelected();\nError: expect(instance).toBeSelected()\n\nReceived instance is not selected\n  <View\n    accessibilityLabel=\"Photo\"\n    accessibilityRole=\"imagebutton\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n    testID=\"gallery-tile-p2\"\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vorauswahl prüft das falsche Feld (taskId statt media)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "!useStore.getState().postDraft.media)",
+          "nachher": "!useStore.getState().postDraft.taskId)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 146: expect(useStore.getState().postDraft.media.uri).toBe(\"file://photos/p2.jpg\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://photos/p2.jpg\"\nReceived: \"file://photos/p1.jpg\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Sperre gegen die erneute Vorauswahl und die Markierung sind abgesichert, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > asks for access when the gallery permission is missing",
+      "verhalten": "Ohne Berechtigung steht ein Hinweis statt der Galerie, ohne Fotos abzufragen; nach „Allow access“ mit Erlaubnis erscheinen die Fotos.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(await screen.findByText(\"Allow access to your photos to choose an image.\")).toBeTruthy()",
+        "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+        "expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByText(\"Allow access to your photos to choose an image.\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "? t(\"Allow access to your photos to choose an image.\")",
+          "nachher": "? t(\"Photo\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 158: expect(await screen.findByText(\"Allow access to your photos to choose an image.\")).toBeTruthy();\nError: Unable to find an element with text: Allow access to your photos to choose an image.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <Text>\n          No image selected\n        </Text>\n      </View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessib"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      setPermission(\"denied\");\n      setCanAskAgain(result",
+          "nachher": "      setPermission(\"denied\");\n      await loadPage();\n      setCanAskAgain(result",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 159: expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"after\": undefined, \"first\": 60, \"mediaType\": \"photo\", \"sortBy\": [[\"creationTime\", false]]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      setPermission(\"granted\");\n      await loadPage();\n    } else {",
+          "nachher": "      setPermission(\"granted\");\n    } else {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 165: expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy();\nError: Unable to find an element with testID: gallery-tile-p1\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <Text>\n          No image selected\n        </Text>\n      </View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Beim Öffnen wird nicht nach der Berechtigung gefragt, es erscheint nur der Hinweis",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        } else {\n          await requestAccess();\n        }",
+          "nachher": "        } else {\n          setPermission(\"denied\");\n        }",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Fragt der Screen beim Öffnen gar nicht mehr nach der Berechtigung, sondern zeigt nur den Hinweis, bleibt dieser Test grün. Niedrig, weil „requests photo access only“ das bemerkt. Zusätzlich den Aufruf von requestPermissionsAsync vor dem Tippen prüfen."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > opens the settings when the system no longer asks for photo access",
+      "verhalten": "Bei canAskAgain false steht ein Einstellungs-Hinweis, und „Open settings“ öffnet die Einstellungen, ohne erneut nach der Berechtigung zu fragen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect( await screen.findByText(\"Photo access is turned off. Allow it in your settings or choose a single image.\") ).toBeTruthy()",
+        "expect(openSettings).toHaveBeenCalledTimes(1)",
+        "expect(MediaLibrary.requestPermissionsAsync).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > asks for access when the gallery permission is missing",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect( await screen.findByText(\"Photo access is turned off. Allow it in your settings or choose a single image.\") ).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": ": t(\"Photo access is turned off. Allow it in your settings or choose a single image.\")}",
+          "nachher": ": t(\"Photo\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 177: await screen.findByText(\"Photo access is turned off. Allow it in your settings or choose a single image.\")\nError: Unable to find an element with text: Photo access is turned off. Allow it in your settings or choose a single image.\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <Text>\n          No image selected\n        </Text>\n      </View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            "
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(openSettings).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        await Linking.openSettings();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 183: await waitFor(() => expect(openSettings).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(MediaLibrary.requestPermissionsAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      if (canAskAgain) {\n        await requestAccess();\n      } else {\n        await Linking.openSettings();\n      }",
+          "nachher": "      await requestAccess();\n      if (!canAskAgain) await Linking.openSettings();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 184: expect(MediaLibrary.requestPermissionsAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: false, [\"photo\"]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "canAskAgain fehlt in den Abhängigkeiten von handleAllowAccess (veralteter Wert)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "}, [canAskAgain, requestAccess]);",
+          "nachher": "}, [requestAccess]);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 183: await waitFor(() => expect(openSettings).toHaveBeenCalledTimes(1));\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleAllowAccess) von AppButton „Open settings“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Open settings\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein toter Button (onPress nicht am Pressable) fällt nicht auf.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppButton.jsx",
+            "vorher": "onPress={onPress}\n",
+            "nachher": "onPress={title === \"Open settings\" ? undefined : onPress}\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle entscheidenden Proben rot an der Assertion. Die Handler-Weitergabe bleibt grün, zählt bei Negativtests aber nicht (siehe Lücke)."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > requests photo access only",
+      "verhalten": "Beim Öffnen wird die Berechtigung nur für Fotos geprüft und angefragt.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalled()",
+        "expect(MediaLibrary.getPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"])",
+        "expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "          await requestAccess();\n        }",
+          "nachher": "        }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 194: await waitFor(() => expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalled());\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"])",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "const current = await MediaLibrary.getPermissionsAsync(false, MEDIA_PERMISSIONS);\n        if (!isActive)",
+          "nachher": "const current = await MediaLibrary.getPermissionsAsync();\n        if (!isActive)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 195: expect(MediaLibrary.getPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"]);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: false, [\"photo\"]\nReceived: called with 0 arguments\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"])",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "requestPermissionsAsync(false, MEDIA_PERMISSIONS)",
+          "nachher": "requestPermissionsAsync()",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 196: expect(MediaLibrary.requestPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"]);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: false, [\"photo\"]\nReceived: called with 0 arguments\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Nach Ablehnung folgt eine zweite Anfrage ohne Filter",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    const result = await MediaLibrary.requestPermissionsAsync(false, MEDIA_PERMISSIONS);\n",
+          "nachher": "    const result = await MediaLibrary.requestPermissionsAsync(false, MEDIA_PERMISSIONS);\n    if (!result?.granted) await MediaLibrary.requestPermissionsAsync();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Berechtigung zusätzlich für Videos angefragt",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "const MEDIA_PERMISSIONS = [\"photo\"];",
+          "nachher": "const MEDIA_PERMISSIONS = [\"photo\", \"video\"];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 195: expect(MediaLibrary.getPermissionsAsync).toHaveBeenCalledWith(false, [\"photo\"]);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  false,\n  Array [\n    \"photo\",\n+   \"video\",\n  ],\n\nNumber of calls: 1"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die erneute Prüfung beim Zurückkehren in die App und die Übereinstimmung mit granularPermissions in app.json werden nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "„only“ ist nicht abgesichert: toHaveBeenCalledWith genügt ein passender Aufruf. Eine zusätzliche Anfrage ohne Filter (also auch Video und Audio) bleibt grün. Niedrig, weil eher unwahrscheinlich; alle mock.calls prüfen."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads the gallery when access was allowed in the settings meanwhile",
+      "verhalten": "Ohne Zugriff werden keine Fotos geladen; wird der Zugriff erlaubt und die App wieder aktiv, erscheint die Galerie.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+        "expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      setPermission(\"denied\");\n      setCanAskAgain(result",
+          "nachher": "      setPermission(\"denied\");\n      await loadPage();\n      setCanAskAgain(result",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 207: expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: {\"after\": undefined, \"first\": 60, \"mediaType\": \"photo\", \"sortBy\": [[\"creationTime\", false]]}"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPermission(\"granted\");\n        await loadPage();\n      } catch",
+          "nachher": "        setPermission(\"granted\");\n      } catch",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 217: expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy();\nError: Unable to find an element with testID: gallery-tile-p1\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <Text>\n          No image selected\n        </Text>\n      </View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          "
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rückkehr wird nur aus „inactive“ erkannt, nicht aus „background“",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "previousState !== \"active\" && nextState === \"active\"",
+          "nachher": "previousState === \"inactive\" && nextState === \"active\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 217: expect(await screen.findByTestId(\"gallery-tile-p1\")).toBeTruthy();\nError: Unable to find an element with testID: gallery-tile-p1\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <View>\n        <Text>\n          No image selected\n        </Text>\n      </View>\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          "
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Abmelden des AppState-Listeners und Rückkehr ohne erteilten Zugriff werden nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sperre und Nachladen beim Zurückkehren sind abgesichert, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > lets the user pick a single image without gallery access",
+      "verhalten": "Ohne Galerie-Zugriff öffnet „Choose image“ den System-Dialog, und das Bild landet im Entwurf.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media?.uri).toBe(\"file://picked.jpg\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media?.uri).toBe(\"file://picked.jpg\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      // mimeType und fileSize braucht der Upload (Content-Type, Größenlimit)\n      setPostDraftMedia({",
+          "nachher": "      // mimeType und fileSize braucht der Upload (Content-Type, Größenlimit)\n      void ({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 233: await waitFor(() => expect(useStore.getState().postDraft.media?.uri).toBe(\"file://picked.jpg\"));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://picked.jpg\"\nReceived: undefined"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Abbruch-Prüfung invertiert: gewähltes Bild wird verworfen",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "if (result?.canceled || !result?.assets?.[0]) return;",
+          "nachher": "if (!result?.canceled || !result?.assets?.[0]) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 233: await waitFor(() => expect(useStore.getState().postDraft.media?.uri).toBe(\"file://picked.jpg\"));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"file://picked.jpg\"\nReceived: undefined"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (pickWithSystemPicker) von AppButton „Choose image“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Choose image\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Abgebrochener Dialog und die übrigen Felder (Maße, Typ, Größe) werden hier nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn AppButton onPress nicht an das Pressable weitergibt, der Ausweg in der App also tot wäre."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > uses the system picker on the web, where there is no photo library",
+      "verhalten": "Im Web übernimmt „Choose image“ das Bild samt Typ und Größe aus dem System-Dialog (HEIC kompatibel), ohne die Mediathek abzufragen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media?.uri).toBe(\"blob:web-image\")",
+        "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+        "expect(useStore.getState().postDraft.media).toEqual( expect.objectContaining({ mimeType: \"image/png\", fileSize: 1234 }) )",
+        "expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith( expect.objectContaining({ preferredAssetRepresentationMode: \"compatible\" }) )"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > gallery > loads photos and preselects the newest one",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media?.uri).toBe(\"blob:web-image\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      // mimeType und fileSize braucht der Upload (Content-Type, Größenlimit)\n      setPostDraftMedia({",
+          "nachher": "      // mimeType und fileSize braucht der Upload (Content-Type, Größenlimit)\n      void ({",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 248: await waitFor(() => expect(useStore.getState().postDraft.media?.uri).toBe(\"blob:web-image\"));\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"blob:web-image\"\nReceived: undefined"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    if (isWeb) return;\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).toEqual( expect.objectContaining({ mimeType: \"image/png\", fileSize: 1234 }) )",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "mimeType: asset.mimeType,",
+          "nachher": "mimeType: undefined,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 251: expect(useStore.getState().postDraft.media).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 6\n\n- ObjectContaining {\n+ Object {\n    \"fileSize\": 1234,\n-   \"mimeType\": \"image/png\",\n+   \"height\": 1000,\n+   \"mimeType\": undefined,\n+   \"type\": \"image\",\n+   \"uri\": \"blob:web-image\",\n+   \"width\": 800,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith( expect.objectContaining({ preferredAssetRepresentationMode: \"compatible\" }) )",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "preferredAssetRepresentationMode: ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible",
+          "nachher": "preferredAssetRepresentationMode: undefined",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 254: expect(ImagePicker.launchImageLibraryAsync).toHaveBeenCalledWith(\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: ObjectContaining {\"preferredAssetRepresentationMode\": \"compatible\"}\nReceived: {\"mediaTypes\": [\"images\"], \"preferredAssetRepresentationMode\": undefined, \"quality\": 0.8}\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "fileSize aus falschem Feld (asset.size)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "fileSize: asset.fileSize,",
+          "nachher": "fileSize: asset.size,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 251: expect(useStore.getState().postDraft.media).toEqual(\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 6\n\n- ObjectContaining {\n-   \"fileSize\": 1234,\n+ Object {\n+   \"fileSize\": undefined,\n+   \"height\": 1000,\n    \"mimeType\": \"image/png\",\n+   \"type\": \"image\",\n+   \"uri\": \"blob:web-image\",\n+   \"width\": 800,\n  }"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (pickWithSystemPicker) von AppButton „Choose image“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Choose image\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Ohne die Web-Sperre im Effekt bleibt der Test grün, auch isoliert ausgeführt: Er erteilt keine Berechtigung (kein grantAccess), daher würde ohnehin nie geladen. „not.toHaveBeenCalled“ ist so wirkungslos. grantAccess() ergänzen."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > keeps the arrow disabled until a task is chosen",
+      "verhalten": "Mit vorausgewähltem Bild, aber ohne Task, ist „Continue“ gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media).not.toBeNull()",
+        "expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > chooses a completed task in the menu and continues to the description",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).not.toBeNull()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPostDraftMedia(toMedia(result.assets[0]));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 267: await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());\nError: expect(received).not.toBeNull()\n\nReceived: null"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "disabled={!canContinue}",
+          "nachher": "disabled={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 269: expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "canContinueToDetails verlangt keinen Task",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "Boolean(media?.uri) && taskId !== undefined && taskId !== null",
+          "nachher": "Boolean(media?.uri)",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 269: expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/PostActionBar.test.jsx::PostActionBar > disables the arrow until it can continue"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sperre abgesichert, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > chooses a completed task in the menu and continues to the description",
+      "verhalten": "Ein erledigter Task lässt sich im Menü wählen, dann ist der Pfeil im Sheet-Kopf aktiv und führt zu /post/details.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“"
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media).not.toBeNull()",
+        "expect(useStore.getState().postDraft.taskId).toBe(\"t-1\")",
+        "expect(arrow).toBeEnabled()",
+        "expect(router.push).toHaveBeenCalledWith(\"/post/details\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).not.toBeNull()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPostDraftMedia(toMedia(result.assets[0]));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 277: await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());\nError: expect(received).not.toBeNull()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.taskId).toBe(\"t-1\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "onSelectTask={setPostDraftTask}",
+          "nachher": "onSelectTask={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 285: expect(useStore.getState().postDraft.taskId).toBe(\"t-1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"t-1\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(arrow).toBeEnabled()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "disabled={!canContinue}",
+          "nachher": "disabled",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 287: expect(arrow).toBeEnabled();\nError: expect(instance).toBeEnabled()\n\nReceived instance is not enabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": true,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith(\"/post/details\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "router.push(\"/post/details\")",
+          "nachher": "router.push(\"/post\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 291: expect(router.push).toHaveBeenCalledWith(\"/post/details\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/post/details\"\nReceived: \"/post\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Task-Menü wird beim Weitergehen nicht geschlossen",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    setIsTaskMenuOpen(false);\n    router.push(\"/post/details\");",
+          "nachher": "    router.push(\"/post/details\");",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onPressTask) von „Select task“ am Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={accessibilityState?.expanded === false ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onSelectTask) der Task-Zeile am Pressable in AppPressable",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          onPress={onPress}\n",
+          "nachher": "          onPress={accessibilityState && \"selected\" in accessibilityState && !rest.testID ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onContinue) des Pfeils von AppButton an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={accessibilityLabel === \"Continue\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "hoch",
+      "begruendung": "Kernweg nicht abgesichert: Task-Auswahl, Task-Zeile und Pfeil dürfen ihren Handler jeweils nicht an das native Element weitergeben, und der Test bleibt grün. Er bleibt auch grün, wenn das Sheet (Modal) beim Weitergehen offen bleibt und Screen 2 verdeckt."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > shows tasks that were not completed in the last 24 h only as disabled",
+      "verhalten": "Vor mehr als 24 h oder nie erledigte Tasks sind im Menü gesperrt, und Tippen wählt sie nicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“"
+      },
+      "assertionen": [
+        "expect(row).toBeDisabled()",
+        "expect(useStore.getState().postDraft.taskId).toBeNull()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > chooses a completed task in the menu and continues to the description",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(row).toBeDisabled()",
+          "datei": "frontend/src/components/post/TaskPickerSheet.jsx",
+          "vorher": "    disabled={task.disabled}\n",
+          "nachher": "    disabled={false}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 304: expect(row).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Müll sammeln\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().postDraft.taskId).toBeNull()",
+          "datei": "frontend/src/components/ui/AppPressable.jsx",
+          "vorher": "          disabled={disabled}\n",
+          "nachher": "          disabled={accessibilityRole === \"button\" ? undefined : disabled}\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 307: expect(useStore.getState().postDraft.taskId).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: \"t-3\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zeitfenster 48 statt 24 Stunden",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "POST_TASK_WINDOW_MS = 24 * 60",
+          "nachher": "POST_TASK_WINDOW_MS = 48 * 60",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 304: expect(row).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Müll sammeln\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"disabled\": false,\n        \"selected\": false,\n      }\n    }\n    accessible={true}\n  />"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > greys out tasks that were not completed and does not select them"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Anzeige als gesperrt, tatsächliche Sperre und 24-h-Fenster sind abgesichert."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > leads to the catalog when nothing was completed",
+      "verhalten": "Ohne erledigte Tasks führt „Go to catalog“ im Task-Menü zu /tasks.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(router.push).toHaveBeenCalledWith(\"/tasks\")"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).toHaveBeenCalledWith(\"/tasks\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "router.push(\"/tasks\")",
+          "nachher": "router.push(\"/home\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 320: expect(router.push).toHaveBeenCalledWith(\"/tasks\");\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/tasks\"\nReceived: \"/home\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Task-Menü wird vor dem Wechsel zum Katalog nicht geschlossen",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    setIsTaskMenuOpen(false);\n    router.push(\"/tasks\");",
+          "nachher": "    router.push(\"/tasks\");",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (onBrowseCatalog) von AppButton „Go to catalog“ an Pressable",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={title === \"Go to catalog\" ? undefined : onPress}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/post/TaskPickerSheet.test.jsx::TaskPickerSheet > points to the catalog when nothing was completed in the last 24 h"
+      ],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn der Button seinen Handler nicht an das Pressable weitergibt, und auch, wenn das Sheet (Modal) offen bleibt und den Katalog verdeckt."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > does not continue without an image",
+      "verhalten": "Mit gewähltem Task, aber leerer Galerie bleibt „Continue“ gesperrt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile „Post erstellen“"
+      },
+      "assertionen": [
+        "expect(MediaLibrary.getAssetsAsync).toHaveBeenCalled()",
+        "expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > task and continue > chooses a completed task in the menu and continues to the description",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(MediaLibrary.getAssetsAsync).toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "const result = await MediaLibrary.getAssetsAsync({",
+          "nachher": "const result = await Promise.resolve({ assets: [] }, {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 332: await waitFor(() => expect(MediaLibrary.getAssetsAsync).toHaveBeenCalled());\nError: expect(jest.fn()).toHaveBeenCalled()\n\nExpected number of calls: >= 1\nReceived number of calls:    0"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled()",
+          "datei": "frontend/src/components/post/PostActionBar.jsx",
+          "vorher": "disabled={!canContinue}",
+          "nachher": "disabled={false}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 333: expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "canContinueToDetails verlangt kein Bild",
+          "datei": "frontend/src/utils/postHelpers.js",
+          "vorher": "Boolean(media?.uri) && taskId !== undefined && taskId !== null",
+          "nachher": "taskId !== undefined && taskId !== null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 333: expect(screen.getByRole(\"button\", { name: \"Continue\" })).toBeDisabled();\nError: expect(instance).toBeDisabled()\n\nReceived instance is not disabled:\n  <View\n    accessibilityLabel=\"Continue\"\n    accessibilityRole=\"button\"\n    accessibilityState={\n      {\n        \"busy\": false,\n        \"disabled\": false,\n      }\n    }\n    accessible={true}\n  />"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Sperre ohne Bild abgesichert, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > cancel > closes right away and clears the draft when no task was chosen",
+      "verhalten": "Ohne gewählten Task geht „Close“ sofort zurück und leert den Entwurf.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media).not.toBeNull()",
+        "expect(router.back).toHaveBeenCalledTimes(1)",
+        "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)"
+      ],
+      "loestEventAus": true,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).not.toBeNull()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPostDraftMedia(toMedia(result.assets[0]));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 344: await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());\nError: expect(received).not.toBeNull()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    clearPostDraft();\n    router.back();",
+          "nachher": "    clearPostDraft();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 348: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    clearPostDraft();\n    router.back();",
+          "nachher": "    router.back();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 349: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 7\n\n  Object {\n    \"caption\": \"\",\n-   \"media\": null,\n+   \"media\": Object {\n+     \"height\": 1350,\n+     \"id\": \"p1\",\n+     \"type\": \"image\",\n+     \"uri\": \"file://photos/p1.jpg\",\n+     \"width\": 1080,\n+   },\n    \"taskId\": null,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Rückfrage hängt am Bild statt am Task",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "if (postDraft.taskId !== null && postDraft.taskId !== undefined) {",
+          "nachher": "if (postDraft.media) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 348: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (handleClose) von AppIconButton an Pressable",
+          "datei": "frontend/src/components/ui/AppIconButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Bleibt grün, wenn AppIconButton onPress nicht an das Pressable weitergibt, das X in der App also tot wäre."
+    },
+    {
+      "id": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > cancel > asks before discarding a post with a chosen task",
+      "verhalten": "Mit gewähltem Task fragt „Close“ nach: „Keep editing“ behält die Auswahl, „Discard“ geht zurück und leert den Entwurf.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(useStore.getState().postDraft.media).not.toBeNull()",
+        "expect(screen.getByText(\"Discard post?\")).toBeTruthy()",
+        "expect(router.back).not.toHaveBeenCalled()",
+        "expect(screen.queryByText(\"Discard post?\")).toBeNull()",
+        "expect(useStore.getState().postDraft.taskId).toBe(\"t-1\")",
+        "expect(router.back).toHaveBeenCalledTimes(1)",
+        "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/post/create.test.jsx::CreatePostScreen (Bild und Task wählen) > cancel > closes right away and clears the draft when no task was chosen",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.media).not.toBeNull()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "        setPostDraftMedia(toMedia(result.assets[0]));\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 358: await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());\nError: expect(received).not.toBeNull()\n\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.getByText(\"Discard post?\")).toBeTruthy()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "{t(\"Discard post?\")}",
+          "nachher": "{t(\"Task\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 362: expect(screen.getByText(\"Discard post?\")).toBeTruthy();\nError: Unable to find an element with text: Discard post?\n\n<View>\n  <ViewManagerAdapter_ExpoLinearGradient />\n  <View>\n    <View>\n      <ViewManagerAdapter_ExpoImage\n        placeholder={[]}\n      />\n      <View>\n        <View\n          pointerEvents=\"none\"\n        >\n          <Text>\n            New post\n          </Text>\n        </View>\n        <View\n          accessibilityLabel=\"Close\"\n          accessibilityRole=\"button\"\n          accessibilityState={\n            {\n              \"disabled\": false,\n            }\n          }\n          accessible={true}\n        >\n          <View\n            ac"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.back).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "      setIsConfirmingDiscard(true);\n      return;",
+          "nachher": "      setIsConfirmingDiscard(true);\n      router.back();\n      return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 363: expect(router.back).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(screen.queryByText(\"Discard post?\")).toBeNull()",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "onPress={() => setIsConfirmingDiscard(false)}",
+          "nachher": "onPress={() => {}}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 367: expect(screen.queryByText(\"Discard post?\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityLiveRegion=\"polite\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Discard post?</Text>"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft.taskId).toBe(\"t-1\")",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "onPress={() => setIsConfirmingDiscard(false)}",
+          "nachher": "onPress={() => {\n                  setIsConfirmingDiscard(false);\n                  setPostDraftTask(null);\n                }}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 368: expect(useStore.getState().postDraft.taskId).toBe(\"t-1\");\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"t-1\"\nReceived: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.back).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "variant=\"outline\" style={styles.confirmButton} onPress={discard}",
+          "nachher": "variant=\"outline\" style={styles.confirmButton} onPress={clearPostDraft}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 373: expect(router.back).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT)",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "variant=\"outline\" style={styles.confirmButton} onPress={discard}",
+          "nachher": "variant=\"outline\" style={styles.confirmButton} onPress={() => router.back()}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 374: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 2\n+ Received  + 8\n\n  Object {\n    \"caption\": \"\",\n-   \"media\": null,\n-   \"taskId\": null,\n+   \"media\": Object {\n+     \"height\": 1350,\n+     \"id\": \"p1\",\n+     \"type\": \"image\",\n+     \"uri\": \"file://photos/p1.jpg\",\n+     \"width\": 1080,\n+   },\n+   \"taskId\": \"t-1\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "„Discard“ entfernt nur den Task und behält das Bild",
+          "datei": "frontend/src/app/post/create.jsx",
+          "vorher": "    clearPostDraft();\n    router.back();",
+          "nachher": "    setPostDraftTask(null);\n    router.back();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 374: expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 7\n\n  Object {\n    \"caption\": \"\",\n-   \"media\": null,\n+   \"media\": Object {\n+     \"height\": 1350,\n+     \"id\": \"p1\",\n+     \"type\": \"image\",\n+     \"uri\": \"file://photos/p1.jpg\",\n+     \"width\": 1080,\n+   },\n    \"taskId\": null,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Rückfrage, beide Antworten und die Sperre gegen sofortiges Schließen sind abgesichert, alle Proben rot an der Assertion."
+    }
+  ]
+}
