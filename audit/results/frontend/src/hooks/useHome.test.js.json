@@ -1,0 +1,438 @@
+{
+  "datei": "frontend/src/hooks/useHome.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > shows the server posts above the mock posts",
+      "verhalten": "Der Home-Feed zeigt die Server-Posts oben und darunter die Mock-Posts ohne Videos.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Home-Feed (Bild-Posts aus GET /feed oben, Mock-Posts darunter); Abschnitt 'Raus': Video-Posts und Reels"
+      },
+      "assertionen": [
+        "expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2])",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "return [...posts, ...mockFeedItems].filter((item) => item.type !== \"video\");",
+          "nachher": "return [...mockFeedItems, ...posts].filter((item) => item.type !== \"video\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Array [\n-   \"p1\",\n    2,\n+   \"p1\",\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Videofilter fehlt, Mock-Videos erscheinen im Feed",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "return [...posts, ...mockFeedItems].filter((item) => item.type !== \"video\");",
+          "nachher": "return [...posts, ...mockFeedItems];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 45: expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 0\n+ Received  + 1\n\n  Array [\n    \"p1\",\n+   1,\n    2,\n  ]"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useHome.test.js::useHome > hides the error when a refresh fails but posts are loaded"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Testdaten haben kein createdAt: Würde der Feed Server- und Mock-Posts chronologisch mischen, bliebe der Test grün, obwohl echte Posts und Mocks ein createdAt haben.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "return [...posts, ...mockFeedItems].filter((item) => item.type !== \"video\");",
+            "nachher": "return [...posts, ...mockFeedItems].filter((item) => item.type !== \"video\").sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Server-Posts, die erst nach dem ersten Rendern ankommen (in der App der Normalfall), prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "  }, [posts]);",
+            "nachher": "  }, []);",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Kernverhalten des Home-Tabs; falsche Reihenfolge und fehlender Videofilter werden an der Assertion rot."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > loads the next feed page when there is one",
+      "verhalten": "loadMore() lädt die nächste Feed-Seite, wenn es eine gibt.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Bekannte Lücken, 'Feed-Paginierung mit Mock-Posts' (die nächste Seite aus GET /feed lädt am Ende der Liste)"
+      },
+      "assertionen": [
+        "expect(mockFeed.fetchNextPage).toHaveBeenCalledTimes(1)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockFeed.fetchNextPage).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (hasNextPage && !isFetchingNextPage) return;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(mockFeed.fetchNextPage).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Prüfung auf laufendes Nachladen ist vertauscht (lädt nur, wenn schon geladen wird)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (hasNextPage && isFetchingNextPage) fetchNextPage();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(mockFeed.fetchNextPage).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass während eines laufenden Nachladens (isFetchingNextPage) nicht erneut geladen wird, prüft kein Test der Datei.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+            "nachher": "if (hasNextPage) fetchNextPage();",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sinnvolles Verhalten (onEndReached in home.jsx); beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > does not load more on the last feed page",
+      "verhalten": "Auf der letzten Feed-Seite ruft loadMore() kein Nachladen auf.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mockFeed.fetchNextPage).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/hooks/useHome.test.js::useHome > loads the next feed page when there is one",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockFeed.fetchNextPage).not.toHaveBeenCalled()",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (!isFetchingNextPage) fetchNextPage();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(mockFeed.fetchNextPage).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Bedingungen sind mit || statt && verknüpft",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "if (hasNextPage && !isFetchingNextPage) fetchNextPage();",
+          "nachher": "if (hasNextPage || !isFetchingNextPage) fetchNextPage();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(mockFeed.fetchNextPage).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die entfernte Sperre hasNextPage wird an der Assertion rot; die Gegenprobe ist 'loads the next feed page when there is one'."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > polls the feed only while the home tab is focused",
+      "verhalten": "Der Feed darf bei Fokus des Home-Tabs nachladen (poll: true) und nach dem Verlassen nicht (poll: false).",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Zeile 'Eigene Posts liegen auf dem Server' (der Feed lädt alle 5 s nach, solange der Home-Tab sichtbar ist)"
+      },
+      "assertionen": [
+        "expect(mockFeedArgs).toEqual({ poll: true })",
+        "expect(mockFeedArgs).toEqual({ poll: false })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockFeedArgs).toEqual({ poll: true })",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "poll: isFocused\n",
+          "nachher": "poll: false\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 77: expect(mockFeedArgs).toEqual({ poll: true });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"poll\": true,\n+   \"poll\": false,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockFeedArgs).toEqual({ poll: false })",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "return () => setIsFocused(false);",
+          "nachher": "return () => {};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 80: expect(mockFeedArgs).toEqual({ poll: false });\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"poll\": false,\n+   \"poll\": true,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Fokus-Callback schaltet das Nachladen nicht wieder ein: nach dem Zurückkehren auf Home wird nie mehr gepollt",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "      setIsFocused(true);\n",
+          "nachher": "",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt zu, dass bei fokussiertem Home-Tab gepollt wird. Die Assertion {poll: true} nach onFocus() ist aber schon durch den Startwert isFocused = true erfüllt: Ohne setIsFocused(true) bleibt der Test grün, und nach einem Tabwechsel würde ein geprüfter Post nicht mehr nachgeladen. Vorschlag: nach onBlur() erneut onFocus() aufrufen und {poll: true} prüfen."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > reloads the feed on pull to refresh",
+      "verhalten": "refreshHomeData() lädt den Feed neu und lässt danach keinen Aktualisierungs-Spinner stehen.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mockFeed.refetch).toHaveBeenCalledTimes(1)",
+        "expect(result.current.isRefreshing).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockFeed.refetch).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "      await refetch();\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(mockFeed.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isRefreshing).toBe(false)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "      setIsRefreshing(false);\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 90: expect(result.current.isRefreshing).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Pull-to-Refresh lädt die nächste Seite statt den Feed neu",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "      await refetch();\n",
+          "nachher": "      await fetchNextPage();\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 89: expect(mockFeed.refetch).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 0"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "isRefreshing während des laufenden Ladens wird nicht geprüft: Ohne await verschwindet der Spinner sofort.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "      await refetch();\n",
+            "nachher": "      refetch();\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass der Spinner überhaupt angeht (setIsRefreshing(true)), prüft der Test nicht.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "    setIsRefreshing(true);\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Neuladen und Zurücksetzen des Spinners sind an den Assertions abgesichert; der Zustand während des Ladens wird weder genannt noch geprüft."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > reports an error when the first feed page fails",
+      "verhalten": "Scheitert die erste Feed-Seite, meldet der Hook isError: true.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(result.current.isError).toBe(true)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError: false,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(result.current.isError).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Fehlende Daten werden mit === null statt auf undefined geprüft",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError: isError && data === null,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 97: expect(result.current.isError).toBe(true);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "retry (Knopf 'Erneut versuchen' in home.jsx) prüft kein Test der Datei.",
+          "beweis": {
+            "datei": "frontend/src/hooks/useHome.js",
+            "vorher": "    retry: refetch,\n",
+            "nachher": "",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Der Fehlerhinweis in home.jsx hängt an isError; beide Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > hides the error when a refresh fails but posts are loaded",
+      "verhalten": "Scheitert ein Aktualisieren bei geladenen Posts, meldet der Hook keinen Fehler und die Posts bleiben stehen.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result.current.isError).toBe(false)",
+        "expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(false)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: expect(result.current.isError).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2])",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "return [...posts, ...mockFeedItems].filter((item) => item.type !== \"video\");",
+          "nachher": "return [...(isError ? [] : posts), ...mockFeedItems].filter((item) => item.type !== \"video\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 106: expect(result.current.feedItems.map((item) => item.id)).toEqual([\"p1\", 2]);\nError: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 0\n\n  Array [\n-   \"p1\",\n    2,\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Geladene Daten werden am falschen Feld erkannt (data.posts statt data)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError: isError && !data?.posts,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 105: expect(result.current.isError).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useHome.test.js::useHome > hides the error when the next feed page fails",
+        "frontend/src/hooks/useHome.test.js::useHome > shows the server posts above the mock posts"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Fehlerflag und erhaltene Posts sind beide an den Assertions abgesichert."
+    },
+    {
+      "id": "frontend/src/hooks/useHome.test.js::useHome > hides the error when the next feed page fails",
+      "verhalten": "Scheitert das Laden der nächsten Seite, meldet der Hook keinen Fehler.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(result.current.isError).toBe(false)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(false)",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 113: expect(result.current.isError).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Der Fehler wird nur während eines laufenden Nachladens unterdrückt statt bei vorhandenen Daten",
+          "datei": "frontend/src/hooks/useHome.js",
+          "vorher": "isError: isError && !data,",
+          "nachher": "isError: isError && !isFetchingNextPage,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 113: expect(result.current.isError).toBe(false);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/hooks/useHome.test.js::useHome > hides the error when a refresh fails but posts are loaded"
+      ],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Eigenes Szenario (isFetchNextPageError) neben dem Aktualisieren. Der heutige Code liest das Feld nicht, die Assertion überschneidet sich also mit dem Refresh-Test; eine Sonderbehandlung nach Fehlerart könnte beide aber trennen, daher kein vollständiges Duplikat."
+    }
+  ]
+}
