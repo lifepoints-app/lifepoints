@@ -1,0 +1,416 @@
+{
+  "datei": "frontend/src/api/quests/useQuests.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/quests/useQuests.test.js::useQuests > loads the quests from GET /quests",
+      "loestEventAus": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "verhalten": "useQuests lädt GET /quests und liefert je Quest der Antwort id, Fortschritt und Belohnung in der Form der App.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Quests (QuestModal aus GET /quests, Fortschritt vom Server); frontend/CLAUDE.md, Punkt „Quests: server state only“"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/quests\")",
+        "expect(result.current.data.map((quest) => [quest.id, quest.currentProgress, quest.points])).toEqual(["
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/quests/questsOptions.js",
+          "vorher": "return (page?.data || []).map(mapQuest);",
+          "nachher": "throw new Error(\"kaputt\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 84: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/quests\")",
+          "datei": "frontend/src/api/quests/questsOptions.js",
+          "vorher": "await apiRequest(\"/quests\")",
+          "nachher": "await apiRequest(\"/quests?period=day\")",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 86: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"/quests\"\nReceived: \"/quests?period=day\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.data.map((quest) => [quest.id, quest.currentProgress, quest.points])).toEqual([",
+          "datei": "frontend/src/api/quests/questsOptions.js",
+          "vorher": "return (page?.data || []).map(mapQuest);",
+          "nachher": "return (page?.data || []).slice(0, 1).map(mapQuest);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 0\n\n@@ -2,11 +2,6 @@\n    Array [\n      \"q_daily_01\",\n      2,\n      50,\n    ],\n-   Array [\n-     \"q_weekly_03\",\n-     1,\n-     300,\n-   ],\n  ]"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Erfüllte, noch nicht eingelöste Quests werden beim Laden ausgefiltert und lassen sich nicht einlösen",
+          "datei": "frontend/src/api/quests/questsOptions.js",
+          "vorher": "return (page?.data || []).map(mapQuest);",
+          "nachher": "return (page?.data || []).map(mapQuest).filter((quest) => !quest.completed);",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 87: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 5\n+ Received  + 0\n\n  Array [\n    Array [\n-     \"q_daily_01\",\n-     2,\n-     50,\n-   ],\n-   Array [\n      \"q_weekly_03\",\n      1,\n      300,\n    ],\n  ]"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Keine der geladenen Quests ist eingelöst: Werden eingelöste Quests ausgefiltert, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/questsOptions.js",
+            "vorher": "return (page?.data || []).map(mapQuest);",
+            "nachher": "return (page?.data || []).map(mapQuest).filter((quest) => !quest.collected);",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft werden nur id, currentProgress und points: Fehlt period (Tabs „Heute“/„Diese Woche“ blieben leer), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/questsOptions.js",
+            "vorher": "return (page?.data || []).map(mapQuest);",
+            "nachher": "return (page?.data || []).map((dto) => ({ ...mapQuest(dto), period: undefined }));",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Weitergabe der options (QuestModal ruft useQuests({ enabled: visible }) auf) prüft der Test nicht."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "useQuests wird von QuestModal.jsx genutzt. Alle Assertions und der naheliegende Fehler scheitern an der Assertion."
+    },
+    {
+      "id": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > writes the claimed quest and the new progress into the cache",
+      "loestEventAus": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "verhalten": "Nach dem Einlösen per POST stehen die eingelöste Quest und LP und Level aus der Antwort im Cache, die andere Quest bleibt unverändert, ohne Levelaufstieg öffnet kein LevelUp-Modal, und Quests und Profil werden neu geladen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Punkt zum QuestModal (Einlösen über POST /quests/:id/claim schreibt den neuen Fortschritt sofort in den GET /me-Cache); frontend/CLAUDE.md, Punkte „Progress“ (nie lokal berechnet) und „Quests: server state only“"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(mockApiRequest).toHaveBeenCalledWith(\"/quests/q_daily_01/claim\", { method: \"POST\", body: \"{}\" })",
+        "expect(quests[0]).toMatchObject({ id: \"q_daily_01\", collected: true, points: 50 })",
+        "expect(quests[1]).toEqual({ id: \"q_weekly_03\", collected: false })",
+        "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ name: \"Tester\", lifepoints: 150, level: 1 })",
+        "expect(useStore.getState().showLevelUpModal).toBe(false)",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })"
+      ],
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > opens the level-up modal when the claim raises the level",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "export const useClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "nachher": "export const useClaimQuest = () => ({ ...useRealClaimQuest(), isSuccess: false });\nconst useRealClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 110: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockApiRequest).toHaveBeenCalledWith(\"/quests/q_daily_01/claim\", { method: \"POST\", body: \"{}\" })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "{ method: \"POST\", body: JSON.stringify({}) }",
+          "nachher": "{ method: \"PUT\", body: JSON.stringify({}) }",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 112: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  \"/quests/q_daily_01/claim\",\n  Object {\n    \"body\": \"{}\",\n-   \"method\": \"POST\",\n+   \"method\": \"PUT\",\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(quests[0]).toMatchObject({ id: \"q_daily_01\", collected: true, points: 50 })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "const claimed = mapQuest(result.quest);",
+          "nachher": "const claimed = { ...mapQuest(result.quest), collected: false };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 114: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"collected\": true,\n+   \"collected\": false,\n    \"id\": \"q_daily_01\",\n    \"points\": 50,\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(quests[1]).toEqual({ id: \"q_weekly_03\", collected: false })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests",
+          "nachher": "quests ? quests.map(() => claimed) : quests",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 115: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  -  2\n+ Received  + 10\n\n  Object {\n-   \"collected\": false,\n-   \"id\": \"q_weekly_03\",\n+   \"collected\": true,\n+   \"completed\": true,\n+   \"currentProgress\": 2,\n+   \"id\": \"q_daily_01\",\n+   \"period\": \"day\",\n+   \"periodStart\": \"2026-12-10\",\n+   \"points\": 50,\n+   \"resetsOn\": \"2026-12-11\",\n+   \"target\": 2,\n+   \"title\": \"Log 2 tasks\",\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ name: \"Tester\", lifepoints: 150, level: 1 })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "profile ? { ...profile, ...mapProgress(result.progress) } : profile",
+          "nachher": "profile",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 116: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"level\": 1,\n-   \"lifepoints\": 150,\n+   \"lifepoints\": 100,\n    \"name\": \"Tester\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(false)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "previousLevel != null && result.progress.level > previousLevel",
+          "nachher": "previousLevel != null",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 117: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 118: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"profile\",\n-     \"me\",\n+     \"quests\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 119: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"quests\",\n+     \"profile\",\n+     \"me\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "LP werden lokal gerechnet (alter Stand plus Belohnung) statt aus der Antwort des Servers übernommen",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "profile ? { ...profile, ...mapProgress(result.progress) } : profile",
+          "nachher": "profile ? { ...profile, ...mapProgress(result.progress), lifepoints: profile.lifepoints + result.quest.reward } : profile",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Vom neuen Fortschritt kommen nur LP und Level in den Cache; XP, XP-Ziel, Gesamt-LP und Streak bleiben veraltet",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "profile ? { ...profile, ...mapProgress(result.progress) } : profile",
+          "nachher": "profile ? { ...profile, lifepoints: result.progress.lifepoints, level: result.progress.level } : profile",
+          "ergebnis": "gruen"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Antwort ohne quest oder progress sowie ein noch nicht geladenes Profil oder eine noch nicht geladene Quest-Liste werden nicht aufgebaut."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Jede Assertion ist rot, aber zwei Fehler im abgesicherten Verhalten bleiben unbemerkt. Der Kommentar sagt, die LP kommen aus der Antwort und nicht aus einer lokalen Rechnung; die Testdaten (100 im Cache + 50 Belohnung = 150 vom Server) unterscheiden beides nicht. Vom neuen Fortschritt werden XP und Streak gar nicht geprüft. Das Neuladen von GET /me korrigiert den Wert erst nachträglich. Vorschlag: Server-LP wählen, die nicht Cache + Belohnung sind, und das ganze gemappte Profil prüfen (profileXp, maxXp, streak, totalEarnedLifepoints)."
+    },
+    {
+      "id": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > opens the level-up modal when the claim raises the level",
+      "loestEventAus": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "verhalten": "Hebt das Einlösen das Level gegenüber dem Cache an, öffnet sich das LevelUp-Modal mit Erfolgs-Haptik.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Punkt „Progress“ (a quest claim does the same when the level rises); MVP-SCOPE.md, Tabelle DRIN, Zeile Belohnung (LevelUp-Modal)"
+      },
+      "assertionen": [
+        "expect(result.current.isSuccess).toBe(true)",
+        "expect(useStore.getState().showLevelUpModal).toBe(true)",
+        "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")"
+      ],
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isSuccess).toBe(true)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "export const useClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "nachher": "export const useClaimQuest = () => ({ ...useRealClaimQuest(), isSuccess: false });\nconst useRealClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 128: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(useStore.getState().showLevelUpModal).toBe(true)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "useStore.getState().setShowLevelUpModal(true);",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(triggerHaptic).toHaveBeenCalledWith(\"success\")",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "triggerHaptic(\"success\");",
+          "nachher": "triggerHaptic(\"light\");",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 131: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: \"success\"\nReceived: \"light\"\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das alte Level wird erst nach dem Schreiben des neuen Fortschritts gelesen, der Aufstieg wird nie erkannt",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "previousLevel != null && result.progress.level > previousLevel",
+          "nachher": "previousLevel != null && result.progress.level > queryClient.getQueryData(profileKeys.me).level",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 130: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Öffnet das Modal bei jedem Level über 1 statt nur bei einem Aufstieg, bleibt dieser Test grün (der Fall ohne Aufstieg liegt im Test zuvor, dort mit Level 1).",
+          "beweis": {
+            "datei": "frontend/src/api/quests/useQuests.js",
+            "vorher": "previousLevel != null && result.progress.level > previousLevel",
+            "nachher": "result.progress.level > 1",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass ohne Levelaufstieg keine Haptik kommt, prüft weder dieser noch ein anderer Test der Datei.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/useQuests.js",
+            "vorher": "        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n",
+            "nachher": "        triggerHaptic(\"success\");\n        if (previousLevel != null && result.progress.level > previousLevel) {\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein Aufstieg um mehrere Level wird nicht aufgebaut."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "LevelUpHost zeigt das Modal aus showLevelUpModal. Alle Assertions und der naheliegende Fehler scheitern an der Assertion; die grünen Fälle betreffen das Verhalten ohne Aufstieg."
+    },
+    {
+      "id": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > keeps the cache and reloads quests and profile when the claim fails",
+      "loestEventAus": false,
+      "nurMocks": false,
+      "duplikate": [],
+      "verhalten": "Schlägt das Einlösen fehl, reicht der Hook den Fehler durch, lässt Quest und LP im Cache unverändert und lädt Quests und Profil neu.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Punkt zum QuestModal (schlägt das Einlösen fehl, lädt die App Quests und GET /me neu); frontend/CLAUDE.md, Punkt „Quests: server state only“"
+      },
+      "assertionen": [
+        "expect(result.current.mutateAsync(\"q_daily_01\")).rejects.toBe(error)",
+        "expect(result.current.isError).toBe(true)",
+        "expect(queryClient.getQueryData(questsKeys.all)[0]).toEqual({ id: \"q_daily_01\", collected: false })",
+        "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ lifepoints: 100 })",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+        "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })"
+      ],
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/quests/useQuests.test.js::useQuests > useClaimQuest > writes the claimed quest and the new progress into the cache",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.mutateAsync(\"q_daily_01\")).rejects.toBe(error)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),",
+          "nachher": "apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }).catch(() => null),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 142: Error: expect(received).rejects.toBe()\n\nReceived promise resolved instead of rejected\nResolved to value: null"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(result.current.isError).toBe(true)",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "export const useClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "nachher": "export const useClaimQuest = () => ({ ...useRealClaimQuest(), isError: false });\nconst useRealClaimQuest = () => {\n  const queryClient = useQueryClient();\n  return useMutation({\n    mutationKey: questsKeys.claim,\n    mutationFn: (questId) =>\n      apiRequest(`/quests/${encodeURIComponent(questId)}/claim`, { method: \"POST\", body: JSON.stringify({}) }),\n    onSuccess: (result) => {\n      if (result?.quest) {\n        const claimed = mapQuest(result.quest);\n        queryClient.setQueryData(questsKeys.all, (quests) =>\n          quests ? quests.map((quest) => (quest.id === claimed.id ? claimed : quest)) : quests\n        );\n      }\n      if (result?.progress) {\n        const previousLevel = queryClient.getQueryData(profileKeys.me)?.level;\n        queryClient.setQueryData(profileKeys.me, (profile) =>\n          profile ? { ...profile, ...mapProgress(result.progress) } : profile\n        );\n        if (previousLevel != null && result.progress.level > previousLevel) {\n          triggerHaptic(\"success\");\n          useStore.getState().setShowLevelUpModal(true);\n        }\n      }\n    },\n    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n      ])\n  });\n};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 144: Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: true\nReceived: false"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(questsKeys.all)[0]).toEqual({ id: \"q_daily_01\", collected: false })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "    onSuccess: (result) => {\n",
+          "nachher": "    onMutate: (questId) => {\n      queryClient.setQueryData(questsKeys.all, (quests) =>\n        quests?.map((quest) => (quest.id === questId ? { ...quest, collected: true } : quest))\n      );\n    },\n    onSuccess: (result) => {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 146: Error: expect(received).toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"collected\": false,\n+   \"collected\": true,\n    \"id\": \"q_daily_01\",\n  }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ lifepoints: 100 })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "    onSuccess: (result) => {\n",
+          "nachher": "    onMutate: () => {\n      queryClient.setQueryData(profileKeys.me, (profile) => profile && { ...profile, lifepoints: profile.lifepoints + 50 });\n    },\n    onSuccess: (result) => {\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 147: Error: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"lifepoints\": 100,\n+   \"lifepoints\": 150,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 148: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"quests\",\n+     \"profile\",\n+     \"me\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me })",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 149: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"profile\",\n-     \"me\",\n+     \"quests\",\n    ],\n  },\n\nNumber of calls: 1"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Das Profil wird nur nach einer Antwort mit progress neu geladen, nach einem Fehler bleiben die LP veraltet",
+          "datei": "frontend/src/api/quests/useQuests.js",
+          "vorher": "    onSettled: () =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        queryClient.invalidateQueries({ queryKey: profileKeys.me })\n",
+          "nachher": "    onSettled: (result) =>\n      Promise.all([\n        queryClient.invalidateQueries({ queryKey: questsKeys.all }),\n        result?.progress && queryClient.invalidateQueries({ queryKey: profileKeys.me })\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 149: Error: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\n- Expected\n+ Received\n\n  Object {\n    \"queryKey\": Array [\n-     \"profile\",\n-     \"me\",\n+     \"quests\",\n    ],\n  },\n\nNumber of calls: 1"
+        }
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur der Code quest_already_claimed wird aufgebaut: Wird bei anderen Fehlern (nicht erfüllt, Zeitraum vorbei, Netzwerk) nicht neu geladen, bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/quests/useQuests.js",
+            "vorher": "    onSettled: () =>\n      Promise.all([\n",
+            "nachher": "    onSettled: (result, error) =>\n      error && error.code !== \"quest_already_claimed\" ? null : Promise.all([\n",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle Assertions scheitern gezielt. Die Sperre ist, dass der Cache nur in onSuccess beschrieben wird; entfernt wurde sie durch ein vorgezogenes Schreiben in onMutate ohne Rücknahme, je einmal für Quest und LP. Der naheliegende Fehler wird erkannt."
+    }
+  ]
+}
