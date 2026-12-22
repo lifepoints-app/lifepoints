@@ -47,6 +47,13 @@ Nur Postgres aus dem Compose-Stack starten (Port 5432, eine `.env` ist nicht nö
 (cd backend && docker compose up -d --wait postgres)
 ```
 
+Lehnt Docker Hub den Download ab (`429 Too Many Requests`, in der Cloud häufig), dasselbe Image vom Google-Spiegel holen
+und den Befehl oben wiederholen:
+
+```bash
+docker pull mirror.gcr.io/library/postgres:16 && docker tag mirror.gcr.io/library/postgres:16 postgres:16
+```
+
 Das in der Cloud installierte Postgres (`pg_lsclusters`) nicht starten: Es belegt denselben Port.
 Der Testlauf löscht die Datenbank `lifepoints_test` und legt sie neu an. Integrationstests deshalb nie doppelt
 gleichzeitig gegen denselben Server laufen lassen.
