@@ -1,0 +1,382 @@
+{
+  "datei": "frontend/__tests__/onboarding/onboarding.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > zeigt die Folien und den Weiter-Button",
+      "verhalten": "Beim Öffnen des Onboardings mit drei Folien sind die Folien (geprüft: Titel der ersten) und der Button „Continue“ zu sehen.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "MVP-SCOPE.md, Tabelle DRIN, Zeile Einstieg: „Onboarding-Slides einmal nach dem ersten Login eines neuen Kontos“"
+      },
+      "assertionen": [
+        "expect(getByText(\"Slide 1\")).toBeTruthy()",
+        "expect(getByRole(\"button\", { name: \"Continue\" })).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByText(\"Slide 1\")).toBeTruthy()",
+          "datei": "frontend/src/components/onboarding/OnboardingItem.jsx",
+          "vorher": "{t(item.title)}",
+          "nachher": "{t(item.icon)}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 42: expect(getByText(\"Slide 1\")).toBeTruthy();\nError: Unable to find an element with text: Slide 1"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"button\", { name: \"Continue\" })).toBeTruthy()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": ": t(\"Continue\")}",
+          "nachher": ": t(\"Next\")}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 43: expect(getByRole(\"button\", { name: \"Continue\" })).toBeTruthy();\nError: Unable to find an element with role: button, name: Continue"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Liste bekommt nur die erste Folie: Folie 2 und 3 erscheinen nie",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "data={onboardingSlides}\n            renderItem",
+          "nachher": "data={onboardingSlides.slice(0, 1)}\n            renderItem",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Beschreibung und Icon der Folie werden nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/onboarding/OnboardingItem.jsx",
+            "vorher": "{t(item.description)}",
+            "nachher": "{\"\"}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "mittel",
+      "begruendung": "Der Name sagt „zeigt die Folien“ zu und der Test baut drei Folien auf, geprüft wird aber nur „Slide 1“: Bekommt die Liste nur die erste Folie, bleibt er grün. Auch „Slide 2“ und „Slide 3“ prüfen."
+    },
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > schließt vor der letzten Folie nicht ab",
+      "verhalten": "Ein Druck auf „Continue“ auf der ersten von drei Folien speichert den Abschluss nicht, ändert den Status nicht und navigiert nicht.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(mockSaveOnboarding).not.toHaveBeenCalled()",
+        "expect(mockSetNeedsOnboarding).not.toHaveBeenCalled()",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie A)",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(mockSaveOnboarding).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "if (currentIndex < onboardingSlides.length - 1) {",
+          "nachher": "if (currentIndex < 0) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockSaveOnboarding).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSetNeedsOnboarding).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "const nextOffset = (currentIndex + 1) * width;\n",
+          "nachher": "const nextOffset = (currentIndex + 1) * width;\n      setNeedsOnboarding(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(mockSetNeedsOnboarding).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: false"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "const nextOffset = (currentIndex + 1) * width;\n",
+          "nachher": "const nextOffset = (currentIndex + 1) * width;\n      require(\"expo-router\").router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 54: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "const nextOffset = (currentIndex + 1) * width;\n",
+          "nachher": "const nextOffset = (currentIndex + 1) * width;\n      require(\"expo-router\").router.push(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 55: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Speichern steht vor der Abfrage der letzten Folie: jeder Druck auf „Continue“ speichert den Abschluss",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "if (currentIndex < onboardingSlides.length - 1) {",
+          "nachher": "saveOnboarding();\n    if (currentIndex < onboardingSlides.length - 1) {",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 52: expect(mockSaveOnboarding).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur der Druck auf der ersten Folie wird aufgebaut: Schließt schon die vorletzte Folie ab (Off-by-one), bleibt der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/app/onboarding.jsx",
+            "vorher": "if (currentIndex < onboardingSlides.length - 1) {",
+            "nachher": "if (currentIndex < onboardingSlides.length - 2) {",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass „Continue“ zur nächsten Folie scrollt, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/app/onboarding.jsx",
+            "vorher": "slidesRef.current?.scrollToOffset({",
+            "nachher": "void ({",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Die Gegenprobe zeigt Speichern und Statuswechsel; für router.replace und router.push gibt es in der Datei keinen Test, in dem sie ausgelöst werden."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Alle vier Ausbleiben scheitern an ihrer Assertion, ebenso der naheliegende Fehler; die Gegenprobe zeigt, dass der Druck auf der letzten Folie speichert. Weitere Folienpositionen sind Lücken."
+    },
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie A)",
+      "verhalten": "Ein Druck auf „Let's go“ speichert den Abschluss genau einmal, setzt needsOnboarding genau einmal auf false und navigiert nicht selbst.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Architecture: „Screens set status only …, they never navigate after it“ und „The onboarding screen saves via useCompleteOnboarding (POST /me/onboarding) and sets needsOnboarding false without waiting“"
+      },
+      "assertionen": [
+        "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+        "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+        "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(mockSaveOnboarding).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      setNeedsOnboarding(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(true);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: false\nReceived: true\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.push(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen schließt sich zusätzlich selbst per router.back() (eigene Navigation neben dem Guard)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.back();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (scrollToNext) von AppButton an Pressable (Button „Let's go“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie B)"
+      ],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass der Screen router.replace oder router.push überhaupt auslöst."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die letzte Folie wird nur als einzige Folie aufgebaut; der Weg über mehrere Folien (Index-Wechsel durch onViewableItemsChanged) fehlt.",
+          "beweis": {
+            "datei": "frontend/src/app/onboarding.jsx",
+            "vorher": "onViewableItemsChanged={viewableItemsChanged}",
+            "nachher": "onViewableItemsChanged={undefined}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "Speichern und Statuswechsel sind abgesichert, „nur den Status“ aber nur gegen replace und push: Ein zusätzliches router.back() bleibt grün. Niedrig, weil unwahrscheinlich. Die grüne Handler-Probe zählt beim Negativtest nicht, zeigt aber, dass auch ein toter „Let's go“-Button unbemerkt bliebe (fireEvent nutzt das Prop am AppButton)."
+    },
+    {
+      "id": "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie B)",
+      "verhalten": "Ein Druck auf „Let's go“ speichert den Abschluss genau einmal, setzt needsOnboarding genau einmal auf false und navigiert nicht selbst.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/CLAUDE.md, Architecture: „Screens set status only …, they never navigate after it“ und „The onboarding screen saves via useCompleteOnboarding (POST /me/onboarding) and sets needsOnboarding false without waiting“"
+      },
+      "assertionen": [
+        "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+        "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+        "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+        "expect(router.replace).not.toHaveBeenCalled()",
+        "expect(router.push).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": true,
+      "negativtest": true,
+      "gegenprobe": null,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSaveOnboarding).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 69: expect(mockSaveOnboarding).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      setNeedsOnboarding(false);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 70: expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1);\nError: expect(jest.fn()).toHaveBeenCalledTimes(expected)\n\nExpected number of calls: 1\nReceived number of calls: 2"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(true);\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 71: expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false);\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: false\nReceived: true\n\nNumber of calls: 1"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.replace).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.replace(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 72: expect(router.replace).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(router.push).not.toHaveBeenCalled()",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.push(\"/home\");\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 73: expect(router.push).not.toHaveBeenCalled();\nError: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: \"/home\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Screen schließt sich zusätzlich selbst per router.back() (eigene Navigation neben dem Guard)",
+          "datei": "frontend/src/app/onboarding.jsx",
+          "vorher": "saveOnboarding();\n      setNeedsOnboarding(false);\n",
+          "nachher": "saveOnboarding();\n      setNeedsOnboarding(false);\n      require(\"expo-router\").router.back();\n",
+          "ergebnis": "gruen"
+        },
+        {
+          "art": "handler-weitergabe",
+          "ziel": "onPress (scrollToNext) von AppButton an Pressable (Button „Let's go“)",
+          "datei": "frontend/src/components/ui/AppButton.jsx",
+          "vorher": "onPress={onPress}\n",
+          "nachher": "onPress={undefined}\n",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/__tests__/onboarding/onboarding.test.jsx::OnboardingScreen > letzte Folie speichert und setzt nur den Status (Folie A)"
+      ],
+      "luecken": [
+        {
+          "art": "gegenprobe",
+          "beschreibung": "Kein Test der Datei zeigt, dass der Screen router.replace oder router.push überhaupt auslöst."
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die letzte Folie wird nur als einzige Folie aufgebaut; der Weg über mehrere Folien (Index-Wechsel durch onViewableItemsChanged) fehlt.",
+          "beweis": {
+            "datei": "frontend/src/app/onboarding.jsx",
+            "vorher": "onViewableItemsChanged={viewableItemsChanged}",
+            "nachher": "onViewableItemsChanged={undefined}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "löschen",
+      "loeschgrund": "duplikat",
+      "begruendung": "Vollständiges Duplikat von „Folie A“: gleiche Assertions und gleicher Ablauf, nur ID und Texte der Folie heißen „B“ statt „A“; kein Produktivcode verzweigt danach. Alle Proben haben in beiden Fällen dasselbe Ergebnis."
+    }
+  ]
+}
