@@ -1,0 +1,332 @@
+[
+  {
+    "id": "frontend/src/hooks/useHome.test.js::useHome > hides the error when the next feed page fails",
+    "verhalten": "Scheitert das Laden der nächsten Feed-Seite, während schon Posts geladen sind, meldet useHome keinen Fehler (isError bleibt false).",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(result.current.isError).toBe(false)"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(result.current.isError).toBe(false)",
+        "datei": "frontend/src/hooks/useHome.js",
+        "vorher": "isError: isError && !data,",
+        "nachher": "isError: isError,",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 113: expect(result.current.isError).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality / Expected: false / Received: true"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Fehler wird nur beim Scheitern der nächsten Seite doch gemeldet (isFetchNextPageError verwirft die geladenen Daten)",
+        "datei": "frontend/src/hooks/useHome.js",
+        "vorher": "const { data, posts, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeed({\n    poll: isFocused\n  });",
+        "nachher": "const { data: loaded, posts, isLoading, isError, isFetchNextPageError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeed({\n    poll: isFocused\n  });\n  const data = isFetchNextPageError ? undefined : loaded;",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 113: expect(result.current.isError).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality / Expected: false / Received: true"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Fehler wird trotz geladener Posts gemeldet, sobald es noch eine weitere Seite gibt",
+        "datei": "frontend/src/hooks/useHome.js",
+        "vorher": "isError: isError && !data,",
+        "nachher": "isError: isError && (!data || hasNextPage),",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 113: expect(result.current.isError).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality / Expected: false / Received: true"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/src/hooks/useHome.test.js::useHome > hides the error when a refresh fails but posts are loaded"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "useFeed ist gemockt; ob TanStack bei einer gescheiterten nächsten Seite data behält, prüft der Test nicht."
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Dass die geladenen Posts in feedItems stehen bleiben, prüft nur der Nachbartest für das Aktualisieren."
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "home.jsx zeigt mit isError den Hinweis „Posts could not be loaded.“ über dem Feed; bei schon geladenen Posts wäre er falsch. Alle Proben sind rot an der Assertion. Der Nachbartest zum Aktualisieren läuft heute durch dieselbe Zeile, ist aber kein vollständiges Duplikat: Zwei Proben, die nur das Nachladen der nächsten Seite treffen, macht ausschließlich dieser Test rot."
+  },
+  {
+    "id": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Reset-Link in jedem Status > ausgeloggt: { isAuthenticated: false, needsOnboarding: false } führt nicht auf den Reset-Screen #2",
+    "verhalten": "Ruft ein Ausgeloggter /home auf, landet er auf /auth/login, und der Reset-Screen wird dabei nie gerendert.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile „Routing“: Guard auth (!isAuthenticated, auth/login first), reset „last so it is never a redirect target“"
+    },
+    "assertionen": [
+      "expect(router).toHavePathname(target)",
+      "expect(renderedScreens).not.toContain(RESET_SCREEN)"
+    ],
+    "loestEventAus": false,
+    "negativtest": true,
+    "gegenprobe": "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > Reset-Link in jedem Status > ausgeloggt: /auth/reset-password?token=abc zeigt den Reset-Screen",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(router).toHavePathname(target)",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "<Stack.Protected guard={!isAuthenticated}>\n              <Stack.Screen name=\"auth/login\" />",
+        "nachher": "<Stack.Protected guard={isAuthenticated}>\n              <Stack.Screen name=\"auth/login\" />\n            </Stack.Protected>\n            <Stack.Protected guard={!isAuthenticated}>",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 349: expect(router).toHavePathname(target); … Error: expect(received).toHavePathname(expected) / Expected: \"/auth/login\" / Received: \"/auth/register\""
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(renderedScreens).not.toContain(RESET_SCREEN)",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "  useEffect(() => {\n    if (isReady) {\n      SplashScreen.hideAsync();\n      setStarted(true);\n    }\n  }, [isReady]);\n\n  useEffect(() => {\n    const hideNavigationBar = async () => {\n      if (Platform.OS === \"android\") {\n        try {\n          await NavigationBar.setVisibilityAsync(\"hidden\");\n        } catch (e) {\n          console.warn(\"Konnte Android NavBar nicht verstecken\", e);\n        }\n      }\n    };\n\n    hideNavigationBar();\n  }, []);\n\n  useEffect(() => {\n    // Erst nach der Hydration prüfen: sonst überschreibt der gespeicherte Stand das Ergebnis des Checks\n    if (!hasHydrated) return;\n\n    // Gespeicherte better-auth-Session prüfen (Konten liegen im eigenen Backend)\n    const checkSession = async () => {\n      try {\n        const { data, error } = await authClient.getSession();\n        // Serverfehler (z. B. 500) sind kein Logout: Status behalten, nur eine fehlende Session meldet ab\n        if (error) return;\n        // Gleicht auch den Onboarding-Status mit dem Konto ab (z. B. auf einem anderen Gerät erledigt)\n        if (data?.user?.emailVerified) {\n          startLocalSession(data.user);\n        } else {\n          clearLocalSession();\n        }\n      } catch {\n        // Backend nicht erreichbar: letzten bekannten Login-Status behalten\n      } finally {\n        clearTimeout(timeout);\n        setSessionChecked(true);\n      }\n    };\n\n    // Antwortet das Backend nicht, startet die App mit dem gespeicherten Status\n    const timeout = setTimeout(() => setSessionChecked(true), SESSION_CHECK_TIMEOUT_MS);\n    checkSession();\n\n    return () => clearTimeout(timeout);\n  }, [hasHydrated]);\n\n  // Fonts und gespeicherter Status sind da, nur der Session-Check läuft noch: Start-Loader zeigen\n  // Fester key und in beiden Zweigen Kind eines View: sonst baut React den Loader beim Wechsel auf \"bereit\" neu auf\n  // und er verschwindet mitten im Zeichnen\n  const startupLoader = <StartupLoader key=\"startup-loader\" ready={isReady} onShown={hideSplash} />;\n  const shellReady = started || ((loaded || !!error) && hasHydrated);\n\n  if (!isReady) {\n    return shellReady ? <View style={{ flex: 1 }}>{startupLoader}</View> : null;\n  }\n\n  return (\n    <View style={{ flex: 1 }}>\n      <SafeAreaProvider initialMetrics={Platform.OS === \"web\" ? initialMetrics : undefined}>\n        <QueryClientProvider client={queryClient}>\n          <StatusBar style={\"auto\"} translucent backgroundColor=\"transparent\" />\n\n          <TopNotchMask />\n\n          <Stack\n            screenOptions={{\n              headerShown: false,\n              gestureEnabled: true,\n              gestureDirection: \"horizontal\",\n              animation: Platform.OS === \"ios\" ? \"default\" : \"slide_from_right\"\n            }}\n          >\n            {/* Geschützte Routen: abgelehnte Screens rendern nie, Expo Router springt auf den ersten erlaubten.\n                Jede Route unter src/app/ muss in genau einem Guard stehen. Die Reihenfolge ist wichtig:\n                Der erste Screen jedes Guards ist das Ziel der Umleitung und darf keinen eigenen Navigator haben,\n                sonst steht im Web eine falsche URL in der Adresszeile (z. B. /auth/email-verification). */}\n            <Stack.Protected guard={isAuthenticated && !needsOnboarding}>\n              {/* index leitet per Redirect nach /home */}\n              <Stack.Screen name=\"index\" />\n              {/* Unbekannte URLs: +not-found leitet Eingeloggte nach /home. Ausgeloggte und neue Konten sperrt dieser\n                  Guard, Expo Router springt dann wie bei / auf das Ziel ihres Guards (Login bzw. Onboarding). */}\n              <Stack.Screen name=\"+not-found\" />\n              <Stack.Screen name=\"(tabs)\" />\n              <Stack.Screen name=\"post/create\" />\n              <Stack.Screen name=\"post/details\" />\n              <Stack.Screen name=\"setting\" />\n              <Stack.Screen name=\"journal\" />\n              <Stack.Screen name=\"task/[id]\" />\n              <Stack.Screen name=\"user/[username]\" />\n              <Stack.Screen\n                name=\"task-completed\"\n                options={{\n                  presentation: \"transparentModal\",\n                  animation: \"none\"\n                }}\n              />\n            </Stack.Protected>\n\n            {/* Neues Konto nach dem ersten Login: einmal das Onboarding, danach Home (Status am Konto, nicht am Gerät) */}\n            <Stack.Protected guard={isAuthenticated && needsOnboarding}>\n              <Stack.Screen name=\"onboarding\" />\n            </Stack.Protected>\n\n            {/* Ausgeloggt: alle Auth-Screens, unabhängig vom Gerät. Links aus E-Mails (E-Mail bestätigen → Login)\n                funktionieren so überall. Login steht vorne: Ziel der Umleitung. */}\n            <Stack.Protected guard={!isAuthenticated}>",
+        "nachher": "  const router = require(\"expo-router\").useRouter();\n  useEffect(() => {\n    if (isReady) {\n      SplashScreen.hideAsync();\n      setStarted(true);\n      if (!isAuthenticated) setTimeout(() => router.replace(\"/auth/login\"), 0);\n    }\n  }, [isReady]);\n\n  useEffect(() => {\n    const hideNavigationBar = async () => {\n      if (Platform.OS === \"android\") {\n        try {\n          await NavigationBar.setVisibilityAsync(\"hidden\");\n        } catch (e) {\n          console.warn(\"Konnte Android NavBar nicht verstecken\", e);\n        }\n      }\n    };\n\n    hideNavigationBar();\n  }, []);\n\n  useEffect(() => {\n    // Erst nach der Hydration prüfen: sonst überschreibt der gespeicherte Stand das Ergebnis des Checks\n    if (!hasHydrated) return;\n\n    // Gespeicherte better-auth-Session prüfen (Konten liegen im eigenen Backend)\n    const checkSession = async () => {\n      try {\n        const { data, error } = await authClient.getSession();\n        // Serverfehler (z. B. 500) sind kein Logout: Status behalten, nur eine fehlende Session meldet ab\n        if (error) return;\n        // Gleicht auch den Onboarding-Status mit dem Konto ab (z. B. auf einem anderen Gerät erledigt)\n        if (data?.user?.emailVerified) {\n          startLocalSession(data.user);\n        } else {\n          clearLocalSession();\n        }\n      } catch {\n        // Backend nicht erreichbar: letzten bekannten Login-Status behalten\n      } finally {\n        clearTimeout(timeout);\n        setSessionChecked(true);\n      }\n    };\n\n    // Antwortet das Backend nicht, startet die App mit dem gespeicherten Status\n    const timeout = setTimeout(() => setSessionChecked(true), SESSION_CHECK_TIMEOUT_MS);\n    checkSession();\n\n    return () => clearTimeout(timeout);\n  }, [hasHydrated]);\n\n  // Fonts und gespeicherter Status sind da, nur der Session-Check läuft noch: Start-Loader zeigen\n  // Fester key und in beiden Zweigen Kind eines View: sonst baut React den Loader beim Wechsel auf \"bereit\" neu auf\n  // und er verschwindet mitten im Zeichnen\n  const startupLoader = <StartupLoader key=\"startup-loader\" ready={isReady} onShown={hideSplash} />;\n  const shellReady = started || ((loaded || !!error) && hasHydrated);\n\n  if (!isReady) {\n    return shellReady ? <View style={{ flex: 1 }}>{startupLoader}</View> : null;\n  }\n\n  return (\n    <View style={{ flex: 1 }}>\n      <SafeAreaProvider initialMetrics={Platform.OS === \"web\" ? initialMetrics : undefined}>\n        <QueryClientProvider client={queryClient}>\n          <StatusBar style={\"auto\"} translucent backgroundColor=\"transparent\" />\n\n          <TopNotchMask />\n\n          <Stack\n            screenOptions={{\n              headerShown: false,\n              gestureEnabled: true,\n              gestureDirection: \"horizontal\",\n              animation: Platform.OS === \"ios\" ? \"default\" : \"slide_from_right\"\n            }}\n          >\n            {/* Geschützte Routen: abgelehnte Screens rendern nie, Expo Router springt auf den ersten erlaubten.\n                Jede Route unter src/app/ muss in genau einem Guard stehen. Die Reihenfolge ist wichtig:\n                Der erste Screen jedes Guards ist das Ziel der Umleitung und darf keinen eigenen Navigator haben,\n                sonst steht im Web eine falsche URL in der Adresszeile (z. B. /auth/email-verification). */}\n            <Stack.Protected guard={isAuthenticated && !needsOnboarding}>\n              {/* index leitet per Redirect nach /home */}\n              <Stack.Screen name=\"index\" />\n              {/* Unbekannte URLs: +not-found leitet Eingeloggte nach /home. Ausgeloggte und neue Konten sperrt dieser\n                  Guard, Expo Router springt dann wie bei / auf das Ziel ihres Guards (Login bzw. Onboarding). */}\n              <Stack.Screen name=\"+not-found\" />\n              <Stack.Screen name=\"(tabs)\" />\n              <Stack.Screen name=\"post/create\" />\n              <Stack.Screen name=\"post/details\" />\n              <Stack.Screen name=\"setting\" />\n              <Stack.Screen name=\"journal\" />\n              <Stack.Screen name=\"task/[id]\" />\n              <Stack.Screen name=\"user/[username]\" />\n              <Stack.Screen\n                name=\"task-completed\"\n                options={{\n                  presentation: \"transparentModal\",\n                  animation: \"none\"\n                }}\n              />\n            </Stack.Protected>\n\n            {/* Neues Konto nach dem ersten Login: einmal das Onboarding, danach Home (Status am Konto, nicht am Gerät) */}\n            <Stack.Protected guard={isAuthenticated && needsOnboarding}>\n              <Stack.Screen name=\"onboarding\" />\n            </Stack.Protected>\n\n            {/* Ausgeloggt: alle Auth-Screens, unabhängig vom Gerät. Links aus E-Mails (E-Mail bestätigen → Login)\n                funktionieren so überall. Login steht vorne: Ziel der Umleitung. */}\n            <Stack.Protected guard={!isAuthenticated && started}>",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 350: expect(renderedScreens).not.toContain(RESET_SCREEN); … Error: expect(received).not.toContain(expected) // indexOf / Expected value: not \"auth/reset-password\" / Received array:     [\"auth/reset-password\", \"auth/login\", \"auth/login\"]"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Auth-Guard hängt fälschlich am Onboarding-Status, dadurch wird der Reset-Screen Ziel der Umleitung",
+        "datei": "frontend/src/app/_layout.jsx",
+        "vorher": "<Stack.Protected guard={!isAuthenticated}>",
+        "nachher": "<Stack.Protected guard={!isAuthenticated && needsOnboarding}>",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 349: expect(router).toHavePathname(target); … Error: expect(received).toHavePathname(expected) / Expected: \"/auth/login\" / Received: \"/auth/reset-password\""
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/__tests__/navigation/protectedRoutes.test.jsx::Root-Layout mit Stack.Protected > ausgeloggt > /home landet auf /auth/login"
+    ],
+    "luecken": [],
+    "urteil": "löschen",
+    "loeschgrund": "duplikat",
+    "begruendung": "Vollständiges Duplikat von „ausgeloggt > /home landet auf /auth/login“: gleicher Status (LOGGED_OUT), gleiche URL, gleicher Aufbau. Der andere Test prüft denselben Pfad und strenger, dass ausschließlich auth/login gerendert wurde; damit ist der Reset-Screen eingeschlossen. In allen drei Proben wird er ebenfalls rot. Nebenbefund: Das Verschieben des Reset-Guards vor den Auth-Guard und register vor login ließ die ganze Datei grün, weil expo-router 58.1.0 das Umleitungsziel über sortRoutes wählt und nicht über die Reihenfolge im JSX (node_modules/expo-router/build/layouts/GuardContext.js)."
+  },
+  {
+    "id": "frontend/src/constants/reanimatedEasing.test.js::Reanimated-Animationen nutzen ein Reanimated-Easing > components/layout/StartupLoader.jsx nutzt kein react-native-Easing aus Curve",
+    "verhalten": "Der Quelltext von StartupLoader.jsx (Reanimated) verwendet nicht Curve.standard oder Curve.anticipate, die aus react-native stammen.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/DESIGN.md, Zeile 236 (Curve): Reanimated animations (withTiming) must never get standard or anticipate"
+    },
+    "assertionen": [
+      "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)"
+    ],
+    "loestEventAus": false,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/)",
+        "datei": "frontend/src/components/layout/StartupLoader.jsx",
+        "vorher": "easing: Curve.standardWorklet }",
+        "nachher": "easing: Curve.standard }",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 19: expect(readSource(file)).not.toMatch(/Curve\\.(standard|anticipate)\\b(?!Worklet)/); … Error: expect(received).not.toMatch(expected) / Expected pattern: not /Curve\\.(standard|anticipate)\\b(?!Worklet)/ / Received string:      \"import React, { memo, useCallback, useEffect, useState } from \\\"react\\\"; / import { StyleSheet } from \\\"react-native\\\"; / import Animated, { useAnimatedStyle, useSharedValue, withTiming } from \\\"react-native-rea"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Curve.standardWorklet in Motion.js wird mit dem Easing aus react-native gebaut (Reanimated-Import als vermeintlich doppelt entfernt); der Loader bekommt damit ein react-native-Easing aus Curve",
+        "datei": "frontend/src/constants/Motion.js",
+        "vorher": "standardWorklet: ReanimatedEasing.bezier(",
+        "nachher": "standardWorklet: Easing.bezier(",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Curve.standard per Destrukturierung verwendet: const { standard } = Curve",
+        "datei": "frontend/src/components/layout/StartupLoader.jsx",
+        "vorher": "opacity.value = withTiming(0, { duration: Duration.normal, easing: Curve.standardWorklet }",
+        "nachher": "const { standard } = Curve;\n    opacity.value = withTiming(0, { duration: Duration.normal, easing: standard }",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Easing direkt aus react-native importiert erkennt dieser Test nicht (rohe Easing-Kurven sind laut DESIGN.md Sache von noRawDesignValues.test.js; nicht selbst geprobt)."
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Der Guard erkennt nur die wörtliche Schreibweise Curve.standard/Curve.anticipate. Kommt das react-native-Easing über Curve.standardWorklet selbst (Motion.js ist ausgenommen) oder per Destrukturierung in den Loader, bleibt er grün. Auf dem Gerät wirft Reanimated dann „The easing function is not a worklet“ (animation/util.native.ts). Auch designDocCoverage.test.js, StartupLoader.test.jsx und LpLoadingAnimation.test.jsx blieben bei der Motion.js-Probe grün. Mittel statt hoch, weil der Absturz nur beim sichtbaren Loader und beim ersten Start auf dem Gerät sofort auffällt. Vorschlag: zusätzlich prüfen, dass Curve.standardWorklet aus dem Reanimated-Easing gebaut ist, und Destrukturierung von Curve verbieten."
+  },
+  {
+    "id": "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should show other errors inline",
+    "verhalten": "Lehnt das Backend den Passwort-Reset mit einem anderen Fehler als INVALID_TOKEN ab (hier 429), steht die Fehlermeldung im Formular, und der Link gilt weiter als gültig.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(await utils.findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy()",
+      "expect(utils.queryByRole(\"button\", { name: /request a new link/i })).toBeNull()"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(await utils.findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy()",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "setSubmitError(t(authErrorKey(error)));",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 92: expect(await utils.findByText(\"Too many attempts. Please wait a moment and try again.\")).toBeTruthy(); … Error: Unable to find an element with text: Too many attempts. Please wait a moment and try again. / <View> /   <View> /     <View> /       <ViewManagerAdapter_ExpoLinearGradient /> /       <RCTScrollView> /         <View> /           <View> /             <View> /               <Image /> /             </View> /             <View /               acc"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(utils.queryByRole(\"button\", { name: /request a new link/i })).toBeNull()",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "if (error.code === \"INVALID_TOKEN\") {\n",
+        "nachher": "if (!error.code) setIsTokenRejected(true);\n        if (error.code === \"INVALID_TOKEN\") {\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 93: expect(utils.queryByRole(\"button\", { name: /request a new link/i })).toBeNull(); … Error: expect(received).toBeNull() / Received: <View accessibilityLabel=\"Request a new link\" accessibilityRole=\"button\" accessibilityState={{\"busy\": false, \"checked\": undefined, \"disabled\": false, \"expanded\": undefined, \"selected\": undefined}} accessibilityValue={{\"max\": undefined, \"min\": undefined, \"now\": undefined, \"text\": undefined}} accessible="
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "authErrorKey bekommt nur error.code statt error: 429 ohne Code zeigt in der App die allgemeine Meldung statt „Too many attempts“",
+        "datei": "frontend/src/app/auth/reset-password.jsx",
+        "vorher": "setSubmitError(t(authErrorKey(error)));",
+        "nachher": "setSubmitError(t(authErrorKey(error.code)));",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress von „Save password“ an das Pressable in AppButton",
+        "datei": "frontend/src/components/ui/AppButton.jsx",
+        "vorher": "          onPress={onPress}\n",
+        "nachher": "          onPress={undefined}\n",
+        "ergebnis": "gruen"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onChangeText der Passwortfelder an das TextInput in AppInput",
+        "datei": "frontend/src/components/ui/AppInput.jsx",
+        "vorher": "            {...props}\n",
+        "nachher": "            {...props}\n            onChangeText={undefined}\n",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [
+      "frontend/__tests__/auth/reset-password.test.jsx::ResetPasswordScreen > should explain that the old password cannot be reused and keep the form"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Die echte Zuordnung 429 → „Too many attempts“ in authErrorKey ist gemockt; authClient.test.js prüft authErrorKey ebenfalls nicht."
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "mittel",
+    "begruendung": "Sinnvolles Verhalten, beide Assertions greifen. authErrorKey ist aber gemockt und sein Argument ungeprüft: Übergibt der Screen nur error.code, bleibt der Test grün, obwohl Nutzer beim Rate Limit die falsche Meldung sehen. Außerdem bleibt er grün, wenn Button oder Eingabefeld ihren Handler nicht mehr weiterreichen. Kein Duplikat des PASSWORD_REUSED-Tests: Die Probe „Fehler ohne Code gilt als ungültiger Link“ macht nur diesen Test rot. Vorschlag: echtes authErrorKey (jest.requireActual) oder toHaveBeenCalledWith mit dem Fehlerobjekt, Ereignisse so auslösen, dass die Weitergabe zählt."
+  },
+  {
+    "id": "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > NavbarItem ist ein beschrifteter Tab mit selected-State",
+    "verhalten": "Der fokussierte Navbar-Eintrag hat die Rolle tab, ein übersetztes Label und selected: true; Drücken ruft onPress genau einmal auf.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "getByRole(\"tab\", { name: \"tab_tasks\" })",
+      "expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }))",
+      "expect(onPress).toHaveBeenCalledTimes(1)"
+    ],
+    "loestEventAus": true,
+    "negativtest": false,
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "getByRole(\"tab\", { name: \"tab_tasks\" })",
+        "datei": "frontend/src/components/layout/NavbarItem.jsx",
+        "vorher": "accessibilityRole=\"tab\"",
+        "nachher": "accessibilityRole=\"button\"",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 32: const tab = getByRole(\"tab\", { name: \"tab_tasks\" }); … Error: Unable to find an element with role: tab, name: tab_tasks / <View /   accessibilityLabel=\"tab_tasks\" /   accessibilityRole=\"button\" /   accessibilityState={ /     { /       \"disabled\": false, /       \"selected\": true, /     } /   } /   accessible={true} /   testID=\"tab-tasks\" / > /   <View> /     <View /       accessibilityElementsHidden={tr"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true }))",
+        "datei": "frontend/src/components/layout/NavbarItem.jsx",
+        "vorher": "      accessibilityState={{ selected: isFocused }}\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 33: expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true })); … Error: expect(received).toEqual(expected) // deep equality / - Expected  - 2 / + Received  + 6 / - ObjectContaining { / -   \"selected\": true, / + Object { / +   \"busy\": undefined, / +   \"checked\": undefined, / +   \"disabled\": false, / +   \"expanded\": undefined, / +   \"selected\": undefined, /   }"
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(onPress).toHaveBeenCalledTimes(1)",
+        "datei": "frontend/src/components/layout/NavbarItem.jsx",
+        "vorher": "    onPress();\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 36: expect(onPress).toHaveBeenCalledTimes(1); … Error: expect(jest.fn()).toHaveBeenCalledTimes(expected) / Expected number of calls: 1 / Received number of calls: 0"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Label ist der rohe Routenname statt der Übersetzung",
+        "datei": "frontend/src/components/layout/NavbarItem.jsx",
+        "vorher": "accessibilityLabel={label}",
+        "nachher": "accessibilityLabel={route.name}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 32: const tab = getByRole(\"tab\", { name: \"tab_tasks\" }); … Error: Unable to find an element with role: tab, name: tab_tasks / <View /   accessibilityLabel=\"tasks\" /   accessibilityRole=\"tab\" /   accessibilityState={ /     { /       \"disabled\": false, /       \"selected\": true, /     } /   } /   accessible={true} /   testID=\"tab-tasks\" / > /   <View> /     <View /       accessibilityElementsHidden={true} /  "
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "AppPressable überschreibt den übergebenen accessibilityState, selected geht verloren",
+        "datei": "frontend/src/components/ui/AppPressable.jsx",
+        "vorher": "accessibilityState={{ disabled, ...accessibilityState }}",
+        "nachher": "accessibilityState={{ disabled }}",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 33: expect(tab.props.accessibilityState).toEqual(expect.objectContaining({ selected: true })); … Error: expect(received).toEqual(expected) // deep equality / - Expected  - 2 / + Received  + 6 / - ObjectContaining { / -   \"selected\": true, / + Object { / +   \"busy\": undefined, / +   \"checked\": undefined, / +   \"disabled\": false, / +   \"expanded\": undefined, / +   \"selected\": undefined, /   }"
+      },
+      {
+        "art": "handler-weitergabe",
+        "ziel": "onPress des Tabs an das Pressable in AppPressable",
+        "datei": "frontend/src/components/ui/AppPressable.jsx",
+        "vorher": "onPress={onPress}",
+        "nachher": "onPress={undefined}",
+        "ergebnis": "gruen"
+      }
+    ],
+    "nurMocks": false,
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Ein nicht fokussierter Tab wird nicht aufgebaut; selected: true für alle Tabs fällt nicht auf.",
+        "beweis": {
+          "datei": "frontend/src/components/layout/NavbarItem.jsx",
+          "vorher": "selected: isFocused }",
+          "nachher": "selected: true }",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "verbessern",
+    "prioritaet": "hoch",
+    "begruendung": "Rolle, Label und selected-State sind gut abgesichert. Reicht AppPressable onPress aber nicht mehr an das native Pressable weiter, bleibt der Test grün, weil fireEvent den Handler ersatzweise in den Props der umgebenden Komponente findet. Dann wäre die Tab-Navigation tot, eine Kernfunktion. AppPressable.test.jsx blieb bei derselben Probe ebenfalls grün."
+  }
+]
