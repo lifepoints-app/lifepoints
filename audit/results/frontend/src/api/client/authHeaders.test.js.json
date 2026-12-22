@@ -1,0 +1,172 @@
+{
+  "datei": "frontend/src/api/client/authHeaders.test.js",
+  "tests": [
+    {
+      "id": "frontend/src/api/client/authHeaders.test.js::authHeaders > returns the cookie string after awaiting getCookie",
+      "verhalten": "Auf einem nativen Gerät (Android) liefert authHeaders() das abgewartete Session-Cookie als Cookie-Header.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitte „Auth“ und „API & error contract“: natives Session-Cookie im SecureStore, /api/v1 verlangt eine verifizierte Session (den Header selbst nennt kein Dokument)"
+      },
+      "assertionen": [
+        "expect(authHeaders()).resolves.toEqual({ Cookie: \"lifepoints.session_token=abc\" })"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authHeaders()).resolves.toEqual({ Cookie: \"lifepoints.session_token=abc\" })",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "return cookie ? { Cookie: cookie } : {};",
+          "nachher": "return cookie ? { cookie: cookie } : {};",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: Error: expect(received).resolves.toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"Cookie\": \"lifepoints.session_token=abc\",\n+   \"cookie\": \"lifepoints.session_token=abc\",\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "getCookie() wird nicht abgewartet, der Header enthält ein Promise statt des Cookie-Strings",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "const cookie = await authClient.getCookie();",
+          "nachher": "const cookie = authClient.getCookie();",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: Error: expect(received).resolves.toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"Cookie\": \"lifepoints.session_token=abc\",\n+   \"Cookie\": Promise {},\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "iOS wird nicht geprüft: Liefert nur Android den Header, ist der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/authClient.js",
+            "vorher": "  if (Platform.OS === \"web\") return {};\n",
+            "nachher": "  if (Platform.OS !== \"android\") return {};\n",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Nur ein einzelnes Cookie wird aufgebaut: Wird bei mehreren Cookies alles nach dem ersten abgeschnitten, ist der Test grün.",
+          "beweis": {
+            "datei": "frontend/src/api/client/authClient.js",
+            "vorher": "return cookie ? { Cookie: cookie } : {};",
+            "nachher": "return cookie ? { Cookie: cookie.split(\";\")[0] } : {};",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Jede native API-Anfrage nutzt diesen Header (api.js). Falscher Headername und fehlendes await werden an der Assertion erkannt. api.test.js prüft nur das Weiterreichen mit gemocktem authHeaders und ist kein Duplikat."
+    },
+    {
+      "id": "frontend/src/api/client/authHeaders.test.js::authHeaders > returns no header without a stored cookie",
+      "verhalten": "Ohne gespeichertes Cookie (leerer String) liefert authHeaders() auf einem nativen Gerät keinen Header.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(authHeaders()).resolves.toEqual({})"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authHeaders()).resolves.toEqual({})",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "return cookie ? { Cookie: cookie } : {};",
+          "nachher": "return { Cookie: cookie };",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 30: Error: expect(received).resolves.toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Object {}\n+ Object {\n+   \"Cookie\": \"\",\n+ }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Ohne Cookie wird trotzdem ein Cookie-Header mit Wert undefined geliefert (cookie || undefined)",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "return cookie ? { Cookie: cookie } : {};",
+          "nachher": "return { Cookie: cookie || undefined };",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Ein abgelehntes getCookie() (SecureStore-Fehler) wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "prioritaet": "niedrig",
+      "begruendung": "toEqual ignoriert Felder mit undefined: Der Test bleibt grün, obwohl ein Cookie-Header vorhanden ist. whatwg-fetch würde den Wert per String() zu \"undefined\" machen (Code gelesen, nicht in der App geprüft). Vorschlag: toStrictEqual({}). Niedrig, weil der Fehler unwahrscheinlich ist und ohne Session ohnehin keine Anmeldung zustande kommt."
+    },
+    {
+      "id": "frontend/src/api/client/authHeaders.test.js::authHeaders > returns no header on web",
+      "verhalten": "Im Web liefert authHeaders() keinen Header und liest das gespeicherte Cookie nicht.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "CLAUDE.md, Abschnitt „Auth“: „Native: session cookie in expo-secure-store; web: browser cookie.“"
+      },
+      "assertionen": [
+        "expect(authHeaders()).resolves.toEqual({})",
+        "expect(authClient.getCookie).not.toHaveBeenCalled()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/api/client/authHeaders.test.js::authHeaders > returns the cookie string after awaiting getCookie",
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(authHeaders()).resolves.toEqual({})",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "  if (Platform.OS === \"web\") return {};\n",
+          "nachher": "  if (Platform.OS === \"web\") return { Cookie: \"\" };\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: Error: expect(received).resolves.toEqual(expected) // deep equality\n\n- Expected  - 1\n+ Received  + 3\n\n- Object {}\n+ Object {\n+   \"Cookie\": \"\",\n+ }"
+        },
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(authClient.getCookie).not.toHaveBeenCalled()",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "  if (Platform.OS === \"web\") return {};\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die Web-Prüfung steht erst hinter getCookie(), das Web greift also auf den nativen Speicher zu",
+          "datei": "frontend/src/api/client/authClient.js",
+          "vorher": "  if (Platform.OS === \"web\") return {};\n  const cookie = await authClient.getCookie();\n",
+          "nachher": "  const cookie = await authClient.getCookie();\n  if (Platform.OS === \"web\") return {};\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 36: Error: expect(jest.fn()).not.toHaveBeenCalled()\n\nExpected number of calls: 0\nReceived number of calls: 1\n\n1: called with 0 arguments"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass das Web das Browser-Cookie mitschickt (authCredentials = \"include\"), prüft diese Datei nicht.",
+          "beweis": {
+            "datei": "frontend/src/api/client/authClient.js",
+            "vorher": "Platform.OS === \"web\" ? \"include\" : \"omit\"",
+            "nachher": "\"omit\"",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Entfernte oder zu späte Web-Prüfung und ein zusätzlicher Header werden an der Assertion erkannt. Die entfernte Sperre fällt nur durch not.toHaveBeenCalled auf; die Assertion auf {} bleibt dabei erfüllt."
+    }
+  ]
+}
