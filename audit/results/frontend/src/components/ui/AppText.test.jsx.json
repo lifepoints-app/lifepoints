@@ -1,0 +1,866 @@
+{
+  "datei": "frontend/src/components/ui/AppText.test.jsx",
+  "tests": [
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=display",
+      "verhalten": "AppText mit type=display rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe display.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile display"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Bold\",\n-   \"fontSize\": 40,\n+   \"fontSize\": 99,\n    \"lineHeight\": 48,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schnitt kommt nur vom bold-Prop statt aus der Stufe",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "fontFamily: bold ? FontFamily.bold : FontFamily.regular,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"fontFamily\": \"Inter-Bold\",\n+   \"fontFamily\": \"Inter-Regular\",\n    \"fontSize\": 40,\n    \"lineHeight\": 48,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=h1",
+      "verhalten": "AppText mit type=h1 rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe h1.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile h1"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Bold\",\n-   \"fontSize\": 32,\n+   \"fontSize\": 99,\n    \"lineHeight\": 40,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schnitt kommt nur vom bold-Prop statt aus der Stufe",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "fontFamily: bold ? FontFamily.bold : FontFamily.regular,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"fontFamily\": \"Inter-Bold\",\n+   \"fontFamily\": \"Inter-Regular\",\n    \"fontSize\": 32,\n    \"lineHeight\": 40,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=h2",
+      "verhalten": "AppText mit type=h2 rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe h2.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile h2"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Bold\",\n-   \"fontSize\": 22,\n+   \"fontSize\": 99,\n    \"lineHeight\": 28,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schnitt kommt nur vom bold-Prop statt aus der Stufe",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "fontFamily: bold ? FontFamily.bold : FontFamily.regular,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"fontFamily\": \"Inter-Bold\",\n+   \"fontFamily\": \"Inter-Regular\",\n    \"fontSize\": 22,\n    \"lineHeight\": 28,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=title",
+      "verhalten": "AppText mit type=title rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe title.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile title"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-SemiBold\",\n-   \"fontSize\": 18,\n+   \"fontSize\": 99,\n    \"lineHeight\": 24,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Schnitt kommt nur vom bold-Prop statt aus der Stufe",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "fontFamily: bold ? FontFamily.bold : FontFamily.regular,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"fontFamily\": \"Inter-SemiBold\",\n+   \"fontFamily\": \"Inter-Regular\",\n    \"fontSize\": 18,\n    \"lineHeight\": 24,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=body",
+      "verhalten": "AppText mit type=body rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe body.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile body"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 16,\n+   \"fontSize\": 99,\n    \"lineHeight\": 22,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Zeilenhöhe der Stufe wird nicht übernommen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "fontSize: (scale ?? Typography.body).fontSize,\n        fontFamily: (scale ?? Typography.body).fontFamily,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 0\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n    \"fontSize\": 16,\n-   \"lineHeight\": 22,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "toMatchObject ignoriert zusätzliche Stilfelder: Ein von AppText gesetztes fontWeight (laut DESIGN.md §4 verboten, greift bei eigenen Fonts auf Android nicht) fällt nicht auf. Gilt für alle type-Fälle.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "...(scale ?? Typography.body),",
+            "nachher": "...(scale ?? Typography.body),\n        fontWeight: \"400\",",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Zusammenspiel mit dem style-Prop (Überschreiben der Stufe) und die animated-Variante werden nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=bodySmall",
+      "verhalten": "AppText mit type=bodySmall rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe bodySmall.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile bodySmall"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 14,\n+   \"fontSize\": 99,\n    \"lineHeight\": 20,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stufe wird auf die nächstgrößere abgebildet",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "const scale = Typography[type];",
+          "nachher": "const scale = Typography[type === \"small\" ? \"caption\" : type === \"caption\" ? \"bodySmall\" : type === \"bodySmall\" ? \"body\" : type];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 14,\n-   \"lineHeight\": 20,\n+   \"fontSize\": 16,\n+   \"lineHeight\": 22,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=caption",
+      "verhalten": "AppText mit type=caption rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe caption.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile caption"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 13,\n+   \"fontSize\": 99,\n    \"lineHeight\": 18,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stufe wird auf die nächstgrößere abgebildet",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "const scale = Typography[type];",
+          "nachher": "const scale = Typography[type === \"small\" ? \"caption\" : type === \"caption\" ? \"bodySmall\" : type === \"bodySmall\" ? \"body\" : type];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 13,\n-   \"lineHeight\": 18,\n+   \"fontSize\": 14,\n+   \"lineHeight\": 20,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > übernimmt Größe, Zeilenhöhe und Schnitt von type=small",
+      "verhalten": "AppText mit type=small rendert Schriftgröße, Zeilenhöhe und Schriftschnitt der Stufe small.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Typography, Tabellenzeile small"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography[type])"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography[type])",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),",
+          "nachher": "...(scale ?? Typography.body),\n        fontSize: 99,",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 12,\n+   \"fontSize\": 99,\n    \"lineHeight\": 16,\n  }"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stufe wird auf die nächstgrößere abgebildet",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "const scale = Typography[type];",
+          "nachher": "const scale = Typography[type === \"small\" ? \"caption\" : type === \"caption\" ? \"bodySmall\" : type === \"bodySmall\" ? \"body\" : type];",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 19: expect(style).toMatchObject(Typography[type]);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 12,\n-   \"lineHeight\": 16,\n+   \"fontSize\": 13,\n+   \"lineHeight\": 18,\n  }"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Stufen werden von AppText in der App genutzt; beide Proben sind rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > nutzt body als Standard",
+      "verhalten": "Ohne type rendert AppText die body-Stufe in der Standard-Textfarbe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 (body: Default text) und §3 (text: Default text and icons)"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography.body)",
+        "expect(style.color).toBe(Colors.text)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography.body)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type = \"body\"",
+          "nachher": "type = \"bodySmall\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 24: expect(style).toMatchObject(Typography.body);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 16,\n-   \"lineHeight\": 22,\n+   \"fontSize\": 14,\n+   \"lineHeight\": 20,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(style.color).toBe(Colors.text)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": ": MyTheme.text\n",
+          "nachher": ": MyTheme.accent\n",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(style.color).toBe(Colors.text);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(248, 250, 252)\"\nReceived: \"rgb(47, 196, 146)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "AppText ist versehentlich standardmäßig disabled und damit gedämpft",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "disabled = false",
+          "nachher": "disabled = true",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 25: expect(style.color).toBe(Colors.text);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgb(248, 250, 252)\"\nReceived: \"rgba(248, 250, 252, 0.5)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Fehlt der Default-Wert type=\"body\", greift still der Fallback: Stil bleibt gleich, aber jeder AppText ohne type würde in Dev-Builds warnen. Der Test prüft nicht, dass keine Warnung kommt.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "type = \"body\", ",
+            "nachher": "type, ",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die onPress-Variante (AppPressable, Rolle link, disabled) wird in dieser Datei nicht getestet."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Stil und Farbe des Standardfalls sind abgesichert; alle entscheidenden Proben sind rot."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > bold setzt Inter-Bold und behält die Größe",
+      "verhalten": "bold wechselt auf Inter-Bold, ohne die Schriftgröße der Stufe zu ändern.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Rules: `bold` switches to Inter-Bold"
+      },
+      "assertionen": [
+        "expect(style.fontFamily).toBe(FontFamily.bold)",
+        "expect(style.fontSize).toBe(Typography.small.fontSize)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style.fontFamily).toBe(FontFamily.bold)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "...(bold && { fontFamily: FontFamily.semiBold }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(style.fontFamily).toBe(FontFamily.bold);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Inter-Bold\"\nReceived: \"Inter-SemiBold\""
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(style.fontSize).toBe(Typography.small.fontSize)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "...(bold && { fontFamily: FontFamily.bold, fontSize: Typography.body.fontSize }),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 35: expect(style.fontSize).toBe(Typography.small.fontSize);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: 12\nReceived: 16"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Stufe wird nach bold gespreadet und überschreibt den fetten Schnitt",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "...(scale ?? Typography.body),\n        ...(bold && { fontFamily: FontFamily.bold }),",
+          "nachher": "...(bold && { fontFamily: FontFamily.bold }),\n        ...(scale ?? Typography.body),",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 34: expect(style.fontFamily).toBe(FontFamily.bold);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Inter-Bold\"\nReceived: \"Inter-Regular\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Zeilenhöhe bei bold wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "...(bold && { fontFamily: FontFamily.bold }),",
+            "nachher": "...(bold && { fontFamily: FontFamily.bold, lineHeight: Typography.body.lineHeight }),",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Name und Assertions sind vollständig abgedeckt, alle Proben rot an der Assertion."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > caption ist gedämpft",
+      "verhalten": "type=caption rendert in der gedämpften Textfarbe.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Tabellenzeile caption (`textMuted`)"
+      },
+      "assertionen": [
+        "expect(style.color).toBe(Colors.textMuted)"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style.color).toBe(Colors.textMuted)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"caption\" || disabled",
+          "nachher": "disabled",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(style.color).toBe(Colors.textMuted);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(248, 250, 252, 0.5)\"\nReceived: \"rgb(248, 250, 252)\""
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Die falsche Stufe (small statt caption) ist gedämpft",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"caption\" || disabled",
+          "nachher": "type === \"small\" || disabled",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 40: expect(style.color).toBe(Colors.textMuted);\nError: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"rgba(248, 250, 252, 0.5)\"\nReceived: \"rgb(248, 250, 252)\""
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "caption mit bold (in der App häufig, z. B. AppBadge) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "type === \"caption\" || disabled",
+            "nachher": "(type === \"caption\" && !bold) || disabled",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Die Dämpfung durch disabled wird in dieser Datei nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Farbe der Stufe ist abgesichert, beide Proben rot."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > fällt bei unbekanntem type auf body zurück und warnt",
+      "verhalten": "Ein unbekannter type wird wie body dargestellt und löst eine Konsolenwarnung zu diesem type aus.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §4 Rules: An unknown `type` falls back to `body` and warns in dev builds"
+      },
+      "assertionen": [
+        "expect(style).toMatchObject(Typography.body)",
+        "expect(warn).toHaveBeenCalledWith(expect.stringContaining(\"unbekannt\"))"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(style).toMatchObject(Typography.body)",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "scale ?? Typography.body",
+          "nachher": "scale ?? Typography.small",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 46: expect(style).toMatchObject(Typography.body);\nError: expect(received).toMatchObject(expected)\n\n- Expected  - 2\n+ Received  + 2\n\n  Object {\n    \"fontFamily\": \"Inter-Regular\",\n-   \"fontSize\": 16,\n-   \"lineHeight\": 22,\n+   \"fontSize\": 12,\n+   \"lineHeight\": 16,\n  }"
+        },
+        {
+          "art": "assertion",
+          "ziel": "expect(warn).toHaveBeenCalledWith(expect.stringContaining(\"unbekannt\"))",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "console.warn(`AppText: unbekannter type \"${type}\", nutze \"body\".`);",
+          "nachher": "void 0;",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 47: expect(warn).toHaveBeenCalledWith(expect.stringContaining(\"unbekannt\"));\nError: expect(jest.fn()).toHaveBeenCalledWith(...expected)\n\nExpected: StringContaining \"unbekannt\"\n\nNumber of calls: 0"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Warnung nennt den unbekannten type nicht mehr",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "unbekannter type \"${type}\", nutze",
+          "nachher": "unbekannter type, nutze",
+          "ergebnis": "gruen"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Dass bekannte Stufen nicht warnen, wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "!scale && __DEV__",
+            "nachher": "__DEV__",
+            "ergebnis": "gruen"
+          }
+        },
+        {
+          "art": "sonstige",
+          "beschreibung": "Das Verhalten außerhalb von Dev-Builds (keine Warnung) wird nicht geprüft."
+        }
+      ],
+      "urteil": "verbessern",
+      "begruendung": "Fallback und Warnung an sich sind abgesichert. Die Assertion auf den Typnamen ist aber wirkungslos: \"unbekannt\" steckt schon im festen Text \"unbekannter type\", die Warnung darf den type also verlieren. Test-type ändern (z. B. \"xyz\") und darauf prüfen.",
+      "prioritaet": "niedrig"
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert display als Überschrift",
+      "verhalten": "AppText mit type=display wird Screenreadern als Überschrift gemeldet.",
+      "erwarteterWert": {
+        "herkunft": "code",
+        "geprueft": [
+          "frontend/DESIGN.md",
+          "MVP-SCOPE.md",
+          "CLAUDE.md",
+          "frontend/CLAUDE.md",
+          "backend/CLAUDE.md"
+        ]
+      },
+      "assertionen": [
+        "expect(getByRole(\"header\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"header\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "isHeading ? \"header\"",
+          "nachher": "isHeading ? \"summary\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text\n  accessibilityRole=\"summary\"\n>\n  Text\n</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "display fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"display\" || ",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text>\n  Text\n</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Wird genutzt (\"LEVEL UP!\" in LevelUpModal ohne eigene Rolle), beide Proben rot. DESIGN.md §4/§12 nennt nur h1, h2 und title als Überschriften, display steht nur im Code."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h1 als Überschrift",
+      "verhalten": "AppText mit type=h1 wird Screenreadern als Überschrift gemeldet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Headings come from AppText types h1, h2, title"
+      },
+      "assertionen": [
+        "expect(getByRole(\"header\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"header\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "isHeading ? \"header\"",
+          "nachher": "isHeading ? \"summary\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text\n  accessibilityRole=\"summary\"\n>\n  Text\n</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "h1 fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"h1\" || ",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text>\n  Text\n</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppText mit type h1/h2/title wird als Überschrift ausgegeben"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Überschrift mit eigenem style-Prop (in der App der Normalfall) wird nicht geprüft.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "accessibilityRole={!onPress && isHeading ? \"header\" : undefined}",
+            "nachher": "accessibilityRole={!onPress && isHeading && !style ? \"header\" : undefined}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Die Überschrift-Rolle dieser Stufe ist abgesichert, beide Proben rot. Überschneidet sich mit dem Test in accessibility.test.jsx, der nur h1 und body prüft; dieser hier bleibt als der gezieltere."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h2 als Überschrift",
+      "verhalten": "AppText mit type=h2 wird Screenreadern als Überschrift gemeldet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Headings come from AppText types h1, h2, title"
+      },
+      "assertionen": [
+        "expect(getByRole(\"header\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"header\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "isHeading ? \"header\"",
+          "nachher": "isHeading ? \"summary\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text\n  accessibilityRole=\"summary\"\n>\n  Text\n</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "h2 fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"h2\" || ",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text>\n  Text\n</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Überschrift-Rolle dieser Stufe ist abgesichert, beide Proben rot."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert title als Überschrift",
+      "verhalten": "AppText mit type=title wird Screenreadern als Überschrift gemeldet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Headings come from AppText types h1, h2, title"
+      },
+      "assertionen": [
+        "expect(getByRole(\"header\")).toBeTruthy()"
+      ],
+      "loestEventAus": false,
+      "negativtest": false,
+      "beweise": [
+        {
+          "art": "assertion",
+          "ziel": "expect(getByRole(\"header\")).toBeTruthy()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "isHeading ? \"header\"",
+          "nachher": "isHeading ? \"summary\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text\n  accessibilityRole=\"summary\"\n>\n  Text\n</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "title fehlt in der Liste der Überschrift-Stufen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": " || type === \"title\"",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 53: expect(getByRole(\"header\")).toBeTruthy();\nError: Unable to find an element with role: header\n\n<Text>\n  Text\n</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [],
+      "urteil": "behalten",
+      "begruendung": "Die Überschrift-Rolle dieser Stufe ist abgesichert, beide Proben rot."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > lässt die Überschrift-Rolle per accessibilityRole überschreiben",
+      "verhalten": "Eine explizit gesetzte accessibilityRole ersetzt die automatische Überschrift-Rolle.",
+      "erwarteterWert": {
+        "herkunft": "offensichtlich"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"header\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h1 als Überschrift",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByRole(\"header\")).toBeNull()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "        {...props}\n",
+          "nachher": "",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(queryByRole(\"header\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 32, \"lineHeight\": 40}, undefined]}>Text</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Automatische Rolle wird nach {...props} gesetzt und überschreibt die eigene",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "accessibilityRole={!onPress && isHeading ? \"header\" : undefined}\n        {...props}",
+          "nachher": "{...props}\n        accessibilityRole={!onPress && isHeading ? \"header\" : undefined}",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 62: expect(queryByRole(\"header\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Bold\", \"fontSize\": 32, \"lineHeight\": 40}, undefined]}>Text</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Geprüft wird nur, dass header fehlt, nicht dass die übergebene Rolle ankommt: Sie kann verloren gehen.",
+          "beweis": {
+            "datei": "frontend/src/components/ui/AppText.jsx",
+            "vorher": "accessibilityRole={!onPress && isHeading ? \"header\" : undefined}\n        {...props}",
+            "nachher": "{...props}\n        accessibilityRole={!onPress && isHeading && !props.accessibilityRole ? \"header\" : undefined}",
+            "ergebnis": "gruen"
+          }
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Wird genutzt (LevelUpModal, Avatar, AnimatedLpReward); das Überschreiben ist abgesichert, beide Proben rot."
+    },
+    {
+      "id": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert body nicht als Überschrift",
+      "verhalten": "Fließtext ohne type wird nicht als Überschrift gemeldet.",
+      "erwarteterWert": {
+        "herkunft": "anforderung",
+        "quelle": "frontend/DESIGN.md §12: Headings come from AppText types h1, h2, title"
+      },
+      "assertionen": [
+        "expect(queryByRole(\"header\")).toBeNull()"
+      ],
+      "loestEventAus": false,
+      "negativtest": true,
+      "gegenprobe": "frontend/src/components/ui/AppText.test.jsx::AppText > markiert h1 als Überschrift",
+      "beweise": [
+        {
+          "art": "sperre-entfernt",
+          "ziel": "expect(queryByRole(\"header\")).toBeNull()",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "!onPress && isHeading",
+          "nachher": "!onPress",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(queryByRole(\"header\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Text</Text>"
+        },
+        {
+          "art": "naheliegender-fehler",
+          "ziel": "Überschrift-Stufen als Ausschlussliste definiert, body vergessen",
+          "datei": "frontend/src/components/ui/AppText.jsx",
+          "vorher": "type === \"display\" || type === \"h1\" || type === \"h2\" || type === \"title\"",
+          "nachher": "type !== \"caption\" && type !== \"small\" && type !== \"bodySmall\"",
+          "ergebnis": "rot",
+          "anAssertion": true,
+          "fehlermeldung": "Zeile 67: expect(queryByRole(\"header\")).toBeNull();\nError: expect(received).toBeNull()\n\nReceived: <Text accessibilityRole=\"header\" style={[{\"color\": \"rgb(248, 250, 252)\", \"fontFamily\": \"Inter-Regular\", \"fontSize\": 16, \"lineHeight\": 22}, undefined]}>Text</Text>"
+        }
+      ],
+      "nurMocks": false,
+      "duplikate": [
+        "frontend/src/components/ui/__tests__/accessibility.test.jsx::Barrierefreiheit der UI-Primitive > AppText mit type h1/h2/title wird als Überschrift ausgegeben"
+      ],
+      "luecken": [
+        {
+          "art": "sonstige",
+          "beschreibung": "Die übrigen Nicht-Überschriften (bodySmall, caption, small) werden nicht geprüft."
+        }
+      ],
+      "urteil": "behalten",
+      "begruendung": "Sinnvolle Abgrenzung, beide Proben rot. Überschneidet sich mit accessibility.test.jsx, das zusätzlich nur h1 prüft."
+    }
+  ]
+}
