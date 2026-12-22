@@ -1,0 +1,328 @@
+[
+  {
+    "id": "frontend/src/api/media/uploadImage.test.js::uploadImage > rejects images above a lower limit reported by the server",
+    "loestEventAus": false,
+    "negativtest": true,
+    "nurMocks": false,
+    "verhalten": "Meldet das Backend in maxBytes ein kleineres Limit als die App, lehnt uploadImage ein größeres Bild mit dem Code image_too_large ab und sendet nichts an den Speicher.",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: 6 * 1024 * 1024 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+      "expect(xhrRequests).toHaveLength(0)"
+    ],
+    "gegenprobe": "frontend/src/api/media/uploadImage.test.js::uploadImage > requests a signed upload and posts all fields and then the file to the storage",
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(\n      uploadImage({ uri: \"file:///a.jpg\", mimeType: \"image/jpeg\", fileSize: 6 * 1024 * 1024 }, \"post\")\n    ).rejects.toMatchObject({ code: \"image_too_large\" })",
+        "datei": "frontend/src/api/media/uploadImage.js",
+        "vorher": "  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n",
+        "nachher": "",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 170: await expect( … Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Falscher Fehlercode, der Screen zeigt dann die falsche Meldung",
+        "datei": "frontend/src/api/media/uploadImage.js",
+        "vorher": "  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n",
+        "nachher": "  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"upload_failed\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 172: ).rejects.toMatchObject({ code: \"image_too_large\" }); … Error: expect(received).rejects.toMatchObject(expected)\n\n- Expected  - 1\n+ Received  + 1\n\n  Object {\n-   \"code\": \"image_too_large\",\n+   \"code\": \"upload_failed\",\n  }"
+      },
+      {
+        "art": "sperre-entfernt",
+        "ziel": "expect(xhrRequests).toHaveLength(0)",
+        "datei": "frontend/src/api/media/uploadImage.js",
+        "vorher": "  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n\n  const formData = new FormData();\n  Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));\n  formData.append(\"file\", ...(await toFilePart(uri, contentType)));\n\n  // Im Web liegt der Speicher auf einer anderen Origin ohne CORS-Header: der Browser sendet den Upload, verbietet aber\n  // das Lesen der Antwort. Mit no-cors bleibt die Antwort unlesbar (opaque); ob die Datei angekommen ist, prüft der\n  // Server beim Verwenden der mediaId (POST /posts → media_not_uploaded).\n  const isWeb = Platform.OS === \"web\";\n  let response;\n  try {\n    response = isWeb\n      ? await fetch(upload.url, { method: \"POST\", body: formData, mode: \"no-cors\" })\n      : await postFormNative(upload.url, formData);\n  } catch (error) {\n    throw uploadError(\"upload_failed\", { cause: error });\n  }\n  // Abgelehnt (z. B. Signatur abgelaufen, Datei größer als erlaubt): S3 antwortet mit 4xx\n",
+        "nachher": "\n  const formData = new FormData();\n  Object.entries(upload.fields || {}).forEach(([key, value]) => formData.append(key, value));\n  formData.append(\"file\", ...(await toFilePart(uri, contentType)));\n\n  // Im Web liegt der Speicher auf einer anderen Origin ohne CORS-Header: der Browser sendet den Upload, verbietet aber\n  // das Lesen der Antwort. Mit no-cors bleibt die Antwort unlesbar (opaque); ob die Datei angekommen ist, prüft der\n  // Server beim Verwenden der mediaId (POST /posts → media_not_uploaded).\n  const isWeb = Platform.OS === \"web\";\n  let response;\n  try {\n    response = isWeb\n      ? await fetch(upload.url, { method: \"POST\", body: formData, mode: \"no-cors\" })\n      : await postFormNative(upload.url, formData);\n  } catch (error) {\n    throw uploadError(\"upload_failed\", { cause: error });\n  }\n  // Abgelehnt (z. B. Signatur abgelaufen, Datei größer als erlaubt): S3 antwortet mit 4xx\n  if (fileSize && maxBytes && fileSize > maxBytes) throw uploadError(\"image_too_large\");\n",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 173: expect(xhrRequests).toHaveLength(0); … Error: expect(received).toHaveLength(expected)\n\nExpected length: 0\nReceived length: 1\nReceived array:  [{\"body\": {Symbol(state): []}, \"method\": \"POST\", \"onabort\": [Function anonymous], \"onerror\": [Function anonymous], \"onload\": [Function anonymous], \"ontimeout\": [Function anonymous], \"status\": 204, \"timeout\": 120000, \"url\": \"http://localhost:9000/lifepoints-media\"}]"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Vergleicht mit dem festen App-Limit statt mit maxBytes vom Server",
+        "datei": "frontend/src/api/media/uploadImage.js",
+        "vorher": "fileSize && maxBytes && fileSize > maxBytes",
+        "nachher": "fileSize && maxBytes && fileSize > MAX_UPLOAD_BYTES",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 170: await expect( … Error: expect(received).rejects.toMatchObject()\n\nReceived promise resolved instead of rejected\nResolved to value: \"media-1\""
+      }
+    ],
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Bild genau an der Servergrenze (fileSize === maxBytes, kleineres Limit) baut der Test nicht auf; bei 10 MB fängt es ein anderer Test der Datei ab.",
+        "beweis": {
+          "datei": "frontend/src/api/media/uploadImage.js",
+          "vorher": "fileSize && maxBytes && fileSize > maxBytes",
+          "nachher": "fileSize && maxBytes && fileSize >= maxBytes",
+          "ergebnis": "gruen"
+        }
+      },
+      {
+        "art": "sonstige",
+        "beschreibung": "Nur der native Weg (XMLHttpRequest) wird geprüft, nicht der Web-Upload per fetch."
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "uploadImage wird von usePosts und useUpdateProfile genutzt, das Limit maxBytes ist Teil des API-Vertrags (backend/src/contracts/media.ts). Alle entscheidenden Proben sind rot an der Assertion, auch wenn die Prüfung erst nach dem Upload käme. Heute meldet das Backend immer dieselben 10 MB, der Zweig greift also nur bei einer Änderung am Backend."
+  },
+  {
+    "id": "frontend/src/store/slices/createUISlice.test.js::createUISlice > should not require the onboarding on a plain login",
+    "loestEventAus": false,
+    "negativtest": false,
+    "nurMocks": false,
+    "verhalten": "login() ohne Argument lässt needsOnboarding auf false.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 20 (Onboarding belongs to the account: nur bei onboardingCompletedAt === null)"
+    },
+    "assertionen": [
+      "expect(store.getState().needsOnboarding).toBe(false)"
+    ],
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(store.getState().needsOnboarding).toBe(false)",
+        "datei": "frontend/src/store/slices/createUISlice.js",
+        "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+        "nachher": "login: ({ needsOnboarding = true } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 39: expect(store.getState().needsOnboarding).toBe(false); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: false\nReceived: true"
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "login() ohne Angabe setzt needsOnboarding gar nicht, ein alter Wert true bliebe stehen",
+        "datei": "frontend/src/store/slices/createUISlice.js",
+        "vorher": "login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })",
+        "nachher": "login: ({ needsOnboarding } = {}) =>\n    set(needsOnboarding === undefined ? { isAuthenticated: true } : { isAuthenticated: true, needsOnboarding })",
+        "ergebnis": "gruen"
+      }
+    ],
+    "duplikate": [
+      "frontend/src/api/client/session.test.js::startLocalSession > Feld fehlt → needsOnboarding false",
+      "frontend/src/api/client/session.test.js::startLocalSession > kein User → needsOnboarding false"
+    ],
+    "luecken": [],
+    "urteil": "löschen",
+    "loeschgrund": "toter-code",
+    "begruendung": "Der geprüfte Standardwert (login() ohne Argument) hat keinen Aufrufer im Produktivcode: Einziger Aufrufer ist startLocalSession, das needsOnboarding immer als true oder false übergibt. Ohne Argument rufen nur Tests auf. Die echte Regel „Feld fehlt = Onboarding erledigt“ liegt in startLocalSession und ist in session.test.js abgedeckt. Zusätzlich ist der Test schwach: Der Startwert ist schon false, daher bleibt er grün, wenn login() das Feld gar nicht setzt."
+  },
+  {
+    "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return Weekday if day difference is between 1 to 7",
+    "loestEventAus": false,
+    "negativtest": false,
+    "nurMocks": false,
+    "verhalten": "getDateLabel gibt für ein Datum vor vier Tagen den ausgeschriebenen Wochentag in der übergebenen Sprache zurück.",
+    "erwarteterWert": {
+      "herkunft": "code",
+      "geprueft": [
+        "frontend/DESIGN.md",
+        "MVP-SCOPE.md",
+        "CLAUDE.md",
+        "frontend/CLAUDE.md",
+        "backend/CLAUDE.md"
+      ]
+    },
+    "assertionen": [
+      "expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\")"
+    ],
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "{ weekday: \"long\" }",
+        "nachher": "{ weekday: \"short\" }",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 141: expect(getDateLabel(\"2026-08-10T09:00:00.000Z\", mockT, \"en-US\")).toBe(\"Monday\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"Monday\"\nReceived: \"Mon\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Grenze falsch: Ab fünf Tagen erscheint schon das Datum statt des Wochentags, obwohl der Name 1 bis 7 Tage zusagt",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "diffDays < 7",
+        "nachher": "diffDays < 5",
+        "ergebnis": "gruen"
+      }
+    ],
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Genau 7 Tage: Der Name lässt offen, ob Wochentag oder Datum erscheint; der Code zeigt das Datum."
+      }
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "toter-code",
+    "begruendung": "getDateLabel hat keinen Aufrufer im Produktivcode (Suche in frontend/src über .js und .jsx: nur Definition und dateHelpers.test.js; die Screens nutzen formatClockTime, formatTimeOrDate, formatHistoryDate, formatTimeAgo und groupDataByDate). Der Test prüft außerdem nur vier Tage Abstand, die Grenzen des zugesagten Bereichs bleiben ungeprüft."
+  },
+  {
+    "id": "frontend/src/utils/dateHelpers.test.js::getDateLabel > should return empty string on missing or invalid date",
+    "loestEventAus": false,
+    "negativtest": false,
+    "nurMocks": false,
+    "verhalten": "getDateLabel gibt bei fehlendem oder ungültigem Datum einen leeren Text zurück.",
+    "erwarteterWert": {
+      "herkunft": "offensichtlich"
+    },
+    "assertionen": [
+      "expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\")",
+      "expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\")",
+      "expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\")",
+      "expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\")",
+      "expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\")"
+    ],
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"Invalid Date\";\n  const now",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 125: expect(getDateLabel(\"Friday\", mockT, \"en-US\")).toBe(\"\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"Invalid Date\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "if (dateString === \"\") return \"-\";\n  if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 126: expect(getDateLabel(\"\", mockT, \"en-US\")).toBe(\"\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "if (dateString === undefined) return \"-\";\n  if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 127: expect(getDateLabel(undefined, mockT, \"en-US\")).toBe(\"\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "if (Array.isArray(dateString)) return \"-\";\n  if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 128: expect(getDateLabel([], mockT, \"en-US\")).toBe(\"\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+      },
+      {
+        "art": "assertion",
+        "ziel": "expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\")",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "if (dateString?.constructor === Object) return \"-\";\n  if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(getDateLabel({}, mockT, \"en-US\")).toBe(\"\"); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"\"\nReceived: \"-\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Prüfung auf fehlendes Datum entfernt: null ergäbe den 1.1.1970 statt eines leeren Texts",
+        "datei": "frontend/src/utils/dateHelpers.js",
+        "vorher": "if (!dateString) return \"\";\n  const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "nachher": "const date = new Date(dateString);\n  if (isNaN(date.getTime())) return \"\";\n  const now",
+        "ergebnis": "gruen"
+      }
+    ],
+    "duplikate": [],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "null als fehlendes Datum prüft der Test nicht."
+      }
+    ],
+    "urteil": "löschen",
+    "loeschgrund": "toter-code",
+    "begruendung": "getDateLabel hat keinen Aufrufer im Produktivcode (Suche in frontend/src über .js und .jsx: nur Definition und dateHelpers.test.js; die Screens nutzen formatClockTime, formatTimeOrDate, formatHistoryDate, formatTimeAgo und groupDataByDate). Die Prüfung auf fehlendes Datum lässt sich zudem entfernen, ohne dass der Test rot wird, weil null fehlt."
+  },
+  {
+    "id": "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt die Werte wie im Code > Shadows > sheet",
+    "loestEventAus": false,
+    "negativtest": false,
+    "nurMocks": false,
+    "verhalten": "Der Wert von Shadows.sheet in der Tabelle „Depth“ in DESIGN.md stimmt mit dem Code überein.",
+    "erwarteterWert": {
+      "herkunft": "anforderung",
+      "quelle": "frontend/CLAUDE.md, Zeile 57 (jede Token-Änderung in die Tabellen von DESIGN.md übernehmen); DESIGN.md, Abschnitt 7 Depth, Zeile sheet"
+    },
+    "assertionen": [
+      "expect(pick(row[spec.column])).toBe(spec.expected(value))"
+    ],
+    "beweise": [
+      {
+        "art": "assertion",
+        "ziel": "expect(pick(row[spec.column])).toBe(spec.expected(value))",
+        "datei": "frontend/src/constants/Shadows.js",
+        "vorher": "shadow(0, -6, 10, 0.6)",
+        "nachher": "shadow(0, -6, 10, 0.5)",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"`0px -6px 10px` black 50 %\"\nReceived: \"`0px -6px 10px` black 60 %\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Vorzeichen des Versatzes geändert, Schatten fällt nach unten statt nach oben",
+        "datei": "frontend/src/constants/Shadows.js",
+        "vorher": "shadow(0, -6, 10, 0.6)",
+        "nachher": "shadow(0, 6, 10, 0.6)",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"`0px 6px 10px` black 60 %\"\nReceived: \"`0px -6px 10px` black 60 %\""
+      },
+      {
+        "art": "naheliegender-fehler",
+        "ziel": "Nur DESIGN.md geändert, Unschärfe weicht vom Code ab",
+        "datei": "frontend/DESIGN.md",
+        "vorher": "`0px -6px 10px` black 60 %",
+        "nachher": "`0px -6px 12px` black 60 %",
+        "ergebnis": "rot",
+        "anAssertion": true,
+        "fehlermeldung": "Zeile 129: expect(pick(row[spec.column])).toBe(spec.expected(value)); … Error: expect(received).toBe(expected) // Object.is equality\n\nExpected: \"`0px -6px 10px` black 60 %\"\nReceived: \"`0px -6px 12px` black 60 %\""
+      }
+    ],
+    "duplikate": [
+      "frontend/src/constants/designDocCoverage.test.js::DESIGN.md nennt jeden Token > Shadows > sheet",
+      "frontend/src/constants/Shadows.test.js::Shadows > sheet ist ein boxShadow-String mit Schattenfarbe"
+    ],
+    "luecken": [
+      {
+        "art": "sonstige",
+        "beschreibung": "Die Deckkraft wird auf ganze Prozent gerundet, kleinere Abweichungen fallen nicht auf.",
+        "beweis": {
+          "datei": "frontend/src/constants/Shadows.js",
+          "vorher": "shadow(0, -6, 10, 0.6)",
+          "nachher": "shadow(0, -6, 10, 0.604)",
+          "ergebnis": "gruen"
+        }
+      }
+    ],
+    "urteil": "behalten",
+    "begruendung": "Shadows.sheet wird in BaseBottomSheet genutzt, der Abgleich mit DESIGN.md ist ausdrücklich verlangt. Abweichungen im Code und im Dokument werden rot an der Assertion. Kein vollständiges Duplikat: Der Test „nennt jeden Token“ prüft nur den Namen, Shadows.test.js nur das Format."
+  }
+]
