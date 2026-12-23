@@ -31,10 +31,19 @@ describe("questsMappers", () => {
     });
   });
 
-  it("takes completed and claimed from the server", () => {
-    const quest = mapQuest(dto({ progress: 2, completed: true, claimed: true }));
-    expect(quest.completed).toBe(true);
-    expect(quest.collected).toBe(true);
+  // Der Server entscheidet. Die Werte widersprechen sich absichtlich, damit auffällt, wenn die App
+  // `completed` aus dem Fortschritt berechnet oder die Felder verwechselt.
+  it.each([
+    ["ready to claim", { progress: 1, completed: true, claimed: false }],
+    ["claimed", { progress: 2, completed: true, claimed: true }],
+    ["not completed", { progress: 3, completed: false, claimed: false }]
+  ])("takes progress, completed and claimed from the server (%s)", (_state, { progress, completed, claimed }) => {
+    expect(mapQuest(dto({ target: 3, progress, completed, claimed }))).toMatchObject({
+      target: 3,
+      currentProgress: progress,
+      completed,
+      collected: claimed
+    });
   });
 
   it("groups quests into the today and week tabs", () => {
