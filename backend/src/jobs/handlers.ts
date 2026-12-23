@@ -25,10 +25,10 @@ export type Handlers = { readonly [N in JobName]: (data: JobPayloads[N]) => Prom
 export const createHandlers = (deps: WorkerDeps): Handlers => ({
   "email.send": (mail) => deps.sendMail(mail),
 
-  "media.process": async ({ mediaId }) => {
-    const outcome = await Media.processUpload(deps.database.db, deps.storage, deps.moderate, mediaId);
+  "media.process": async ({ mediaId, ownerId }) => {
+    const outcome = await Media.processUpload(deps.database.db, deps.storage, deps.moderate, mediaId, ownerId);
     if (outcome.status === "skipped") return;
-    // Eigener Job: Ein Wiederholversuch von media.process fände den Eintrag nicht mehr und würde nichts aufräumen
+    // Eigener Job: Scheitert der Speicher, wird nur das Löschen wiederholt
     if (outcome.status === "deleted") return deps.send("media.delete", { keys: outcome.files });
     if (outcome.media.purpose === "post") {
       await Social.finalizePostMedia(deps.database.db, deps.moderate, outcome);

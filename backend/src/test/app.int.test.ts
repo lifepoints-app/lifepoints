@@ -689,7 +689,7 @@ describe("jobs anlegen", () => {
     expect(await jobsFor(t, "media.process", mediaId)).toEqual([]);
 
     expect((await api(t, u).post("/posts", { mediaId, taskRunId: done.id })).status).toBe(201);
-    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId }]);
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId, ownerId: u.id }]);
   });
 
   it("legt mit PATCH /me genau einen Job für den neuen Avatar an, bei Ablehnung keinen", async () => {
@@ -703,7 +703,7 @@ describe("jobs anlegen", () => {
     expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
     // Dasselbe Bild noch einmal zu speichern stößt keine zweite Verarbeitung an
     expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
-    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId }]);
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId, ownerId: u.id }]);
   });
 });
 
@@ -904,8 +904,10 @@ describe("wiederholte bildverarbeitung", () => {
     });
     await t.handlers["media.process"]({ mediaId: post.mediaId });
     t.setModerate(null);
-    const keys = ["display", "thumb"].map((v) => `media/${u.id}/${post.mediaId}/${v}.webp`);
-    expect(t.sent).toContainEqual({ name: "media.delete", data: { keys } });
+    const images = ["display", "thumb"].map((v) => `media/${u.id}/${post.mediaId}/${v}.webp`);
+    const keys = [`uploads/${u.id}/${post.mediaId}`, ...images];
+    // Einen Job legt das Löschen des Posts an, den zweiten der worker, nachdem er die Bilder abgelegt hat
+    expect(await jobsFor(t, "media.delete", post.mediaId)).toEqual([{ keys }, { keys }]);
   });
 
   it("behält den angezeigten Avatar, solange der neuere nicht fertig ist", async () => {

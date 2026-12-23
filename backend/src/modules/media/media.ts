@@ -16,6 +16,12 @@ export type MediaPurpose = MediaRow["purpose"];
 const uploadKeyFor = (ownerId: string, id: string) => `uploads/${ownerId}/${id}`;
 const publicKeyFor = (ownerId: string, id: string, variant: "display" | "thumb") =>
   `media/${ownerId}/${id}/${variant}.webp`;
+// Alle Dateien, die es zu einem Medium geben kann. Unabhängig vom Eintrag, denn der worker legt die Bilder ab, bevor er sie dort vermerkt.
+const allKeysFor = (ownerId: string, id: string): readonly string[] => [
+  uploadKeyFor(ownerId, id),
+  publicKeyFor(ownerId, id, "display"),
+  publicKeyFor(ownerId, id, "thumb")
+];
 
 export const createUpload = async (
   db: Db,
@@ -59,7 +65,7 @@ export const claimUpload = async (
 export type ProcessOutcome =
   | { readonly status: "ready"; readonly media: MediaRow }
   | { readonly status: "rejected"; readonly media: MediaRow; readonly reason: string }
-  // Während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen, der Eintrag kennt sie nicht mehr
+  // Eintrag vor oder während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen
   | { readonly status: "deleted"; readonly files: readonly string[] }
   | { readonly status: "skipped" };
 
@@ -71,9 +77,13 @@ export const processUpload = async (
   db: Db,
   storage: Storage,
   moderate: Moderate,
-  mediaId: string
+  mediaId: string,
+  // Fehlt nur bei Jobs, die vor Einführung des Felds angelegt wurden
+  ownerId?: string
 ): Promise<ProcessOutcome> => {
   const [row] = await db.select().from(media).where(eq(media.id, mediaId));
+  // Ein früherer Versuch kann Bilder abgelegt haben, bevor er scheiterte
+  if (!row && ownerId) return { status: "deleted", files: allKeysFor(ownerId, mediaId) };
   // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
   if (row?.status === "ready") return { status: "ready", media: row };
   // Schon abgelehnt: ebenso, und den Upload löschen, falls genau das beim früheren Versuch gescheitert ist
@@ -135,7 +145,7 @@ export const processUpload = async (
     .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
     .where(eq(media.id, row.id))
     .returning();
-  if (!updated) return { status: "deleted", files: [displayKey, thumbKey] };
+  if (!updated) return { status: "deleted", files: allKeysFor(row.ownerId, row.id) };
   return { status: "ready", media: updated };
 };
 
@@ -163,15 +173,12 @@ export const getMediaByIds = async (db: Db, ids: readonly string[]): Promise<Rea
 
 // Alle Dateien eines Users (für die Kontolöschung)
 export const filesOfUser = async (db: Db, ownerId: string): Promise<readonly string[]> => {
-  const rows = await db
-    .select({ uploadKey: media.uploadKey, displayKey: media.displayKey, thumbKey: media.thumbKey })
-    .from(media)
-    .where(eq(media.ownerId, ownerId));
-  return rows.flatMap((r) => [r.uploadKey, r.displayKey, r.thumbKey]).filter((k): k is string => k !== null);
+  const rows = await db.select({ id: media.id, ownerId: media.ownerId }).from(media).where(eq(media.ownerId, ownerId));
+  return rows.flatMap(filesOfMedia);
 };
 
-export const filesOfMedia = (row: Pick<MediaRow, "uploadKey" | "displayKey" | "thumbKey">): readonly string[] =>
-  [row.uploadKey, row.displayKey, row.thumbKey].filter((k): k is string => k !== null);
+export const filesOfMedia = (row: Pick<MediaRow, "id" | "ownerId">): readonly string[] =>
+  allKeysFor(row.ownerId, row.id);
 
 // Löscht den Eintrag eines Mediums und gibt seine Dateien zurück, die der worker entfernen soll.
 export const deleteMedia = async (tx: Tx, mediaId: string): Promise<readonly string[]> =>

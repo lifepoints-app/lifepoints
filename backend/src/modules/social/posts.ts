@@ -49,7 +49,7 @@ export const createPost = async (
     .values({ id: newId(), authorId, taskRunId: run.id, mediaId: claimed.value.id, caption: input.caption })
     .returning();
   // Veröffentlicht wird erst, wenn der worker das Bild verarbeitet und geprüft hat.
-  await ctx.send("media.process", { mediaId: claimed.value.id }, ctx.sql);
+  await ctx.send("media.process", { mediaId: claimed.value.id, ownerId: authorId }, ctx.sql);
   return ok(post!);
 };
 
