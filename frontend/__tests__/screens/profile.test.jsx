@@ -24,9 +24,13 @@ jest.mock("@/components/layout/ScreenWrapper", () => {
 // Hat eigene Tests (src/components/profile/AvatarRejectedNotice.test.jsx) und braucht einen QueryClient
 jest.mock("@/components/profile/AvatarRejectedNotice", () => () => null);
 jest.mock("@/components/profile/ProfileHeader", () => {
-  const { View } = require("react-native");
-  return function ProfileHeader({ isLoading }) {
-    return <View testID="profile-header" accessibilityState={{ busy: isLoading }} />;
+  const { Text } = require("react-native");
+  return function ProfileHeader({ isLoading, profileData }) {
+    return (
+      <Text testID="profile-header" accessibilityState={{ busy: isLoading }}>
+        {profileData && `${profileData.username}, Level ${profileData.level}`}
+      </Text>
+    );
   };
 });
 
@@ -114,9 +118,9 @@ describe("ProfileScreen", () => {
 
     await render(<ProfileScreen />);
 
-    ["profile-header", "journal-preview"].forEach((testId) => {
-      expect(screen.getByTestId(testId)).toBeTruthy();
-    });
+    expect(screen.getByTestId("profile-header")).toHaveTextContent("TestUser, Level 2");
+    expect(screen.getByTestId("profile-header")).toHaveProp("accessibilityState", { busy: false });
+    expect(screen.getByTestId("journal-preview")).toBeTruthy();
   });
 
   it("should not render the invite friend card (it lives on /social)", async () => {
