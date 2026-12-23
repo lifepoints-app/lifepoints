@@ -1,7 +1,8 @@
 import { parseEnv } from "../config/env.js";
 import { createDatabase } from "../db/client.js";
 import { createHandlers } from "../jobs/handlers.js";
-import { JOB_NAMES, type JobPayloads, startJobs } from "../jobs/queue.js";
+import { JOB_NAMES, startJobs } from "../jobs/queue.js";
+import { registerJobs } from "../jobs/register.js";
 import Email from "../modules/email/index.js";
 import Media from "../modules/media/index.js";
 import Moderation from "../modules/moderation/index.js";
@@ -23,14 +24,7 @@ const handlers = createHandlers({
   fetch
 });
 
-for (const name of JOB_NAMES) {
-  const handle = handlers[name] as (data: JobPayloads[typeof name]) => Promise<void>;
-  await jobs.boss.work<JobPayloads[typeof name]>(name, { batchSize: 1 }, async (batch) => {
-    for (const job of batch) await handle(job.data);
-  });
-}
-// Geplante Jobs (pg-boss übernimmt die Zeitsteuerung, auch bei mehreren worker-Instanzen nur einmal)
-await jobs.boss.schedule("media.cleanup", "17 3 * * *", {}, { tz: "Europe/Berlin" });
+await registerJobs(jobs.boss, handlers);
 console.info(`[worker] bereit: ${JOB_NAMES.join(", ")}`);
 
 const shutdown = async () => {

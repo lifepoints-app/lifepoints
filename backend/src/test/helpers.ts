@@ -1,13 +1,15 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import sharp from "sharp";
+import { expect } from "vitest";
 
 import { parseEnv } from "../config/env.js";
 import { users } from "../db/schema.js";
 import { buildApp } from "../http/app.js";
 import type { App, Deps } from "../http/deps.js";
 import { createHandlers, type Handlers } from "../jobs/handlers.js";
-import { type JobName, type JobPayloads, type SendJob, startJobs } from "../jobs/queue.js";
+import { type JobName, type JobPayloads, type Jobs, type SendJob, startJobs } from "../jobs/queue.js";
 import { composeDeps } from "../main/compose.js";
+import type { SendMail } from "../modules/email/index.js";
 import Media from "../modules/media/index.js";
 import type { Moderate } from "../modules/moderation/index.js";
 
@@ -17,6 +19,7 @@ export type TestApp = {
   readonly app: App;
   readonly deps: Deps;
   readonly sent: SentJob[];
+  readonly boss: Jobs["boss"];
   readonly storage: ReturnType<typeof Media.createMemoryStorage>;
   readonly handlers: Handlers;
   readonly setNow: (d: Date | null) => void;
@@ -25,7 +28,7 @@ export type TestApp = {
   readonly close: () => Promise<void>;
 };
 
-export const createTestApp = async (): Promise<TestApp> => {
+export const createTestApp = async (opts: { readonly sendMail?: SendMail } = {}): Promise<TestApp> => {
   const env = parseEnv({
     ...process.env,
     NODE_ENV: "test",
@@ -55,7 +58,7 @@ export const createTestApp = async (): Promise<TestApp> => {
     database: deps.database,
     send,
     storage,
-    sendMail: async () => undefined,
+    sendMail: opts.sendMail ?? (async () => undefined),
     moderate,
     fetch
   });
@@ -63,6 +66,7 @@ export const createTestApp = async (): Promise<TestApp> => {
     app,
     deps,
     sent,
+    boss: jobs.boss,
     storage,
     handlers,
     setNow: (d) => {
@@ -77,6 +81,26 @@ export const createTestApp = async (): Promise<TestApp> => {
       await deps.database.pool.end();
     }
   };
+};
+
+// Liest die angelegten Jobs aus der Tabelle von pg-boss, so wie der worker sie vorfindet. `refs` grenzt sie über
+// Werte in den Nutzdaten ein (Medien-ID, Adresse, …), denn alle Tests teilen sich die Tabelle.
+export const jobsFor = async <N extends JobName>(
+  t: TestApp,
+  name: N,
+  ...refs: readonly string[]
+): Promise<readonly JobPayloads[N][]> => {
+  const { rows } = await t.deps.database.db.execute<{ data: JobPayloads[N] }>(
+    sql`select data from pgboss.job where name = ${name} order by created_on`
+  );
+  return rows.map((row) => row.data).filter((data) => refs.every((ref) => JSON.stringify(data).includes(ref)));
+};
+
+// Startet den Handler mit dem angelegten Job statt mit selbst gebauten Daten: Ohne Job schlägt der Test fehl.
+export const runJob = async (t: TestApp, name: JobName, ...refs: readonly string[]): Promise<void> => {
+  const jobs = await jobsFor(t, name, ...refs);
+  expect(jobs, `Jobs ${name} für ${refs.join(", ")}`).toHaveLength(1);
+  await (t.handlers[name] as (data: JobPayloads[JobName]) => Promise<void>)(jobs[0]!);
 };
 
 let counter = 0;
