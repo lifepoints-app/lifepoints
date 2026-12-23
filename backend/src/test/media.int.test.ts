@@ -205,6 +205,21 @@ describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch geli
       expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
     }
   );
+
+  // Der erste Versuch hat schon Bilder abgelegt, erst der zweite stuft das Bild als auffällig ein
+  it.each<Fault>([
+    { step: "Anzeigebild ablegen", when: "danach" },
+    ...faultsOf(["Vorschaubild ablegen"]),
+    { step: "Status speichern", when: "davor" }
+  ])("löscht schon abgelegte Bilder, wenn erst der Wiederholversuch sperrt (Ausfall $when: $step)", async (fault) => {
+    const post = await createPost();
+    await failOnce(post, fault);
+    expect((await stateOf(post)).files).toContain("media");
+
+    t.setModerate(async () => ({ flagged: true, categories: ["sexual"] }));
+    await process(post);
+    expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
+  });
 });
 
 describe("nie benutzte Uploads aufräumen", () => {

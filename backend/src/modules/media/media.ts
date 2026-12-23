@@ -92,7 +92,7 @@ export const processUpload = async (
   }
   // Schon abgelehnt: ebenso
   if (row?.status === "rejected") {
-    await storage.remove([row.uploadKey]);
+    await storage.remove(filesOfMedia(row));
     return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
   }
   if (!row || row.status !== "processing") return { status: "skipped" };
@@ -103,7 +103,8 @@ export const processUpload = async (
       .set({ status: "rejected", rejectReason: reason })
       .where(eq(media.id, row.id))
       .returning();
-    await storage.remove([row.uploadKey]);
+    // Auch die Bilder: Ein früherer Versuch kann sie schon öffentlich abgelegt haben
+    await storage.remove(filesOfMedia(row));
     return updated ? { status: "rejected", media: updated, reason } : { status: "skipped" };
   };
 
