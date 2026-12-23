@@ -72,6 +72,8 @@ export const processUpload = async (
   mediaId: string
 ): Promise<ProcessOutcome> => {
   const [row] = await db.select().from(media).where(eq(media.id, mediaId));
+  // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
+  if (row?.status === "ready") return { status: "ready", media: row };
   if (!row || row.status !== "processing") return { status: "skipped" };
 
   const reject = async (reason: string): Promise<ProcessOutcome> => {

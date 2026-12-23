@@ -754,6 +754,51 @@ describe("moderation von bildern", () => {
       image: expect.stringContaining(mediaId)
     });
   });
+
+  // Das Bild ist schon geprüft und gespeichert, erst die Prüfung der Bildunterschrift scheitert
+  it("schließt einen Post ab, wenn die Moderation erst bei der Bildunterschrift ausfiel, ohne etwas doppelt auszuführen", async () => {
+    const u = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(u, 0, "Hallo");
+    const process = () => t.handlers["media.process"]({ mediaId: post.mediaId });
+    const checked: string[] = [];
+    let textCheckDown = true;
+    t.setModerate(async ({ text }) => {
+      checked.push(text ? "text" : "bild");
+      if (text && textCheckDown) throw new Error("503");
+      return { flagged: false, categories: [] };
+    });
+
+    await expect(process()).rejects.toThrow("503");
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+
+    textCheckDown = false;
+    await process();
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("published");
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(200);
+
+    // Ein weiterer Lauf prüft nichts mehr; das Bild wurde nur einmal geprüft
+    await process();
+    expect(checked).toEqual(["bild", "text", "text"]);
+  });
+
+  it("sperrt einen Post, dessen Bildunterschrift erst der Wiederholversuch als auffällig erkennt", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0, "Hallo");
+    t.setModerate(async ({ text }) => {
+      if (text) throw new Error("503");
+      return { flagged: false, categories: [] };
+    });
+    // Auch der zweite Versuch scheitert: Der Fehler muss wieder beim Job ankommen, sonst endet das Wiederholen
+    for (let i = 0; i < 2; i += 1) {
+      await expect(t.handlers["media.process"]({ mediaId: post.mediaId })).rejects.toThrow("503");
+      expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("processing");
+    }
+
+    t.setModerate(async ({ text }) => ({ flagged: Boolean(text), categories: [] }));
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("hidden");
+  });
 });
 
 describe("sichtbarkeit für andere", () => {
