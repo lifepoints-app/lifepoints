@@ -56,7 +56,7 @@ describe("useToggleLike", () => {
     expect(likeState(postsKeys.feed)).toEqual([true, 5]);
     expect(likeState(postsKeys.ofUser("user-1"))).toEqual([true, 5]);
     expect(queryClient.getQueryData(postsKeys.feed).pages[0].posts[1]).toEqual(post("p2"));
-    expect(mockApiRequest).toHaveBeenCalledWith("/posts/p1/like", { method: "POST", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/posts/p1/like", { method: "POST" });
 
     // Inzwischen haben auch andere geliked
     await act(async () => requests[0].resolve({ likeCount: 9, likedByMe: true }));

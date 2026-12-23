@@ -164,11 +164,11 @@ describe("PublicProfileScreen", () => {
   it("follows and unfollows", async () => {
     await renderScreen();
     await fireEvent.press(await screen.findByLabelText("Follow Jonas"));
-    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST" });
 
     await fireEvent.press(await screen.findByLabelText("Unfollow Jonas"));
     expect(await screen.findByLabelText("Follow Jonas")).toBeTruthy();
-    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "DELETE", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "DELETE" });
   });
 
   it("jumps back and says so when following fails", async () => {
@@ -193,7 +193,7 @@ describe("PublicProfileScreen", () => {
     await fireEvent.press(likeButton);
 
     expect(await screen.findByLabelText("Remove like, 3 Likes")).toBeTruthy();
-    expect(mockApiRequest).toHaveBeenCalledWith("/posts/p2/like", { method: "POST", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/posts/p2/like", { method: "POST" });
   });
 
   // Direkter Link auf das eigene Profil: sich selbst folgen lehnt das Backend ab

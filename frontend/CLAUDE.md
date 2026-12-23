@@ -65,7 +65,6 @@ Expo 58 · React Native 0.88 · expo-router 58 · JavaScript (JSX) · Zustand ·
 
 ## Pitfalls
 - New persisted store keys must be added to `partialize` in `src/store/useStore.js`, otherwise they vanish on restart. Dropping a persisted key: bump `version` and remove it in `migrate`, otherwise old installs load it back into memory.
-- POST/DELETE without data still need `body: JSON.stringify({})`: `apiRequest` always sends `Content-Type: application/json`, and Fastify answers an empty body with 400.
 - `jest.globalSetup.js` pins `TZ=Europe/Berlin`; expected times in tests are Berlin local time.
 - New i18n namespace: create it for both `de` and `en` and register it in `src/utils/i18n.js`.
 - Tasks come only from `GET /tasks` (UUID ids; the local mock catalog is gone); keep the `isServerId` check (`src/api/tasks/tasksMappers.js`) before backend calls; build the Today entry of a tracked task via `normalizeTask` (`src/utils/taskHelpers.js`).

@@ -102,14 +102,14 @@ describe("useToggleFollow", () => {
     );
   });
 
-  it("sends a JSON body, because the backend rejects an empty one", async () => {
+  it("follows with POST and no body", async () => {
     mockApiRequest.mockResolvedValue(null);
     const { result } = await renderHook(() => useToggleFollow(), { wrapper });
 
     await act(() => result.current.mutateAsync({ user: jonas, follow: true }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST" });
   });
 
   it("jumps back when following fails", async () => {

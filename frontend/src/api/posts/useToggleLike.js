@@ -20,9 +20,7 @@ export const useToggleLike = (postId) => {
     scope: { id: `like-${postId}` },
     // Ohne Netz sofort scheitern (und zurückspringen), statt bis zur nächsten Verbindung zu warten
     networkMode: "always",
-    // Fastify lehnt einen leeren Body bei Content-Type application/json ab
-    mutationFn: ({ liked }) =>
-      apiRequest(`/posts/${postId}/like`, { method: liked ? "POST" : "DELETE", body: JSON.stringify({}) }),
+    mutationFn: ({ liked }) => apiRequest(`/posts/${postId}/like`, { method: liked ? "POST" : "DELETE" }),
     onMutate: async ({ liked }) => {
       const cancelled = await cancelFetches(queryClient, postsKeys.all);
       // Läuft für den Post schon eine Anfrage, gilt deren bestätigter Stand (gemeinsames Objekt)

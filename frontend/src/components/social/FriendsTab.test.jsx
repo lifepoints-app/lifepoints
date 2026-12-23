@@ -171,7 +171,7 @@ describe("FriendsTab", () => {
     await fireEvent.press(await screen.findByLabelText("Follow Jan Pixel"));
 
     expect(await screen.findByLabelText("Unfollow Jan Pixel")).toBeTruthy();
-    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST" });
 
     await search("");
     expect(await screen.findByText("Following (2)")).toBeTruthy();
@@ -182,7 +182,7 @@ describe("FriendsTab", () => {
     await fireEvent.press(await screen.findByLabelText("Unfollow Velo Mindset"));
 
     expect(await screen.findByText("Following (0)")).toBeTruthy();
-    expect(mockApiRequest).toHaveBeenCalledWith("/users/c/follow", { method: "DELETE", body: "{}" });
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/c/follow", { method: "DELETE" });
   });
 
   it("jumps back and says so when following fails", async () => {

@@ -48,9 +48,7 @@ export const useToggleFollow = () => {
     scope: { id: "follow" },
     // Ohne Netz sofort scheitern (und zurückspringen), statt bis zur nächsten Verbindung zu warten
     networkMode: "always",
-    // Fastify lehnt einen leeren Body bei Content-Type application/json ab
-    mutationFn: ({ user, follow }) =>
-      apiRequest(`/users/${user.id}/follow`, { method: follow ? "POST" : "DELETE", body: JSON.stringify({}) }),
+    mutationFn: ({ user, follow }) => apiRequest(`/users/${user.id}/follow`, { method: follow ? "POST" : "DELETE" }),
     onMutate: async ({ user, follow }) => {
       await cancelFetches(queryClient, usersKeys.all);
       // Läuft für den Nutzer schon eine Anfrage, gilt deren bestätigter Stand (gemeinsames Objekt)
