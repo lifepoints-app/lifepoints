@@ -80,7 +80,14 @@ export const createTestApp = async (): Promise<TestApp> => {
 
 let counter = 0;
 
-export type TestUser = { readonly id: string; readonly email: string; readonly cookie: string; readonly name: string };
+export type TestUser = {
+  readonly id: string;
+  readonly email: string;
+  readonly cookie: string;
+  readonly name: string;
+  // Eigene Adresse je Konto: Rate Limits zählen pro IP, sonst teilen sich alle Tests ein Limit
+  readonly ip: string;
+};
 
 export const cookieFrom = (setCookie: string | string[] | undefined): string =>
   (Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : []).map((c) => c.split(";")[0]).join("; ");
@@ -94,6 +101,7 @@ export const signUp = async (
   const email = `user${counter}-${Date.now()}@example.com`;
   const name = opts.name ?? `Test User ${counter}`;
   const password = "sehr-geheim-123";
+  const ip = `10.0.${counter >> 8}.${counter & 255}`;
   const res = await t.app.inject({
     method: "POST",
     url: "/api/auth/sign-up/email",
@@ -113,7 +121,7 @@ export const signUp = async (
   });
   if (login.statusCode !== 200) throw new Error(`sign-in ${login.statusCode}: ${login.body}`);
   const [row] = await t.deps.database.db.select({ id: users.id }).from(users).where(eq(users.email, email));
-  return { id: row!.id, email, cookie: cookieFrom(login.headers["set-cookie"]), name };
+  return { id: row!.id, email, cookie: cookieFrom(login.headers["set-cookie"]), name, ip };
 };
 
 export const api = (t: TestApp, user: TestUser | null) => {
@@ -121,6 +129,7 @@ export const api = (t: TestApp, user: TestUser | null) => {
     const res = await t.app.inject({
       method,
       url: `/api/v1${url}`,
+      ...(user ? { remoteAddress: user.ip } : {}),
       headers: {
         ...(user ? { cookie: user.cookie } : {}),
         ...(payload !== undefined ? { "content-type": "application/json" } : {})

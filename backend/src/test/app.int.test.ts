@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { media, pointTransactions, users } from "../db/schema.js";
+import type { JobPayloads } from "../jobs/queue.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
 import { api, cookieFrom, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
@@ -752,6 +753,97 @@ describe("moderation von bildern", () => {
       avatarStatus: null,
       image: expect.stringContaining(mediaId)
     });
+  });
+});
+
+describe("dateien aufräumen", () => {
+  // Alle Dateien eines Kontos: Originale unter uploads/, verarbeitete Bilder unter media/
+  const filesOf = (user: TestUser) =>
+    [...t.storage.objects.keys()].filter((key) => key.split("/")[1] === user.id).sort();
+
+  const setAvatar = async (user: TestUser) => {
+    const mediaId = await upload(user, "avatar");
+    expect((await api(t, user).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    await t.handlers["media.process"]({ mediaId });
+    return mediaId;
+  };
+
+  // Konto mit Avatar, veröffentlichtem Post und einem noch nicht verwendeten Upload
+  const accountWithFiles = async () => {
+    const user = await signUp(t);
+    const avatarId = await setAvatar(user);
+    const post = await createPost(user, 0);
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    const unusedId = await upload(user, "post");
+    const files = {
+      avatar: [`media/${user.id}/${avatarId}/display.webp`, `media/${user.id}/${avatarId}/thumb.webp`],
+      others: [
+        `media/${user.id}/${post.mediaId}/display.webp`,
+        `media/${user.id}/${post.mediaId}/thumb.webp`,
+        `uploads/${user.id}/${unusedId}`
+      ]
+    };
+    expect(filesOf(user)).toEqual([...files.avatar, ...files.others].sort());
+    return { user, post, files };
+  };
+
+  // Führt die Lösch-Jobs aus, die während der Aktion angelegt wurden (sonst macht das der worker)
+  const withDeleteJobs = async (action: () => Promise<unknown>) => {
+    const start = t.sent.length;
+    await action();
+    for (const job of t.sent.slice(start)) {
+      if (job.name === "media.delete") await t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
+    }
+  };
+
+  const expectUntouched = async ({ user, post, files }: Awaited<ReturnType<typeof accountWithFiles>>) => {
+    expect(filesOf(user)).toEqual([...files.avatar, ...files.others].sort());
+    expect((await api(t, user).get("/me")).body.image).toContain(files.avatar[0]);
+    expect((await api(t, user).get(`/posts/${post.id}`)).body.image.url).toContain(files.others[0]);
+  };
+
+  it("entfernt bei der Kontolöschung alle eigenen Dateien und keine fremden", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    await withDeleteJobs(async () => {
+      const res = await t.app.inject({
+        method: "POST",
+        url: "/api/auth/delete-user",
+        headers: { cookie: own.user.cookie, "content-type": "application/json", origin: "http://localhost:6767" },
+        payload: {}
+      });
+      expect(res.statusCode).toBe(200);
+    });
+
+    expect(filesOf(own.user)).toEqual([]);
+    await expectUntouched(foreign);
+  });
+
+  it("entfernt beim Avatarwechsel nur den eigenen alten Avatar", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    let newId = "";
+    await withDeleteJobs(async () => {
+      newId = await setAvatar(own.user);
+    });
+
+    const newAvatar = [`media/${own.user.id}/${newId}/display.webp`, `media/${own.user.id}/${newId}/thumb.webp`];
+    expect(filesOf(own.user)).toEqual([...newAvatar, ...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toContain(newAvatar[0]);
+    await expectUntouched(foreign);
+  });
+
+  it("entfernt beim Löschen des Avatars nur dessen Dateien", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    await withDeleteJobs(() => api(t, own.user).patch("/me", { avatarMediaId: null }));
+
+    expect(filesOf(own.user)).toEqual([...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toBeNull();
+    await expectUntouched(foreign);
   });
 });
 
