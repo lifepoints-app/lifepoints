@@ -1,8 +1,9 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import ForgotPasswordScreen from "@/app/auth/forgot-password";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 const setup = async () => {
   const utils = await render(<ForgotPasswordScreen />);
@@ -30,14 +31,19 @@ describe("ForgotPasswordScreen", () => {
     expect(mailInput.props.value).toBe("test@test.test");
   });
 
+  // Deckt ab: Der Link in der Passwort-Mail führt zum Screen für das neue Passwort; die Bestätigung bleibt auf dem Screen
+  // Ablauf: E-Mail mit Leerzeichen absenden, exakter redirectTo, keine Navigation, "Back to login" führt zum Login
   it("should show the confirmation on the screen after sending", async () => {
     const { mailInput, sendButton, findByText, getByRole } = await setup();
     await fireEvent.changeText(mailInput, " test@test.test ");
     await fireEvent.press(sendButton);
 
     expect(await findByText("If an account exists for this email, we sent you a link.")).toBeTruthy();
-    expect(authClient.requestPasswordReset).toHaveBeenCalledWith(expect.objectContaining({ email: "test@test.test" }));
-    expect(router.replace).not.toHaveBeenCalled();
+    expect(authClient.requestPasswordReset).toHaveBeenCalledWith({
+      email: "test@test.test",
+      redirectTo: "lifepoints://auth/reset-password"
+    });
+    expectNoNavigation(router);
 
     await fireEvent.press(getByRole("button", { name: /back to login/i }));
     expect(router.replace).toHaveBeenCalledWith("/auth/login");
@@ -45,7 +51,6 @@ describe("ForgotPasswordScreen", () => {
 
   it("should show an inline error and stay on the form if the backend rejects the request", async () => {
     authClient.requestPasswordReset.mockResolvedValueOnce({ data: null, error: { status: 429 } });
-    authErrorKey.mockReturnValueOnce("Too many attempts. Please wait a moment and try again.");
     const { mailInput, sendButton, findByText, queryByText } = await setup();
     await fireEvent.changeText(mailInput, "test@test.test");
     await fireEvent.press(sendButton);

@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import EmailVerification from "@/app/auth/email-verification";
 
 const RESEND = /resend email/i;
@@ -40,20 +40,24 @@ describe("EmailVerification", () => {
     expect(resendButton).toBeEnabled();
   });
 
+  // Deckt ab: Auch der Link in der erneut gesendeten Bestätigungsmail führt zum Login in der App
+  // Ablauf: Timer abwarten, erneut senden, Bestätigung sichtbar, exakter callbackURL, Button wieder gesperrt
   it("should show a confirmation after resending", async () => {
     const { resendButton, findByText } = await setup();
     await waitForTimer();
     await fireEvent.press(resendButton);
 
     expect(await findByText("We've sent you a new verification email.")).toBeTruthy();
-    expect(authClient.sendVerificationEmail).toHaveBeenCalledWith(expect.objectContaining({ email: "test@test.test" }));
+    expect(authClient.sendVerificationEmail).toHaveBeenCalledWith({
+      email: "test@test.test",
+      callbackURL: "lifepoints://auth/login"
+    });
     // Timer läuft wieder, erneutes Senden erst später
     expect(resendButton).toBeDisabled();
   });
 
   it("should show the mapped error if the backend rejects the request", async () => {
     authClient.sendVerificationEmail.mockResolvedValueOnce({ data: null, error: { status: 429 } });
-    authErrorKey.mockReturnValueOnce("Too many attempts. Please wait a moment and try again.");
     const { resendButton, findByText, queryByText } = await setup();
     await waitForTimer();
     await fireEvent.press(resendButton);

@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import { authClient } from "@/api/client/authClient";
 import { clearLocalSession } from "@/api/client/session";
 import SettingsScreen from "@/app/setting";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 jest.mock("@/api/client/session", () => ({ clearLocalSession: jest.fn() }));
 
@@ -19,15 +20,14 @@ describe("SettingsScreen", () => {
   });
 
   // Deckt ab: Logout meldet beim Backend ab, verwirft die lokale Session und navigiert nicht selbst
-  // Ablauf: "Log out" drücken, signOut und clearLocalSession aufgerufen, kein router.replace/push
+  // Ablauf: "Log out" drücken, signOut und clearLocalSession aufgerufen, keine Navigation
   it("Logout verwirft die Session ohne eigene Navigation", async () => {
     const { getByRole } = await render(<SettingsScreen />);
     await fireEvent.press(getByRole("button", { name: "Log out" }));
 
     await waitFor(() => expect(clearLocalSession).toHaveBeenCalledTimes(1));
     expect(authClient.signOut).toHaveBeenCalled();
-    expect(router.replace).not.toHaveBeenCalled();
-    expect(router.push).not.toHaveBeenCalled();
+    expectNoNavigation(router);
   });
 
   // Deckt ab: Auch wenn das Backend beim Logout scheitert, wird lokal abgemeldet (ohne eigene Navigation)
