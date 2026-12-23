@@ -1,11 +1,22 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { media, pointTransactions, users } from "../db/schema.js";
+import { media, pointTransactions, taskRuns, users } from "../db/schema.js";
 import type { JobPayloads } from "../jobs/queue.js";
+import { scheduleJobs } from "../jobs/register.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
-import { api, cookieFrom, createTestApp, jobsFor, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
+import {
+  api,
+  cookieFrom,
+  createTestApp,
+  jobsFor,
+  runJob,
+  signUp,
+  type TestApp,
+  testJpeg,
+  type TestUser
+} from "./helpers.js";
 
 let t: TestApp;
 let taskIds: { slug: string; id: string; lifepoints: number; points: { easy: number; middle: number; hard: number } }[];
@@ -575,7 +586,7 @@ describe("posts, feed und likes", () => {
     expect((await api(t, author).get("/me")).body.counts.posts).toBe(1);
     expect((await api(t, fan).get(`/users/${author.id}`)).body.counts.posts).toBe(0);
 
-    await t.handlers["media.process"]({ mediaId });
+    await runJob(t, "media.process", mediaId);
     const [row] = await t.deps.database.db.select().from(media).where(eq(media.id, mediaId));
     expect(row!.status).toBe("ready");
     expect(t.storage.objects.has(row!.uploadKey)).toBe(false); // Original mit EXIF gelöscht
@@ -598,7 +609,10 @@ describe("posts, feed und likes", () => {
 
     expect((await api(t, fan).del(`/posts/${postId}`)).status).toBe(404);
     expect((await api(t, author).del(`/posts/${postId}`)).status).toBe(204);
-    expect(t.sent.some((j) => j.name === "media.delete")).toBe(true);
+    const files = () => [...t.storage.objects.keys()].filter((key) => key.includes(mediaId));
+    expect(files()).toHaveLength(2);
+    await runJob(t, "media.delete", mediaId);
+    expect(files()).toEqual([]);
   });
 
   it("blendet Posts mit auffälligem Text aus und verlangt einen eigenen, frischen Task", async () => {
@@ -626,7 +640,7 @@ describe("posts, feed und likes", () => {
     const u = await signUp(t);
     const mediaId = await upload(u, "avatar");
     expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
-    await t.handlers["media.process"]({ mediaId });
+    await runJob(t, "media.process", mediaId);
     expect((await api(t, u).get("/me")).body.image).toContain(`${mediaId}/display.webp`);
   });
 
@@ -638,7 +652,7 @@ describe("posts, feed und likes", () => {
     const first = await upload(u, "avatar");
     expect((await api(t, u).patch("/me", { avatarMediaId: first })).body.avatarStatus).toBe("processing");
     expect((await api(t, u).get("/me")).body.avatarStatus).toBe("processing");
-    await t.handlers["media.process"]({ mediaId: first });
+    await runJob(t, "media.process", first);
     expect((await api(t, u).get("/me")).body.avatarStatus).toBeNull();
 
     // Kaputte Bilddaten: der worker lehnt ab, das alte Bild bleibt, der Status ist rejected
@@ -646,7 +660,7 @@ describe("posts, feed und likes", () => {
     const broken = await api(t, u).post("/media/uploads", { purpose: "avatar", contentType: "image/jpeg" });
     t.storage.objects.set(broken.body.upload.fields.key, Buffer.from("kein bild"));
     await api(t, u).patch("/me", { avatarMediaId: broken.body.mediaId });
-    await t.handlers["media.process"]({ mediaId: broken.body.mediaId });
+    await runJob(t, "media.process", broken.body.mediaId);
     const rejected = (await api(t, u).get("/me")).body;
     expect(rejected.avatarStatus).toBe("rejected");
     expect(rejected.image).toBe(firstUrl);
@@ -654,7 +668,7 @@ describe("posts, feed und likes", () => {
     // Ein neuer Upload setzt den Status zurück
     const second = await upload(u, "avatar");
     await api(t, u).patch("/me", { avatarMediaId: second });
-    await t.handlers["media.process"]({ mediaId: second });
+    await runJob(t, "media.process", second);
     expect((await api(t, u).get("/me")).body.avatarStatus).toBeNull();
 
     // Avatar entfernen: kein Status
@@ -696,8 +710,8 @@ describe("jobs anlegen", () => {
 describe("konto löschen", () => {
   it("löscht Konto samt Daten und räumt Dateien auf", async () => {
     const u = await signUp(t);
-    const mediaId = (await api(t, u).post("/media/uploads", { purpose: "avatar", contentType: "image/png" })).body
-      .mediaId;
+    const mediaId = await upload(u, "avatar");
+    const files = () => [...t.storage.objects.keys()].filter((key) => key.includes(mediaId));
     await api(t, u).post("/runs", { taskId: task(0).id, complete: true });
     const res = await t.app.inject({
       method: "POST",
@@ -710,10 +724,12 @@ describe("konto löschen", () => {
     expect(
       await t.deps.database.db.select().from(pointTransactions).where(eq(pointTransactions.userId, u.id))
     ).toHaveLength(0);
-    const cleanup = t.sent.find(
-      (j) => j.name === "media.delete" && (j.data as { keys: string[] }).keys.some((k) => k.includes(mediaId))
-    );
-    expect(cleanup).toBeDefined();
+    expect(await t.deps.database.db.select().from(taskRuns).where(eq(taskRuns.userId, u.id))).toHaveLength(0);
+    expect(await t.deps.database.db.select().from(media).where(eq(media.ownerId, u.id))).toHaveLength(0);
+    // Die Dateien entfernt erst der worker
+    expect(files()).toHaveLength(1);
+    await runJob(t, "media.delete", mediaId);
+    expect(files()).toEqual([]);
     expect((await api(t, u).get("/me")).status).toBe(401);
   });
 });
@@ -1223,13 +1239,14 @@ describe("review-fixes", () => {
     };
     const first = await upload();
     await api(t, u).patch("/me", { avatarMediaId: first });
-    await t.handlers["media.process"]({ mediaId: first });
+    await runJob(t, "media.process", first);
     const firstUrl = (await api(t, u).get("/me")).body.image;
     const second = await upload();
     await api(t, u).patch("/me", { avatarMediaId: second });
     // Bis der neue verarbeitet ist, bleibt der alte sichtbar
     expect((await api(t, u).get("/me")).body.image).toBe(firstUrl);
-    await withDeleteJobs(() => t.handlers["media.process"]({ mediaId: second }));
+    await runJob(t, "media.process", second);
+    await runJob(t, "media.delete", first);
     expect((await api(t, u).get("/me")).body.image).toContain(second);
     expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false);
     expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0);
@@ -1244,7 +1261,12 @@ describe("review-fixes", () => {
     await t.deps.database.db.execute(
       sql`update media set created_at = now() - interval '2 days' where id = ${res.body.mediaId}`
     );
-    await t.handlers["media.cleanup"]({});
+    // Den Zeitplan legt der worker beim Start an, pg-boss macht daraus täglich einen Job mit diesen Daten
+    await t.boss.unschedule("media.cleanup");
+    await scheduleJobs(t.boss);
+    const schedules = await t.boss.getSchedules("media.cleanup");
+    expect(schedules).toHaveLength(1);
+    await t.handlers["media.cleanup"](schedules[0]!.data as JobPayloads["media.cleanup"]);
     expect(await t.deps.database.db.select().from(media).where(eq(media.id, res.body.mediaId))).toHaveLength(0);
   });
 

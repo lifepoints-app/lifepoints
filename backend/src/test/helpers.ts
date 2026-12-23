@@ -7,7 +7,7 @@ import { users } from "../db/schema.js";
 import { buildApp } from "../http/app.js";
 import type { App, Deps } from "../http/deps.js";
 import { createHandlers, type Handlers } from "../jobs/handlers.js";
-import { type JobName, type JobPayloads, type SendJob, startJobs } from "../jobs/queue.js";
+import { type JobName, type JobPayloads, type Jobs, type SendJob, startJobs } from "../jobs/queue.js";
 import { composeDeps } from "../main/compose.js";
 import type { SendMail } from "../modules/email/index.js";
 import Media from "../modules/media/index.js";
@@ -19,6 +19,7 @@ export type TestApp = {
   readonly app: App;
   readonly deps: Deps;
   readonly sent: SentJob[];
+  readonly boss: Jobs["boss"];
   readonly storage: ReturnType<typeof Media.createMemoryStorage>;
   readonly handlers: Handlers;
   readonly setNow: (d: Date | null) => void;
@@ -65,6 +66,7 @@ export const createTestApp = async (opts: { readonly sendMail?: SendMail } = {})
     app,
     deps,
     sent,
+    boss: jobs.boss,
     storage,
     handlers,
     setNow: (d) => {
