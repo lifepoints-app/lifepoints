@@ -53,8 +53,11 @@ export const createHandlers = (deps: WorkerDeps): Handlers => ({
   "media.delete": ({ keys }) => deps.storage.remove(keys),
 
   "media.cleanup": async () => {
-    const keys = await Media.removeUnusedUploads(deps.database.db, new Date(Date.now() - UNUSED_UPLOAD_TTL_MS));
-    if (keys.length > 0) await deps.storage.remove(keys);
+    // Eintrag und Lösch-Job in einer Transaktion: Scheitert der Speicher, wiederholt der Lösch-Job
+    await withTransaction(deps.database, async (tx, sql) => {
+      const keys = await Media.removeUnusedUploads(tx, new Date(Date.now() - UNUSED_UPLOAD_TTL_MS));
+      if (keys.length > 0) await deps.send("media.delete", { keys }, sql);
+    });
   },
 
   // TaskCompleted: Analytics (Retention nach Kernaktionen). Weitere Reaktionen (Trophäen, Jackpot, Truhen) folgen nach dem MVP.

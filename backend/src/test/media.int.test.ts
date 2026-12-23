@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { eq, sql } from "drizzle-orm";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { media } from "../db/schema.js";
 import { api, createTestApp, jobsFor, runJob, signUp, type TestApp, testJpeg } from "./helpers.js";
@@ -42,10 +42,12 @@ const createPost = async () => {
 type Post = Awaited<ReturnType<typeof createPost>>;
 
 const process = (post: Post) => runJob(t, "media.process", post.mediaId);
-const filesOf = (post: Post) => [...t.storage.objects.keys()].filter((key) => key.includes(post.mediaId)).sort();
-const mediaRowsOf = (post: Post) => t.deps.database.db.select().from(media).where(eq(media.id, post.mediaId));
+const filesOf = (post: Pick<Post, "mediaId">) =>
+  [...t.storage.objects.keys()].filter((key) => key.includes(post.mediaId)).sort();
+const mediaRowsOf = (post: Pick<Post, "mediaId">) =>
+  t.deps.database.db.select().from(media).where(eq(media.id, post.mediaId));
 
-const runDeleteJobs = async (post: Post) => {
+const runDeleteJobs = async (post: Pick<Post, "mediaId">) => {
   for (const data of await jobsFor(t, "media.delete", post.mediaId)) await t.handlers["media.delete"](data);
 };
 
@@ -203,4 +205,123 @@ describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch geli
       expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
     }
   );
+});
+
+describe("nie benutzte Uploads aufräumen", () => {
+  const cleanup = () => t.handlers["media.cleanup"]({});
+
+  const oldUpload = async (purpose: "post" | "avatar" = "post") => {
+    const user = await signUp(t);
+    const { mediaId, upload } = (await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" }))
+      .body;
+    t.storage.objects.set(upload.fields.key, await testJpeg());
+    await t.deps.database.db.execute(
+      sql`update media set created_at = now() - interval '2 days' where id = ${mediaId}`
+    );
+    return { user, mediaId: mediaId as string };
+  };
+  type Upload = Awaited<ReturnType<typeof oldUpload>>;
+
+  // Verwendet den Upload über die API; gibt den HTTP-Status zurück
+  const useAsPost = async ({ user, mediaId }: Upload) => {
+    const { run } = (await api(t, user).post("/runs", { taskId, complete: true })).body;
+    return (await api(t, user).post("/posts", { mediaId, taskRunId: run.id })).status;
+  };
+  const useAsAvatar = async ({ user, mediaId }: Upload) =>
+    (await api(t, user).patch("/me", { avatarMediaId: mediaId })).status;
+
+  it("löscht die Datei auch, wenn der Speicher zuerst ausfällt", async () => {
+    const upload = await oldUpload();
+    watchSteps(async (step) => {
+      if (step === "Upload löschen") throw outage;
+    });
+    await cleanup();
+    await expect(runDeleteJobs(upload)).rejects.toBe(outage);
+    restore();
+    expect(await mediaRowsOf(upload)).toEqual([]);
+    expect(filesOf(upload)).toHaveLength(1);
+
+    await runJob(t, "media.delete", upload.mediaId);
+    expect(filesOf(upload)).toEqual([]);
+  });
+
+  it.each(faultsOf([DELETE_JOB]))(
+    "speichert Löschen und Lösch-Job nur zusammen (Ausfall $when: $step)",
+    async (fault) => {
+      const upload = await oldUpload();
+      watchSteps(async (step, when) => {
+        if (step === fault.step && when === fault.when) throw outage;
+      });
+      await expect(cleanup()).rejects.toBe(outage);
+      restore();
+      expect(await mediaRowsOf(upload)).toHaveLength(1);
+      expect(await jobsFor(t, "media.delete", upload.mediaId)).toEqual([]);
+
+      await cleanup();
+      await runJob(t, "media.delete", upload.mediaId);
+      expect(await mediaRowsOf(upload)).toEqual([]);
+      expect(filesOf(upload)).toEqual([]);
+    }
+  );
+
+  describe.each([
+    { label: "Post", purpose: "post" as const, use: useAsPost, success: 201 },
+    { label: "Avatar", purpose: "avatar" as const, use: useAsAvatar, success: 200 }
+  ])("gleichzeitig als $label verwendet", ({ purpose, use, success }) => {
+    it("verschont den Upload, wenn er schon reserviert, aber noch nicht gespeichert ist", async () => {
+      const upload = await oldUpload(purpose);
+      let running: Promise<void> | undefined;
+      const send = t.boss.send;
+      restore = () => {
+        t.boss.send = send;
+        restore = () => undefined;
+      };
+      // Der Job media.process entsteht in der Transaktion, die den Upload reserviert: Hier ist sie noch offen
+      t.boss.send = (async (...args: Parameters<typeof send>) => {
+        if ((args[0] as unknown) !== "media.process") return send.apply(t.boss, args);
+        restore();
+        running = cleanup();
+        await vi.waitFor(async () => {
+          const { rows } = await t.deps.database.db.execute(
+            sql`select 1 from pg_stat_activity
+                where datname = current_database() and wait_event_type = 'Lock' and query like 'delete from "media"%'`
+          );
+          expect(rows).toHaveLength(1);
+        });
+        return send.apply(t.boss, args);
+      }) as typeof send;
+
+      expect(await use(upload)).toBe(success);
+      expect(running).toBeDefined();
+      await running;
+
+      expect(await jobsFor(t, "media.delete", upload.mediaId)).toEqual([]);
+      await runJob(t, "media.process", upload.mediaId);
+      expect(await mediaRowsOf(upload)).toMatchObject([{ status: "ready" }]);
+      expect(filesOf(upload).map((key) => key.split("/")[0])).toEqual(["media", "media"]);
+    });
+
+    it("lehnt die Verwendung ab, wenn das Aufräumen schneller war", async () => {
+      const upload = await oldUpload(purpose);
+      const storage = t.storage as { head: TestApp["storage"]["head"] };
+      const { head } = storage;
+      restore = () => {
+        storage.head = head;
+        restore = () => undefined;
+      };
+      // Zwischen Prüfen und Reservieren des Uploads
+      storage.head = async (key) => {
+        restore();
+        const result = await head(key);
+        await cleanup();
+        return result;
+      };
+
+      expect(await use(upload)).toBe(409);
+      expect(await jobsFor(t, "media.process", upload.mediaId)).toEqual([]);
+      await runJob(t, "media.delete", upload.mediaId);
+      expect(await mediaRowsOf(upload)).toEqual([]);
+      expect(filesOf(upload)).toEqual([]);
+    });
+  });
 });
