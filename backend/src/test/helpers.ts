@@ -103,6 +103,11 @@ export const runJob = async (t: TestApp, name: JobName, ...refs: readonly string
   await (t.handlers[name] as (data: JobPayloads[JobName]) => Promise<void>)(jobs[0]!);
 };
 
+// Arbeitet alle Lösch-Jobs zu einem Medium ab: Verarbeitung und Löschen legen je einen eigenen an.
+export const runDeleteJobs = async (t: TestApp, mediaId: string): Promise<void> => {
+  for (const data of await jobsFor(t, "media.delete", mediaId)) await t.handlers["media.delete"](data);
+};
+
 let counter = 0;
 
 export type TestUser = {
