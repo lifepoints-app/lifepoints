@@ -18,14 +18,13 @@ import { isWithinPostWindow } from "@/utils/postHelpers";
 // Hinweis am eigenen Post, den die Prüfung abgelehnt hat (status "hidden"). Der Post belegt den Durchlauf, bis er
 // gelöscht ist; darum löscht ihn auch „Neu posten“, bevor „Post erstellen“ mit Task und Text aufgeht.
 // Der Grund (kaputtes Bild, falsches Format, Moderation) steht nicht im PostDto, darum ein neutraler Text.
-const HiddenPostNotice = memo(({ postId, taskId, taskCompletedAt, caption, now }) => {
+const HiddenPostNotice = memo((props) => {
+  const { postId, taskId, taskRunId, taskTitle, taskIcon, taskPoints, taskCompletedAt, caption, now } = props;
   const MyTheme = useAppTheme();
   const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
   const { t } = useTranslation("home");
   const { mutateAsync: deletePost } = useDeletePost();
-  const clearPostDraft = useStore((state) => state.clearPostDraft);
-  const setPostDraftTask = useStore((state) => state.setPostDraftTask);
-  const setPostDraftCaption = useStore((state) => state.setPostDraftCaption);
+  const startRepostDraft = useStore((state) => state.startRepostDraft);
 
   const [isConfirming, setIsConfirming] = useState(false);
   const [pendingAction, setPendingAction] = useState(null); // null | "repost" | "delete"
@@ -58,11 +57,13 @@ const HiddenPostNotice = memo(({ postId, taskId, taskCompletedAt, caption, now }
       return;
     }
     if (!(await removePost("repost"))) return;
-    clearPostDraft();
-    setPostDraftTask(taskId);
-    setPostDraftCaption(caption);
+    // Genau der freigegebene Durchlauf: ein neuerer desselben Tasks kann schon gepostet sein
+    startRepostDraft(
+      { taskId, runId: taskRunId, title: taskTitle, icon: taskIcon, points: taskPoints, time: taskCompletedAt },
+      caption
+    );
     router.push("/post/create");
-  }, [caption, clearPostDraft, removePost, setPostDraftCaption, setPostDraftTask, t, taskCompletedAt, taskId]);
+  }, [caption, removePost, startRepostDraft, t, taskCompletedAt, taskIcon, taskId, taskPoints, taskRunId, taskTitle]);
 
   if (isConfirming) {
     return (

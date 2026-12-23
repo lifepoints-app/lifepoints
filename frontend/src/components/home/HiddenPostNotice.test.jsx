@@ -7,11 +7,7 @@ import { POST_TASK_WINDOW_MS } from "@/utils/postHelpers";
 const mockDeletePost = jest.fn();
 jest.mock("@/api/posts/usePosts", () => ({ useDeletePost: () => ({ mutateAsync: mockDeletePost }) }));
 
-const mockStore = {
-  clearPostDraft: jest.fn(),
-  setPostDraftTask: jest.fn(),
-  setPostDraftCaption: jest.fn()
-};
+const mockStore = { startRepostDraft: jest.fn() };
 jest.mock("@/store/useStore", () => ({ __esModule: true, default: (selector) => selector(mockStore) }));
 
 const NOW = new Date("2026-12-10T10:00:00.000Z").getTime();
@@ -22,6 +18,10 @@ const EXPIRED_HINT = "Your post could not be published. Only you can see it.";
 const props = {
   postId: "p1",
   taskId: "task-1",
+  taskRunId: "run-1",
+  taskTitle: "Bed Boost",
+  taskIcon: "bed",
+  taskPoints: 50,
   taskCompletedAt: "2026-12-10T09:00:00.000Z",
   caption: "Bett gemacht",
   now: NOW
@@ -39,7 +39,7 @@ describe("HiddenPostNotice", () => {
 
   afterEach(() => jest.restoreAllMocks());
 
-  it("deletes the post and opens the create screen with task and caption", async () => {
+  it("deletes the post and opens the create screen with its run and caption", async () => {
     await render(<HiddenPostNotice {...props} />);
     expect(screen.getByText(REPOST_HINT)).toBeTruthy();
 
@@ -47,9 +47,17 @@ describe("HiddenPostNotice", () => {
 
     await waitFor(() => expect(router.push).toHaveBeenCalledWith("/post/create"));
     expect(mockDeletePost).toHaveBeenCalledWith("p1");
-    expect(mockStore.clearPostDraft).toHaveBeenCalledTimes(1);
-    expect(mockStore.setPostDraftTask).toHaveBeenCalledWith("task-1");
-    expect(mockStore.setPostDraftCaption).toHaveBeenCalledWith("Bett gemacht");
+    expect(mockStore.startRepostDraft).toHaveBeenCalledWith(
+      {
+        taskId: "task-1",
+        runId: "run-1",
+        title: "Bed Boost",
+        icon: "bed",
+        points: 50,
+        time: "2026-12-10T09:00:00.000Z"
+      },
+      "Bett gemacht"
+    );
   });
 
   it("stays in the feed and keeps the draft when deleting fails", async () => {
@@ -60,7 +68,7 @@ describe("HiddenPostNotice", () => {
 
     expect(await screen.findByText("The post could not be deleted. Please try again.")).toBeTruthy();
     expect(router.push).not.toHaveBeenCalled();
-    expect(mockStore.clearPostDraft).not.toHaveBeenCalled();
+    expect(mockStore.startRepostDraft).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Post again" })).toBeEnabled();
   });
 

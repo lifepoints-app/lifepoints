@@ -22,11 +22,16 @@ const ACTION_BAR_HEIGHT = 64;
 const ACTION_BAR_OFFSET = 12;
 
 // Zuletzt erledigte Tasks aus dem Journal (GET /runs?status=done, Form von mapDoneRun): ein Eintrag pro Task
-// (neuester Durchlauf, dessen runId POST /posts braucht), neueste zuerst
-export const getRecentlyCompletedTasks = (entries, now = Date.now()) => {
+// (neuester Durchlauf, dessen runId POST /posts braucht), neueste zuerst.
+// repostRun („Neu posten“) geht für seinen Task vor: Der neueste Durchlauf kann schon gepostet sein, und der
+// freigegebene kann auf einer noch nicht geladenen Journal-Seite liegen.
+export const getRecentlyCompletedTasks = (entries, now = Date.now(), repostRun = null) => {
+  const runs = isWithinPostWindow(repostRun?.time, now)
+    ? [repostRun, ...(entries ?? []).filter((entry) => String(entry?.taskId) !== String(repostRun.taskId))]
+    : (entries ?? []);
   const byTask = new Map();
 
-  for (const entry of entries ?? []) {
+  for (const entry of runs) {
     if (entry?.taskId === undefined || entry?.taskId === null) continue;
     if (!isWithinPostWindow(entry.time, now)) continue;
     const completedAt = new Date(entry.time).getTime();
@@ -49,8 +54,8 @@ export const getRecentlyCompletedTasks = (entries, now = Date.now()) => {
 };
 
 // Abschnitte des Task-Menüs: erledigte Tasks wählbar, der übrige Katalog ausgegraut
-export const buildTaskMenuSections = ({ entries, catalog, now = Date.now() }) => {
-  const recent = getRecentlyCompletedTasks(entries, now).map((task) => ({ ...task, disabled: false }));
+export const buildTaskMenuSections = ({ entries, catalog, now = Date.now(), repostRun = null }) => {
+  const recent = getRecentlyCompletedTasks(entries, now, repostRun).map((task) => ({ ...task, disabled: false }));
   const recentIds = new Set(recent.map((task) => String(task.id)));
 
   const all = (catalog ?? [])

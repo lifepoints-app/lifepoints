@@ -4,7 +4,7 @@ import useStore from "@/store/useStore";
 
 import { createPostDraftSlice } from "./createPostDraftSlice";
 
-const EMPTY_DRAFT = { media: null, taskId: null, caption: "" };
+const EMPTY_DRAFT = { media: null, taskId: null, caption: "", repostRun: null };
 
 // Technischer Hinweis im Ticket: Bild, Task und Beschreibung werden über einen kleinen Store-Slice zwischen Screen 1 und 2 übergeben.
 describe("createPostDraftSlice", () => {
@@ -30,7 +30,8 @@ describe("createPostDraftSlice", () => {
     expect(store.getState().postDraft).toEqual({
       media: { uri: "file://a.jpg", width: 1080, height: 1350 },
       taskId: "t-1",
-      caption: "Heute 5 km gelaufen"
+      caption: "Heute 5 km gelaufen",
+      repostRun: null
     });
 
     store.getState().setPostDraftMedia({ uri: "file://b.jpg" });
@@ -46,6 +47,25 @@ describe("createPostDraftSlice", () => {
 
     store.getState().setPostDraftCaption("b".repeat(500));
     expect(store.getState().postDraft.caption).toBe("b".repeat(500));
+  });
+
+  // Deckt ab: „Neu posten“ ersetzt einen alten Entwurf; clearPostDraft entfernt auch den Durchlauf.
+  it("starts a repost draft with the run of the rejected post", () => {
+    const run = { taskId: "t-1", runId: "r1", title: "Joggen", time: "2026-12-10T09:00:00.000Z" };
+    store.getState().setPostDraftMedia({ uri: "file://alt.jpg" });
+    store.getState().setPostDraftTask("t-9");
+
+    store.getState().startRepostDraft(run, "a".repeat(520));
+
+    expect(store.getState().postDraft).toEqual({
+      media: null,
+      taskId: "t-1",
+      caption: "a".repeat(500),
+      repostRun: run
+    });
+
+    store.getState().clearPostDraft();
+    expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);
   });
 
   // Deckt ab: Nach dem Posten bzw. Verwerfen ist der Entwurf leer.

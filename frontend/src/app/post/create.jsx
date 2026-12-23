@@ -63,7 +63,10 @@ export default function CreatePostScreen() {
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const pageRef = useRef({ endCursor: undefined, hasNextPage: true, isLoading: false });
 
-  const { recent, all } = useMemo(() => buildTaskMenuSections({ entries: doneRuns, catalog }), [doneRuns, catalog]);
+  const { recent, all } = useMemo(
+    () => buildTaskMenuSections({ entries: doneRuns, catalog, repostRun: postDraft.repostRun }),
+    [doneRuns, catalog, postDraft.repostRun]
+  );
   const selectedTask = recent.find((task) => String(task.id) === String(postDraft.taskId)) ?? null;
   const canContinue = canContinueToDetails({ media: postDraft.media, taskId: selectedTask?.id ?? null });
 

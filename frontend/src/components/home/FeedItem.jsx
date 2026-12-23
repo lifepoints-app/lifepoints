@@ -30,6 +30,8 @@ const FeedItem = memo(
     taskId,
     taskPoints,
     taskCompletedAt,
+    taskRunId,
+    taskIcon,
     createdAt,
     status,
     now,
@@ -93,6 +95,10 @@ const FeedItem = memo(
             <HiddenPostNotice
               postId={id}
               taskId={taskId}
+              taskRunId={taskRunId}
+              taskTitle={taskName}
+              taskIcon={taskIcon}
+              taskPoints={taskPoints}
               taskCompletedAt={taskCompletedAt}
               caption={description}
               now={now}
