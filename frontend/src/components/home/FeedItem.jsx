@@ -21,6 +21,7 @@ import Separator from "../ui/Separator";
 
 const FeedItem = memo(
   ({
+    authorId,
     username,
     avatar,
     description,
@@ -45,9 +46,12 @@ const FeedItem = memo(
     const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
     const { t } = useTranslation("home");
 
+    const myId = useStore((state) => state.profile?.id);
     const myUsername = useStore((state) => state.profile?.username);
     const myName = useStore((state) => state.profile?.name);
-    const isOwner = useMemo(() => username === myUsername, [username, myUsername]);
+    // Über die ID: der Benutzername im Post kann nach einer Änderung noch der alte sein. Die eigene ID fehlt im Store
+    // nur, bis GET /me zum ersten Mal geantwortet hat.
+    const isOwner = myId && authorId ? authorId === myId : username === myUsername;
     const avatarName = isOwner ? myName || username : username;
     const { isLikeError, heartScale, heartOpacity, handleLike, handleShare, handleDoubleTap } = useFeedItem({
       id,

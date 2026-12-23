@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import FeedItem from "@/components/home/FeedItem";
 
 jest.mock("@/store/useStore", () => {
-  const state = { profile: { username: "mira.lp", name: "Mira" } };
+  const state = { profile: { id: "u1", username: "mira.lp", name: "Mira" } };
   return { __esModule: true, default: (selector) => selector(state) };
 });
 
@@ -101,6 +101,15 @@ describe("FeedItem", () => {
       await fireEvent.press(screen.getAllByText(/mira\.lp/)[1]);
 
       expect(router.push).not.toHaveBeenCalled();
+    });
+
+    // Nach dem Umbenennen steht im geladenen Feed noch der alte Benutzername
+    it("recognizes own posts by the author ID, not by the username", async () => {
+      const { rerender } = await render(<FeedItem {...post} authorId="u1" username="mira.alt" />);
+      expect(screen.queryByRole("button", { name: "mira.alt" })).toBeNull();
+
+      await rerender(<FeedItem {...post} authorId="u2" username="mira.lp" />);
+      expect(screen.getByRole("button", { name: "mira.lp" })).toBeTruthy();
     });
 
     it("announces the own name in the header as plain text, neither as a button nor as disabled", async () => {

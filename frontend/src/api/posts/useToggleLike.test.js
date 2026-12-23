@@ -1,6 +1,6 @@
 import React from "react";
 
-import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
+import { InfiniteQueryObserver, QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { postsKeys } from "@/api/posts/postsOptions";
@@ -131,6 +131,39 @@ describe("useToggleLike", () => {
     await waitFor(() => expect(answers).toHaveLength(2));
     await act(async () => answers[1](list(post("p1", { likedByMe: true, likeCount: 6 }))));
     await waitFor(() => expect(likeState(postsKeys.feed)).toEqual([true, 6]));
+    unsubscribe();
+  });
+
+  // Am Listenende lädt gerade die nächste Seite: das Like bricht sie ab und muss sie danach nachholen
+  it.each([
+    ["succeeds", true],
+    ["fails", false]
+  ])("still loads the next page when the like %s", async (_name, succeeds) => {
+    const serverPost = post("p1", succeeds ? { likedByMe: true, likeCount: 5 } : {});
+    const nextPages = [];
+    const observer = new InfiniteQueryObserver(queryClient, {
+      queryKey: postsKeys.feed,
+      queryFn: ({ pageParam }) =>
+        pageParam ? new Promise((resolve) => nextPages.push(resolve)) : Promise.resolve({ posts: [serverPost] }),
+      initialPageParam: null,
+      getNextPageParam: (_page, pages) => (pages.length < 2 ? "p1" : undefined),
+      staleTime: Infinity
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    observer.fetchNextPage();
+    await waitFor(() => expect(nextPages).toHaveLength(1));
+
+    const requests = deferRequests();
+    const { result } = await renderHook(() => useToggleLike("p1"), { wrapper });
+    await act(async () => result.current.mutate({ liked: true }));
+    await act(async () =>
+      succeeds ? requests[0].resolve({ likeCount: 5, likedByMe: true }) : requests[0].reject(new Error("offline"))
+    );
+
+    await waitFor(() => expect(nextPages).toHaveLength(2));
+    await act(async () => nextPages[1]({ posts: [post("p0")] }));
+    await waitFor(() => expect(queryClient.getQueryData(postsKeys.feed).pages).toHaveLength(2));
+    expect(likeState(postsKeys.feed)).toEqual(succeeds ? [true, 5] : [false, 4]);
     unsubscribe();
   });
 });

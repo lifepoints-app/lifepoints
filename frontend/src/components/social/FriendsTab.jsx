@@ -1,4 +1,4 @@
-import React, { memo, useCallback, useState } from "react";
+import React, { memo, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 
@@ -101,12 +101,22 @@ export default function FriendsTab() {
   const following = useFollowing();
   const suggestions = useSuggestions();
   const search = useUserSearch(searchQuery);
-  const { mutate: toggleFollow, isError: isFollowError } = useToggleFollow();
+  const { mutateAsync: toggleFollow } = useToggleFollow();
+  // Alle Zeilen teilen sich die Mutation, ihr isError kennt nur den letzten Aufruf. Deshalb zählt hier das Ergebnis
+  // jedes Aufrufs, je Nutzer aber nur das des letzten Tippens. Das nächste Tippen blendet den Hinweis aus.
+  const [isFollowError, setIsFollowError] = useState(false);
+  const lastToggles = useRef(new Map());
 
   const handleToggleFollow = useCallback(
     (user) => {
       if (!user.isFollowing) triggerHaptic("success");
-      toggleFollow({ user, follow: !user.isFollowing });
+      const toggle = {};
+      lastToggles.current.set(user.id, toggle);
+      setIsFollowError(false);
+      toggleFollow({ user, follow: !user.isFollowing }).catch(() => {
+        // Protokolliert und zurückgesetzt wird in useToggleFollow
+        if (lastToggles.current.get(user.id) === toggle) setIsFollowError(true);
+      });
     },
     [toggleFollow]
   );

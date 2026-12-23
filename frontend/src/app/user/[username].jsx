@@ -45,15 +45,17 @@ export default function PublicProfileScreen() {
   const isOwnProfile = Boolean(profile && me) && profile.id === me.id;
 
   const { refetch: refetchPosts } = posts;
+  const hasProfile = Boolean(profile);
   const refresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.all([refetchProfile(), refetchPosts()]);
+      // Ohne Profil fehlt die ID für die Posts (refetch ignoriert enabled); sie laden dann von selbst, sobald es da ist
+      await Promise.all([refetchProfile(), hasProfile ? refetchPosts() : undefined]);
     } finally {
       setNow(Date.now());
       setIsRefreshing(false);
     }
-  }, [refetchProfile, refetchPosts]);
+  }, [refetchProfile, refetchPosts, hasProfile]);
 
   const handleToggleFollow = useCallback(() => {
     if (!profile.isFollowing) triggerHaptic("success");

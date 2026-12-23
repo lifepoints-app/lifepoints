@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { findNextPageFetches, resumeNextPageFetches } from "./nextPageFetches";
 import { findPost, updatePost } from "./postsCache";
 import { postsKeys } from "./postsOptions";
 import { apiRequest } from "../client/api";
@@ -22,6 +23,7 @@ export const useToggleLike = (postId) => {
     networkMode: "always",
     mutationFn: ({ liked }) => apiRequest(`/posts/${postId}/like`, { method: liked ? "POST" : "DELETE" }),
     onMutate: async ({ liked }) => {
+      const nextPages = findNextPageFetches(queryClient);
       const cancelled = await cancelFetches(queryClient, postsKeys.all);
       // Läuft für den Post schon eine Anfrage, gilt deren bestätigter Stand (gemeinsames Objekt)
       const earlier = queryClient
@@ -34,7 +36,8 @@ export const useToggleLike = (postId) => {
       );
       return {
         confirmed: earlier?.confirmed ?? (post ? toLikeState(post) : {}),
-        cancelled: [...(earlier?.cancelled ?? []), ...cancelled]
+        cancelled: [...(earlier?.cancelled ?? []), ...cancelled],
+        nextPages: [...(earlier?.nextPages ?? []), ...nextPages]
       };
     },
     onSuccess: (state, _variables, { confirmed }) => {
@@ -49,11 +52,14 @@ export const useToggleLike = (postId) => {
       if (!isLast()) return;
       // Nach einem Fehler gilt der Server (z. B. Post gelöscht). Sonst nur Abfragen neu starten, die für das Like
       // abgebrochen wurden oder gerade laufen und den Stand davor liefern könnten.
-      queryClient.invalidateQueries({
+      const nextPages = [...(context?.nextPages ?? []), ...findNextPageFetches(queryClient)];
+      const refetched = queryClient.invalidateQueries({
         queryKey: postsKeys.all,
         predicate: (query) =>
           Boolean(error) || query.state.fetchStatus !== "idle" || Boolean(context?.cancelled.includes(query.queryHash))
       });
+      // Nicht abwarten: das Like selbst ist fertig
+      refetched.then(() => resumeNextPageFetches(queryClient, nextPages));
     }
   });
 };

@@ -115,6 +115,18 @@ describe("PublicProfileScreen", () => {
     expect(screen.queryByText("Profile not found")).toBeNull();
   });
 
+  it("does not ask for posts without an ID when refreshing before the profile is loaded", async () => {
+    answers["/users/by-username/jonas.lp"] = () => new Promise(() => {});
+    await renderScreen();
+
+    await act(async () => {
+      screen.getByTestId("user-posts").props.refreshControl.props.onRefresh();
+    });
+
+    const endpoints = mockApiRequest.mock.calls.map(([endpoint]) => endpoint);
+    expect(endpoints.filter((endpoint) => endpoint.includes("/posts"))).toEqual([]);
+  });
+
   it("shows an empty state for a user without posts", async () => {
     answers["/users/b/posts?limit=20"] = async () => ({ data: [], pagination: { hasNextPage: false } });
     await renderScreen();

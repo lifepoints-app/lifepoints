@@ -206,6 +206,27 @@ describe("FriendsTab", () => {
     expect(screen.getByLabelText("Follow Jan Pixel")).toBeTruthy();
   });
 
+  // Alle Zeilen teilen sich eine Mutation: der Fehler beim ersten Nutzer darf nicht untergehen
+  it("says so when following fails after another user was already tapped", async () => {
+    let fail;
+    mockApiRequest.mockImplementation((endpoint, options) =>
+      endpoint === "/users/b/follow"
+        ? new Promise((_, reject) => {
+            fail = () => reject(new Error("offline"));
+          })
+        : backend(endpoint, options)
+    );
+    await renderTab();
+    await fireEvent.press(await screen.findByLabelText("Follow Jan Pixel"));
+    await fireEvent.press(await screen.findByLabelText("Follow Elena Nox"));
+
+    await act(async () => fail());
+
+    expect(await screen.findByLabelText("Unfollow Elena Nox")).toBeTruthy();
+    expect(await screen.findByLabelText("Follow Jan Pixel")).toBeTruthy();
+    expect(await screen.findByText("Your change could not be saved. Please try again.")).toBeTruthy();
+  });
+
   it("opens the profile of a user", async () => {
     await renderTab();
     await fireEvent.press(await screen.findByRole("link", { name: "Velo Mindset" }));
