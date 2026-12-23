@@ -5,7 +5,7 @@ import { media, pointTransactions, users } from "../db/schema.js";
 import type { JobPayloads } from "../jobs/queue.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
-import { api, cookieFrom, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
+import { api, cookieFrom, createTestApp, jobsFor, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
 
 let t: TestApp;
 let taskIds: { slug: string; id: string; lifepoints: number; points: { easy: number; middle: number; hard: number } }[];
@@ -660,6 +660,36 @@ describe("posts, feed und likes", () => {
     // Avatar entfernen: kein Status
     await api(t, u).patch("/me", { avatarMediaId: null });
     expect((await api(t, u).get("/me")).body.avatarStatus).toBeNull();
+  });
+});
+
+// Ohne diesen Job bleiben Posts und Avatare für immer in „processing“
+describe("jobs anlegen", () => {
+  it("legt mit POST /posts genau einen Job für das Bild an, bei Ablehnung keinen", async () => {
+    const u = await signUp(t);
+    const done = (await api(t, u).post("/runs", { taskId: task(0).id, complete: true })).body.run;
+    const active = (await api(t, u).post("/runs", { taskId: task(1).id })).body.run;
+    const mediaId = await upload(u, "post");
+
+    expect((await api(t, u).post("/posts", { mediaId, taskRunId: active.id })).body.error).toBe("run_not_done");
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([]);
+
+    expect((await api(t, u).post("/posts", { mediaId, taskRunId: done.id })).status).toBe(201);
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId }]);
+  });
+
+  it("legt mit PATCH /me genau einen Job für den neuen Avatar an, bei Ablehnung keinen", async () => {
+    const u = await signUp(t);
+    const mediaId = await upload(u, "avatar");
+
+    const rejected = await api(t, u).patch("/me", { avatarMediaId: mediaId, username: "äöü!" });
+    expect(rejected.body.error).toBe("invalid_username");
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([]);
+
+    expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    // Dasselbe Bild noch einmal zu speichern stößt keine zweite Verarbeitung an
+    expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    expect(await jobsFor(t, "media.process", mediaId)).toEqual([{ mediaId }]);
   });
 });
 
