@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import type { PoolClient } from "pg";
+import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { media } from "../db/schema.js";
@@ -271,6 +272,42 @@ describe("der Speicher löscht nichts", () => {
   });
 });
 
+// Die Bilder sind öffentlich abrufbar: Aufnahmeort und Kameradaten des Originals dürfen nicht darin stehen
+describe("Metadaten des Originals", () => {
+  const exif = {
+    IFD0: { Copyright: "geheim", Model: "Kamera-geheim" },
+    IFD3: { GPSLatitudeRef: "N", GPSLatitude: "52/1 31/1 12/1", GPSLongitudeRef: "E", GPSLongitude: "13/1 24/1 18/1" }
+  };
+  const GPS_POINTER = Buffer.from([0x25, 0x88]); // EXIF-Tag 0x8825, little endian
+
+  it.each(["jpeg", "png", "webp"] as const)("stehen bei %s weder im Anzeige- noch im Vorschaubild", async (format) => {
+    const author = await signUp(t);
+    const { mediaId, upload } = (
+      await api(t, author).post("/media/uploads", { purpose: "avatar", contentType: `image/${format}` })
+    ).body;
+    const original = await sharp(await testJpeg())
+      .withExif(exif)
+      .toFormat(format)
+      .toBuffer();
+    // Gegenprobe: Das Original enthält alles
+    const originalExif = (await sharp(original).metadata()).exif!;
+    expect(originalExif.includes("Kamera-geheim")).toBe(true);
+    expect(originalExif.includes(GPS_POINTER)).toBe(true);
+    t.storage.objects.set(upload.fields.key, original);
+    expect((await api(t, author).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    await runJob(t, "media.process", mediaId);
+
+    const files = filesOf({ mediaId }).filter((key) => key.startsWith("media/"));
+    expect(files).toEqual([`media/${author.id}/${mediaId}/display.webp`, `media/${author.id}/${mediaId}/thumb.webp`]);
+    for (const key of files) {
+      const file = t.storage.objects.get(key)!;
+      const { exif: kept, xmp, iptc } = await sharp(file).metadata();
+      expect({ key, kept, xmp, iptc }).toEqual({ key, kept: undefined, xmp: undefined, iptc: undefined });
+      expect(file.includes("geheim")).toBe(false);
+    }
+  });
+});
+
 describe("nie benutzte Uploads aufräumen", () => {
   const cleanup = () => t.handlers["media.cleanup"]({});
 
@@ -279,9 +316,7 @@ describe("nie benutzte Uploads aufräumen", () => {
     const { mediaId, upload } = (await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" }))
       .body;
     t.storage.objects.set(upload.fields.key, await testJpeg());
-    await t.deps.database.db.execute(
-      sql`update media set created_at = now() - interval '2 days' where id = ${mediaId}`
-    );
+    await t.deps.database.db.execute(sql`update media set created_at = now() - interval '2 days' where id = ${mediaId}`);
     return { user, mediaId: mediaId as string };
   };
   type Upload = Awaited<ReturnType<typeof oldUpload>>;

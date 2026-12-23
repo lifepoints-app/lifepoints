@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { media, pointTransactions, taskRuns, users } from "../db/schema.js";
+import { buildApp } from "../http/app.js";
 import type { JobPayloads } from "../jobs/queue.js";
 import { scheduleJobs } from "../jobs/register.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
@@ -1321,6 +1322,34 @@ describe("cors", () => {
     expect(res.statusCode).toBe(204);
     expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:8081");
     expect(String(res.headers["access-control-allow-methods"]).split(/,\s*/)).toContain(method);
+  });
+
+  describe("in Produktion", () => {
+    const allowedOrigin = async (trusted: string[], origin: string) => {
+      const env = { ...t.deps.env, NODE_ENV: "production", LOG_LEVEL: "silent", TRUSTED_ORIGINS: trusted } as const;
+      const app = await buildApp({ ...t.deps, env });
+      try {
+        const res = await app.inject({ method: "GET", url: "/health", headers: { origin } });
+        expect(res.statusCode).toBe(200);
+        return res.headers["access-control-allow-origin"];
+      } finally {
+        await app.close();
+      }
+    };
+
+    // Cookies sind erlaubt (credentials): Eine fremde Seite könnte sonst Antworten im Namen des Users lesen
+    it.each([
+      ["eine fremde Seite", "https://evil.example"],
+      ["eine Adresse, die nur so ähnlich heißt", "https://app.example.evil.example"]
+    ])("gibt %s nicht frei", async (_label, origin) => {
+      expect(await allowedOrigin(["https://app.example"], origin)).toBeUndefined();
+      // Gegenprobe
+      expect(await allowedOrigin(["https://app.example"], "https://app.example")).toBe("https://app.example");
+    });
+
+    it("gibt ohne eingetragene Seiten keine frei", async () => {
+      expect(await allowedOrigin([], "https://evil.example")).toBeUndefined();
+    });
   });
 });
 
