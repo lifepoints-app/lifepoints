@@ -1,9 +1,10 @@
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { media, pointTransactions, users } from "../db/schema.js";
+import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
-import { api, createTestApp, signUp, type TestApp, testJpeg } from "./helpers.js";
+import { api, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
 
 let t: TestApp;
 let taskIds: { slug: string; id: string; lifepoints: number; points: { easy: number; middle: number; hard: number } }[];
@@ -17,6 +18,26 @@ beforeAll(async () => {
 afterAll(async () => t?.close());
 
 const task = (i: number) => taskIds[i]!;
+
+const upload = async (user: TestUser, purpose: "post" | "avatar") => {
+  const res = await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" });
+  expect(res.status).toBe(201);
+  // Upload direkt in den Speicher simulieren
+  t.storage.objects.set(res.body.upload.fields.key, await testJpeg());
+  return res.body.mediaId as string;
+};
+
+const createPost = async (author: TestUser, taskIndex: number, caption = "") => {
+  const { run } = (await api(t, author).post("/runs", { taskId: task(taskIndex).id, complete: true })).body;
+  const mediaId = await upload(author, "post");
+  const res = await api(t, author).post("/posts", { mediaId, taskRunId: run.id, caption });
+  expect(res.status).toBe(201);
+  return { id: res.body.id as string, mediaId };
+};
+
+// Öffentlich abrufbar ist nur, was unter media/ liegt
+const publicFilesOf = (user: TestUser) =>
+  [...t.storage.objects.keys()].filter((key) => key.startsWith(`media/${user.id}/`));
 
 describe("auth", () => {
   it("verlangt eine Session", async () => {
@@ -463,14 +484,6 @@ describe("profil, folgen und suche", () => {
 });
 
 describe("posts, feed und likes", () => {
-  const upload = async (user: Awaited<ReturnType<typeof signUp>>, purpose: "post" | "avatar") => {
-    const res = await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" });
-    expect(res.status).toBe(201);
-    // Upload direkt in den Speicher simulieren
-    t.storage.objects.set(res.body.upload.fields.key, await testJpeg());
-    return res.body.mediaId as string;
-  };
-
   it("veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern", async () => {
     const author = await signUp(t);
     const fan = await signUp(t);
@@ -624,6 +637,82 @@ describe("bildverarbeitung", () => {
     const post = await api(t, u).post("/posts", { mediaId: res.body.mediaId, taskRunId: run.id });
     await expect(t.handlers["media.process"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined();
     expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe("hidden");
+  });
+});
+
+describe("moderation von bildern", () => {
+  const flagImages: Moderate = async ({ image }) =>
+    image ? { flagged: true, categories: ["sexual"] } : { flagged: false, categories: [] };
+  // Echter Client mit einer API, die gerade nicht antwortet
+  const apiDown = Moderation.createModerator("test-key", async () => new Response("", { status: 503 }));
+
+  afterEach(() => t.setModerate(null));
+
+  it("sperrt Posts mit auffälligem Bild und legt das Bild nicht öffentlich ab", async () => {
+    const author = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(author, 0, "Harmloser Text");
+    t.setModerate(flagImages);
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+
+    expect((await api(t, author).get(`/posts/${post.id}`)).body).toMatchObject({ status: "hidden", image: null });
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+    expect(publicFilesOf(author)).toEqual([]);
+  });
+
+  it("lehnt einen auffälligen Avatar ab und behält den bisherigen", async () => {
+    const u = await signUp(t);
+    const first = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: first });
+    await t.handlers["media.process"]({ mediaId: first });
+    const before = (await api(t, u).get("/me")).body.image;
+    expect(before).toContain(first);
+    const filesBefore = publicFilesOf(u);
+
+    const flagged = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: flagged });
+    t.setModerate(flagImages);
+    await t.handlers["media.process"]({ mediaId: flagged });
+
+    expect((await api(t, u).get("/me")).body).toMatchObject({ avatarStatus: "rejected", image: before });
+    expect(publicFilesOf(u)).toEqual(filesBefore);
+  });
+
+  it("veröffentlicht einen Post bei Ausfall der Moderations-API nicht, erst der Wiederholversuch prüft ihn", async () => {
+    const author = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(author, 0);
+    const process = () => t.handlers["media.process"]({ mediaId: post.mediaId });
+
+    // Der Fehler muss beim Job ankommen, sonst wiederholt pg-boss ihn nicht
+    t.setModerate(apiDown);
+    await expect(process()).rejects.toThrow("Moderation fehlgeschlagen: 503");
+    expect((await api(t, author).get(`/posts/${post.id}`)).body).toMatchObject({ status: "processing", image: null });
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+    expect(publicFilesOf(author)).toEqual([]);
+
+    t.setModerate(null);
+    await process();
+    expect((await api(t, other).get(`/posts/${post.id}`)).body.status).toBe("published");
+  });
+
+  it("zeigt einen Avatar bei Ausfall der Moderations-API nicht an, erst der Wiederholversuch prüft ihn", async () => {
+    const u = await signUp(t);
+    const mediaId = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: mediaId });
+    const process = () => t.handlers["media.process"]({ mediaId });
+
+    t.setModerate(apiDown);
+    await expect(process()).rejects.toThrow("Moderation fehlgeschlagen: 503");
+    expect((await api(t, u).get("/me")).body).toMatchObject({ avatarStatus: "processing", image: null });
+    expect(publicFilesOf(u)).toEqual([]);
+
+    t.setModerate(null);
+    await process();
+    expect((await api(t, u).get("/me")).body).toMatchObject({
+      avatarStatus: null,
+      image: expect.stringContaining(mediaId)
+    });
   });
 });
 

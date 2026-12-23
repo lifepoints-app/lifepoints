@@ -9,6 +9,7 @@ import { createHandlers, type Handlers } from "../jobs/handlers.js";
 import { type JobName, type JobPayloads, type SendJob, startJobs } from "../jobs/queue.js";
 import { composeDeps } from "../main/compose.js";
 import Media from "../modules/media/index.js";
+import type { Moderate } from "../modules/moderation/index.js";
 
 export type SentJob = { readonly name: JobName; readonly data: JobPayloads[JobName] };
 
@@ -19,6 +20,8 @@ export type TestApp = {
   readonly storage: ReturnType<typeof Media.createMemoryStorage>;
   readonly handlers: Handlers;
   readonly setNow: (d: Date | null) => void;
+  // Ersetzt die Test-Moderation für API und worker; null stellt den Standard wieder her
+  readonly setModerate: (m: Moderate | null) => void;
   readonly close: () => Promise<void>;
 };
 
@@ -41,8 +44,10 @@ export const createTestApp = async (): Promise<TestApp> => {
   let fixedNow: Date | null = null;
   const base = composeDeps(env, { send, storage });
   // Test-Moderation: sperrt Texte mit „verboten“
-  const moderate: Deps["moderate"] = async ({ text }) =>
+  const defaultModerate: Moderate = async ({ text }) =>
     text?.includes("verboten") ? { flagged: true, categories: ["harassment"] } : { flagged: false, categories: [] };
+  let currentModerate = defaultModerate;
+  const moderate: Moderate = (input) => currentModerate(input);
   const deps: Deps = { ...base, moderate, now: () => fixedNow ?? new Date() };
   const app = await buildApp(deps);
   const handlers = createHandlers({
@@ -61,6 +66,9 @@ export const createTestApp = async (): Promise<TestApp> => {
     handlers,
     setNow: (d) => {
       fixedNow = d;
+    },
+    setModerate: (m) => {
+      currentModerate = m ?? defaultModerate;
     },
     close: async () => {
       await app.close();
