@@ -186,6 +186,12 @@ export const retireAvatars = async (
   return rows.flatMap(filesOfMedia);
 };
 
+// Entfernt ein Medium, das niemand mehr verwendet. Zuerst die Dateien: Scheitert das, bleibt der Eintrag für den Wiederholversuch.
+export const discardMedia = async (db: Db, storage: Storage, row: MediaRow): Promise<void> => {
+  await storage.remove(filesOfMedia(row));
+  await db.delete(media).where(eq(media.id, row.id));
+};
+
 // Täglicher Job: Upload-URLs, die nie benutzt wurden, samt eventuell hochgeladener Datei entfernen.
 export const removeUnusedUploads = async (db: Db, olderThan: Date): Promise<readonly string[]> => {
   const rows = await db

@@ -2,6 +2,7 @@
 import {
   claimUpload,
   createUpload,
+  discardMedia,
   filesOfMedia,
   filesOfUser,
   getMediaByIds,
@@ -24,6 +25,7 @@ export default {
   filesOfUser,
   filesOfMedia,
   retireAvatars,
+  discardMedia,
   removeUnusedUploads,
   createS3Storage,
   createMemoryStorage,

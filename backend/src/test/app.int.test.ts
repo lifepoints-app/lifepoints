@@ -969,6 +969,32 @@ describe("dateien aufräumen", () => {
     expect((await api(t, own.user).get("/me")).body.image).toBeNull();
     await expectUntouched(foreign);
   });
+
+  it("legt keine Dateien ab, wenn der Avatar während der Verarbeitung entfernt wurde", async () => {
+    const u = await signUp(t);
+    const mediaId = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: mediaId });
+    await api(t, u).patch("/me", { avatarMediaId: null });
+    await t.handlers["media.process"]({ mediaId });
+    expect((await api(t, u).get("/me")).body.image).toBeNull();
+    expect([...t.storage.objects.keys()].filter((k) => k.includes(mediaId))).toEqual([]);
+    expect(await t.deps.database.db.select().from(media).where(eq(media.id, mediaId))).toEqual([]);
+  });
+
+  it("verwirft einen überholten Avatar und behält den neueren und alle anderen Dateien", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+    const outdated = await upload(own.user, "avatar");
+    await api(t, own.user).patch("/me", { avatarMediaId: outdated });
+    const newId = await setAvatar(own.user);
+    // Der Job des überholten Avatars läuft erst nach dem des neueren
+    await t.handlers["media.process"]({ mediaId: outdated });
+
+    const newAvatar = [`media/${own.user.id}/${newId}/display.webp`, `media/${own.user.id}/${newId}/thumb.webp`];
+    expect(filesOf(own.user)).toEqual([...newAvatar, ...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toContain(newAvatar[0]);
+    await expectUntouched(foreign);
+  });
 });
 
 describe("review-fixes", () => {

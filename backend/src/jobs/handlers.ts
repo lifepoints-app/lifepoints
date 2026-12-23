@@ -34,6 +34,8 @@ export const createHandlers = (deps: WorkerDeps): Handlers => ({
       const applied = await Users.applyAvatar(deps.database.db, ownerId, id, deps.storage.publicUrl(displayKey));
       // Erst jetzt den alten Avatar entfernen, damit nie ein leeres Bild angezeigt wird
       if (applied) await deps.storage.remove(await Media.retireAvatars(deps.database.db, ownerId, id));
+      // Inzwischen entfernt oder durch einen neueren Avatar ersetzt: die eben abgelegten Dateien braucht niemand
+      else await Media.discardMedia(deps.database.db, deps.storage, outcome.media);
     }
   },
 
