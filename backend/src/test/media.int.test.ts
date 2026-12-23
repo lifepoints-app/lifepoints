@@ -1,14 +1,16 @@
 import { eq, sql } from "drizzle-orm";
+import type { PoolClient } from "pg";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { media } from "../db/schema.js";
-import { api, createTestApp, jobsFor, runJob, signUp, type TestApp, testJpeg } from "./helpers.js";
+import { api, createTestApp, jobsFor, runDeleteJobs, runJob, signUp, type TestApp, testJpeg } from "./helpers.js";
 
 // Der worker schreibt in Speicher und Datenbank ohne gemeinsame Transaktion. Hier fällt jeder dieser Schritte einmal aus,
-// und der Post kann zu jedem Zeitpunkt gelöscht werden.
-const STEPS = ["Anzeigebild ablegen", "Vorschaubild ablegen", "Status speichern", "Upload löschen"] as const;
+// und der Post kann zu jedem Zeitpunkt gelöscht werden. „Status speichern“ ist die Transaktion, die auch den Lösch-Job anlegt.
+const STEPS = ["Anzeigebild ablegen", "Vorschaubild ablegen", "Status speichern"] as const;
 const DELETE_JOB = "Lösch-Job anlegen";
-type Step = (typeof STEPS)[number] | typeof DELETE_JOB;
+const DELETE_FILES = "Dateien löschen";
+type Step = (typeof STEPS)[number] | typeof DELETE_JOB | typeof DELETE_FILES;
 // „danach“: Der Schritt hat gewirkt, nur die Antwort ging verloren
 type Fault = { readonly step: Step; readonly when: "davor" | "danach" };
 const faultsOf = (steps: readonly Step[]): readonly Fault[] =>
@@ -47,16 +49,12 @@ const filesOf = (post: Pick<Post, "mediaId">) =>
 const mediaRowsOf = (post: Pick<Post, "mediaId">) =>
   t.deps.database.db.select().from(media).where(eq(media.id, post.mediaId));
 
-const runDeleteJobs = async (post: Pick<Post, "mediaId">) => {
-  for (const data of await jobsFor(t, "media.delete", post.mediaId)) await t.handlers["media.delete"](data);
-};
-
 // Meldet jeden Schritt der Verarbeitung an `onStep` (vor und nach seiner Wirkung). Wirft `onStep`, scheitert der Schritt.
 const watchSteps = (onStep: (step: Step, when: Fault["when"]) => Promise<void>) => {
   const storage = t.storage as { -readonly [K in "put" | "remove"]: TestApp["storage"][K] };
-  const { db } = t.deps.database;
+  const { pool } = t.deps.database;
   const { put, remove } = storage;
-  const update = db.update;
+  const connect = pool.connect;
   const send = t.boss.send;
   const run = async <T>(step: Step, action: () => Promise<T>): Promise<T> => {
     await onStep(step, "davor");
@@ -66,22 +64,28 @@ const watchSteps = (onStep: (step: Step, when: Fault["when"]) => Promise<void>) 
   };
   storage.put = (key, body, type) =>
     run(key.endsWith("display.webp") ? "Anzeigebild ablegen" : "Vorschaubild ablegen", () => put(key, body, type));
-  storage.remove = (keys) => run("Upload löschen", () => remove(keys));
-  db.update = ((table: Parameters<typeof update>[0]) => {
-    if (table !== media) return update.call(db, table);
-    return {
-      set: (values: object) => ({
-        where: (condition: ReturnType<typeof eq>) => ({
-          returning: () =>
-            run("Status speichern", async () => update.call(db, media).set(values).where(condition).returning())
-        })
-      })
-    };
-  }) as typeof update;
+  storage.remove = (keys) => run(DELETE_FILES, () => remove(keys));
+  // Transaktionen holen sich den Client per Promise, einzelne Abfragen des Pools per Callback
+  pool.connect = ((callback?: () => void) => {
+    if (callback) return (connect as (cb: () => void) => void).call(pool, callback);
+    return (connect as () => Promise<PoolClient>).call(pool).then((client) => {
+      const query = client.query.bind(client) as (...args: unknown[]) => Promise<unknown>;
+      const own = client as unknown as { query?: typeof query };
+      own.query = async (...args) => {
+        if (args[0] === "BEGIN") await onStep("Status speichern", "davor");
+        // Danach geht der Client zurück in den Pool: wieder die eigentliche Methode verwenden
+        if (args[0] === "COMMIT" || args[0] === "ROLLBACK") delete own.query;
+        const result = await query(...args);
+        if (args[0] === "COMMIT") await onStep("Status speichern", "danach");
+        return result;
+      };
+      return client;
+    });
+  }) as typeof connect;
   t.boss.send = ((...args: Parameters<typeof send>) => run(DELETE_JOB, () => send.apply(t.boss, args))) as typeof send;
   restore = () => {
     Object.assign(storage, { put, remove });
-    db.update = update;
+    pool.connect = connect;
     t.boss.send = send;
     restore = () => undefined;
   };
@@ -93,7 +97,7 @@ describe("post gelöscht und ein Schritt der Bildverarbeitung fällt aus", () =>
   const deletePost = async (post: Post) => {
     expect((await api(t, post.author).del(`/posts/${post.id}`)).status).toBe(204);
     // Ungünstigster Fall: Der Lösch-Job läuft sofort, also vor allem, was der worker danach noch ablegt
-    await runDeleteJobs(post);
+    await runDeleteJobs(t, post.mediaId);
   };
 
   // Löschen beim genannten Schritt oder erst, nachdem der Versuch gescheitert ist
@@ -128,7 +132,7 @@ describe("post gelöscht und ein Schritt der Bildverarbeitung fällt aus", () =>
     expect(error).toBe(failed ? outage : null);
     if (!deleted) await deletePost(post);
     if (failed) await process(post);
-    await runDeleteJobs(post);
+    await runDeleteJobs(t, post.mediaId);
 
     expect(filesOf(post)).toEqual([]);
     expect(await mediaRowsOf(post)).toEqual([]);
@@ -163,7 +167,7 @@ describe("post gelöscht und ein Schritt der Bildverarbeitung fällt aus", () =>
     expect(filesOf(post).filter((key) => key.startsWith("media/"))).toHaveLength(2);
 
     await remove(post);
-    await runDeleteJobs(post);
+    await runDeleteJobs(t, post.mediaId);
     expect(filesOf(post)).toEqual([]);
   });
 });
@@ -184,16 +188,20 @@ describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch geli
     restore();
   };
 
-  it.each(faultsOf(STEPS))("veröffentlicht den Post und löscht das Original (Ausfall $when: $step)", async (fault) => {
-    const post = await createPost();
-    await failOnce(post, fault);
-    expect(await stateOf(post)).toMatchObject({ post: "processing", visible: false });
+  it.each(faultsOf([...STEPS, DELETE_JOB]))(
+    "veröffentlicht den Post und löscht das Original (Ausfall $when: $step)",
+    async (fault) => {
+      const post = await createPost();
+      await failOnce(post, fault);
+      expect(await stateOf(post)).toMatchObject({ post: "processing", visible: false });
 
-    await process(post);
-    expect(await stateOf(post)).toEqual({ post: "published", visible: true, files: ["media", "media"] });
-  });
+      await process(post);
+      await runDeleteJobs(t, post.mediaId);
+      expect(await stateOf(post)).toEqual({ post: "published", visible: true, files: ["media", "media"] });
+    }
+  );
 
-  it.each(faultsOf(["Status speichern", "Upload löschen"]))(
+  it.each(faultsOf(["Status speichern", DELETE_JOB]))(
     "sperrt ein auffälliges Bild und löscht das Original (Ausfall $when: $step)",
     async (fault) => {
       t.setModerate(async () => ({ flagged: true, categories: ["sexual"] }));
@@ -202,6 +210,7 @@ describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch geli
       expect((await stateOf(post)).visible).toBe(false);
 
       await process(post);
+      await runDeleteJobs(t, post.mediaId);
       expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
     }
   );
@@ -218,7 +227,47 @@ describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch geli
 
     t.setModerate(async () => ({ flagged: true, categories: ["sexual"] }));
     await process(post);
+    await runDeleteJobs(t, post.mediaId);
     expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
+  });
+});
+
+describe("der Speicher löscht nichts", () => {
+  // Zum Beispiel, weil dem S3-Schlüssel das Recht zum Löschen fehlt
+  const denyRemove = () =>
+    watchSteps(async (step) => {
+      if (step === DELETE_FILES) throw outage;
+    });
+
+  it("veröffentlicht den Post trotzdem und löscht das Original später", async () => {
+    const post = await createPost();
+    denyRemove();
+    await process(post);
+    expect((await api(t, await signUp(t)).get(`/posts/${post.id}`)).body.status).toBe("published");
+    await expect(runDeleteJobs(t, post.mediaId)).rejects.toBe(outage);
+    restore();
+
+    await runDeleteJobs(t, post.mediaId);
+    expect(filesOf(post).map((key) => key.split("/")[0])).toEqual(["media", "media"]);
+  });
+
+  it("zeigt den neuen Avatar trotzdem an und löscht das Original später", async () => {
+    const user = await signUp(t);
+    const { mediaId, upload } = (
+      await api(t, user).post("/media/uploads", { purpose: "avatar", contentType: "image/jpeg" })
+    ).body;
+    t.storage.objects.set(upload.fields.key, await testJpeg());
+    expect((await api(t, user).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    denyRemove();
+    await runJob(t, "media.process", mediaId);
+    expect((await api(t, user).get("/me")).body).toMatchObject({
+      avatarStatus: null,
+      image: expect.stringContaining(mediaId)
+    });
+    restore();
+
+    await runDeleteJobs(t, mediaId);
+    expect(filesOf({ mediaId }).map((key) => key.split("/")[0])).toEqual(["media", "media"]);
   });
 });
 
@@ -248,10 +297,10 @@ describe("nie benutzte Uploads aufräumen", () => {
   it("löscht die Datei auch, wenn der Speicher zuerst ausfällt", async () => {
     const upload = await oldUpload();
     watchSteps(async (step) => {
-      if (step === "Upload löschen") throw outage;
+      if (step === DELETE_FILES) throw outage;
     });
     await cleanup();
-    await expect(runDeleteJobs(upload)).rejects.toBe(outage);
+    await expect(runDeleteJobs(t, upload.mediaId)).rejects.toBe(outage);
     restore();
     expect(await mediaRowsOf(upload)).toEqual([]);
     expect(filesOf(upload)).toHaveLength(1);
@@ -313,6 +362,7 @@ describe("nie benutzte Uploads aufräumen", () => {
       expect(await jobsFor(t, "media.delete", upload.mediaId)).toEqual([]);
       await runJob(t, "media.process", upload.mediaId);
       expect(await mediaRowsOf(upload)).toMatchObject([{ status: "ready" }]);
+      await runDeleteJobs(t, upload.mediaId);
       expect(filesOf(upload).map((key) => key.split("/")[0])).toEqual(["media", "media"]);
     });
 

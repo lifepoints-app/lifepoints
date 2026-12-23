@@ -26,7 +26,7 @@ export const createHandlers = (deps: WorkerDeps): Handlers => ({
   "email.send": (mail) => deps.sendMail(mail),
 
   "media.process": async ({ mediaId, ownerId }) => {
-    const outcome = await Media.processUpload(deps.database.db, deps.storage, deps.moderate, mediaId, ownerId);
+    const outcome = await Media.processUpload(deps, mediaId, ownerId);
     if (outcome.status === "skipped") return;
     // Eigener Job: Scheitert der Speicher, wird nur das Löschen wiederholt
     if (outcome.status === "deleted") return deps.send("media.delete", { keys: outcome.files });
