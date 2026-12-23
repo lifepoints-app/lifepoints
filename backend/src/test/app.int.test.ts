@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { media, pointTransactions, taskRuns, users } from "../db/schema.js";
+import { media, pointTransactions, sessions, taskRuns, users } from "../db/schema.js";
 import { buildApp } from "../http/app.js";
 import type { JobPayloads } from "../jobs/queue.js";
 import { scheduleJobs } from "../jobs/register.js";
@@ -91,6 +91,46 @@ describe("auth", () => {
 
   it("verlangt eine Session", async () => {
     expect((await api(t, null).get("/me")).status).toBe(401);
+  });
+
+  // Der Login lässt unbestätigte Konten nicht herein. Eine schon bestehende Session muss aber ebenfalls gesperrt sein.
+  it("sperrt eine bestehende Session, solange die E-Mail nicht bestätigt ist", async () => {
+    const u = await signUp(t);
+    const setVerified = (emailVerified: boolean) =>
+      t.deps.database.db.update(users).set({ emailVerified }).where(eq(users.id, u.id));
+    const denied = { status: 403, body: { error: "email_not_verified" } };
+
+    await setVerified(false);
+    expect(await api(t, u).get("/me")).toMatchObject(denied);
+    expect(await api(t, u).post("/runs", { taskId: task(0).id })).toMatchObject(denied);
+
+    // Gegenprobe: dieselbe Session gilt nach der Bestätigung, und der abgelehnte Start hat nichts angelegt
+    await setVerified(true);
+    expect((await api(t, u).get("/me")).status).toBe(200);
+    expect((await api(t, u).get("/runs")).body.data).toEqual([]);
+  });
+
+  // Das Rate Limit von better-auth zählt pro Adresse. In Tests ist es aus; die Session speichert dieselbe Adresse.
+  it("ermittelt die Adresse des Clients selbst, statt einem mitgeschickten Header zu glauben", async () => {
+    const u = await signUp(t);
+    const login = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/sign-in/email",
+      remoteAddress: "10.9.9.9",
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost:6767",
+        "x-lifepoints-client-ip": "6.6.6.6",
+        "x-forwarded-for": "7.7.7.7"
+      },
+      payload: { email: u.email, password: "sehr-geheim-123" }
+    });
+    expect(login.statusCode).toBe(200);
+    const [session] = await t.deps.database.db
+      .select({ ip: sessions.ipAddress })
+      .from(sessions)
+      .where(eq(sessions.token, login.json<{ token: string }>().token));
+    expect(session).toEqual({ ip: "10.9.9.9" });
   });
 
   it("verschickt eine Bestätigungsmail und lässt unbestätigte Konten nicht herein", async () => {

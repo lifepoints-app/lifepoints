@@ -126,6 +126,23 @@ describe("LoginScreen", () => {
     });
   });
 
+  // Deckt ab: Autovervollständigung hängt oft ein Leerzeichen an die Adresse; im Passwort zählt es dagegen mit
+  it("should ignore spaces around the email but keep them in the password", async () => {
+    authClient.signIn.email.mockResolvedValueOnce({ data: null, error: { code: "EMAIL_NOT_VERIFIED", status: 403 } });
+    const { mailInput, passwordInput, loginButton } = await setup();
+    await fireEvent.changeText(mailInput, " test@test.test ");
+    await fireEvent.changeText(passwordInput, " Password 123! ");
+    await fireEvent.press(loginButton);
+
+    // Auch der nächste Screen schickt die Mail an diese Adresse
+    await waitFor(() =>
+      expect(router.push.mock.calls).toEqual([
+        [{ pathname: "/auth/email-verification", params: { email: "test@test.test" } }]
+      ])
+    );
+    expect(authClient.signIn.email.mock.calls).toEqual([[{ email: "test@test.test", password: " Password 123! " }]]);
+  });
+
   it("should show an inline error on wrong credentials", async () => {
     authClient.signIn.email.mockResolvedValueOnce({
       data: null,
