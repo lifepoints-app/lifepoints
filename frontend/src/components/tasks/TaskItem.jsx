@@ -24,7 +24,7 @@ const TaskItem = memo(({ title, lp, icon, onNavigate, isLoading, isActive = fals
       <View style={styles.headerRow}>
         <View style={styles.iconRow}>
           <Icon name={icon} size={20} />
-          {isActive && <AppBadge variant="primary" label={t("Active")} />}
+          {isActive && <AppBadge variant="outline" label={t("Active")} />}
         </View>
         <LpPoints points={lp} size="small" />
       </View>
