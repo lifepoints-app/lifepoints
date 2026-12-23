@@ -1,5 +1,5 @@
-import { render, screen } from "@testing-library/react-native";
-import { useLocalSearchParams } from "expo-router";
+import { fireEvent, render, screen } from "@testing-library/react-native";
+import { router, useLocalSearchParams } from "expo-router";
 
 import TaskDetailScreen from "@/app/task/[id]";
 import { formatHistoryDate } from "@/utils/dateHelpers";
@@ -23,12 +23,17 @@ jest.mock("@/api/tasks/useTask", () => ({
 
 // Eigene erledigte Durchläufe (GET /runs?status=done&taskId=…, Form von mapDoneRun)
 let mockHistory;
+// Laufender Durchlauf dieses Tasks (Form von mapActiveRun), null = läuft nicht
+let mockActiveRun;
 jest.mock("@/api/runs/useRuns", () => ({
-  useTaskHistory: () => ({ data: mockHistory })
+  useTaskHistory: () => ({ data: mockHistory }),
+  useActiveRun: () => mockActiveRun
 }));
 
+const mockTrackTask = jest.fn();
+const mockCompleteTask = jest.fn();
 jest.mock("@/hooks/useTaskActions", () => ({
-  useTaskActions: () => ({ trackTask: jest.fn(), completeTask: jest.fn() })
+  useTaskActions: () => ({ trackTask: mockTrackTask, completeTask: mockCompleteTask })
 }));
 
 jest.mock("@/utils/haptics", () => ({ triggerHaptic: jest.fn() }));
@@ -36,7 +41,58 @@ jest.mock("@/utils/haptics", () => ({ triggerHaptic: jest.fn() }));
 describe("TaskDetailScreen", () => {
   beforeEach(() => {
     useLocalSearchParams.mockReturnValue({ id: TASK_ID });
+    jest.clearAllMocks();
     mockHistory = [];
+    mockActiveRun = { data: null, isLoading: false };
+  });
+
+  it("offers tracking and direct completion for a task that is not running", async () => {
+    await render(<TaskDetailScreen />);
+
+    expect(screen.queryByText("Active")).toBeNull();
+    expect(screen.queryByText("Finish")).toBeNull();
+    expect(screen.getByLabelText("Complete task")).toBeTruthy();
+
+    await fireEvent.press(screen.getByText("Track now"));
+    expect(mockTrackTask).toHaveBeenCalledWith(expect.objectContaining({ id: TASK_ID }));
+  });
+
+  // Deckt ab: ein laufender Task lässt sich nicht noch einmal starten, Abschließen ist die Hauptaktion
+  it("marks a running task and offers finishing instead of tracking", async () => {
+    mockActiveRun = { data: { id: TASK_ID, runId: "run-1" }, isLoading: false };
+    mockCompleteTask.mockReturnValue({ title: "Bed Boost", completionRef: "ref-1" });
+
+    await render(<TaskDetailScreen />);
+
+    expect(screen.getByText("Active")).toBeTruthy();
+    expect(screen.queryByText("Track now")).toBeNull();
+    expect(screen.queryByLabelText("Complete task")).toBeNull();
+
+    await fireEvent.press(screen.getByText("Finish"));
+    expect(mockCompleteTask).toHaveBeenCalledWith(expect.objectContaining({ id: TASK_ID }));
+    expect(router.replace).toHaveBeenCalledWith(
+      expect.objectContaining({
+        pathname: "/task-completed",
+        params: expect.objectContaining({ completionRef: "ref-1" })
+      })
+    );
+  });
+
+  // Deckt ab: solange unklar ist, ob der Task läuft, kein (womöglich doppelter) Start
+  it("blocks tracking while the active runs are loading", async () => {
+    mockActiveRun = { data: undefined, isLoading: true };
+
+    await render(<TaskDetailScreen />);
+
+    expect(screen.getByRole("button", { name: "Track now" })).toBeDisabled();
+  });
+
+  it("keeps tracking available when the active runs could not be loaded", async () => {
+    mockActiveRun = { data: undefined, isLoading: false, isError: true };
+
+    await render(<TaskDetailScreen />);
+
+    expect(screen.getByRole("button", { name: "Track now" })).toBeEnabled();
   });
 
   // Deckt ab (Regression): mit erledigten Durchläufen stürzte die Seite ab, weil `subtitle` eine Funktion war

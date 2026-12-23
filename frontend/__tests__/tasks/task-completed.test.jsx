@@ -1,14 +1,17 @@
-import { render, screen } from "@testing-library/react-native";
-import { useLocalSearchParams } from "expo-router";
+import { act, render, screen } from "@testing-library/react-native";
+import { router, useLocalSearchParams } from "expo-router";
 
 import { useCompletionReward } from "@/api/runs/useCompletionReward";
 import TaskCompletedScreen from "@/app/task-completed";
 
 jest.mock("@/api/runs/useCompletionReward", () => ({ useCompletionReward: jest.fn() }));
 
+// Hält onAnimationComplete fest (das echte Sheet ruft es nach dem Schließen auf)
+let mockFinishClosing;
 jest.mock("@/components/ui/BaseBottomSheet", () => {
   const { View } = require("react-native");
-  return function BaseBottomSheet({ children }) {
+  return function BaseBottomSheet({ children, onAnimationComplete }) {
+    mockFinishClosing = onAnimationComplete;
     return <View>{children}</View>;
   };
 });
@@ -89,6 +92,34 @@ describe("TaskCompletedScreen", () => {
     await render(<TaskCompletedScreen />);
 
     expect(screen.getByText("Your completion could not be saved. Please try again.")).toBeTruthy();
+  });
+
+  // Deckt ab: nach dem Abschluss zurück zum Ausgangspunkt (z. B. Katalog statt immer Today), auch wenn das Sheet
+  // sein Ende mehrfach meldet
+  it("goes back once to where the completion started", async () => {
+    useCompletionReward.mockReturnValue({ status: "success", lifepoints: 90 });
+    router.canGoBack.mockReturnValue(true);
+    await render(<TaskCompletedScreen />);
+
+    await act(async () => {
+      mockFinishClosing();
+      mockFinishClosing();
+    });
+
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  // Deckt ab: Neuladen im Web oder Deep-Link, es gibt keinen Verlauf
+  it("falls back to the tasks tab without history", async () => {
+    useCompletionReward.mockReturnValue({ status: "unknown", lifepoints: null });
+    router.canGoBack.mockReturnValue(false);
+    await render(<TaskCompletedScreen />);
+
+    await act(async () => mockFinishClosing());
+
+    expect(router.replace).toHaveBeenCalledWith("/(tabs)/tasks");
+    expect(router.back).not.toHaveBeenCalled();
   });
 
   it("shows no error message on success", async () => {
