@@ -1,9 +1,11 @@
 import { eq, sql } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { media, pointTransactions, users } from "../db/schema.js";
+import type { JobPayloads } from "../jobs/queue.js";
+import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
-import { api, createTestApp, signUp, type TestApp, testJpeg } from "./helpers.js";
+import { api, cookieFrom, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
 
 let t: TestApp;
 let taskIds: { slug: string; id: string; lifepoints: number; points: { easy: number; middle: number; hard: number } }[];
@@ -18,7 +20,65 @@ afterAll(async () => t?.close());
 
 const task = (i: number) => taskIds[i]!;
 
+const upload = async (user: TestUser, purpose: "post" | "avatar") => {
+  const res = await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" });
+  expect(res.status).toBe(201);
+  // Upload direkt in den Speicher simulieren
+  t.storage.objects.set(res.body.upload.fields.key, await testJpeg());
+  return res.body.mediaId as string;
+};
+
+const createPost = async (author: TestUser, taskIndex: number, caption = "") => {
+  const { run } = (await api(t, author).post("/runs", { taskId: task(taskIndex).id, complete: true })).body;
+  const mediaId = await upload(author, "post");
+  const res = await api(t, author).post("/posts", { mediaId, taskRunId: run.id, caption });
+  expect(res.status).toBe(201);
+  return { id: res.body.id as string, mediaId };
+};
+
+// Lässt den n-ten Löschaufruf an den Speicher einmal scheitern
+const failStorageRemove = (nth: number) => {
+  const storage = t.storage as { remove: TestApp["storage"]["remove"] };
+  const original = storage.remove;
+  let calls = 0;
+  storage.remove = async (keys) => {
+    calls += 1;
+    if (calls < nth) return original(keys);
+    storage.remove = original;
+    throw new Error("speicher nicht erreichbar");
+  };
+};
+
+// Führt die Lösch-Jobs aus, die während der Aktion angelegt wurden (sonst macht das der worker)
+const withDeleteJobs = async (action: () => Promise<unknown>) => {
+  const start = t.sent.length;
+  await action();
+  for (const job of t.sent.slice(start)) {
+    if (job.name === "media.delete") await t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
+  }
+};
+
+// Öffentlich abrufbar ist nur, was unter media/ liegt
+const publicFilesOf = (user: TestUser) =>
+  [...t.storage.objects.keys()].filter((key) => key.startsWith(`media/${user.id}/`));
+
 describe("auth", () => {
+  // Fordert einen Passwort-Reset an und liest den Token aus der verschickten Mail
+  const requestResetToken = async (email: string) => {
+    const request = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/request-password-reset",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { email, redirectTo: "http://localhost:8081/auth/reset-password" }
+    });
+    expect(request.statusCode).toBe(200);
+    // Die Bestätigungsmail der Registrierung geht an dieselbe Adresse, daher nach dem Reset-Link suchen
+    return t.sent
+      .filter((j) => j.name === "email.send" && (j.data as { to: string }).to === email)
+      .map((j) => (j.data as { text: string }).text.match(/reset-password\/([^?\s]+)/)?.[1])
+      .find(Boolean)!;
+  };
+
   it("verlangt eine Session", async () => {
     expect((await api(t, null).get("/me")).status).toBe(401);
   });
@@ -59,18 +119,7 @@ describe("auth", () => {
   it("lehnt beim Passwort-Reset das bisherige Passwort ab", async () => {
     const u = await signUp(t);
     const headers = { "content-type": "application/json", origin: "http://localhost:6767" };
-    const request = await t.app.inject({
-      method: "POST",
-      url: "/api/auth/request-password-reset",
-      headers,
-      payload: { email: u.email, redirectTo: "http://localhost:8081/auth/reset-password" }
-    });
-    expect(request.statusCode).toBe(200);
-    // Die Bestätigungsmail der Registrierung geht an dieselbe Adresse, daher nach dem Reset-Link suchen
-    const token = t.sent
-      .filter((j) => j.name === "email.send" && (j.data as { to: string }).to === u.email)
-      .map((j) => (j.data as { text: string }).text.match(/reset-password\/([^?\s]+)/)?.[1])
-      .find(Boolean)!;
+    const token = await requestResetToken(u.email);
     const reset = (newPassword: string) =>
       t.app.inject({ method: "POST", url: "/api/auth/reset-password", headers, payload: { newPassword, token } });
 
@@ -80,6 +129,40 @@ describe("auth", () => {
 
     // Der Link bleibt gültig, ein anderes Passwort klappt
     expect((await reset("ganz-neues-passwort-456")).statusCode).toBe(200);
+  });
+
+  // Wer das Passwort zurücksetzt, will fremde Zugriffe loswerden: Alle Geräte müssen sich neu anmelden
+  it("beendet beim Passwort-Reset alle bestehenden Sessions", async () => {
+    const u = await signUp(t);
+    const bystander = await signUp(t);
+    const signIn = (password: string) =>
+      t.app.inject({
+        method: "POST",
+        url: "/api/auth/sign-in/email",
+        headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+        payload: { email: u.email, password }
+      });
+    const secondDevice = { ...u, cookie: cookieFrom((await signIn("sehr-geheim-123")).headers["set-cookie"]) };
+    expect((await api(t, u).get("/me")).status).toBe(200);
+    expect((await api(t, secondDevice).get("/me")).status).toBe(200);
+
+    const reset = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { newPassword: "ganz-neues-passwort-456", token: await requestResetToken(u.email) }
+    });
+    expect(reset.statusCode).toBe(200);
+
+    expect((await api(t, u).get("/me")).status).toBe(401);
+    expect((await api(t, secondDevice).get("/me")).status).toBe(401);
+    expect((await api(t, bystander).get("/me")).status).toBe(200);
+
+    expect((await signIn("sehr-geheim-123")).statusCode).toBe(401);
+    const fresh = await signIn("ganz-neues-passwort-456");
+    expect(fresh.statusCode).toBe(200);
+    const newSession = { ...u, cookie: cookieFrom(fresh.headers["set-cookie"]) };
+    expect((await api(t, newSession).get("/me")).status).toBe(200);
   });
 
   it("lehnt beim Passwort-Ändern das aktuelle Passwort als neues ab", async () => {
@@ -195,6 +278,31 @@ describe("runs, punkte und level", () => {
     expect(future).toMatchObject({ status: 422, body: { error: "completed_in_future" } });
     expect((await a.post(`/runs/${started.body.run.id}/abandon`)).body.status).toBe("abandoned");
     expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe("run_not_active");
+  });
+
+  // Ein zweites Konto kennt die Run-ID, darf den Durchlauf aber weder verändern noch von seiner Existenz erfahren
+  it.each([
+    ["abschließen", "complete"],
+    ["abbrechen", "abandon"]
+  ])("lässt fremde Durchläufe nicht %s", async (_label, action) => {
+    const owner = api(t, await signUp(t));
+    const stranger = api(t, await signUp(t));
+    const { run } = (await owner.post("/runs", { taskId: task(0).id })).body;
+
+    expect(await stranger.post(`/runs/${run.id}/${action}`)).toMatchObject({
+      status: 404,
+      body: { error: "run_not_found" }
+    });
+    expect((await owner.get("/runs")).body.data).toEqual([expect.objectContaining({ id: run.id, status: "active" })]);
+    for (const account of [owner, stranger]) {
+      expect((await account.get("/me")).body).toMatchObject({
+        progress: { lifepoints: 0 },
+        counts: { completedTasks: 0 }
+      });
+    }
+
+    // Gegenprobe: derselbe Aufruf klappt für den Besitzer
+    expect((await owner.post(`/runs/${run.id}/${action}`)).status).toBe(200);
   });
 
   it("zählt Streaks über Tage und berechnet Level aus den verdienten LP", async () => {
@@ -438,14 +546,6 @@ describe("profil, folgen und suche", () => {
 });
 
 describe("posts, feed und likes", () => {
-  const upload = async (user: Awaited<ReturnType<typeof signUp>>, purpose: "post" | "avatar") => {
-    const res = await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" });
-    expect(res.status).toBe(201);
-    // Upload direkt in den Speicher simulieren
-    t.storage.objects.set(res.body.upload.fields.key, await testJpeg());
-    return res.body.mediaId as string;
-  };
-
   it("veröffentlicht einen Post erst nach der Bildverarbeitung und zeigt ihn Followern", async () => {
     const author = await signUp(t);
     const fan = await signUp(t);
@@ -589,7 +689,7 @@ describe("konto löschen", () => {
 });
 
 describe("bildverarbeitung", () => {
-  it("lehnt kaputte Bilddaten ab, statt den Job zu wiederholen", async () => {
+  it("lehnt kaputte Bilddaten ab, statt den Job zu wiederholen, und gibt den Task nach dem Löschen frei", async () => {
     const u = await signUp(t);
     const run = (await api(t, u).post("/runs", { taskId: task(12).id, complete: true })).body.run;
     const res = await api(t, u).post("/media/uploads", { purpose: "post", contentType: "image/png" });
@@ -599,6 +699,498 @@ describe("bildverarbeitung", () => {
     const post = await api(t, u).post("/posts", { mediaId: res.body.mediaId, taskRunId: run.id });
     await expect(t.handlers["media.process"]({ mediaId: res.body.mediaId })).resolves.toBeUndefined();
     expect((await api(t, u).get(`/posts/${post.body.id}`)).body.status).toBe("hidden");
+
+    // Der versteckte Post belegt den Durchlauf, bis der Autor ihn löscht; danach geht ein neuer Post
+    const retry = await api(t, u).post("/media/uploads", { purpose: "post", contentType: "image/jpeg" });
+    t.storage.objects.set(retry.body.upload.fields.key, valid);
+    const body = { mediaId: retry.body.mediaId, taskRunId: run.id };
+    expect((await api(t, u).post("/posts", body)).body.error).toBe("run_already_posted");
+    expect((await api(t, u).del(`/posts/${post.body.id}`)).status).toBe(204);
+    const reposted = await api(t, u).post("/posts", body);
+    expect(reposted.status).toBe(201);
+    await t.handlers["media.process"]({ mediaId: retry.body.mediaId });
+    expect((await api(t, u).get(`/posts/${reposted.body.id}`)).body.status).toBe("published");
+  });
+});
+
+describe("moderation von bildern", () => {
+  const flagImages: Moderate = async ({ image }) =>
+    image ? { flagged: true, categories: ["sexual"] } : { flagged: false, categories: [] };
+  // Echter Client mit einer API, die gerade nicht antwortet
+  const apiDown = Moderation.createModerator("test-key", async () => new Response("", { status: 503 }));
+
+  afterEach(() => t.setModerate(null));
+
+  it("sperrt Posts mit auffälligem Bild und legt das Bild nicht öffentlich ab", async () => {
+    const author = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(author, 0, "Harmloser Text");
+    t.setModerate(flagImages);
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+
+    expect((await api(t, author).get(`/posts/${post.id}`)).body).toMatchObject({ status: "hidden", image: null });
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+    expect(publicFilesOf(author)).toEqual([]);
+  });
+
+  it("lehnt einen auffälligen Avatar ab und behält den bisherigen", async () => {
+    const u = await signUp(t);
+    const first = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: first });
+    await t.handlers["media.process"]({ mediaId: first });
+    const before = (await api(t, u).get("/me")).body.image;
+    expect(before).toContain(first);
+    const filesBefore = publicFilesOf(u);
+
+    const flagged = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: flagged });
+    t.setModerate(flagImages);
+    await t.handlers["media.process"]({ mediaId: flagged });
+
+    expect((await api(t, u).get("/me")).body).toMatchObject({ avatarStatus: "rejected", image: before });
+    expect(publicFilesOf(u)).toEqual(filesBefore);
+  });
+
+  it("veröffentlicht einen Post bei Ausfall der Moderations-API nicht, erst der Wiederholversuch prüft ihn", async () => {
+    const author = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(author, 0);
+    const process = () => t.handlers["media.process"]({ mediaId: post.mediaId });
+
+    // Der Fehler muss beim Job ankommen, sonst wiederholt pg-boss ihn nicht
+    t.setModerate(apiDown);
+    await expect(process()).rejects.toThrow("Moderation fehlgeschlagen: 503");
+    expect((await api(t, author).get(`/posts/${post.id}`)).body).toMatchObject({ status: "processing", image: null });
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+    expect(publicFilesOf(author)).toEqual([]);
+
+    t.setModerate(null);
+    await process();
+    expect((await api(t, other).get(`/posts/${post.id}`)).body.status).toBe("published");
+  });
+
+  it("zeigt einen Avatar bei Ausfall der Moderations-API nicht an, erst der Wiederholversuch prüft ihn", async () => {
+    const u = await signUp(t);
+    const mediaId = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: mediaId });
+    const process = () => t.handlers["media.process"]({ mediaId });
+
+    t.setModerate(apiDown);
+    await expect(process()).rejects.toThrow("Moderation fehlgeschlagen: 503");
+    expect((await api(t, u).get("/me")).body).toMatchObject({ avatarStatus: "processing", image: null });
+    expect(publicFilesOf(u)).toEqual([]);
+
+    t.setModerate(null);
+    await process();
+    expect((await api(t, u).get("/me")).body).toMatchObject({
+      avatarStatus: null,
+      image: expect.stringContaining(mediaId)
+    });
+  });
+
+  // Das Bild ist schon geprüft und gespeichert, erst die Prüfung der Bildunterschrift scheitert
+  it("schließt einen Post ab, wenn die Moderation erst bei der Bildunterschrift ausfiel, ohne etwas doppelt auszuführen", async () => {
+    const u = await signUp(t);
+    const other = await signUp(t);
+    const post = await createPost(u, 0, "Hallo");
+    const process = () => t.handlers["media.process"]({ mediaId: post.mediaId });
+    const checked: string[] = [];
+    let textCheckDown = true;
+    t.setModerate(async ({ text }) => {
+      checked.push(text ? "text" : "bild");
+      if (text && textCheckDown) throw new Error("503");
+      return { flagged: false, categories: [] };
+    });
+
+    await expect(process()).rejects.toThrow("503");
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(404);
+
+    textCheckDown = false;
+    await process();
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("published");
+    expect((await api(t, other).get(`/posts/${post.id}`)).status).toBe(200);
+
+    // Ein weiterer Lauf prüft nichts mehr; das Bild wurde nur einmal geprüft
+    await process();
+    expect(checked).toEqual(["bild", "text", "text"]);
+  });
+
+  it("sperrt einen Post, dessen Bildunterschrift erst der Wiederholversuch als auffällig erkennt", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0, "Hallo");
+    t.setModerate(async ({ text }) => {
+      if (text) throw new Error("503");
+      return { flagged: false, categories: [] };
+    });
+    // Auch der zweite Versuch scheitert: Der Fehler muss wieder beim Job ankommen, sonst endet das Wiederholen
+    for (let i = 0; i < 2; i += 1) {
+      await expect(t.handlers["media.process"]({ mediaId: post.mediaId })).rejects.toThrow("503");
+      expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("processing");
+    }
+
+    t.setModerate(async ({ text }) => ({ flagged: Boolean(text), categories: [] }));
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("hidden");
+  });
+});
+
+describe("wiederholte bildverarbeitung", () => {
+  it("sperrt einen Post mit abgelehntem Bild, auch wenn das Löschen des Uploads zuerst scheitert", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0);
+    const uploadKey = `uploads/${u.id}/${post.mediaId}`;
+    t.storage.objects.set(uploadKey, Buffer.from("kein bild"));
+
+    failStorageRemove(1);
+    await expect(t.handlers["media.process"]({ mediaId: post.mediaId })).rejects.toThrow("speicher");
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("hidden");
+    expect(t.storage.objects.has(uploadKey)).toBe(false);
+  });
+
+  // Nur als eigener Job wird das Löschen wiederholt: media.process findet den Eintrag beim zweiten Versuch nicht mehr
+  it("übergibt die Dateien eines währenddessen gelöschten Posts an einen Lösch-Job", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0);
+    t.setModerate(async () => {
+      expect((await api(t, u).del(`/posts/${post.id}`)).status).toBe(204);
+      return { flagged: false, categories: [] };
+    });
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    t.setModerate(null);
+    const keys = ["display", "thumb"].map((v) => `media/${u.id}/${post.mediaId}/${v}.webp`);
+    expect(t.sent).toContainEqual({ name: "media.delete", data: { keys } });
+  });
+
+  it("behält den angezeigten Avatar, solange der neuere nicht fertig ist", async () => {
+    const u = await signUp(t);
+    const process = (mediaId: string) => t.handlers["media.process"]({ mediaId });
+    const choose = async () => {
+      const mediaId = await upload(u, "avatar");
+      expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+      return mediaId;
+    };
+    const expectShown = async (mediaId: string) => {
+      expect((await api(t, u).get("/me")).body.image).toContain(mediaId);
+      expect(publicFilesOf(u).filter((k) => k.includes(mediaId))).toHaveLength(2);
+    };
+    await process(await choose());
+
+    const shown = await choose();
+    await process(shown);
+
+    const rejected = await choose();
+    t.storage.objects.set(`uploads/${u.id}/${rejected}`, Buffer.from("kein bild"));
+    // Der Job des angezeigten Avatars läuft ein zweites Mal
+    await process(shown);
+    await expectShown(shown);
+    await process(rejected);
+    await expectShown(shown);
+
+    const newest = await choose();
+    await withDeleteJobs(() => process(newest));
+    await expectShown(newest);
+    expect(publicFilesOf(u).filter((k) => k.includes(shown))).toEqual([]);
+  });
+
+  it("entfernt den alten Avatar auch, wenn der Speicher dabei zuerst ausfällt", async () => {
+    const u = await signUp(t);
+    const change = async () => {
+      const mediaId = await upload(u, "avatar");
+      await api(t, u).patch("/me", { avatarMediaId: mediaId });
+      await t.handlers["media.process"]({ mediaId });
+      return mediaId;
+    };
+    const old = await change();
+    const start = t.sent.length;
+    // Der erste Löschaufruf gilt dem Upload, der zweite dem alten Avatar
+    failStorageRemove(2);
+    const current = await change();
+
+    const job = t.sent.slice(start).find((j) => j.name === "media.delete")!;
+    const runJob = () => t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
+    await expect(runJob()).rejects.toThrow("speicher");
+    expect(publicFilesOf(u).filter((k) => k.includes(old))).toHaveLength(2);
+    await runJob();
+    expect(publicFilesOf(u).filter((k) => k.includes(old))).toEqual([]);
+    expect(publicFilesOf(u).filter((k) => k.includes(current))).toHaveLength(2);
+  });
+});
+
+describe("sichtbarkeit für andere", () => {
+  // Autor mit je einem Post in Prüfung, gesperrt und veröffentlicht, dazu ein Follower
+  const authorWithPosts = async () => {
+    const author = await signUp(t);
+    const follower = await signUp(t);
+    await api(t, follower).post(`/users/${author.id}/follow`);
+    const processing = await createPost(author, 0);
+    const hidden = await createPost(author, 1, "verboten");
+    await t.handlers["media.process"]({ mediaId: hidden.mediaId });
+    const published = await createPost(author, 2);
+    await t.handlers["media.process"]({ mediaId: published.mediaId });
+    return { author, follower, processing, hidden, published };
+  };
+  const statusById = async (viewer: TestUser, url: string) =>
+    Object.fromEntries(
+      (await api(t, viewer).get(url)).body.data.map((p: { id: string; status: string }) => [p.id, p.status])
+    );
+
+  it.each([
+    ["in den Profil-Posts", (authorId: string) => `/users/${authorId}/posts`],
+    ["im Feed", () => "/feed"]
+  ])("zeigt Posts in Prüfung und gesperrte Posts %s nur dem Autor", async (_label, urlFor) => {
+    const { author, follower, processing, hidden, published } = await authorWithPosts();
+    expect(await statusById(author, urlFor(author.id))).toEqual({
+      [processing.id]: "processing",
+      [hidden.id]: "hidden",
+      [published.id]: "published"
+    });
+    expect(await statusById(follower, urlFor(author.id))).toEqual({ [published.id]: "published" });
+  });
+
+  it("verbirgt Posts in Prüfung und gesperrte Posts beim direkten Aufruf, beim Liken und in der Beitragszahl", async () => {
+    const { author, follower, processing, hidden, published } = await authorWithPosts();
+    const other = api(t, follower);
+    for (const post of [processing, hidden]) {
+      const notFound = { status: 404, body: { error: "post_not_found" } };
+      expect(await other.get(`/posts/${post.id}`)).toMatchObject(notFound);
+      expect(await other.post(`/posts/${post.id}/like`)).toMatchObject(notFound);
+    }
+    expect((await other.get(`/users/${author.id}`)).body.counts.posts).toBe(1);
+    expect((await other.get(`/posts/${published.id}`)).status).toBe(200);
+  });
+
+  it("zeigt unbestätigte Konten weder in Suche und Vorschlägen noch als Profil", async () => {
+    const viewer = api(t, await signUp(t));
+    const username = `geist${Date.now().toString(36)}`;
+    const signUpRes = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/sign-up/email",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { name: "Geist", username, email: `${username}@example.com`, password: "sehr-geheim-123" }
+    });
+    expect(signUpRes.statusCode).toBe(200);
+    // Mit den meisten Punkten stünde das Konto in den Vorschlägen ganz oben. Geprüft ist damit nur die Auffüllung
+    // nach Punkten, nicht „Freunde von Freunden“ (eigene Abfrage)
+    const [ghost] = await t.deps.database.db
+      .update(users)
+      .set({ totalEarnedLifepoints: 1_000_000 })
+      .where(eq(users.username, username))
+      .returning({ id: users.id });
+    const ids = async (url: string) => (await viewer.get(url)).body.data.map((x: { id: string }) => x.id);
+    const search = `/users/search?q=${username}`;
+    const suggestions = "/users/suggestions?limit=50";
+    const profiles = [`/users/${ghost!.id}`, `/users/by-username/${username}`];
+
+    expect(await ids(search)).toEqual([]);
+    expect(await ids(suggestions)).not.toContain(ghost!.id);
+    for (const url of profiles) {
+      expect(await viewer.get(url)).toMatchObject({ status: 404, body: { error: "user_not_found" } });
+    }
+
+    // Gegenprobe: Nach der Bestätigung ist dasselbe Konto überall zu finden
+    await t.deps.database.db.update(users).set({ emailVerified: true }).where(eq(users.id, ghost!.id));
+    expect(await ids(search)).toEqual([ghost!.id]);
+    expect(await ids(suggestions)).toContain(ghost!.id);
+    for (const url of profiles) expect((await viewer.get(url)).body.id).toBe(ghost!.id);
+  });
+
+  const setVerified = (user: TestUser, emailVerified: boolean) =>
+    t.deps.database.db.update(users).set({ emailVerified }).where(eq(users.id, user.id));
+  const idsAt = async (viewer: TestUser, url: string) =>
+    (await api(t, viewer).get(url)).body.data.map((x: { id: string }) => x.id);
+
+  it("lässt unbestätigten Konten nicht folgen", async () => {
+    const [a, b, ghost] = [await signUp(t), await signUp(t), await signUp(t)];
+    await setVerified(ghost, false);
+    const follow = await api(t, a).post(`/users/${ghost.id}/follow`);
+    const following = await idsAt(a, `/users/${a.id}/following`);
+    await api(t, b).post(`/users/${a.id}/follow`);
+    const suggestions = await idsAt(b, "/users/suggestions");
+    expect({ follow, following, suggested: suggestions.includes(ghost.id) }).toEqual({
+      follow: { status: 404, body: { error: "user_not_found" } },
+      following: [],
+      suggested: false
+    });
+  });
+
+  // Solche Einträge konnten entstehen, bevor das Folgen unbestätigter Konten abgelehnt wurde
+  it("zeigt bereits gefolgte unbestätigte Konten erst nach der Bestätigung", async () => {
+    const [a, b, ghost] = [await signUp(t), await signUp(t), await signUp(t)];
+    await api(t, a).post(`/users/${ghost.id}/follow`);
+    await api(t, b).post(`/users/${a.id}/follow`);
+
+    await setVerified(ghost, false);
+    expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([]);
+    const countsOf = async () => (await api(t, b).get(`/users/${a.id}`)).body.counts;
+    expect(await countsOf()).toMatchObject({ followers: 1, following: 0 });
+    expect(await idsAt(b, "/users/suggestions")).not.toContain(ghost.id);
+
+    await setVerified(ghost, true);
+    expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([ghost.id]);
+    expect(await countsOf()).toMatchObject({ followers: 1, following: 1 });
+    expect((await idsAt(b, "/users/suggestions"))[0]).toBe(ghost.id);
+  });
+});
+
+describe("dateien aufräumen", () => {
+  // Alle Dateien eines Kontos: Originale unter uploads/, verarbeitete Bilder unter media/
+  const filesOf = (user: TestUser) =>
+    [...t.storage.objects.keys()].filter((key) => key.split("/")[1] === user.id).sort();
+
+  const setAvatar = async (user: TestUser) => {
+    const mediaId = await upload(user, "avatar");
+    expect((await api(t, user).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    await t.handlers["media.process"]({ mediaId });
+    return mediaId;
+  };
+
+  // Konto mit Avatar, veröffentlichtem Post und einem noch nicht verwendeten Upload
+  const accountWithFiles = async () => {
+    const user = await signUp(t);
+    const avatarId = await setAvatar(user);
+    const post = await createPost(user, 0);
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    const unusedId = await upload(user, "post");
+    const files = {
+      avatar: [`media/${user.id}/${avatarId}/display.webp`, `media/${user.id}/${avatarId}/thumb.webp`],
+      others: [
+        `media/${user.id}/${post.mediaId}/display.webp`,
+        `media/${user.id}/${post.mediaId}/thumb.webp`,
+        `uploads/${user.id}/${unusedId}`
+      ]
+    };
+    expect(filesOf(user)).toEqual([...files.avatar, ...files.others].sort());
+    return { user, post, files };
+  };
+
+  const expectUntouched = async ({ user, post, files }: Awaited<ReturnType<typeof accountWithFiles>>) => {
+    expect(filesOf(user)).toEqual([...files.avatar, ...files.others].sort());
+    expect((await api(t, user).get("/me")).body.image).toContain(files.avatar[0]);
+    expect((await api(t, user).get(`/posts/${post.id}`)).body.image.url).toContain(files.others[0]);
+  };
+
+  it("entfernt bei der Kontolöschung alle eigenen Dateien und keine fremden", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    await withDeleteJobs(async () => {
+      const res = await t.app.inject({
+        method: "POST",
+        url: "/api/auth/delete-user",
+        headers: { cookie: own.user.cookie, "content-type": "application/json", origin: "http://localhost:6767" },
+        payload: {}
+      });
+      expect(res.statusCode).toBe(200);
+    });
+
+    expect(filesOf(own.user)).toEqual([]);
+    await expectUntouched(foreign);
+  });
+
+  it("entfernt beim Avatarwechsel nur den eigenen alten Avatar", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    let newId = "";
+    await withDeleteJobs(async () => {
+      newId = await setAvatar(own.user);
+    });
+
+    const newAvatar = [`media/${own.user.id}/${newId}/display.webp`, `media/${own.user.id}/${newId}/thumb.webp`];
+    expect(filesOf(own.user)).toEqual([...newAvatar, ...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toContain(newAvatar[0]);
+    await expectUntouched(foreign);
+  });
+
+  it("entfernt beim Löschen des Avatars nur dessen Dateien", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+
+    await withDeleteJobs(() => api(t, own.user).patch("/me", { avatarMediaId: null }));
+
+    expect(filesOf(own.user)).toEqual([...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toBeNull();
+    await expectUntouched(foreign);
+  });
+
+  it("legt keine Dateien ab, wenn der Avatar während der Verarbeitung entfernt wurde", async () => {
+    const u = await signUp(t);
+    const mediaId = await upload(u, "avatar");
+    await api(t, u).patch("/me", { avatarMediaId: mediaId });
+    await api(t, u).patch("/me", { avatarMediaId: null });
+    await t.handlers["media.process"]({ mediaId });
+    expect((await api(t, u).get("/me")).body.image).toBeNull();
+    expect([...t.storage.objects.keys()].filter((k) => k.includes(mediaId))).toEqual([]);
+    expect(await t.deps.database.db.select().from(media).where(eq(media.id, mediaId))).toEqual([]);
+  });
+
+  it("verwirft einen überholten Avatar und behält den neueren und alle anderen Dateien", async () => {
+    const own = await accountWithFiles();
+    const foreign = await accountWithFiles();
+    const outdated = await upload(own.user, "avatar");
+    await api(t, own.user).patch("/me", { avatarMediaId: outdated });
+    let newId = "";
+    await withDeleteJobs(async () => {
+      newId = await setAvatar(own.user);
+    });
+    // Der Job des überholten Avatars läuft erst nach dem des neueren
+    await t.handlers["media.process"]({ mediaId: outdated });
+
+    const newAvatar = [`media/${own.user.id}/${newId}/display.webp`, `media/${own.user.id}/${newId}/thumb.webp`];
+    expect(filesOf(own.user)).toEqual([...newAvatar, ...own.files.others].sort());
+    expect((await api(t, own.user).get("/me")).body.image).toContain(newAvatar[0]);
+    await expectUntouched(foreign);
+  });
+
+  // Löschen (API), Lösch-Job und Verarbeitung (worker) können in jeder Reihenfolge zusammentreffen
+  describe("post gelöscht, solange sein Bild verarbeitet wird", () => {
+    type Steps = { readonly del: () => Promise<unknown>; readonly process: () => Promise<void> };
+    const deleteDuringCheck =
+      (flagged: boolean) =>
+      async ({ del, process }: Steps) => {
+        t.setModerate(async () => {
+          await withDeleteJobs(del);
+          return { flagged, categories: [] };
+        });
+        await withDeleteJobs(process);
+      };
+
+    afterEach(() => t.setModerate(null));
+
+    it.each<[string, (steps: Steps) => Promise<void>]>([
+      [
+        "vor der Verarbeitung",
+        ({ del, process }) =>
+          withDeleteJobs(async () => {
+            await del();
+            await process();
+          })
+      ],
+      [
+        "vor der Verarbeitung, Lösch-Job schon gelaufen",
+        async ({ del, process }) => {
+          await withDeleteJobs(del);
+          await process();
+        }
+      ],
+      ["während der Bildprüfung", deleteDuringCheck(false)],
+      ["während der Bildprüfung, Bild auffällig", deleteDuringCheck(true)]
+    ])("%s: hinterlässt weder Dateien noch Medien-Eintrag", async (_label, run) => {
+      const own = await accountWithFiles();
+      const foreign = await accountWithFiles();
+      const post = await createPost(own.user, 1);
+
+      await run({
+        del: async () => expect((await api(t, own.user).del(`/posts/${post.id}`)).status).toBe(204),
+        process: () => expect(t.handlers["media.process"]({ mediaId: post.mediaId })).resolves.toBeUndefined()
+      });
+
+      expect([...t.storage.objects.keys()].filter((k) => k.includes(post.mediaId))).toEqual([]);
+      expect(await t.deps.database.db.select().from(media).where(eq(media.id, post.mediaId))).toEqual([]);
+      await expectUntouched(own);
+      await expectUntouched(foreign);
+    });
   });
 });
 
@@ -618,7 +1210,7 @@ describe("review-fixes", () => {
     await api(t, u).patch("/me", { avatarMediaId: second });
     // Bis der neue verarbeitet ist, bleibt der alte sichtbar
     expect((await api(t, u).get("/me")).body.image).toBe(firstUrl);
-    await t.handlers["media.process"]({ mediaId: second });
+    await withDeleteJobs(() => t.handlers["media.process"]({ mediaId: second }));
     expect((await api(t, u).get("/me")).body.image).toContain(second);
     expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false);
     expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0);

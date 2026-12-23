@@ -57,4 +57,14 @@ describe("apiRequest Auth-Header", () => {
     await apiRequest("/me");
     expect(global.fetch.mock.calls[0][1].headers.Cookie).toBe("lifepoints.session_token=abc");
   });
+
+  // Fastify antwortet auf eine leere Anfrage mit JSON-Content-Type mit 400
+  it("sends the JSON content type only together with a body", async () => {
+    global.fetch = jest.fn(() => respond(204));
+    await apiRequest("/posts/p1", { method: "DELETE" });
+    expect(global.fetch.mock.calls[0][1].headers).not.toHaveProperty("Content-Type");
+
+    await apiRequest("/posts", { method: "POST", body: "{}" });
+    expect(global.fetch.mock.calls[1][1].headers["Content-Type"]).toBe("application/json");
+  });
 });

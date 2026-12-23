@@ -9,6 +9,7 @@ export const postsKeys = {
   ofUser: (userId) => ["posts", "user", userId],
   // Mutation-Keys
   create: ["posts", "create"],
+  delete: ["posts", "delete"],
   like: (postId) => ["posts", "like", postId]
 };
 

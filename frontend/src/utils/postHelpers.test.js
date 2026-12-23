@@ -66,6 +66,30 @@ describe("getRecentlyCompletedTasks", () => {
     expect(result[0].runId).toBe("run-t-1-2");
   });
 
+  // Deckt ab: „Neu posten“: der freigegebene Durchlauf geht vor, auch wenn ein neuerer existiert.
+  it("prefers the run of a rejected post over a newer run of the same task", () => {
+    const rejected = activity("t-1", "Joggen", 8);
+    const entries = [activity("t-1", "Joggen", 2), activity("t-2", "Müll sammeln", 3), rejected];
+
+    const result = getRecentlyCompletedTasks(entries, NOW, { ...rejected });
+
+    expect(result.map((task) => task.runId)).toEqual(["run-t-2-3", "run-t-1-8"]);
+  });
+
+  // Deckt ab: Durchlauf liegt auf einer noch nicht geladenen Journal-Seite.
+  it("lists the run of a rejected post even when the journal does not contain it", () => {
+    const result = getRecentlyCompletedTasks([], NOW, activity("t-1", "Joggen", 8));
+
+    expect(result.map((task) => task.runId)).toEqual(["run-t-1-8"]);
+  });
+
+  // Deckt ab: Nach Ablauf der 24 h zählt wieder der neueste Durchlauf.
+  it("ignores the run of a rejected post after 24 h", () => {
+    const result = getRecentlyCompletedTasks([activity("t-1", "Joggen", 2)], NOW, activity("t-1", "Joggen", 25));
+
+    expect(result.map((task) => task.runId)).toEqual(["run-t-1-2"]);
+  });
+
   // Deckt ab: Edge-Case: lokale Katalog-IDs sind Zahlen, Backend-IDs Strings.
   // Ablauf: Task 7 und "7" werden als derselbe Task erkannt.
   it("treats numeric and string task ids as the same task", () => {

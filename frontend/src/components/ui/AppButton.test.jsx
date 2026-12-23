@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, userEvent } from "@testing-library/react-native";
 
 import { Colors } from "@/constants/Colors";
 
@@ -17,7 +17,8 @@ describe("AppButton", () => {
 
     expect(buttonElement).toBeTruthy();
 
-    fireEvent.press(buttonElement);
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände onPress auch in den Props von AppButton
+    await userEvent.press(buttonElement);
 
     expect(handlePress).toHaveBeenCalledTimes(1);
   });

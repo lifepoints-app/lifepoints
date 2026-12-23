@@ -37,7 +37,7 @@ jest.mock("@/api/runs/useRuns", () => ({
   useJournal: () => ({ entries: mockJournal, isLoading: false })
 }));
 
-const EMPTY_DRAFT = { media: null, taskId: null, caption: "" };
+const EMPTY_DRAFT = { media: null, taskId: null, caption: "", repostRun: null };
 const hoursAgo = (h) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
 
 const asset = (id) => ({ id, uri: `file://photos/${id}.jpg`, width: 1080, height: 1350, creationTime: 0 });
@@ -289,6 +289,19 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
       // Aktion + Erwartung: weiter zu Screen 2
       await fireEvent.press(arrow);
       expect(router.push).toHaveBeenCalledWith("/post/details");
+    });
+
+    // Deckt ab: „Neu posten“: der Task ist gewählt, auch wenn das geladene Journal ihn nicht enthält.
+    it("keeps the task of a rejected post selected when the journal does not contain it", async () => {
+      grantAccess();
+      mockJournal = [];
+      const repostRun = { taskId: "t-3", runId: "r0", title: "Fahrrad statt Auto", points: 30, time: hoursAgo(5) };
+      useStore.setState({ postDraft: { ...EMPTY_DRAFT, taskId: "t-3", repostRun } });
+      await render(<CreatePostScreen />);
+      await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());
+
+      expect(screen.getByText("Fahrrad statt Auto")).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Continue" })).toBeEnabled();
     });
 
     // Deckt ab: Nur in 24 h erledigte Tasks sind wählbar.

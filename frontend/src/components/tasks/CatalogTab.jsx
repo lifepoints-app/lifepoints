@@ -4,6 +4,7 @@ import { FlatList, StyleSheet, View } from "react-native";
 
 import { useRouter } from "expo-router";
 
+import { useActiveRuns } from "@/api/runs/useRuns";
 import { useTasks } from "@/api/tasks/useTasks";
 import AnimatedScreenList from "@/components/layout/AnimatedScreenList";
 import TaskItem from "@/components/tasks/TaskItem";
@@ -28,6 +29,9 @@ const CatalogTab = ({ scrollY, onOpenInstaTracking }) => {
   const { trackTask, completeTask } = useTaskActions();
   const { data, isLoading, isError, refetch } = useTasks();
   const tasks = data ?? EMPTY_TASKS;
+  // Laufende Tasks markieren (gleiche Query wie der Today-Tab, stimmt also auch auf einem zweiten Gerät)
+  const { data: activeRuns } = useActiveRuns();
+  const activeTaskIds = useMemo(() => new Set(activeRuns?.map((run) => String(run.id))), [activeRuns]);
 
   const listData = useMemo(() => {
     if (isError) {
@@ -71,6 +75,7 @@ const CatalogTab = ({ scrollY, onOpenInstaTracking }) => {
         <TaskItem
           id={item.id}
           isLoading={isLoading}
+          isActive={activeTaskIds.has(String(item.id))}
           title={item.title}
           description={item.description}
           lp={item.lifepoints}
@@ -95,7 +100,7 @@ const CatalogTab = ({ scrollY, onOpenInstaTracking }) => {
         />
       </View>
     ),
-    [isLoading, showInstaTrackingModal, onOpenInstaTracking, trackTask, completeTask, router, styles]
+    [isLoading, activeTaskIds, showInstaTrackingModal, onOpenInstaTracking, trackTask, completeTask, router, styles]
   );
 
   const renderItem = useCallback(

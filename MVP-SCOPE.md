@@ -1,6 +1,6 @@
 # LifePoints – MVP-Scope
 
-Stand: 2026-12-22 · Branch `mvp/social-backend` (Fortschritt, Journal, laufende Tasks, Quests, Posts, Likes, Folgen und Profile vom Server)
+Stand: 2026-12-23 · Branch `mvp/social-backend` (Fortschritt, Journal, laufende Tasks, Quests, Posts, Likes, Folgen und Profile vom Server)
 
 Ziel des MVP: der erste echte Testlauf mit dem Kern-Loop **Anmelden → Task tracken → abhaken → LP/XP/Level → teilen & Freunden folgen**.
 
@@ -12,8 +12,8 @@ Dieser Branch enthält nur den MVP-Umfang. Es gibt keine Feature-Flags: Features
 |---|---|
 | Einstieg | Login/Registrierung (better-auth im eigenen Backend) → E-Mail-Verifikation, Passwort vergessen → Onboarding-Slides einmal nach dem ersten Login eines neuen Kontos (gemerkt am Konto: `users.onboarding_completed_at`, `POST /me/onboarding`). |
 | Tasks › Today | Laufende Tasks aus `GET /runs?status=active` (bleiben über Logout und Geräte erhalten), „Erledigt“ → Erfolgsscreen mit den gutgeschriebenen LP |
-| Tasks › Catalog | Kategorien-Rails aus `GET /tasks`, Track und Insta-Track |
-| Task-Detail | Beschreibung, eigene Historie, „Track now“, Erledigt-Haken |
+| Tasks › Catalog | Kategorien-Rails aus `GET /tasks`, Track und Insta-Track; laufende Tasks mit Badge „Läuft“ |
+| Task-Detail | Beschreibung, eigene Historie, „Track now“, Erledigt-Haken; läuft der Task schon, stattdessen „Fertig“ |
 | Belohnung | LP, XP, Level, LevelUp-Modal, LP-Anzeige im Toolbar |
 | Quests | Daily/Weekly-Quests im QuestModal aus `GET /quests` (Fortschritt und Reset vom Server), Einlösen über `POST /quests/:id/claim`. Nur Quests mit automatischem Trigger (`TASK_COMPLETED`) |
 | Home-Feed | Bild-Posts aus `GET /feed` (eigene und gefolgte), am Listenende lädt die nächste Seite; Aktionsleiste „Herz + Like-Zahl“ links und „Teilen“ rechts |
@@ -38,7 +38,7 @@ Entfernt, weil sie nicht zum Core Loop gehören (in der Git-Historie vor dem MVP
 - QuestModal lädt die Quests bei jedem Öffnen aus `GET /quests` und erneut, wenn die App bei offenem Modal aus dem Hintergrund zurückkommt (Ladezustand, Fehler mit „Erneut versuchen“); Fortschritt sowie Daily- und Weekly-Reset (Kalender des Users) bestimmt der Server. Einlösen über `POST /quests/:id/claim` schreibt den neuen Fortschritt sofort in den `GET /me`-Cache; schlägt es fehl (z. B. schon auf einem anderen Gerät eingelöst), lädt die App Quests und `GET /me` neu. Ein Task-Abschluss markiert die Quests als veraltet. Den lokalen Quest-Slice gibt es nicht mehr.
 - Registrierung leitet auf die existierende Route `/auth/email-verification`, nicht mehr auf `/auth/verify-email`.
 - Feed: kein Platzhalter-Link `task/dasIstNurEinPlatzhalter` mehr. Task-Zeile und LP kommen aus dem Post.
-- Eigene Posts liegen auf dem Server: Bild per signiertem Direkt-Upload (`POST /media/uploads`), dann `POST /posts` mit dem erledigten Durchlauf (`taskRunId`). Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis; der Feed lädt so lange alle 5 s nach, solange der Home-Tab sichtbar ist und höchstens 2 Minuten nach dem Posten. Lehnt der worker das Bild ab, bleibt der Post versteckt und der Autor sieht „Dein Bild konnte nicht veröffentlicht werden“. `myPosts` im Store gibt es nicht mehr.
+- Eigene Posts liegen auf dem Server: Bild per signiertem Direkt-Upload (`POST /media/uploads`), dann `POST /posts` mit dem erledigten Durchlauf (`taskRunId`). Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis; der Feed lädt so lange alle 5 s nach, solange der Home-Tab sichtbar ist und höchstens 2 Minuten nach dem Posten. Lehnt die Prüfung Bild oder Text ab, bleibt der Post versteckt und der Autor sieht einen Hinweis mit zwei Knöpfen: „Neu posten“ (nur innerhalb der 24 h; löscht den Post über `DELETE /posts/:id` und öffnet „Post erstellen“ mit Task und Text) und „Post löschen“ (mit Rückfrage). Veröffentlichte Posts haben weiterhin keinen Löschen-Knopf. `myPosts` im Store gibt es nicht mehr.
 - Likes und Folgen liegen auf dem Server. Die App ändert die Anzeige sofort in allen geladenen Listen und springt bei einem Fehler mit Hinweis auf den zuletzt bestätigten Stand zurück. Nach dem Folgen und Entfolgen lädt der Feed neu; Posts eines entfolgten Nutzers verschwinden sofort. Freunde, fremde Profile und Feed haben Lade-, Leer- und Fehlerzustände. Mock-Posts, Mock-Profile und die lokale Liste `friends` gibt es nicht mehr (alte Stände verlieren sie beim Update).
 - Profil nutzt `useProfileView` (Stammdaten und Fortschritt aus `GET /me`); Journal-Vorschau, Journal-Seite (Cursor-Paginierung) und die Historie auf der Task-Detailseite kommen aus `GET /runs?status=done`. „Profil bearbeiten“ speichert über `PATCH /me` (Name, Benutzername, Bio) und zeigt Fehler wie einen vergebenen Benutzernamen an. Ein neues Profilbild wird beim Speichern hochgeladen (`POST /media/uploads` mit `purpose: "avatar"`, dann `PATCH /me` mit `avatarMediaId`); bis der worker es verarbeitet hat, zeigt die App das gewählte Bild als Vorschau und lädt `GET /me` alle 3 s nach, höchstens 2 Minuten. Das Profilbild kommt nur vom Backend (URL oder `null`, dann die Initiale); lokal gewählte Bilder älterer App-Versionen werden beim Update verworfen.
 

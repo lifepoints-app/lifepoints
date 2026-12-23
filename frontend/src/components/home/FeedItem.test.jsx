@@ -11,6 +11,7 @@ jest.mock("@/store/useStore", () => {
 // Optimistisches Update und Zurückspringen: src/api/posts/useToggleLike.test.js
 const mockLike = { mutate: jest.fn(), isError: false };
 jest.mock("@/api/posts/useToggleLike", () => ({ useToggleLike: () => mockLike }));
+jest.mock("@/api/posts/usePosts", () => ({ useDeletePost: () => ({ mutateAsync: jest.fn() }) }));
 
 const post = {
   id: "p1",
@@ -34,17 +35,19 @@ describe("FeedItem", () => {
     expect(screen.getByText("Your post is being checked and will be visible to others shortly.")).toBeTruthy();
   });
 
-  // Bild abgelehnt (kaputt, falsches Format oder Moderation): nur der Autor sieht den Post
-  it("tells the author that the image of a hidden post could not be published", async () => {
-    await render(<FeedItem {...post} status="hidden" />);
+  // Bild oder Text abgelehnt: nur der Autor sieht den Post (Knöpfe: HiddenPostNotice.test.jsx)
+  it("offers posting again and deleting on a hidden post", async () => {
+    await render(<FeedItem {...post} status="hidden" taskCompletedAt="2026-12-10T08:00:00.000Z" />);
 
-    expect(screen.getByText("Your image could not be published. Only you can see this post.")).toBeTruthy();
+    expect(screen.getByText(/Your post could not be published/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Post again" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Delete post" })).toBeTruthy();
   });
 
   it("shows no hint for published posts", async () => {
     await render(<FeedItem {...post} status="published" />);
 
-    expect(screen.queryByText("Your image could not be published. Only you can see this post.")).toBeNull();
+    expect(screen.queryByText(/Your post could not be published/)).toBeNull();
     expect(screen.queryByText("Your post is being checked and will be visible to others shortly.")).toBeNull();
   });
 

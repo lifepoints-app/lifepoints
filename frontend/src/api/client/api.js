@@ -21,7 +21,8 @@ const createApiError = (status, responseText) => {
 export async function apiRequest(endpoint, options = {}) {
   try {
     const headers = {
-      "Content-Type": "application/json",
+      // Nur mit Body: Fastify lehnt eine leere Anfrage mit JSON-Content-Type mit 400 ab (z. B. DELETE /posts/:id)
+      ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(await authHeaders()),
       ...options.headers
     };
