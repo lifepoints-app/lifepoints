@@ -84,9 +84,13 @@ export const processUpload = async (
   const [row] = await db.select().from(media).where(eq(media.id, mediaId));
   // Ein früherer Versuch kann Bilder abgelegt haben, bevor er scheiterte
   if (!row && ownerId) return { status: "deleted", files: allKeysFor(ownerId, mediaId) };
-  // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
-  if (row?.status === "ready") return { status: "ready", media: row };
-  // Schon abgelehnt: ebenso, und den Upload löschen, falls genau das beim früheren Versuch gescheitert ist
+  // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Den Upload löschen, falls genau das gescheitert ist,
+  // und das Ergebnis melden, damit der Job den Rest nachholt.
+  if (row?.status === "ready") {
+    await storage.remove([row.uploadKey]);
+    return { status: "ready", media: row };
+  }
+  // Schon abgelehnt: ebenso
   if (row?.status === "rejected") {
     await storage.remove([row.uploadKey]);
     return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
@@ -139,13 +143,14 @@ export const processUpload = async (
   const thumbKey = publicKeyFor(row.ownerId, row.id, "thumb");
   await storage.put(displayKey, display.data, "image/webp");
   await storage.put(thumbKey, thumb, "image/webp");
-  await storage.remove([row.uploadKey]);
   const [updated] = await db
     .update(media)
     .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
     .where(eq(media.id, row.id))
     .returning();
   if (!updated) return { status: "deleted", files: allKeysFor(row.ownerId, row.id) };
+  // Erst nach dem Speichern: Sonst fehlte einem Wiederholversuch das Original
+  await storage.remove([row.uploadKey]);
   return { status: "ready", media: updated };
 };
 

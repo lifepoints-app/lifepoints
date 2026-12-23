@@ -165,3 +165,42 @@ describe("post gelöscht und ein Schritt der Bildverarbeitung fällt aus", () =>
     expect(filesOf(post)).toEqual([]);
   });
 });
+
+describe("ein Schritt der Bildverarbeitung fällt aus, der Wiederholversuch gelingt", () => {
+  // Status und Dateien, dazu ob ein fremdes Konto den Post sieht
+  const stateOf = async (post: Post) => ({
+    post: (await api(t, post.author).get(`/posts/${post.id}`)).body.status,
+    visible: (await api(t, await signUp(t)).get(`/posts/${post.id}`)).status === 200,
+    files: filesOf(post).map((key) => key.split("/")[0])
+  });
+
+  const failOnce = async (post: Post, fault: Fault) => {
+    watchSteps(async (step, when) => {
+      if (step === fault.step && when === fault.when) throw outage;
+    });
+    await expect(process(post)).rejects.toBe(outage);
+    restore();
+  };
+
+  it.each(faultsOf(STEPS))("veröffentlicht den Post und löscht das Original (Ausfall $when: $step)", async (fault) => {
+    const post = await createPost();
+    await failOnce(post, fault);
+    expect(await stateOf(post)).toMatchObject({ post: "processing", visible: false });
+
+    await process(post);
+    expect(await stateOf(post)).toEqual({ post: "published", visible: true, files: ["media", "media"] });
+  });
+
+  it.each(faultsOf(["Status speichern", "Upload löschen"]))(
+    "sperrt ein auffälliges Bild und löscht das Original (Ausfall $when: $step)",
+    async (fault) => {
+      t.setModerate(async () => ({ flagged: true, categories: ["sexual"] }));
+      const post = await createPost();
+      await failOnce(post, fault);
+      expect((await stateOf(post)).visible).toBe(false);
+
+      await process(post);
+      expect(await stateOf(post)).toEqual({ post: "hidden", visible: false, files: [] });
+    }
+  );
+});
