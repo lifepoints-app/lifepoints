@@ -9,6 +9,7 @@ import { createHandlers, type Handlers } from "../jobs/handlers.js";
 import { type JobName, type JobPayloads, type SendJob, startJobs } from "../jobs/queue.js";
 import { composeDeps } from "../main/compose.js";
 import Media from "../modules/media/index.js";
+import type { Moderate } from "../modules/moderation/index.js";
 
 export type SentJob = { readonly name: JobName; readonly data: JobPayloads[JobName] };
 
@@ -19,6 +20,8 @@ export type TestApp = {
   readonly storage: ReturnType<typeof Media.createMemoryStorage>;
   readonly handlers: Handlers;
   readonly setNow: (d: Date | null) => void;
+  // Ersetzt die Test-Moderation für API und worker; null stellt den Standard wieder her
+  readonly setModerate: (m: Moderate | null) => void;
   readonly close: () => Promise<void>;
 };
 
@@ -41,8 +44,10 @@ export const createTestApp = async (): Promise<TestApp> => {
   let fixedNow: Date | null = null;
   const base = composeDeps(env, { send, storage });
   // Test-Moderation: sperrt Texte mit „verboten“
-  const moderate: Deps["moderate"] = async ({ text }) =>
+  const defaultModerate: Moderate = async ({ text }) =>
     text?.includes("verboten") ? { flagged: true, categories: ["harassment"] } : { flagged: false, categories: [] };
+  let currentModerate = defaultModerate;
+  const moderate: Moderate = (input) => currentModerate(input);
   const deps: Deps = { ...base, moderate, now: () => fixedNow ?? new Date() };
   const app = await buildApp(deps);
   const handlers = createHandlers({
@@ -62,6 +67,9 @@ export const createTestApp = async (): Promise<TestApp> => {
     setNow: (d) => {
       fixedNow = d;
     },
+    setModerate: (m) => {
+      currentModerate = m ?? defaultModerate;
+    },
     close: async () => {
       await app.close();
       await jobs.stop();
@@ -72,9 +80,16 @@ export const createTestApp = async (): Promise<TestApp> => {
 
 let counter = 0;
 
-export type TestUser = { readonly id: string; readonly email: string; readonly cookie: string; readonly name: string };
+export type TestUser = {
+  readonly id: string;
+  readonly email: string;
+  readonly cookie: string;
+  readonly name: string;
+  // Eigene Adresse je Konto: Rate Limits zählen pro IP, sonst teilen sich alle Tests ein Limit
+  readonly ip: string;
+};
 
-const cookieFrom = (setCookie: string | string[] | undefined): string =>
+export const cookieFrom = (setCookie: string | string[] | undefined): string =>
   (Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : []).map((c) => c.split(";")[0]).join("; ");
 
 // Registriert einen User über better-auth, bestätigt die E-Mail direkt in der Datenbank und meldet ihn an.
@@ -86,6 +101,7 @@ export const signUp = async (
   const email = `user${counter}-${Date.now()}@example.com`;
   const name = opts.name ?? `Test User ${counter}`;
   const password = "sehr-geheim-123";
+  const ip = `10.0.${counter >> 8}.${counter & 255}`;
   const res = await t.app.inject({
     method: "POST",
     url: "/api/auth/sign-up/email",
@@ -105,7 +121,7 @@ export const signUp = async (
   });
   if (login.statusCode !== 200) throw new Error(`sign-in ${login.statusCode}: ${login.body}`);
   const [row] = await t.deps.database.db.select({ id: users.id }).from(users).where(eq(users.email, email));
-  return { id: row!.id, email, cookie: cookieFrom(login.headers["set-cookie"]), name };
+  return { id: row!.id, email, cookie: cookieFrom(login.headers["set-cookie"]), name, ip };
 };
 
 export const api = (t: TestApp, user: TestUser | null) => {
@@ -113,6 +129,7 @@ export const api = (t: TestApp, user: TestUser | null) => {
     const res = await t.app.inject({
       method,
       url: `/api/v1${url}`,
+      ...(user ? { remoteAddress: user.ip } : {}),
       headers: {
         ...(user ? { cookie: user.cookie } : {}),
         ...(payload !== undefined ? { "content-type": "application/json" } : {})
