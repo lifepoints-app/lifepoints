@@ -12,7 +12,7 @@ const stripPort = (hostUri) => hostUri.replace(/:\d+$/, "");
 
 /**
  * Ermittelt die API-Adresse.
- * 1. EXPO_PUBLIC_API_URL, wenn gesetzt (Produktion oder bewusster Override).
+ * 1. EXPO_PUBLIC_API_URL, wenn gesetzt (Produktion oder bewusster Override), ohne Schrägstrich am Ende.
  * 2. In der Entwicklung der Rechner, auf dem der Dev-Server läuft:
  *    - Web: Host der geöffneten Seite (localhost oder LAN-IP, je nachdem wie geöffnet),
  *    - Native (Expo Go): Host aus dem QR-Code bzw. der Metro-Adresse.
@@ -20,7 +20,7 @@ const stripPort = (hostUri) => hostUri.replace(/:\d+$/, "");
  * 3. Sonst localhost.
  */
 export function resolveApiUrl({ envUrl, isDev, platform, webHostname, hostUri }) {
-  if (envUrl) return envUrl;
+  if (envUrl) return envUrl.replace(/\/+$/, "");
 
   let host = null;
   if (isDev) {
