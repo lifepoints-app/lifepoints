@@ -107,7 +107,7 @@ export default function TaskDetailScreen() {
           ))}
         </ScrollView>
 
-        {isActive && <AppBadge variant="primary" label={t("Active")} />}
+        {isActive && <AppBadge variant="outline" label={t("Active")} />}
         {task.isLocked && (
           <AppBadge
             label={t("LOCKED")}
