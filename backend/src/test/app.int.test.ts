@@ -1,10 +1,11 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { media, pointTransactions, sessions, taskRuns, users } from "../db/schema.js";
+import { media, pointTransactions, sessions, taskRuns, tasks, users } from "../db/schema.js";
 import { buildApp } from "../http/app.js";
 import type { JobPayloads } from "../jobs/queue.js";
 import { scheduleJobs } from "../jobs/register.js";
+import { newId } from "../lib/ids.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
 import {
@@ -353,6 +354,64 @@ describe("runs, punkte und level", () => {
 
     // Gegenprobe: derselbe Aufruf klappt für den Besitzer
     expect((await owner.post(`/runs/${run.id}/${action}`)).status).toBe(200);
+  });
+
+  // Eine App mit altem Katalog bietet den Task noch an
+  it("nimmt für archivierte Tasks weder Start noch Insta-Track an", async () => {
+    const a = api(t, await signUp(t));
+    const archived = { id: newId(), slug: `archiviert-${Date.now()}`, archivedAt: new Date() };
+    await t.deps.database.db.insert(tasks).values({
+      ...archived,
+      title: "Archiviert",
+      description: "Nicht mehr im Katalog",
+      categories: ["test"],
+      pointsEasy: 10,
+      pointsMiddle: 20,
+      pointsHard: 30
+    });
+
+    for (const complete of [false, true]) {
+      expect(await a.post("/runs", { taskId: archived.id, complete })).toMatchObject({
+        status: 422,
+        body: { error: "task_archived" }
+      });
+    }
+    expect((await a.get("/runs")).body.data).toEqual([]);
+    expect((await a.get("/me")).body.progress.lifepoints).toBe(0);
+  });
+
+  it("gibt den New-Task-Bonus, solange man den Task selbst noch nie erledigt hat", async () => {
+    const tk = task(9);
+    const bonusFor = async (user: ReturnType<typeof api>) =>
+      (await user.post("/runs", { taskId: tk.id, complete: true })).body.reward.breakdown.newTaskBonus;
+    const first = api(t, await signUp(t));
+    expect(await bonusFor(first)).toBe(NEW_TASK_BONUS);
+
+    // Weder der Abschluss eines anderen Kontos noch ein eigener abgebrochener Durchlauf zählt
+    const second = api(t, await signUp(t));
+    const { run } = (await second.post("/runs", { taskId: tk.id })).body;
+    expect((await second.post(`/runs/${run.id}/abandon`)).status).toBe(200);
+    expect(await bonusFor(second)).toBe(NEW_TASK_BONUS);
+    expect(await bonusFor(second)).toBe(1);
+  });
+
+  // Tageslimits und Streaks hängen an diesem Tag
+  it.each([
+    ["kurz nach Mitternacht in Berlin", "Europe/Berlin", "2026-12-10T23:30:00Z", "2026-12-11"],
+    ["am Vorabend in Los Angeles", "America/Los_Angeles", "2026-12-11T05:00:00Z", "2026-12-10"]
+  ])("bucht einen Abschluss auf den Kalendertag des Users: %s", async (_label, timezone, completedAt, day) => {
+    const a = api(t, await signUp(t, { timezone }));
+    try {
+      t.setNow(new Date(completedAt));
+      const { run } = (await a.post("/runs", { taskId: task(10).id })).body;
+      // Der Abschluss kommt erst zwölf Stunden später an (offline erledigt): Es zählt trotzdem der Tag des Abschlusses
+      t.setNow(new Date(Date.parse(completedAt) + 12 * 3_600_000));
+      const res = await a.post(`/runs/${run.id}/complete`, { completedAt });
+      expect(res.status).toBe(200);
+      expect(res.body.run.completedOn).toBe(day);
+    } finally {
+      t.setNow(null);
+    }
   });
 
   it("zählt Streaks über Tage und berechnet Level aus den verdienten LP", async () => {
