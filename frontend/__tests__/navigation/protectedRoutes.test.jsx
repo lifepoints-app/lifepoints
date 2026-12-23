@@ -26,6 +26,13 @@ jest.mock("expo-splash-screen", () => ({
   hideAsync: jest.fn()
 }));
 
+// Ergebnis von useFonts: [geladen, Fehler]
+const mockFonts = jest.fn();
+jest.mock("@expo-google-fonts/inter", () => ({
+  ...jest.requireActual("@expo-google-fonts/inter"),
+  useFonts: () => mockFonts()
+}));
+
 // App-Endpunkte (hier nur POST /me/onboarding aus dem echten Onboarding-Screen): Antwort wie GET /me
 const mockApiRequest = jest.fn();
 jest.mock("@/api/client/api", () => ({
@@ -162,6 +169,7 @@ describe("Root-Layout mit Stack.Protected", () => {
     jest.spyOn(console, "log").mockImplementation(() => {});
     jest.spyOn(console, "warn").mockImplementation(() => {});
     jest.spyOn(console, "error").mockImplementation(() => {});
+    mockFonts.mockReturnValue([true, null]);
     // Gespeicherter Zustand ist geladen
     jest.spyOn(useStore.persist, "hasHydrated").mockReturnValue(true);
     // Session-Check: Serverfehler, der gespeicherte Login-Status bleibt unverändert
@@ -400,6 +408,32 @@ describe("Root-Layout mit Stack.Protected", () => {
       expect(SplashScreen.hideAsync).toHaveBeenCalled();
     });
 
+    // Deckt ab: Ohne geladene Schriften startet die App nicht (Texte sprängen sonst sichtbar um)
+    // Ablauf: useFonts ohne Ergebnis und ohne Fehler, Start auf /, kein Screen, Splash bleibt
+    it("wartet auf die Schriften", async () => {
+      mockFonts.mockReturnValue([false, null]);
+      setStatus(LOGGED_OUT);
+      await renderAt("/");
+
+      expect(renderedScreens).toEqual([]);
+      expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+    });
+
+    // Deckt ab: Schriften, die nicht laden, blockieren die App nicht: Sie startet mit der Systemschrift
+    // Ablauf: useFonts meldet einen Fehler, Start auf /, Ziel des Guards sichtbar, Splash ausgeblendet
+    it.each([
+      ["eingeloggt", LOGGED_IN, "/home", "(tabs)/home"],
+      ["ausgeloggt", LOGGED_OUT, "/auth/login", "auth/login"]
+    ])("startet auch, wenn die Schriften nicht laden (%s)", async (_label, status, target, file) => {
+      mockFonts.mockReturnValue([false, new Error("Schrift nicht ladbar")]);
+      setStatus(status);
+      const router = await renderAt("/");
+
+      expect(router).toHavePathname(target);
+      expect(screen.getByText(`Screen:${file}`)).toBeTruthy();
+      expect(SplashScreen.hideAsync).toHaveBeenCalled();
+    });
+
     // Deckt ab: Splash wird ausgeblendet, sobald Fonts und Hydration fertig sind, für jeden Status
     // Ablauf: Status eingeloggt/ausgeloggt/neues Konto, Start auf /, hideAsync aufgerufen
     it.each([
@@ -485,19 +519,26 @@ describe("Root-Layout mit Stack.Protected", () => {
 
       // Deckt ab: Solange der Check läuft, wird kein Screen gerendert; der Splash bleibt, bis der Start-Loader erscheint
       // Ablauf: Status eingeloggt, getSession offen, Start auf /home; vor der Loader-Verzögerung Splash noch da,
-      // danach löst der Start-Loader ihn ab; in beiden Fällen kein Screen
-      it("rendert während des Checks keinen Screen, der Start-Loader löst den Splash ab", async () => {
-        deferSession();
-        setStatus(LOGGED_IN);
-        await renderRouter(buildRoutes(), { initialUrl: "/home" });
-        await act(async () => jest.advanceTimersByTime(LOADER_DELAY_MS - 1));
-        expect(renderedScreens).toEqual([]);
-        expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+      // danach löst der Start-Loader ihn ab; in beiden Fällen kein Screen. Gilt auch, wenn die Schriften nicht laden.
+      it.each([
+        ["Schriften geladen", [true, null]],
+        ["Schriften nicht ladbar", [false, new Error("Schrift nicht ladbar")]]
+      ])(
+        "rendert während des Checks keinen Screen, der Start-Loader löst den Splash ab (%s)",
+        async (_label, fonts) => {
+          mockFonts.mockReturnValue(fonts);
+          deferSession();
+          setStatus(LOGGED_IN);
+          await renderRouter(buildRoutes(), { initialUrl: "/home" });
+          await act(async () => jest.advanceTimersByTime(LOADER_DELAY_MS - 1));
+          expect(renderedScreens).toEqual([]);
+          expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
 
-        await act(async () => jest.advanceTimersByTime(1));
-        expect(renderedScreens).toEqual([]);
-        expect(SplashScreen.hideAsync).toHaveBeenCalled();
-      });
+          await act(async () => jest.advanceTimersByTime(1));
+          expect(renderedScreens).toEqual([]);
+          expect(SplashScreen.hideAsync).toHaveBeenCalled();
+        }
+      );
 
       // Deckt ab: Gültige Session: Home erscheint erst nach der Antwort (Splash ist dann bereits ab)
       // Ablauf: Status eingeloggt, getSession offen, Start auf /home, Antwort mit bestätigtem Nutzer, Home und hideAsync
