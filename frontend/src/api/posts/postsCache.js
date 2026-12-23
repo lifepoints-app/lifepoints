@@ -18,6 +18,12 @@ export const updatePost = (queryClient, postId, update) =>
     updatePages(data, (posts) => posts.map((post) => (post.id === postId ? { ...post, ...update(post) } : post)))
   );
 
+// Gelöschten Post aus allen geladenen Listen nehmen
+export const removePost = (queryClient, postId) =>
+  queryClient.setQueriesData({ queryKey: postsKeys.all }, (data) =>
+    updatePages(data, (posts) => posts.filter((post) => post.id !== postId))
+  );
+
 // Alle Posts eines Autors aus dem Feed nehmen (nach dem Entfolgen)
 export const removePostsOfAuthor = (queryClient, authorId) =>
   queryClient.setQueryData(postsKeys.feed, (data) =>

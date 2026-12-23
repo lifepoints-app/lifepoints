@@ -6,7 +6,7 @@ import { apiRequest } from "../client/api";
 export const postsKeys = {
   all: ["posts"],
   feed: ["posts", "feed"],
-  ofUser: (userId) => ["posts", "user", userId],
+  ofUser: (userId) => (userId ? ["posts", "user", userId] : ["posts", "user"]),
   // Mutation-Keys
   create: ["posts", "create"],
   delete: ["posts", "delete"],

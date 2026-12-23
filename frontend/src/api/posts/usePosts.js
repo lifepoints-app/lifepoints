@@ -2,9 +2,11 @@ import { useCallback, useMemo } from "react";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { removePost } from "./postsCache";
 import { mapPost, toCreatePostBody } from "./postsMappers";
 import { createFeedQueryOptions, createUserPostsQueryOptions, postsKeys } from "./postsOptions";
 import { apiRequest } from "../client/api";
+import { cancelFetches } from "../client/cancelFetches";
 import { uploadImage } from "../media/uploadImage";
 import { profileKeys } from "../profile/profileOptions";
 
@@ -72,16 +74,11 @@ export const useDeletePost = () => {
     },
     onSuccess: async (_data, postId) => {
       // Ein laufendes Nachladen könnte den gelöschten Post sonst wieder in den Cache schreiben
-      await queryClient.cancelQueries({ queryKey: postsKeys.feed });
-      queryClient.setQueryData(postsKeys.feed, (data) =>
-        data?.pages
-          ? {
-              ...data,
-              pages: data.pages.map((page) => ({ ...page, posts: page.posts.filter((post) => post.id !== postId) }))
-            }
-          : data
-      );
+      await cancelFetches(queryClient, postsKeys.all);
+      removePost(queryClient, postId);
+      // Feed und die Posts auf dem eigenen Profil (user/[username])
       queryClient.invalidateQueries({ queryKey: postsKeys.feed });
+      queryClient.invalidateQueries({ queryKey: postsKeys.ofUser() });
       // Zähler „Posts“ im Profil
       queryClient.invalidateQueries({ queryKey: profileKeys.me });
     }

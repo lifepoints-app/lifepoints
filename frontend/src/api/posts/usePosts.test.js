@@ -219,6 +219,20 @@ describe("usePosts", () => {
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me });
     });
 
+    it("removes the post from the own profile page too", async () => {
+      mockApiRequest.mockResolvedValue(null);
+      queryClient.setQueryData(postsKeys.ofUser("me"), {
+        pages: [{ posts: [{ id: "p2" }, { id: "p1" }], pagination: { hasNextPage: false } }],
+        pageParams: [null]
+      });
+      const { result } = await renderHook(() => useDeletePost(), { wrapper });
+
+      await act(() => result.current.mutateAsync("p2"));
+
+      expect(queryClient.getQueryData(postsKeys.ofUser("me")).pages[0].posts).toEqual([{ id: "p1" }]);
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.ofUser() });
+    });
+
     it("treats an already deleted post as deleted", async () => {
       mockApiRequest.mockRejectedValue(
         Object.assign(new Error("API error: 404"), { status: 404, code: "post_not_found" })
