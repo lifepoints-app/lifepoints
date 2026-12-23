@@ -43,3 +43,34 @@ export const useCreatePost = () => {
     }
   });
 };
+
+// Eigenen Post löschen (DELETE /posts/:id): macht den Durchlauf wieder frei, er kann danach neu gepostet werden.
+export const useDeletePost = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: postsKeys.delete,
+    mutationFn: async (postId) => {
+      try {
+        await apiRequest(`/posts/${postId}`, { method: "DELETE" });
+      } catch (error) {
+        // Schon gelöscht (z. B. auf einem anderen Gerät): Ziel erreicht
+        if (error?.code !== "post_not_found") throw error;
+      }
+    },
+    onSuccess: async (_data, postId) => {
+      // Ein laufendes Nachladen könnte den gelöschten Post sonst wieder in den Cache schreiben
+      await queryClient.cancelQueries({ queryKey: postsKeys.feed });
+      queryClient.setQueryData(postsKeys.feed, (data) =>
+        data?.pages
+          ? {
+              ...data,
+              pages: data.pages.map((page) => ({ ...page, posts: page.posts.filter((post) => post.id !== postId) }))
+            }
+          : data
+      );
+      queryClient.invalidateQueries({ queryKey: postsKeys.feed });
+      // Zähler „Posts“ im Profil
+      queryClient.invalidateQueries({ queryKey: profileKeys.me });
+    }
+  });
+};

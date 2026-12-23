@@ -47,5 +47,12 @@
   "Coming Soon": "Coming Soon",
   "Posts could not be loaded.": "Posts could not be loaded.",
   "Your post is being checked and will be visible to others shortly.": "Your post is being checked and will be visible to others shortly.",
-  "Your image could not be published. Only you can see this post.": "Your image could not be published. Only you can see this post."
+  "Your post could not be published. Only you can see it. Try again with a different image or caption.": "Your post could not be published. Only you can see it. Try again with a different image or caption.",
+  "Your post could not be published. Only you can see it.": "Your post could not be published. Only you can see it.",
+  "Post again": "Post again",
+  "Delete": "Delete",
+  "Delete this post?": "Delete this post?",
+  "Cancel": "Cancel",
+  "The post could not be deleted. Please try again.": "The post could not be deleted. Please try again.",
+  "This task was completed more than 24 hours ago and can no longer be posted.": "This task was completed more than 24 hours ago and can no longer be posted."
 }

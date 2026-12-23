@@ -72,8 +72,11 @@ export default function PostDetailsScreen() {
 
   // Gewählter Task muss weiterhin in den letzten 24 h erledigt sein (runId für POST /posts)
   const task = useMemo(
-    () => getRecentlyCompletedTasks(doneRuns).find((entry) => String(entry.id) === String(postDraft.taskId)) ?? null,
-    [doneRuns, postDraft.taskId]
+    () =>
+      getRecentlyCompletedTasks(doneRuns, undefined, postDraft.repostRun).find(
+        (entry) => String(entry.id) === String(postDraft.taskId)
+      ) ?? null,
+    [doneRuns, postDraft.repostRun, postDraft.taskId]
   );
   const isDraftValid = Boolean(postDraft.media?.uri) && task !== null;
 

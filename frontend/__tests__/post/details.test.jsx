@@ -38,7 +38,7 @@ jest.mock("@/api/runs/useRuns", () => ({
   useJournal: () => ({ entries: mockJournal, isLoading: mockJournalLoading })
 }));
 
-const EMPTY_DRAFT = { media: null, taskId: null, caption: "" };
+const EMPTY_DRAFT = { media: null, taskId: null, caption: "", repostRun: null };
 const hoursAgo = (h) => new Date(Date.now() - h * 60 * 60 * 1000).toISOString();
 
 // Bild aus dem System-Dateidialog (ohne Galerie-id)
@@ -138,6 +138,26 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
     expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);
     expect(router.dismissAll).toHaveBeenCalled();
     expect(MediaLibrary.getAssetInfoAsync).not.toHaveBeenCalled();
+  });
+
+  // Deckt ab: „Neu posten“: derselbe Task wurde später noch einmal erledigt (und evtl. schon gepostet).
+  // Ablauf: Journal enthält nur r1 (neuer), Entwurf den freigegebenen Durchlauf r0 → gepostet wird r0.
+  it("reposts with the run of the rejected post, not with a newer run of the task", async () => {
+    const repostRun = {
+      taskId: "t-1",
+      runId: "r0",
+      title: "Joggen",
+      icon: "fitnessCat",
+      points: 15,
+      time: hoursAgo(5)
+    };
+    useStore.setState({ postDraft: { ...DRAFT, taskId: "t-1", repostRun } });
+    await render(<PostDetailsScreen />);
+
+    await fireEvent.press(screen.getByRole("button", { name: "Share" }));
+
+    await waitFor(() => expect(mockCreatePost).toHaveBeenCalled());
+    expect(mockCreatePost.mock.calls[0][0].taskRunId).toBe("r0");
   });
 
   // Deckt ab: Galerie-Fotos (iOS: ph://-URI ohne Endung, oft HEIC) werden vor dem Upload in die lokale Datei

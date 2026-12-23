@@ -10,7 +10,7 @@ import {
   PROCESSING_POLL_MAX_AGE_MS,
   PROCESSING_REFETCH_MS
 } from "@/api/posts/postsOptions";
-import { useCreatePost, useFeed } from "@/api/posts/usePosts";
+import { useCreatePost, useDeletePost, useFeed } from "@/api/posts/usePosts";
 import { profileKeys } from "@/api/profile/profileOptions";
 
 const mockApiRequest = jest.fn();
@@ -147,6 +147,60 @@ describe("usePosts", () => {
 
       expect(mockApiRequest).not.toHaveBeenCalled();
       expect(queryClient.getQueryData(postsKeys.feed).pages[0].posts).toEqual([{ id: "p1" }]);
+    });
+  });
+
+  describe("useDeletePost", () => {
+    beforeEach(() => {
+      queryClient.setQueryData(postsKeys.feed, {
+        pages: [
+          { posts: [{ id: "p3" }, { id: "p2" }], pagination: { hasNextPage: true, nextCursor: "p2" } },
+          { posts: [{ id: "p1" }], pagination: { hasNextPage: false } }
+        ],
+        pageParams: [null, "p2"]
+      });
+      jest.spyOn(queryClient, "invalidateQueries").mockResolvedValue();
+    });
+
+    const feedIds = () =>
+      queryClient.getQueryData(postsKeys.feed).pages.map((page) => page.posts.map((post) => post.id));
+
+    it("deletes the post and removes it from the feed", async () => {
+      mockApiRequest.mockResolvedValue(null);
+      const { result } = await renderHook(() => useDeletePost(), { wrapper });
+
+      await act(() => result.current.mutateAsync("p2"));
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+      expect(mockApiRequest).toHaveBeenCalledWith("/posts/p2", { method: "DELETE" });
+      expect(feedIds()).toEqual([["p3"], ["p1"]]);
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.feed });
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me });
+    });
+
+    it("treats an already deleted post as deleted", async () => {
+      mockApiRequest.mockRejectedValue(
+        Object.assign(new Error("API error: 404"), { status: 404, code: "post_not_found" })
+      );
+      const { result } = await renderHook(() => useDeletePost(), { wrapper });
+
+      await act(() => result.current.mutateAsync("p1"));
+      await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+      expect(feedIds()).toEqual([["p3", "p2"], []]);
+    });
+
+    it("keeps the post in the feed when the request fails", async () => {
+      const error = new Error("Network request failed");
+      mockApiRequest.mockRejectedValue(error);
+      const { result } = await renderHook(() => useDeletePost(), { wrapper });
+
+      await act(async () => {
+        await expect(result.current.mutateAsync("p2")).rejects.toBe(error);
+      });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+
+      expect(feedIds()).toEqual([["p3", "p2"], ["p1"]]);
     });
   });
 });

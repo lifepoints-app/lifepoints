@@ -46,6 +46,9 @@ describe("postsMappers", () => {
       taskId: "0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e",
       taskName: "Bed Boost",
       taskPoints: 50,
+      taskCompletedAt: "2026-12-10T08:00:00.000Z",
+      taskRunId: "0190a5c4-0000-7000-8000-0000000000aa",
+      taskIcon: "bed",
       createdAt: "2026-12-10T09:00:00.000Z"
     });
   });

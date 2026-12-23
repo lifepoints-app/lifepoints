@@ -12,6 +12,10 @@ export const mapPost = (post) => ({
   taskId: post.task.id,
   taskName: post.task.title,
   taskPoints: post.task.lifepoints,
+  // Für „Neu posten“ bei einem versteckten Post: nur in den 24 h nach dem Abschluss möglich
+  taskCompletedAt: post.task.completedAt,
+  taskRunId: post.task.runId,
+  taskIcon: post.task.icon,
   createdAt: post.createdAt
 });
 
