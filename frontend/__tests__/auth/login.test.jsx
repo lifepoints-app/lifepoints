@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, userEvent, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { authClient } from "@/api/client/authClient";
@@ -102,9 +102,14 @@ describe("LoginScreen", () => {
       error: null
     });
     const { mailInput, passwordInput, loginButton } = await setup();
-    await fillAndSubmitForm(mailInput, passwordInput, loginButton);
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände den Handler auch in den Props von AppButton
+    const user = userEvent.setup();
+    await user.type(mailInput, "test@test.test");
+    await user.type(passwordInput, "Password123!");
+    await user.press(loginButton);
 
-    await waitFor(() => expect(mockLogin).toHaveBeenCalledWith({ needsOnboarding: expected }));
+    // Genau ein Aufruf: ein zweiter könnte den Onboarding-Status wieder überschreiben
+    await waitFor(() => expect(mockLogin.mock.calls).toEqual([[{ needsOnboarding: expected }]]));
   });
 
   it("should open the email verification screen if the email is not confirmed yet", async () => {
