@@ -40,7 +40,10 @@ export default function TaskDetailScreen() {
     if (!task) return;
     trackTask(task);
     triggerHaptic("success");
-    router.back();
+    // Ohne Verlauf (Neuladen im Web, Deep-Link) bliebe die Seite offen, und „Fertig“ stünde an der Stelle von
+    // „Track now“: Ein Doppeltipp schlösse den Task dann sofort ab
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/tasks");
   }, [task, trackTask, router]);
 
   const handleComplete = useCallback(() => {

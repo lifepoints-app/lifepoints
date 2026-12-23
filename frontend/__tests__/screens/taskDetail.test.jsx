@@ -57,6 +57,28 @@ describe("TaskDetailScreen", () => {
     expect(mockTrackTask).toHaveBeenCalledWith(expect.objectContaining({ id: TASK_ID }));
   });
 
+  it("goes back after tracking", async () => {
+    router.canGoBack.mockReturnValue(true);
+    await render(<TaskDetailScreen />);
+
+    await fireEvent.press(screen.getByText("Track now"));
+
+    expect(router.back).toHaveBeenCalledTimes(1);
+    expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  // Deckt ab (Regression): Neuladen im Web oder Deep-Link. Bliebe die Seite offen, träfe ein Doppeltipp auf
+  // „Track now“ den Button „Finish“ an derselben Stelle
+  it("leaves to the tasks tab after tracking without history", async () => {
+    router.canGoBack.mockReturnValue(false);
+    await render(<TaskDetailScreen />);
+
+    await fireEvent.press(screen.getByText("Track now"));
+
+    expect(router.replace).toHaveBeenCalledWith("/(tabs)/tasks");
+    expect(router.back).not.toHaveBeenCalled();
+  });
+
   // Deckt ab: ein laufender Task lässt sich nicht noch einmal starten, Abschließen ist die Hauptaktion
   it("marks a running task and offers finishing instead of tracking", async () => {
     mockActiveRun = { data: { id: TASK_ID, runId: "run-1" }, isLoading: false };
