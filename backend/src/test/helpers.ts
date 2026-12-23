@@ -53,6 +53,7 @@ export const createTestApp = async (): Promise<TestApp> => {
   const handlers = createHandlers({
     env,
     database: deps.database,
+    send,
     storage,
     sendMail: async () => undefined,
     moderate,

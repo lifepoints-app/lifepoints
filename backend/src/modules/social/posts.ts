@@ -55,7 +55,7 @@ export const createPost = async (
 
 // Vom worker nach der Bildverarbeitung aufgerufen: Text prüfen und veröffentlichen oder ausblenden.
 export const finalizePostMedia = async (db: Db, moderate: Moderate, outcome: ProcessOutcome): Promise<void> => {
-  if (outcome.status === "skipped") return;
+  if (outcome.status === "skipped" || outcome.status === "deleted") return;
   const [post] = await db.select().from(posts).where(eq(posts.mediaId, outcome.media.id));
   if (!post || post.status !== "processing") return;
   let status: PostRow["status"] = "published";
@@ -126,8 +126,7 @@ export const deletePost = async (
     .where(and(eq(posts.id, postId), eq(posts.authorId, authorId)))
     .returning();
   if (!post) return err("post_not_found");
-  const media = (await Media.getMediaByIds(tx, [post.mediaId])).get(post.mediaId);
-  return ok(media ? Media.filesOfMedia(media) : []);
+  return ok(await Media.deleteMedia(tx, post.mediaId));
 };
 
 export type LikeState = { readonly likeCount: number; readonly likedByMe: boolean };

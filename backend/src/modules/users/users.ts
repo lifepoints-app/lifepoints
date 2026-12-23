@@ -111,7 +111,9 @@ export const follow = async (
   followeeId: string
 ): Promise<Result<true, "cannot_follow_self" | "user_not_found">> => {
   if (followerId === followeeId) return err("cannot_follow_self");
-  if (!(await getUser(db, followeeId))) return err("user_not_found");
+  // Unbestätigte Konten verhalten sich wie auf den Profilrouten: nicht vorhanden
+  const followee = await getUser(db, followeeId);
+  if (!followee?.emailVerified) return err("user_not_found");
   await db.insert(follows).values({ followerId, followeeId }).onConflictDoNothing();
   return ok(true);
 };
@@ -127,9 +129,11 @@ export const followCounts = async (
   const [row] = await db
     .select({
       followers: sql<number>`count(*) filter (where ${follows.followeeId} = ${userId})::int`,
-      following: sql<number>`count(*) filter (where ${follows.followerId} = ${userId})::int`
+      // Wie in listFollowing: unbestätigte Konten zählen nicht mit
+      following: sql<number>`count(*) filter (where ${follows.followerId} = ${userId} and ${users.emailVerified})::int`
     })
     .from(follows)
+    .innerJoin(users, eq(users.id, follows.followeeId))
     .where(or(eq(follows.followeeId, userId), eq(follows.followerId, userId)));
   return { followers: row?.followers ?? 0, following: row?.following ?? 0 };
 };
@@ -158,7 +162,13 @@ export const listFollowing = async (
     .select({ user: users })
     .from(follows)
     .innerJoin(users, eq(users.id, follows.followeeId))
-    .where(and(eq(follows.followerId, userId), page.cursor ? lt(users.id, page.cursor) : undefined))
+    .where(
+      and(
+        eq(follows.followerId, userId),
+        eq(users.emailVerified, true),
+        page.cursor ? lt(users.id, page.cursor) : undefined
+      )
+    )
     .orderBy(desc(users.id))
     .limit(page.limit + 1)
     .then((rows) => rows.map((r) => r.user));
@@ -216,7 +226,14 @@ export const suggestUsers = async (db: Db, viewerId: string, limit: number): Pro
   const fof = await db
     .select({ id: follows.followeeId, mutual: count() })
     .from(follows)
-    .where(and(inArray(follows.followerId, mine), notInArray(follows.followeeId, exclude)))
+    .innerJoin(users, eq(users.id, follows.followeeId))
+    .where(
+      and(
+        inArray(follows.followerId, mine),
+        notInArray(follows.followeeId, exclude),
+        eq(users.emailVerified, true)
+      )
+    )
     .groupBy(follows.followeeId)
     .orderBy(desc(count()))
     .limit(limit);

@@ -59,6 +59,8 @@ export const claimUpload = async (
 export type ProcessOutcome =
   | { readonly status: "ready"; readonly media: MediaRow }
   | { readonly status: "rejected"; readonly media: MediaRow; readonly reason: string }
+  // Während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen, der Eintrag kennt sie nicht mehr
+  | { readonly status: "deleted"; readonly files: readonly string[] }
   | { readonly status: "skipped" };
 
 const DISPLAY_WIDTH = 1440;
@@ -72,6 +74,13 @@ export const processUpload = async (
   mediaId: string
 ): Promise<ProcessOutcome> => {
   const [row] = await db.select().from(media).where(eq(media.id, mediaId));
+  // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
+  if (row?.status === "ready") return { status: "ready", media: row };
+  // Schon abgelehnt: ebenso, und den Upload löschen, falls genau das beim früheren Versuch gescheitert ist
+  if (row?.status === "rejected") {
+    await storage.remove([row.uploadKey]);
+    return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
+  }
   if (!row || row.status !== "processing") return { status: "skipped" };
 
   const reject = async (reason: string): Promise<ProcessOutcome> => {
@@ -81,7 +90,7 @@ export const processUpload = async (
       .where(eq(media.id, row.id))
       .returning();
     await storage.remove([row.uploadKey]);
-    return { status: "rejected", media: updated!, reason };
+    return updated ? { status: "rejected", media: updated, reason } : { status: "skipped" };
   };
 
   const original = await storage.get(row.uploadKey);
@@ -126,7 +135,8 @@ export const processUpload = async (
     .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
     .where(eq(media.id, row.id))
     .returning();
-  return { status: "ready", media: updated! };
+  if (!updated) return { status: "deleted", files: [displayKey, thumbKey] };
+  return { status: "ready", media: updated };
 };
 
 export const toImageDto = (
@@ -163,6 +173,10 @@ export const filesOfUser = async (db: Db, ownerId: string): Promise<readonly str
 export const filesOfMedia = (row: Pick<MediaRow, "uploadKey" | "displayKey" | "thumbKey">): readonly string[] =>
   [row.uploadKey, row.displayKey, row.thumbKey].filter((k): k is string => k !== null);
 
+// Löscht den Eintrag eines Mediums und gibt seine Dateien zurück, die der worker entfernen soll.
+export const deleteMedia = async (tx: Tx, mediaId: string): Promise<readonly string[]> =>
+  (await tx.delete(media).where(eq(media.id, mediaId)).returning()).flatMap(filesOfMedia);
+
 // Entfernt frühere Avatare eines Users, sobald der neue verarbeitet ist (oder alle, wenn er den Avatar löscht).
 // Laufende Uploads (pending/processing) bleiben unberührt. Gibt die zu löschenden Dateien zurück.
 export const retireAvatars = async (
@@ -182,6 +196,12 @@ export const retireAvatars = async (
     )
     .returning();
   return rows.flatMap(filesOfMedia);
+};
+
+// Entfernt ein Medium, das niemand mehr verwendet. Zuerst die Dateien: Scheitert das, bleibt der Eintrag für den Wiederholversuch.
+export const discardMedia = async (db: Db, storage: Storage, row: MediaRow): Promise<void> => {
+  await storage.remove(filesOfMedia(row));
+  await db.delete(media).where(eq(media.id, row.id));
 };
 
 // Täglicher Job: Upload-URLs, die nie benutzt wurden, samt eventuell hochgeladener Datei entfernen.

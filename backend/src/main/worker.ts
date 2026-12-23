@@ -16,6 +16,7 @@ if (!env.OPENAI_API_KEY)
 const handlers = createHandlers({
   env,
   database,
+  send: jobs.send,
   storage: Media.createS3Storage(env),
   sendMail: Email.createMailer(env.SMTP_URL, env.MAIL_FROM),
   moderate: Moderation.createModerator(env.OPENAI_API_KEY),
