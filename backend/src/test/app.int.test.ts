@@ -756,6 +756,85 @@ describe("moderation von bildern", () => {
   });
 });
 
+describe("sichtbarkeit für andere", () => {
+  // Autor mit je einem Post in Prüfung, gesperrt und veröffentlicht, dazu ein Follower
+  const authorWithPosts = async () => {
+    const author = await signUp(t);
+    const follower = await signUp(t);
+    await api(t, follower).post(`/users/${author.id}/follow`);
+    const processing = await createPost(author, 0);
+    const hidden = await createPost(author, 1, "verboten");
+    await t.handlers["media.process"]({ mediaId: hidden.mediaId });
+    const published = await createPost(author, 2);
+    await t.handlers["media.process"]({ mediaId: published.mediaId });
+    return { author, follower, processing, hidden, published };
+  };
+  const statusById = async (viewer: TestUser, url: string) =>
+    Object.fromEntries(
+      (await api(t, viewer).get(url)).body.data.map((p: { id: string; status: string }) => [p.id, p.status])
+    );
+
+  it.each([
+    ["in den Profil-Posts", (authorId: string) => `/users/${authorId}/posts`],
+    ["im Feed", () => "/feed"]
+  ])("zeigt Posts in Prüfung und gesperrte Posts %s nur dem Autor", async (_label, urlFor) => {
+    const { author, follower, processing, hidden, published } = await authorWithPosts();
+    expect(await statusById(author, urlFor(author.id))).toEqual({
+      [processing.id]: "processing",
+      [hidden.id]: "hidden",
+      [published.id]: "published"
+    });
+    expect(await statusById(follower, urlFor(author.id))).toEqual({ [published.id]: "published" });
+  });
+
+  it("verbirgt Posts in Prüfung und gesperrte Posts beim direkten Aufruf, beim Liken und in der Beitragszahl", async () => {
+    const { author, follower, processing, hidden, published } = await authorWithPosts();
+    const other = api(t, follower);
+    for (const post of [processing, hidden]) {
+      const notFound = { status: 404, body: { error: "post_not_found" } };
+      expect(await other.get(`/posts/${post.id}`)).toMatchObject(notFound);
+      expect(await other.post(`/posts/${post.id}/like`)).toMatchObject(notFound);
+    }
+    expect((await other.get(`/users/${author.id}`)).body.counts.posts).toBe(1);
+    expect((await other.get(`/posts/${published.id}`)).status).toBe(200);
+  });
+
+  it("zeigt unbestätigte Konten weder in Suche und Vorschlägen noch als Profil", async () => {
+    const viewer = api(t, await signUp(t));
+    const username = `geist${Date.now().toString(36)}`;
+    const signUpRes = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/sign-up/email",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { name: "Geist", username, email: `${username}@example.com`, password: "sehr-geheim-123" }
+    });
+    expect(signUpRes.statusCode).toBe(200);
+    // Mit den meisten Punkten stünde das Konto in den Vorschlägen ganz oben. Geprüft ist damit nur die Auffüllung
+    // nach Punkten, nicht „Freunde von Freunden“ (eigene Abfrage)
+    const [ghost] = await t.deps.database.db
+      .update(users)
+      .set({ totalEarnedLifepoints: 1_000_000 })
+      .where(eq(users.username, username))
+      .returning({ id: users.id });
+    const ids = async (url: string) => (await viewer.get(url)).body.data.map((x: { id: string }) => x.id);
+    const search = `/users/search?q=${username}`;
+    const suggestions = "/users/suggestions?limit=50";
+    const profiles = [`/users/${ghost!.id}`, `/users/by-username/${username}`];
+
+    expect(await ids(search)).toEqual([]);
+    expect(await ids(suggestions)).not.toContain(ghost!.id);
+    for (const url of profiles) {
+      expect(await viewer.get(url)).toMatchObject({ status: 404, body: { error: "user_not_found" } });
+    }
+
+    // Gegenprobe: Nach der Bestätigung ist dasselbe Konto überall zu finden
+    await t.deps.database.db.update(users).set({ emailVerified: true }).where(eq(users.id, ghost!.id));
+    expect(await ids(search)).toEqual([ghost!.id]);
+    expect(await ids(suggestions)).toContain(ghost!.id);
+    for (const url of profiles) expect((await viewer.get(url)).body.id).toBe(ghost!.id);
+  });
+});
+
 describe("dateien aufräumen", () => {
   // Alle Dateien eines Kontos: Originale unter uploads/, verarbeitete Bilder unter media/
   const filesOf = (user: TestUser) =>
