@@ -878,6 +878,40 @@ describe("sichtbarkeit für andere", () => {
     expect(await ids(suggestions)).toContain(ghost!.id);
     for (const url of profiles) expect((await viewer.get(url)).body.id).toBe(ghost!.id);
   });
+
+  const setVerified = (user: TestUser, emailVerified: boolean) =>
+    t.deps.database.db.update(users).set({ emailVerified }).where(eq(users.id, user.id));
+  const idsAt = async (viewer: TestUser, url: string) =>
+    (await api(t, viewer).get(url)).body.data.map((x: { id: string }) => x.id);
+
+  it("lässt unbestätigten Konten nicht folgen", async () => {
+    const [a, b, ghost] = [await signUp(t), await signUp(t), await signUp(t)];
+    await setVerified(ghost, false);
+    const follow = await api(t, a).post(`/users/${ghost.id}/follow`);
+    const following = await idsAt(a, `/users/${a.id}/following`);
+    await api(t, b).post(`/users/${a.id}/follow`);
+    const suggestions = await idsAt(b, "/users/suggestions");
+    expect({ follow, following, suggested: suggestions.includes(ghost.id) }).toEqual({
+      follow: { status: 404, body: { error: "user_not_found" } },
+      following: [],
+      suggested: false
+    });
+  });
+
+  // Solche Einträge konnten entstehen, bevor das Folgen unbestätigter Konten abgelehnt wurde
+  it("zeigt bereits gefolgte unbestätigte Konten erst nach der Bestätigung", async () => {
+    const [a, b, ghost] = [await signUp(t), await signUp(t), await signUp(t)];
+    await api(t, a).post(`/users/${ghost.id}/follow`);
+    await api(t, b).post(`/users/${a.id}/follow`);
+
+    await setVerified(ghost, false);
+    expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([]);
+    expect(await idsAt(b, "/users/suggestions")).not.toContain(ghost.id);
+
+    await setVerified(ghost, true);
+    expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([ghost.id]);
+    expect((await idsAt(b, "/users/suggestions"))[0]).toBe(ghost.id);
+  });
 });
 
 describe("dateien aufräumen", () => {
