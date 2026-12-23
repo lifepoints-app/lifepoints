@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import type { Handlers } from "../jobs/handlers.js";
 import { type JobName, type JobPayloads, type Jobs, startJobs } from "../jobs/queue.js";
@@ -16,7 +16,7 @@ const NAMES = Object.keys(PAYLOADS) as JobName[];
 
 let jobs: Jobs;
 let failing: JobName | null = null;
-const received: Partial<Record<JobName, unknown[]>> = {};
+let received: Partial<Record<JobName, unknown[]>> = {};
 const handlers = Object.fromEntries(
   NAMES.map((name) => [
     name,
@@ -30,12 +30,22 @@ const handlers = Object.fromEntries(
 // Der worker fragt die Warteschlangen alle zwei Sekunden ab
 const WAIT = { timeout: 10_000, interval: 100 };
 
+const clearQueues = async () => {
+  for (const name of NAMES) await jobs.boss.deleteAllJobs(name);
+};
+
 beforeAll(async () => {
   jobs = await startJobs(process.env.DATABASE_URL!, { supervise: false });
   // Reste anderer Testdateien: Der worker würde sie sonst zuerst abarbeiten
-  for (const name of NAMES) await jobs.boss.deleteAllJobs(name);
+  await clearQueues();
   await jobs.boss.unschedule("media.cleanup");
   await registerJobs(jobs.boss, handlers);
+});
+// Jeder Test beginnt mit leeren Warteschlangen: Sonst zählt der Wiederholversuch aus einem Test im nächsten mit
+beforeEach(async () => {
+  failing = null;
+  await clearQueues();
+  received = {};
 });
 afterAll(async () => jobs?.stop());
 
