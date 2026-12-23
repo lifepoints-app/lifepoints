@@ -63,6 +63,8 @@ describe("RegisterScreen", () => {
     expect(registerButton).toBeEnabled();
   });
 
+  // Deckt ab: Registrierung mit den eingegebenen Daten; der Link in der Bestätigungsmail führt zum Login in der App
+  // Ablauf: gültige Daten absenden, signUp mit exaktem callbackURL aufgerufen, weiter zur E-Mail-Bestätigung
   it("should successfully register with valid credentials", async () => {
     const { nameInput, mailInput, passwordInput, repeatPasswordInput, registerButton } = await setup();
     await fireEvent.changeText(nameInput, "TestUser");
@@ -71,14 +73,13 @@ describe("RegisterScreen", () => {
     await fireEvent.changeText(repeatPasswordInput, "Password123!");
     await fireEvent.press(registerButton);
     await waitFor(() => {
-      expect(authClient.signUp.email).toHaveBeenCalledWith(
-        expect.objectContaining({
-          email: "test@test.test",
-          password: "Password123!",
-          name: "TestUser",
-          username: "TestUser"
-        })
-      );
+      expect(authClient.signUp.email).toHaveBeenCalledWith({
+        email: "test@test.test",
+        password: "Password123!",
+        name: "TestUser",
+        username: "TestUser",
+        callbackURL: "lifepoints://auth/login"
+      });
       expect(router.replace).toHaveBeenCalledWith({
         pathname: "/auth/email-verification",
         params: { email: "test@test.test" }

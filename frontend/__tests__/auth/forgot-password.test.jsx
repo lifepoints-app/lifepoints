@@ -30,13 +30,18 @@ describe("ForgotPasswordScreen", () => {
     expect(mailInput.props.value).toBe("test@test.test");
   });
 
+  // Deckt ab: Der Link in der Passwort-Mail führt zum Screen für das neue Passwort; die Bestätigung bleibt auf dem Screen
+  // Ablauf: E-Mail mit Leerzeichen absenden, exakter redirectTo, keine Navigation, "Back to login" führt zum Login
   it("should show the confirmation on the screen after sending", async () => {
     const { mailInput, sendButton, findByText, getByRole } = await setup();
     await fireEvent.changeText(mailInput, " test@test.test ");
     await fireEvent.press(sendButton);
 
     expect(await findByText("If an account exists for this email, we sent you a link.")).toBeTruthy();
-    expect(authClient.requestPasswordReset).toHaveBeenCalledWith(expect.objectContaining({ email: "test@test.test" }));
+    expect(authClient.requestPasswordReset).toHaveBeenCalledWith({
+      email: "test@test.test",
+      redirectTo: "lifepoints://auth/reset-password"
+    });
     expect(router.replace).not.toHaveBeenCalled();
 
     await fireEvent.press(getByRole("button", { name: /back to login/i }));

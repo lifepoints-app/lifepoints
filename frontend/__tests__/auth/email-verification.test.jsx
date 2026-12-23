@@ -40,13 +40,18 @@ describe("EmailVerification", () => {
     expect(resendButton).toBeEnabled();
   });
 
+  // Deckt ab: Auch der Link in der erneut gesendeten Bestätigungsmail führt zum Login in der App
+  // Ablauf: Timer abwarten, erneut senden, Bestätigung sichtbar, exakter callbackURL, Button wieder gesperrt
   it("should show a confirmation after resending", async () => {
     const { resendButton, findByText } = await setup();
     await waitForTimer();
     await fireEvent.press(resendButton);
 
     expect(await findByText("We've sent you a new verification email.")).toBeTruthy();
-    expect(authClient.sendVerificationEmail).toHaveBeenCalledWith(expect.objectContaining({ email: "test@test.test" }));
+    expect(authClient.sendVerificationEmail).toHaveBeenCalledWith({
+      email: "test@test.test",
+      callbackURL: "lifepoints://auth/login"
+    });
     // Timer läuft wieder, erneutes Senden erst später
     expect(resendButton).toBeDisabled();
   });
