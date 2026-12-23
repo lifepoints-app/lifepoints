@@ -82,7 +82,7 @@ let counter = 0;
 
 export type TestUser = { readonly id: string; readonly email: string; readonly cookie: string; readonly name: string };
 
-const cookieFrom = (setCookie: string | string[] | undefined): string =>
+export const cookieFrom = (setCookie: string | string[] | undefined): string =>
   (Array.isArray(setCookie) ? setCookie : setCookie ? [setCookie] : []).map((c) => c.split(";")[0]).join("; ");
 
 // Registriert einen User über better-auth, bestätigt die E-Mail direkt in der Datenbank und meldet ihn an.

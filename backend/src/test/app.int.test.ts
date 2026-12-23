@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { media, pointTransactions, users } from "../db/schema.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
-import { api, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
+import { api, cookieFrom, createTestApp, signUp, type TestApp, testJpeg, type TestUser } from "./helpers.js";
 
 let t: TestApp;
 let taskIds: { slug: string; id: string; lifepoints: number; points: { easy: number; middle: number; hard: number } }[];
@@ -40,6 +40,22 @@ const publicFilesOf = (user: TestUser) =>
   [...t.storage.objects.keys()].filter((key) => key.startsWith(`media/${user.id}/`));
 
 describe("auth", () => {
+  // Fordert einen Passwort-Reset an und liest den Token aus der verschickten Mail
+  const requestResetToken = async (email: string) => {
+    const request = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/request-password-reset",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { email, redirectTo: "http://localhost:8081/auth/reset-password" }
+    });
+    expect(request.statusCode).toBe(200);
+    // Die Bestätigungsmail der Registrierung geht an dieselbe Adresse, daher nach dem Reset-Link suchen
+    return t.sent
+      .filter((j) => j.name === "email.send" && (j.data as { to: string }).to === email)
+      .map((j) => (j.data as { text: string }).text.match(/reset-password\/([^?\s]+)/)?.[1])
+      .find(Boolean)!;
+  };
+
   it("verlangt eine Session", async () => {
     expect((await api(t, null).get("/me")).status).toBe(401);
   });
@@ -80,18 +96,7 @@ describe("auth", () => {
   it("lehnt beim Passwort-Reset das bisherige Passwort ab", async () => {
     const u = await signUp(t);
     const headers = { "content-type": "application/json", origin: "http://localhost:6767" };
-    const request = await t.app.inject({
-      method: "POST",
-      url: "/api/auth/request-password-reset",
-      headers,
-      payload: { email: u.email, redirectTo: "http://localhost:8081/auth/reset-password" }
-    });
-    expect(request.statusCode).toBe(200);
-    // Die Bestätigungsmail der Registrierung geht an dieselbe Adresse, daher nach dem Reset-Link suchen
-    const token = t.sent
-      .filter((j) => j.name === "email.send" && (j.data as { to: string }).to === u.email)
-      .map((j) => (j.data as { text: string }).text.match(/reset-password\/([^?\s]+)/)?.[1])
-      .find(Boolean)!;
+    const token = await requestResetToken(u.email);
     const reset = (newPassword: string) =>
       t.app.inject({ method: "POST", url: "/api/auth/reset-password", headers, payload: { newPassword, token } });
 
@@ -101,6 +106,40 @@ describe("auth", () => {
 
     // Der Link bleibt gültig, ein anderes Passwort klappt
     expect((await reset("ganz-neues-passwort-456")).statusCode).toBe(200);
+  });
+
+  // Wer das Passwort zurücksetzt, will fremde Zugriffe loswerden: Alle Geräte müssen sich neu anmelden
+  it("beendet beim Passwort-Reset alle bestehenden Sessions", async () => {
+    const u = await signUp(t);
+    const bystander = await signUp(t);
+    const signIn = (password: string) =>
+      t.app.inject({
+        method: "POST",
+        url: "/api/auth/sign-in/email",
+        headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+        payload: { email: u.email, password }
+      });
+    const secondDevice = { ...u, cookie: cookieFrom((await signIn("sehr-geheim-123")).headers["set-cookie"]) };
+    expect((await api(t, u).get("/me")).status).toBe(200);
+    expect((await api(t, secondDevice).get("/me")).status).toBe(200);
+
+    const reset = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/reset-password",
+      headers: { "content-type": "application/json", origin: "http://localhost:6767" },
+      payload: { newPassword: "ganz-neues-passwort-456", token: await requestResetToken(u.email) }
+    });
+    expect(reset.statusCode).toBe(200);
+
+    expect((await api(t, u).get("/me")).status).toBe(401);
+    expect((await api(t, secondDevice).get("/me")).status).toBe(401);
+    expect((await api(t, bystander).get("/me")).status).toBe(200);
+
+    expect((await signIn("sehr-geheim-123")).statusCode).toBe(401);
+    const fresh = await signIn("ganz-neues-passwort-456");
+    expect(fresh.statusCode).toBe(200);
+    const newSession = { ...u, cookie: cookieFrom(fresh.headers["set-cookie"]) };
+    expect((await api(t, newSession).get("/me")).status).toBe(200);
   });
 
   it("lehnt beim Passwort-Ändern das aktuelle Passwort als neues ab", async () => {
