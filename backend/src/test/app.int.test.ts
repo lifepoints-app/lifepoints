@@ -197,6 +197,31 @@ describe("runs, punkte und level", () => {
     expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe("run_not_active");
   });
 
+  // Ein zweites Konto kennt die Run-ID, darf den Durchlauf aber weder verändern noch von seiner Existenz erfahren
+  it.each([
+    ["abschließen", "complete"],
+    ["abbrechen", "abandon"]
+  ])("lässt fremde Durchläufe nicht %s", async (_label, action) => {
+    const owner = api(t, await signUp(t));
+    const stranger = api(t, await signUp(t));
+    const { run } = (await owner.post("/runs", { taskId: task(0).id })).body;
+
+    expect(await stranger.post(`/runs/${run.id}/${action}`)).toMatchObject({
+      status: 404,
+      body: { error: "run_not_found" }
+    });
+    expect((await owner.get("/runs")).body.data).toEqual([expect.objectContaining({ id: run.id, status: "active" })]);
+    for (const account of [owner, stranger]) {
+      expect((await account.get("/me")).body).toMatchObject({
+        progress: { lifepoints: 0 },
+        counts: { completedTasks: 0 }
+      });
+    }
+
+    // Gegenprobe: derselbe Aufruf klappt für den Besitzer
+    expect((await owner.post(`/runs/${run.id}/${action}`)).status).toBe(200);
+  });
+
   it("zählt Streaks über Tage und berechnet Level aus den verdienten LP", async () => {
     const u = await signUp(t, { timezone: "Europe/Berlin" });
     const a = api(t, u);
