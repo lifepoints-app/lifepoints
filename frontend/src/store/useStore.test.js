@@ -38,8 +38,9 @@ describe("useStore persist", () => {
     expect(migrated("https://cdn.example/avatar.webp").avatar).toBe("https://cdn.example/avatar.webp");
   });
 
-  // Deckt ab: Version 4 verwirft die Profilfelder von Trophäen, Rahmen und Push; Stammdaten und friends bleiben
-  // Ablauf: gespeicherter Stand der Version 3 mit allen alten Feldern, migrate, nur noch Stammdaten und friends
+  // Deckt ab: Version 4 verwirft die Profilfelder von Trophäen, Rahmen und Push, Version 5 die lokale
+  // Liste friends (Folgen liegt auf dem Server); die Stammdaten bleiben
+  // Ablauf: gespeicherter Stand der Version 3 mit allen alten Feldern, migrate, nur noch Stammdaten
   it("verwirft beim Laden eines Stands der Version 3 die entfernten Profilfelder", () => {
     const { migrate, version } = useStore.persist.getOptions();
     const stored = {
@@ -67,7 +68,7 @@ describe("useStore persist", () => {
       }
     };
 
-    expect(version).toBe(4);
+    expect(version).toBe(5);
     expect(migrate(stored, 3)).toEqual({
       isAuthenticated: true,
       needsOnboarding: false,
@@ -76,8 +77,7 @@ describe("useStore persist", () => {
         name: "Anna",
         username: "anna",
         description: "Hallo",
-        avatar: "https://cdn.example/avatar.webp",
-        friends: ["user-2"]
+        avatar: "https://cdn.example/avatar.webp"
       }
     });
   });

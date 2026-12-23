@@ -7,6 +7,8 @@ import { uploadImage } from "@/api/media/uploadImage";
 
 import { profileKeys } from "./profileOptions";
 import { useUpdateProfile } from "./useUpdateProfile";
+import { postsKeys } from "../posts/postsOptions";
+import { usersKeys } from "../users/usersOptions";
 
 const mockApiRequest = jest.fn();
 jest.mock("@/api/client/api", () => ({
@@ -59,6 +61,19 @@ describe("useUpdateProfile", () => {
     });
     expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ username: "anna", avatar: null });
     expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeUndefined();
+  });
+
+  it("marks posts and the own public profile as outdated, they still show the old name", async () => {
+    queryClient.setQueryData(postsKeys.feed, { pages: [], pageParams: [] });
+    queryClient.setQueryData(usersKeys.profile("anna"), { id: "user-1" });
+    mockApiRequest.mockResolvedValueOnce(meDto(null));
+    const { result } = await renderHook(() => useUpdateProfile(), { wrapper });
+
+    await act(() => result.current.mutateAsync({ ...form, avatarImage: null }));
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(queryClient.getQueryState(postsKeys.feed).isInvalidated).toBe(true);
+    expect(queryClient.getQueryState(usersKeys.profile("anna")).isInvalidated).toBe(true);
   });
 
   it("uploads a new picture first and sends its mediaId in the same PATCH", async () => {

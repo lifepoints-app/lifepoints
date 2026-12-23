@@ -52,12 +52,18 @@ describe("useSyncProfile", () => {
     expect(mockUpdateProfile).not.toHaveBeenCalled();
   });
 
-  it("writes name, username and bio from /me into the store", async () => {
-    mockProfileData = { name: "Tom", username: "tom_h", description: "Hi", avatar: null };
+  it("writes ID, name, username and bio from /me into the store", async () => {
+    mockProfileData = { id: "user-1", name: "Tom", username: "tom_h", description: "Hi", avatar: null };
 
     await renderSync();
 
-    expect(mockUpdateProfile).toHaveBeenCalledWith({ name: "Tom", username: "tom_h", description: "Hi", avatar: null });
+    expect(mockUpdateProfile).toHaveBeenCalledWith({
+      id: "user-1",
+      name: "Tom",
+      username: "tom_h",
+      description: "Hi",
+      avatar: null
+    });
     expect(useStore.getState().updateProfile).toBeDefined();
   });
 

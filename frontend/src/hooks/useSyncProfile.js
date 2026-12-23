@@ -26,6 +26,7 @@ export const useSyncProfile = () => {
     if (!data) return;
 
     useStore.getState().updateProfile({
+      id: data.id,
       name: data.name,
       username: data.username,
       description: data.description ?? "",

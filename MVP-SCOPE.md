@@ -1,6 +1,6 @@
 # LifePoints – MVP-Scope
 
-Stand: 2026-12-10 · Branch `develop` (nach Ticket 254: Fortschritt, Journal, laufende Tasks, Quests und eigene Posts vom Server)
+Stand: 2026-12-23 · Branch `mvp/social-backend` (Fortschritt, Journal, laufende Tasks, Quests, Posts, Likes, Folgen und Profile vom Server)
 
 Ziel des MVP: der erste echte Testlauf mit dem Kern-Loop **Anmelden → Task tracken → abhaken → LP/XP/Level → teilen & Freunden folgen**.
 
@@ -16,9 +16,10 @@ Dieser Branch enthält nur den MVP-Umfang. Es gibt keine Feature-Flags: Features
 | Task-Detail | Beschreibung, eigene Historie, „Track now“, Erledigt-Haken; läuft der Task schon, stattdessen „Fertig“ |
 | Belohnung | LP, XP, Level, LevelUp-Modal, LP-Anzeige im Toolbar |
 | Quests | Daily/Weekly-Quests im QuestModal aus `GET /quests` (Fortschritt und Reset vom Server), Einlösen über `POST /quests/:id/claim`. Nur Quests mit automatischem Trigger (`TASK_COMPLETED`) |
-| Home-Feed | Bild-Posts aus `GET /feed` (eigene und gefolgte) oben, Mock-Posts darunter; Aktionsleiste „Herz + Like-Zahl“ links und „Teilen“ rechts |
+| Home-Feed | Bild-Posts aus `GET /feed` (eigene und gefolgte), am Listenende lädt die nächste Seite; Aktionsleiste „Herz + Like-Zahl“ links und „Teilen“ rechts |
 | Post erstellen | Zwei Screens: Bild aus der Galerie (Web: System-Dateidialog) und ein in den letzten 24 h erledigter Task (`post/create`), dann Beschreibung und ein Button „Teilen“ (`post/details`); immer öffentlich (kein Schalter), gespeichert über `POST /posts` |
-| Social | „Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, Einladen-Karte (nur hier, nicht im Profil) |
+| Social | „Freunde“: einseitig folgen, Live-Suche (Teil von Name oder Benutzername), Vorschläge, alles vom Server; Einladen-Karte (nur hier, nicht im Profil) |
+| Fremdes Profil | `user/[username]`: Header mit Folgen-Button und die Posts des Nutzers |
 | Profil | Header (Avatar, Name, Level/XP), Journal, Profil bearbeiten |
 | Settings | Profil, Sicherheit, Sprache, Hilfe, Datenschutz, AGB, Logout |
 
@@ -38,6 +39,7 @@ Entfernt, weil sie nicht zum Core Loop gehören (in der Git-Historie vor dem MVP
 - Registrierung leitet auf die existierende Route `/auth/email-verification`, nicht mehr auf `/auth/verify-email`.
 - Feed: kein Platzhalter-Link `task/dasIstNurEinPlatzhalter` mehr. Task-Zeile und LP kommen aus dem Post.
 - Eigene Posts liegen auf dem Server: Bild per signiertem Direkt-Upload (`POST /media/uploads`), dann `POST /posts` mit dem erledigten Durchlauf (`taskRunId`). Bis der worker das Bild geprüft hat, sieht nur der Autor den Post mit Hinweis; der Feed lädt so lange alle 5 s nach, solange der Home-Tab sichtbar ist und höchstens 2 Minuten nach dem Posten. Lehnt die Prüfung Bild oder Text ab, bleibt der Post versteckt und der Autor sieht einen Hinweis mit zwei Knöpfen: „Neu posten“ (nur innerhalb der 24 h; löscht den Post über `DELETE /posts/:id` und öffnet „Post erstellen“ mit Task und Text) und „Post löschen“ (mit Rückfrage). Veröffentlichte Posts haben weiterhin keinen Löschen-Knopf. `myPosts` im Store gibt es nicht mehr.
+- Likes und Folgen liegen auf dem Server. Die App ändert die Anzeige sofort in allen geladenen Listen und springt bei einem Fehler mit Hinweis auf den zuletzt bestätigten Stand zurück. Nach dem Folgen und Entfolgen lädt der Feed neu; Posts eines entfolgten Nutzers verschwinden sofort. Freunde, fremde Profile und Feed haben Lade-, Leer- und Fehlerzustände. Mock-Posts, Mock-Profile und die lokale Liste `friends` gibt es nicht mehr (alte Stände verlieren sie beim Update).
 - Profil nutzt `useProfileView` (Stammdaten und Fortschritt aus `GET /me`); Journal-Vorschau, Journal-Seite (Cursor-Paginierung) und die Historie auf der Task-Detailseite kommen aus `GET /runs?status=done`. „Profil bearbeiten“ speichert über `PATCH /me` (Name, Benutzername, Bio) und zeigt Fehler wie einen vergebenen Benutzernamen an. Ein neues Profilbild wird beim Speichern hochgeladen (`POST /media/uploads` mit `purpose: "avatar"`, dann `PATCH /me` mit `avatarMediaId`); bis der worker es verarbeitet hat, zeigt die App das gewählte Bild als Vorschau und lädt `GET /me` alle 3 s nach, höchstens 2 Minuten. Das Profilbild kommt nur vom Backend (URL oder `null`, dann die Initiale); lokal gewählte Bilder älterer App-Versionen werden beim Update verworfen.
 
 ## Backend für den MVP (Branch `mvp-backend`)
@@ -65,12 +67,13 @@ Die App meldet sich über den better-auth-Expo-Client an (Appwrite ist entfernt)
 | Quests (QuestModal) | `GET /quests`, `POST /quests/:id/claim` |
 | Profil, Profil bearbeiten | `GET /me`, `PATCH /me` |
 | Home-Feed, Post erstellen | `GET /feed`, `POST /media/uploads` (+ Direkt-Upload), `POST /posts` |
+| Like | `POST /posts/:id/like`, `DELETE /posts/:id/like` |
+| Freunde | `GET /users/:id/following`, `GET /users/suggestions`, `GET /users/search`, `POST /users/:id/follow`, `DELETE /users/:id/follow` |
+| Fremdes Profil | `GET /users/by-username/:name`, `GET /users/:id/posts` |
 
-Noch nicht angebunden (die App nutzt dafür weiter Store oder Mock-Daten): Likes (zählen nur lokal), Folgen/Suche/Vorschläge, Offline-Sync (`GET /sync/pull`, `POST /sync/push`).
+Noch nicht angebunden: Offline-Sync (`GET /sync/pull`, `POST /sync/push`).
 
 ## Bekannte Restpunkte
 
-- Freunde-Vorschläge basieren noch auf Mock-Daten (`mocks/PublicProfile.js`); unter den echten Posts zeigt der Feed weiter die Mock-Posts aus `mocks/FeedData.js`.
-- Feed-Paginierung mit Mock-Posts: Die nächste Seite aus `GET /feed` lädt erst am Ende der Mock-Posts und wird über ihnen eingefügt, die Liste springt dabei. Tritt erst ab mehr als 20 echten Posts auf und entfällt, wenn die Mock-Posts mit der Anbindung von Folgen und Feed rausfliegen (`hooks/useHome.js`). Bis dahin nicht fixen.
 - Quest- und Task-Titel kommen in der Sprache, die der Server für den User gespeichert hat; die App meldet einen Sprachwechsel noch nicht ans Backend.
-- Auf dem Gerät gespeichert (`partialize` in `store/useStore.js`) werden Login-Status, offenes Onboarding des Kontos (`needsOnboarding`, Quelle ist das Backend), Insta-Track-Einstellung und das ganze `profile`. Das Profil hält eine Kopie der Stammdaten aus `GET /me` (Offline-Rückfall) und die rein lokale Liste `friends`. Ein Logout leert das ganze Profil; nur die Insta-Track-Einstellung bleibt. Aufteilen erst mit der Anbindung von Folgen, solange `friends` lokal bleibt.
+- Auf dem Gerät gespeichert (`partialize` in `store/useStore.js`) werden Login-Status, offenes Onboarding des Kontos (`needsOnboarding`, Quelle ist das Backend), Insta-Track-Einstellung und das ganze `profile`. Das Profil hält eine Kopie der Stammdaten aus `GET /me` (Offline-Rückfall). Ein Logout leert das ganze Profil; nur die Insta-Track-Einstellung bleibt.

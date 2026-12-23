@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { router } from "expo-router";
 
+import FormError from "@/components/auth/FormError";
 import { Spacing } from "@/constants/Spacing";
 import { useAppTheme } from "@/hooks/useAppTheme";
 import { useFeedItem } from "@/hooks/useFeedItem";
@@ -20,11 +21,15 @@ import Separator from "../ui/Separator";
 
 const FeedItem = memo(
   ({
+    authorId,
     username,
     avatar,
     description,
     image,
-    initialLikes = 120,
+    likeCount = 0,
+    likedByMe = false,
+    // false: kein Link zum Profil (Autor ohne Profilseite oder Post auf seiner eigenen Profilseite)
+    hasProfile = true,
     id,
     taskName,
     taskId,
@@ -41,14 +46,18 @@ const FeedItem = memo(
     const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
     const { t } = useTranslation("home");
 
+    const myId = useStore((state) => state.profile?.id);
     const myUsername = useStore((state) => state.profile?.username);
     const myName = useStore((state) => state.profile?.name);
-    const isOwner = useMemo(() => username === myUsername, [username, myUsername]);
+    // Über die ID: der Benutzername im Post kann nach einer Änderung noch der alte sein. Die eigene ID fehlt im Store
+    // nur, bis GET /me zum ersten Mal geantwortet hat.
+    const isOwner = myId && authorId ? authorId === myId : username === myUsername;
     const avatarName = isOwner ? myName || username : username;
-    const { isLiked, likesCount, heartScale, heartOpacity, handleLike, handleShare, handleDoubleTap } = useFeedItem({
-      initialLikes: initialLikes,
-      username: username,
-      description: description
+    const { isLikeError, heartScale, heartOpacity, handleLike, handleShare, handleDoubleTap } = useFeedItem({
+      id,
+      isLiked: likedByMe,
+      username,
+      description
     });
 
     // Nur fremde Posts verlinken auf das Nutzerprofil; der eigene Name ist nicht anklickbar
@@ -58,7 +67,7 @@ const FeedItem = memo(
         params: { sourceId: id }
       });
     }, [username, id]);
-    const onProfilePress = isOwner ? undefined : navigateToProfile;
+    const onProfilePress = isOwner || !hasProfile ? undefined : navigateToProfile;
 
     const handleTaskPress = useCallback(() => router.push(`/task/${taskId}`), [taskId]);
 
@@ -106,10 +115,15 @@ const FeedItem = memo(
           ) : null}
           <FeedItemActionBar
             handleLike={handleLike}
-            isLiked={isLiked}
+            isLiked={likedByMe}
             handleShare={handleShare}
-            likesCount={likesCount}
+            likesCount={likeCount}
           />
+          {isLikeError ? (
+            <View style={styles.likeError}>
+              <FormError message={t("Your like could not be changed. Please try again.")} />
+            </View>
+          ) : null}
           <FeedItemFooter
             username={username}
             description={description}
@@ -135,6 +149,10 @@ const getStyles = (theme) =>
       color: theme.textMuted,
       paddingHorizontal: Spacing.md,
       paddingTop: Spacing.sm
+    },
+    likeError: {
+      paddingHorizontal: Spacing.md - Spacing.xs,
+      paddingBottom: Spacing.sm
     }
   });
 

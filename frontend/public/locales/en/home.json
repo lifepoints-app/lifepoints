@@ -54,5 +54,10 @@
   "Delete this post?": "Delete this post?",
   "Cancel": "Cancel",
   "The post could not be deleted. Please try again.": "The post could not be deleted. Please try again.",
-  "This task was completed more than 24 hours ago and can no longer be posted.": "This task was completed more than 24 hours ago and can no longer be posted."
+  "This task was completed more than 24 hours ago and can no longer be posted.": "This task was completed more than 24 hours ago and can no longer be posted.",
+  "Your feed is still empty": "Your feed is still empty",
+  "Follow friends or share your first good deed.": "Follow friends or share your first good deed.",
+  "Find friends": "Find friends",
+  "More posts could not be loaded.": "More posts could not be loaded.",
+  "Your like could not be changed. Please try again.": "Your like could not be changed. Please try again."
 }

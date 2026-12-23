@@ -5,6 +5,7 @@ import Animated from "react-native-reanimated";
 
 import { router } from "expo-router";
 
+import FormError from "@/components/auth/FormError";
 import { Icon } from "@/components/icons/Icon";
 import AppButton from "@/components/ui/AppButton";
 import AppText from "@/components/ui/AppText";
@@ -12,22 +13,19 @@ import { getLeagueData } from "@/constants/Progression";
 import { Radius } from "@/constants/Radius";
 import { Spacing } from "@/constants/Spacing";
 import { useAppTheme } from "@/hooks/useAppTheme";
-import useStore from "@/store/useStore";
 
 import ProfileHeaderSkeleton from "./ProfileHeaderSkeleton";
 import LevelProgress from "../LevelProgress";
 import AppBadge from "../ui/AppBadge";
 import Avatar from "../ui/Avatar";
 
-const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileData }) => {
+// Fremdes Profil: profileData.isFollowing und onToggleFollow steuern den Folgen-Button; followError erscheint darunter
+const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileData, onToggleFollow, followError }) => {
   const MyTheme = useAppTheme();
   const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
   const { t } = useTranslation("profile");
   const profile = profileData || {};
-  const addFriend = useStore((state) => state.addFriend);
-  const removeFriend = useStore((state) => state.removeFriend);
-  const friendList = useStore((state) => state.profile?.friends);
-  const isFriend = isExternUser ? friendList?.includes(profile.id) : false;
+  const isFollowing = isExternUser && Boolean(profile.isFollowing);
   const leagueName = profile?.leagueName || "Unranked";
   const rankName = profile?.rankName || "Newbie";
   const league = getLeagueData(leagueName);
@@ -37,18 +35,7 @@ const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileD
 
   const transitionTag = sourceId ? `avatar-${profile.username}-${sourceId}` : `avatar-${profile.username}`;
 
-  const handlePrimaryAction = useCallback(() => {
-    if (isExternUser) {
-      // Einseitiges Folgen (Toggle)
-      if (isFriend) {
-        removeFriend(profile.id);
-      } else {
-        addFriend(profile.id);
-      }
-    } else {
-      router.push("/setting/edit-profile");
-    }
-  }, [isExternUser, isFriend, addFriend, removeFriend, profile.id]);
+  const handleEditProfile = useCallback(() => router.push("/setting/edit-profile"), []);
 
   const AvatarWrapper = isExternUser ? Animated.View : View;
   const wrapperProps = isExternUser ? { sharedTransitionTag: transitionTag } : {};
@@ -97,10 +84,10 @@ const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileD
 
           <View style={styles.actionButtons}>
             <AppButton
-              title={isExternUser ? (isFriend ? t("Following") : t("Follow")) : t("Edit Profile")}
+              title={isExternUser ? (isFollowing ? t("Following") : t("Follow")) : t("Edit Profile")}
               icon={
                 isExternUser ? (
-                  isFriend ? (
+                  isFollowing ? (
                     <Icon name="checkmark" size={16} color={MyTheme.textOnAccent} />
                   ) : (
                     <Icon name="add" size={16} color={MyTheme.textOnAccent} />
@@ -109,7 +96,10 @@ const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileD
                   <Icon name="pencil" size={16} color={MyTheme.textOnAccent} />
                 )
               }
-              onPress={handlePrimaryAction}
+              onPress={isExternUser ? onToggleFollow : handleEditProfile}
+              accessibilityLabel={
+                isExternUser ? `${isFollowing ? t("Unfollow") : t("Follow")} ${profile.name}` : undefined
+              }
             />
             <AppButton
               title={isExternUser ? t("Share Profile") : t("Share Stats")}
@@ -117,6 +107,11 @@ const ProfileHeader = memo(({ isLoading, isExternUser = true, sourceId, profileD
               variant="secondary"
             />
           </View>
+          {followError ? (
+            <View style={styles.followError}>
+              <FormError message={followError} />
+            </View>
+          ) : null}
         </>
       )}
     </View>
@@ -147,6 +142,9 @@ const getStyles = (theme) =>
       flexDirection: "row",
       gap: Spacing.md,
       marginTop: Spacing.lg
+    },
+    followError: {
+      marginTop: Spacing.sm
     },
     levelBadge: {
       position: "absolute",
