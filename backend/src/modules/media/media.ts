@@ -83,7 +83,7 @@ export const processUpload = async (
       .where(eq(media.id, row.id))
       .returning();
     await storage.remove([row.uploadKey]);
-    return { status: "rejected", media: updated!, reason };
+    return updated ? { status: "rejected", media: updated, reason } : { status: "skipped" };
   };
 
   const original = await storage.get(row.uploadKey);
@@ -128,7 +128,12 @@ export const processUpload = async (
     .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
     .where(eq(media.id, row.id))
     .returning();
-  return { status: "ready", media: updated! };
+  if (!updated) {
+    // Während der Verarbeitung gelöscht: die eben abgelegten Dateien kennt sonst niemand mehr
+    await discardMedia(db, storage, { ...row, displayKey, thumbKey });
+    return { status: "skipped" };
+  }
+  return { status: "ready", media: updated };
 };
 
 export const toImageDto = (
@@ -164,6 +169,10 @@ export const filesOfUser = async (db: Db, ownerId: string): Promise<readonly str
 
 export const filesOfMedia = (row: Pick<MediaRow, "uploadKey" | "displayKey" | "thumbKey">): readonly string[] =>
   [row.uploadKey, row.displayKey, row.thumbKey].filter((k): k is string => k !== null);
+
+// Löscht den Eintrag eines Mediums und gibt seine Dateien zurück, die der worker entfernen soll.
+export const deleteMedia = async (tx: Tx, mediaId: string): Promise<readonly string[]> =>
+  (await tx.delete(media).where(eq(media.id, mediaId)).returning()).flatMap(filesOfMedia);
 
 // Entfernt frühere Avatare eines Users, sobald der neue verarbeitet ist (oder alle, wenn er den Avatar löscht).
 // Laufende Uploads (pending/processing) bleiben unberührt. Gibt die zu löschenden Dateien zurück.

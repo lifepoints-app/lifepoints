@@ -1029,6 +1029,56 @@ describe("dateien aufräumen", () => {
     expect((await api(t, own.user).get("/me")).body.image).toContain(newAvatar[0]);
     await expectUntouched(foreign);
   });
+
+  // Löschen (API), Lösch-Job und Verarbeitung (worker) können in jeder Reihenfolge zusammentreffen
+  describe("post gelöscht, solange sein Bild verarbeitet wird", () => {
+    type Steps = { readonly del: () => Promise<unknown>; readonly process: () => Promise<void> };
+    const deleteDuringCheck =
+      (flagged: boolean) =>
+      async ({ del, process }: Steps) => {
+        t.setModerate(async () => {
+          await withDeleteJobs(del);
+          return { flagged, categories: [] };
+        });
+        await process();
+      };
+
+    afterEach(() => t.setModerate(null));
+
+    it.each<[string, (steps: Steps) => Promise<void>]>([
+      [
+        "vor der Verarbeitung",
+        ({ del, process }) =>
+          withDeleteJobs(async () => {
+            await del();
+            await process();
+          })
+      ],
+      [
+        "vor der Verarbeitung, Lösch-Job schon gelaufen",
+        async ({ del, process }) => {
+          await withDeleteJobs(del);
+          await process();
+        }
+      ],
+      ["während der Bildprüfung", deleteDuringCheck(false)],
+      ["während der Bildprüfung, Bild auffällig", deleteDuringCheck(true)]
+    ])("%s: hinterlässt weder Dateien noch Medien-Eintrag", async (_label, run) => {
+      const own = await accountWithFiles();
+      const foreign = await accountWithFiles();
+      const post = await createPost(own.user, 1);
+
+      await run({
+        del: async () => expect((await api(t, own.user).del(`/posts/${post.id}`)).status).toBe(204),
+        process: () => expect(t.handlers["media.process"]({ mediaId: post.mediaId })).resolves.toBeUndefined()
+      });
+
+      expect([...t.storage.objects.keys()].filter((k) => k.includes(post.mediaId))).toEqual([]);
+      expect(await t.deps.database.db.select().from(media).where(eq(media.id, post.mediaId))).toEqual([]);
+      await expectUntouched(own);
+      await expectUntouched(foreign);
+    });
+  });
 });
 
 describe("review-fixes", () => {

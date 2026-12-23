@@ -126,8 +126,7 @@ export const deletePost = async (
     .where(and(eq(posts.id, postId), eq(posts.authorId, authorId)))
     .returning();
   if (!post) return err("post_not_found");
-  const media = (await Media.getMediaByIds(tx, [post.mediaId])).get(post.mediaId);
-  return ok(media ? Media.filesOfMedia(media) : []);
+  return ok(await Media.deleteMedia(tx, post.mediaId));
 };
 
 export type LikeState = { readonly likeCount: number; readonly likedByMe: boolean };

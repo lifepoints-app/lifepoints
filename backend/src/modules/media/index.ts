@@ -2,8 +2,8 @@
 import {
   claimUpload,
   createUpload,
+  deleteMedia,
   discardMedia,
-  filesOfMedia,
   filesOfUser,
   getMediaByIds,
   processUpload,
@@ -23,7 +23,7 @@ export default {
   toImageDto,
   getMediaByIds,
   filesOfUser,
-  filesOfMedia,
+  deleteMedia,
   retireAvatars,
   discardMedia,
   removeUnusedUploads,
