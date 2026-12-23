@@ -1,4 +1,4 @@
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import { authClient } from "@/api/client/authClient";
@@ -17,6 +17,13 @@ const setup = async () => {
     repeatPasswordInput: passwordInputs[1],
     registerButton: utils.getByRole("button", { name: /register/i })
   };
+};
+
+// Ganzer Bereich eines Eingabefelds samt Fehlertext: der größte Vorfahre, der nur dieses eine Feld enthält
+const fieldOf = (input) => {
+  let field = input;
+  while (within(field.parent).getAllByPlaceholderText(/./).length === 1) field = field.parent;
+  return within(field);
 };
 
 describe("RegisterScreen", () => {
@@ -95,12 +102,15 @@ describe("RegisterScreen", () => {
     await fireEvent.press(registerButton);
   };
 
+  // Deckt ab: Der Fehler steht am E-Mail-Feld und verschwindet, sobald die E-Mail geändert wird
+  // Ablauf: Backend meldet vergebene E-Mail, Meldung im E-Mail-Feld, keine Navigation, E-Mail ändern, Meldung weg
   it("should show an inline error at the email field if the email is already registered", async () => {
     authClient.signUp.email.mockResolvedValueOnce({ data: null, error: { code: "USER_ALREADY_EXISTS", status: 422 } });
     const utils = await setup();
     await fillAndSubmit(utils);
 
     expect(await utils.findByText("An account with this email already exists.")).toBeTruthy();
+    expect(fieldOf(utils.mailInput).queryByText("An account with this email already exists.")).toBeTruthy();
     expect(router.replace).not.toHaveBeenCalled();
 
     // Verschwindet, sobald die E-Mail geändert wird
@@ -108,6 +118,8 @@ describe("RegisterScreen", () => {
     expect(utils.queryByText("An account with this email already exists.")).toBeNull();
   });
 
+  // Deckt ab: Der Fehler steht am Benutzernamen und bleibt, bis dieser geändert wird
+  // Ablauf: Backend meldet vergebenen Namen, Meldung im Namensfeld, E-Mail ändern, Meldung bleibt, Name ändern, Meldung weg
   it("should show an inline error at the username field if the username is taken", async () => {
     authClient.signUp.email.mockResolvedValueOnce({
       data: null,
@@ -117,6 +129,7 @@ describe("RegisterScreen", () => {
     await fillAndSubmit(utils);
 
     expect(await utils.findByText("Username is already taken.")).toBeTruthy();
+    expect(fieldOf(utils.nameInput).queryByText("Username is already taken.")).toBeTruthy();
 
     // Eine Änderung an der E-Mail lässt den Fehler am Benutzernamen stehen
     await fireEvent.changeText(utils.mailInput, "other@test.test");
@@ -125,12 +138,17 @@ describe("RegisterScreen", () => {
     expect(utils.queryByText("Username is already taken.")).toBeNull();
   });
 
+  // Deckt ab: Ein allgemeiner Fehler steht im Formular, aber an keinem Feld (sonst sucht der User dort den Fehler)
+  // Ablauf: Anfrage scheitert, Meldung sichtbar, in keinem der vier Felder, keine Navigation
   it("should show a general inline error if the request fails", async () => {
     authClient.signUp.email.mockRejectedValueOnce(new Error("Network Error"));
     const utils = await setup();
     await fillAndSubmit(utils);
 
     expect(await utils.findByText("Something went wrong. Please try again.")).toBeTruthy();
+    [utils.nameInput, utils.mailInput, utils.passwordInput, utils.repeatPasswordInput].forEach((input) => {
+      expect(fieldOf(input).queryByText("Something went wrong. Please try again.")).toBeNull();
+    });
     expect(router.replace).not.toHaveBeenCalled();
   });
 });
