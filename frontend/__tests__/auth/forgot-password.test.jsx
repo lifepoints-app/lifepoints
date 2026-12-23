@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import ForgotPasswordScreen from "@/app/auth/forgot-password";
 
 const setup = async () => {
@@ -45,7 +45,6 @@ describe("ForgotPasswordScreen", () => {
 
   it("should show an inline error and stay on the form if the backend rejects the request", async () => {
     authClient.requestPasswordReset.mockResolvedValueOnce({ data: null, error: { status: 429 } });
-    authErrorKey.mockReturnValueOnce("Too many attempts. Please wait a moment and try again.");
     const { mailInput, sendButton, findByText, queryByText } = await setup();
     await fireEvent.changeText(mailInput, "test@test.test");
     await fireEvent.press(sendButton);

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import LoginScreen from "@/app/auth/login";
 
 const mockLogin = jest.fn();
@@ -126,7 +126,6 @@ describe("LoginScreen", () => {
       data: null,
       error: { code: "INVALID_EMAIL_OR_PASSWORD", status: 401 }
     });
-    authErrorKey.mockReturnValueOnce("Invalid email or password.");
     const { mailInput, passwordInput, loginButton, findByText } = await setup();
     await fillAndSubmitForm(mailInput, passwordInput, loginButton);
 
@@ -148,7 +147,6 @@ describe("LoginScreen", () => {
       data: null,
       error: { code: "INVALID_EMAIL_OR_PASSWORD", status: 401 }
     });
-    authErrorKey.mockReturnValueOnce("Invalid email or password.");
     const { mailInput, passwordInput, loginButton, findByText, queryByText } = await setup();
     await fillAndSubmitForm(mailInput, passwordInput, loginButton);
     await findByText("Invalid email or password.");

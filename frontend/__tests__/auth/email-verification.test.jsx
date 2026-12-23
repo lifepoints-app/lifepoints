@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import EmailVerification from "@/app/auth/email-verification";
 
 const RESEND = /resend email/i;
@@ -53,7 +53,6 @@ describe("EmailVerification", () => {
 
   it("should show the mapped error if the backend rejects the request", async () => {
     authClient.sendVerificationEmail.mockResolvedValueOnce({ data: null, error: { status: 429 } });
-    authErrorKey.mockReturnValueOnce("Too many attempts. Please wait a moment and try again.");
     const { resendButton, findByText, queryByText } = await setup();
     await waitForTimer();
     await fireEvent.press(resendButton);

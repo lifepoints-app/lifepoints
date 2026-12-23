@@ -17,4 +17,6 @@ export const authClient = {
 export const appLink = jest.fn((path) => `lifepoints://${path.replace(/^\//, "")}`);
 export const authHeaders = jest.fn().mockResolvedValue({});
 export const authCredentials = "omit";
-export const authErrorKey = jest.fn(() => "Something went wrong. Please try again.");
+// Echte Zuordnung statt fester Meldung, damit Tests eine falsche Meldung zum Fehlercode bemerken.
+// Erst beim Aufruf laden: der echte better-auth-Client wird nur in Tests mit Auth-Fehlern gebraucht.
+export const authErrorKey = (error) => jest.requireActual("../authClient").authErrorKey(error);

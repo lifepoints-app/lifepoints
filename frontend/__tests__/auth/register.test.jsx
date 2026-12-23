@@ -1,7 +1,7 @@
 import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import RegisterScreen from "@/app/auth/register";
 
 const setup = async () => {
@@ -96,7 +96,6 @@ describe("RegisterScreen", () => {
 
   it("should show an inline error at the email field if the email is already registered", async () => {
     authClient.signUp.email.mockResolvedValueOnce({ data: null, error: { code: "USER_ALREADY_EXISTS", status: 422 } });
-    authErrorKey.mockReturnValueOnce("An account with this email already exists.");
     const utils = await setup();
     await fillAndSubmit(utils);
 
@@ -113,7 +112,6 @@ describe("RegisterScreen", () => {
       data: null,
       error: { code: "USERNAME_IS_ALREADY_TAKEN", status: 400 }
     });
-    authErrorKey.mockReturnValueOnce("Username is already taken.");
     const utils = await setup();
     await fillAndSubmit(utils);
 

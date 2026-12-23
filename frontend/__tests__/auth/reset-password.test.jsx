@@ -1,7 +1,7 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
-import { authClient, authErrorKey } from "@/api/client/authClient";
+import { authClient } from "@/api/client/authClient";
 import { clearLocalSession } from "@/api/client/session";
 import ResetPasswordScreen from "@/app/auth/reset-password";
 import useStore from "@/store/useStore";
@@ -71,7 +71,6 @@ describe("ResetPasswordScreen", () => {
 
   it("should explain that the old password cannot be reused and keep the form", async () => {
     authClient.resetPassword.mockResolvedValueOnce({ data: null, error: { code: "PASSWORD_REUSED", status: 400 } });
-    authErrorKey.mockReturnValueOnce("Your new password must be different from your old one.");
     const utils = await setup();
     await fillAndSubmit(utils);
 
@@ -85,7 +84,6 @@ describe("ResetPasswordScreen", () => {
 
   it("should show other errors inline", async () => {
     authClient.resetPassword.mockResolvedValueOnce({ data: null, error: { status: 429 } });
-    authErrorKey.mockReturnValueOnce("Too many attempts. Please wait a moment and try again.");
     const utils = await setup();
     await fillAndSubmit(utils);
 
