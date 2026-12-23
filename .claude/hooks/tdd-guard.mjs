@@ -39,6 +39,7 @@ const PROTECTED_RULES = [
   [/(^|\/)__snapshots__\//, [":(exclude,glob)**/__snapshots__/**"]],
   [/\.snap$/, [":(exclude,glob)**/*.snap"]],
   [/^backend\/src\/test\//, [":(exclude)backend/src/test"]], // Test-Helfer, globalSetup
+  [/^frontend\/src\/test\//, [":(exclude)frontend/src/test"]], // Test-Helfer
   [
     /^frontend\/jest\.(config|setup|globalSetup)\.js$/,
     [":(exclude)frontend/jest.config.js", ":(exclude)frontend/jest.setup.js", ":(exclude)frontend/jest.globalSetup.js"]
