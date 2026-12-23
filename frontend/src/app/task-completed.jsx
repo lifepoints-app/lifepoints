@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 
@@ -42,8 +42,15 @@ export default function TaskCompletedScreen() {
     setIsSheetVisible(false);
   };
 
+  // Zurück dorthin, wo der Abschluss begann (Katalog, Today, Feed). Ohne Verlauf (Neuladen im Web, Deep-Link)
+  // auf redirectUrl. Nur einmal: Das Sheet meldet sich mehrfach, wenn während des Schließens neu gerendert wird
+  // (z. B. Belohnung trifft ein), und ein zweites back() verließe auch den Ausgangs-Screen.
+  const hasLeft = useRef(false);
   const handleAnimationComplete = () => {
-    router.replace(redirectUrl);
+    if (hasLeft.current) return;
+    hasLeft.current = true;
+    if (router.canGoBack()) router.back();
+    else router.replace(redirectUrl);
   };
 
   return (

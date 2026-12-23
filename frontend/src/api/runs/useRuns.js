@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
@@ -7,6 +7,12 @@ import { isServerId } from "../tasks/tasksMappers";
 
 // Laufende Tasks aus dem Backend
 export const useActiveRuns = () => useQuery(createActiveRunsQueryOptions());
+
+// Laufender Durchlauf eines Tasks (null, wenn er nicht läuft); gleiche Query wie der Today-Tab
+export const useActiveRun = (taskId) => {
+  const select = useCallback((runs) => runs.find((run) => String(run.id) === String(taskId)) ?? null, [taskId]);
+  return useQuery({ ...createActiveRunsQueryOptions(), select });
+};
 
 // Journal: alle Seiten zu einer Liste zusammengeführt, neueste Abschlüsse zuerst
 export const useJournal = () => {

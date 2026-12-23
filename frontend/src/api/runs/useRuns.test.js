@@ -3,7 +3,8 @@ import React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
-import { useJournal, useTaskHistory } from "./useRuns";
+import { runsKeys } from "./runsOptions";
+import { useActiveRun, useJournal, useTaskHistory } from "./useRuns";
 
 const mockApiRequest = jest.fn();
 jest.mock("@/api/client/api", () => ({
@@ -19,6 +20,13 @@ const doneRun = (id, completedAt) => ({
   lifepointsAwarded: 75,
   task: { id: TASK_ID, title: "Bed Boost", icon: "bed", categories: ["selfcare"] }
 });
+
+const activeRun = {
+  id: "run-1",
+  status: "active",
+  startedAt: "2026-12-10T07:00:00.000Z",
+  task: { id: TASK_ID, title: "Bed Boost", icon: "bed", categories: ["selfcare"] }
+};
 
 describe("useRuns", () => {
   let queryClient;
@@ -64,6 +72,26 @@ describe("useRuns", () => {
 
     await waitFor(() => expect(result.current.data).toHaveLength(1));
     expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${TASK_ID}&limit=50`);
+  });
+
+  // Deckt ab: Status eines einzelnen Tasks; verschwindet, sobald der Cache ihn nicht mehr enthält (Abschluss)
+  it("finds the active run of a task and drops it when the cache changes", async () => {
+    mockApiRequest.mockResolvedValue({ data: [activeRun] });
+    const { result } = await renderHook(() => useActiveRun(TASK_ID), { wrapper });
+
+    await waitFor(() => expect(result.current.data?.runId).toBe("run-1"));
+    expect(mockApiRequest).toHaveBeenCalledWith("/runs?status=active&limit=100");
+
+    await act(async () => queryClient.setQueryData(runsKeys.active, []));
+    await waitFor(() => expect(result.current.data).toBeNull());
+  });
+
+  it("returns null for a task that is not running", async () => {
+    mockApiRequest.mockResolvedValue({ data: [activeRun] });
+    const { result } = await renderHook(() => useActiveRun("0190a5c4-7d1e-7c3a-9b2e-000000000000"), { wrapper });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(result.current.data).toBeNull();
   });
 
   // Alte Zahlen-IDs aus dem früheren Mock-Katalog erreichen das Backend nicht

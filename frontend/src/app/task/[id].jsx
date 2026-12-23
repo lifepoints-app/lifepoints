@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from "react-native";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 
-import { useTaskHistory } from "@/api/runs/useRuns";
+import { useActiveRun, useTaskHistory } from "@/api/runs/useRuns";
 import { useTask } from "@/api/tasks/useTask";
 import { Icon } from "@/components/icons/Icon";
 import DetailScreen from "@/components/layout/DetailScreen";
@@ -31,12 +31,19 @@ export default function TaskDetailScreen() {
   const { trackTask, completeTask } = useTaskActions();
   // GET /tasks/:id (nur für Backend-Tasks mit UUID; sonst "nicht gefunden")
   const { data: task, isLoading } = useTask(id);
+  // Läuft der Task schon, ist Abschließen die Hauptaktion. Schlägt das Laden fehl, bleibt „Track now“ nutzbar:
+  // Einen doppelten Start lehnt der Server ab (task_already_active), trackTask lädt dann nur nach.
+  const { data: activeRun, isLoading: isLoadingActiveRun } = useActiveRun(id);
+  const isActive = Boolean(activeRun);
 
   const handleTrack = useCallback(() => {
     if (!task) return;
     trackTask(task);
     triggerHaptic("success");
-    router.back();
+    // Ohne Verlauf (Neuladen im Web, Deep-Link) bliebe die Seite offen, und „Fertig“ stünde an der Stelle von
+    // „Track now“: Ein Doppeltipp schlösse den Task dann sofort ab
+    if (router.canGoBack()) router.back();
+    else router.replace("/(tabs)/tasks");
   }, [task, trackTask, router]);
 
   const handleComplete = useCallback(() => {
@@ -69,24 +76,28 @@ export default function TaskDetailScreen() {
       }
       footerStyle={styles.footer}
       footer={
-        <>
-          <AppButton
-            title={task.isLocked ? t("Level up to unlock") : t("Track now")}
-            size="lg"
-            disabled={task.isLocked}
-            style={{ flex: 1 }}
-            onPress={handleTrack}
-          />
-          {!task.isLocked && (
+        isActive ? (
+          <AppButton title={t("Finish")} size="lg" style={styles.mainAction} onPress={handleComplete} />
+        ) : (
+          <>
             <AppButton
-              variant="ghost"
+              title={task.isLocked ? t("Level up to unlock") : t("Track now")}
               size="lg"
-              icon={<Icon name={"checkmark"} size={28} color={MyTheme.accent} />}
-              accessibilityLabel={t("Complete task")}
-              onPress={handleComplete}
+              disabled={task.isLocked || isLoadingActiveRun}
+              style={styles.mainAction}
+              onPress={handleTrack}
             />
-          )}
-        </>
+            {!task.isLocked && (
+              <AppButton
+                variant="ghost"
+                size="lg"
+                icon={<Icon name={"checkmark"} size={28} color={MyTheme.accent} />}
+                accessibilityLabel={t("Complete task")}
+                onPress={handleComplete}
+              />
+            )}
+          </>
+        )
       }
     >
       <View style={styles.headerRow}>
@@ -96,6 +107,7 @@ export default function TaskDetailScreen() {
           ))}
         </ScrollView>
 
+        {isActive && <AppBadge variant="outline" label={t("Active")} />}
         {task.isLocked && (
           <AppBadge
             label={t("LOCKED")}
@@ -161,6 +173,9 @@ const getStyles = () =>
     },
     badges: {
       gap: Spacing.sm
+    },
+    mainAction: {
+      flex: 1
     },
     footer: {
       flexDirection: "row",

@@ -12,8 +12,8 @@ Dieser Branch enthält nur den MVP-Umfang. Es gibt keine Feature-Flags: Features
 |---|---|
 | Einstieg | Login/Registrierung (better-auth im eigenen Backend) → E-Mail-Verifikation, Passwort vergessen → Onboarding-Slides einmal nach dem ersten Login eines neuen Kontos (gemerkt am Konto: `users.onboarding_completed_at`, `POST /me/onboarding`). |
 | Tasks › Today | Laufende Tasks aus `GET /runs?status=active` (bleiben über Logout und Geräte erhalten), „Erledigt“ → Erfolgsscreen mit den gutgeschriebenen LP |
-| Tasks › Catalog | Kategorien-Rails aus `GET /tasks`, Track und Insta-Track |
-| Task-Detail | Beschreibung, eigene Historie, „Track now“, Erledigt-Haken |
+| Tasks › Catalog | Kategorien-Rails aus `GET /tasks`, Track und Insta-Track; laufende Tasks mit Badge „Läuft“ |
+| Task-Detail | Beschreibung, eigene Historie, „Track now“, Erledigt-Haken; läuft der Task schon, stattdessen „Fertig“ |
 | Belohnung | LP, XP, Level, LevelUp-Modal, LP-Anzeige im Toolbar |
 | Quests | Daily/Weekly-Quests im QuestModal aus `GET /quests` (Fortschritt und Reset vom Server), Einlösen über `POST /quests/:id/claim`. Nur Quests mit automatischem Trigger (`TASK_COMPLETED`) |
 | Home-Feed | Bild-Posts aus `GET /feed` (eigene und gefolgte) oben, Mock-Posts darunter; Aktionsleiste „Herz + Like-Zahl“ links und „Teilen“ rechts |
