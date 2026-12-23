@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent } from "@testing-library/react-native";
 
 import FriendsTab from "./FriendsTab";
 
@@ -66,8 +66,12 @@ describe("FriendsTab", () => {
 
   it("should follow a user from the search results", async () => {
     await render(<FriendsTab />);
-    await search("pixel");
-    await fireEvent.press(screen.getByLabelText("Follow Jan Pixel"));
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände die Handler auch in den Props von AppInput/AppButton
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText("Search by name or username"), "pixel");
+    // Jan Pixel steht auch ohne Suche in den Vorschlägen: erst die Trefferliste zeigt, dass die Suche läuft
+    expect(screen.queryByText("Search results (1)")).toBeTruthy();
+    await user.press(screen.getByLabelText("Follow Jan Pixel"));
 
     expect(mockAddFriend).toHaveBeenCalledWith("user_pixel_02");
   });

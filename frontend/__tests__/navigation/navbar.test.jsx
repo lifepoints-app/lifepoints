@@ -4,7 +4,7 @@
 import { Text } from "react-native";
 
 import { Tabs } from "expo-router";
-import { act, fireEvent, renderRouter, screen } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter, screen, userEvent } from "expo-router/testing-library";
 
 import Navbar from "@/components/layout/Navbar.jsx";
 
@@ -61,16 +61,15 @@ describe("Navbar", () => {
   it("Klick auf einen anderen Tab wechselt dorthin, auch mehrmals hintereinander", async () => {
     const { getPathname } = await renderAt("/home");
 
-    await pressTab("tasks");
-    expect(getPathname()).toBe("/tasks");
-    expect(screen.getByText("Screen:tasks")).toBeTruthy();
+    // tasks und home kommen zweimal vor: ein schon besuchter Tab muss wieder anwählbar sein
+    for (const name of ["tasks", "profile", "home", "tasks", "home"]) {
+      // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von NavbarItem
+      await userEvent.press(screen.getByTestId(`tab-${name}`));
+      await flush();
 
-    await pressTab("profile");
-    expect(getPathname()).toBe("/profile");
-    expect(screen.getByText("Screen:profile")).toBeTruthy();
-
-    await pressTab("home");
-    expect(getPathname()).toBe("/home");
+      expect(getPathname()).toBe(`/${name}`);
+      expect(screen.getByText(`Screen:${name}`)).toBeTruthy();
+    }
   });
 
   it("Klick auf den aktiven Tab bleibt ohne Fehler auf dem Tab", async () => {

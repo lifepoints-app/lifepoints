@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { ImageManipulator } from "expo-image-manipulator";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { router } from "expo-router";
 
@@ -162,7 +163,7 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
 
   // Deckt ab: Galerie-Fotos (iOS: ph://-URI ohne Endung, oft HEIC) werden vor dem Upload in die lokale Datei
   // aufgelöst und als JPEG neu gespeichert (Ticket 259).
-  // Ablauf: Entwurf mit Galerie-id → getAssetInfoAsync("p1"), Upload mit der umgewandelten JPEG-Datei.
+  // Ablauf: Entwurf mit Galerie-id → getAssetInfoAsync("p1"), lokale Datei umwandeln, Upload mit der JPEG-Datei.
   it("uploads a gallery photo converted to JPEG", async () => {
     MediaLibrary.getAssetInfoAsync.mockResolvedValue({ localUri: "file:///var/mobile/IMG_0001.HEIC" });
     useStore.setState({
@@ -170,10 +171,13 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
     });
     await render(<PostDetailsScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "Share" }));
+    // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von AppButton
+    await userEvent.press(screen.getByRole("button", { name: "Share" }));
 
     await waitFor(() => expect(mockCreatePost).toHaveBeenCalled());
     expect(MediaLibrary.getAssetInfoAsync).toHaveBeenCalledWith("p1");
+    // Umgewandelt wird die lokale Datei, nicht die ph://-URI
+    expect(ImageManipulator.manipulate).toHaveBeenCalledWith("file:///var/mobile/IMG_0001.HEIC", expect.any(Object));
     expect(mockCreatePost.mock.calls[0][0].image).toEqual(
       expect.objectContaining({ id: "p1", uri: "file:///cache/IMG_0001.jpg", mimeType: "image/jpeg" })
     );
