@@ -36,6 +36,19 @@ const createPost = async (author: TestUser, taskIndex: number, caption = "") => 
   return { id: res.body.id as string, mediaId };
 };
 
+// Lässt den n-ten Löschaufruf an den Speicher einmal scheitern
+const failStorageRemove = (nth: number) => {
+  const storage = t.storage as { remove: TestApp["storage"]["remove"] };
+  const original = storage.remove;
+  let calls = 0;
+  storage.remove = async (keys) => {
+    calls += 1;
+    if (calls < nth) return original(keys);
+    storage.remove = original;
+    throw new Error("speicher nicht erreichbar");
+  };
+};
+
 // Öffentlich abrufbar ist nur, was unter media/ liegt
 const publicFilesOf = (user: TestUser) =>
   [...t.storage.objects.keys()].filter((key) => key.startsWith(`media/${user.id}/`));
@@ -801,6 +814,67 @@ describe("moderation von bildern", () => {
   });
 });
 
+describe("wiederholte bildverarbeitung", () => {
+  it("sperrt einen Post mit abgelehntem Bild, auch wenn das Löschen des Uploads zuerst scheitert", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0);
+    const uploadKey = `uploads/${u.id}/${post.mediaId}`;
+    t.storage.objects.set(uploadKey, Buffer.from("kein bild"));
+
+    failStorageRemove(1);
+    await expect(t.handlers["media.process"]({ mediaId: post.mediaId })).rejects.toThrow("speicher");
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    expect((await api(t, u).get(`/posts/${post.id}`)).body.status).toBe("hidden");
+    expect(t.storage.objects.has(uploadKey)).toBe(false);
+  });
+
+  // Nur als eigener Job wird das Löschen wiederholt: media.process findet den Eintrag beim zweiten Versuch nicht mehr
+  it("übergibt die Dateien eines währenddessen gelöschten Posts an einen Lösch-Job", async () => {
+    const u = await signUp(t);
+    const post = await createPost(u, 0);
+    t.setModerate(async () => {
+      expect((await api(t, u).del(`/posts/${post.id}`)).status).toBe(204);
+      return { flagged: false, categories: [] };
+    });
+    await t.handlers["media.process"]({ mediaId: post.mediaId });
+    t.setModerate(null);
+    const keys = ["display", "thumb"].map((v) => `media/${u.id}/${post.mediaId}/${v}.webp`);
+    expect(t.sent).toContainEqual({ name: "media.delete", data: { keys } });
+  });
+
+  it("behält den angezeigten Avatar, solange der neuere nicht fertig ist", async () => {
+    const u = await signUp(t);
+    const process = (mediaId: string) => t.handlers["media.process"]({ mediaId });
+    const choose = async () => {
+      const mediaId = await upload(u, "avatar");
+      expect((await api(t, u).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+      return mediaId;
+    };
+    const expectShown = async (mediaId: string) => {
+      expect((await api(t, u).get("/me")).body.image).toContain(mediaId);
+      expect(publicFilesOf(u).filter((k) => k.includes(mediaId))).toHaveLength(2);
+    };
+    await process(await choose());
+
+    // Upload löschen klappt, erst das Entfernen des alten Avatars scheitert
+    const shown = await choose();
+    failStorageRemove(2);
+    await expect(process(shown)).rejects.toThrow("speicher");
+
+    const rejected = await choose();
+    t.storage.objects.set(`uploads/${u.id}/${rejected}`, Buffer.from("kein bild"));
+    await process(shown);
+    await expectShown(shown);
+    await process(rejected);
+    await expectShown(shown);
+
+    const newest = await choose();
+    await process(newest);
+    await expectShown(newest);
+    expect(publicFilesOf(u).filter((k) => k.includes(shown))).toEqual([]);
+  });
+});
+
 describe("sichtbarkeit für andere", () => {
   // Autor mit je einem Post in Prüfung, gesperrt und veröffentlicht, dazu ein Follower
   const authorWithPosts = async () => {
@@ -906,10 +980,13 @@ describe("sichtbarkeit für andere", () => {
 
     await setVerified(ghost, false);
     expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([]);
+    const countsOf = async () => (await api(t, b).get(`/users/${a.id}`)).body.counts;
+    expect(await countsOf()).toMatchObject({ followers: 1, following: 0 });
     expect(await idsAt(b, "/users/suggestions")).not.toContain(ghost.id);
 
     await setVerified(ghost, true);
     expect(await idsAt(a, `/users/${a.id}/following`)).toEqual([ghost.id]);
+    expect(await countsOf()).toMatchObject({ followers: 1, following: 1 });
     expect((await idsAt(b, "/users/suggestions"))[0]).toBe(ghost.id);
   });
 });
@@ -1040,7 +1117,7 @@ describe("dateien aufräumen", () => {
           await withDeleteJobs(del);
           return { flagged, categories: [] };
         });
-        await process();
+        await withDeleteJobs(process);
       };
 
     afterEach(() => t.setModerate(null));

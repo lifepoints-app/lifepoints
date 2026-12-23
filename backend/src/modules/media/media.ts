@@ -59,6 +59,8 @@ export const claimUpload = async (
 export type ProcessOutcome =
   | { readonly status: "ready"; readonly media: MediaRow }
   | { readonly status: "rejected"; readonly media: MediaRow; readonly reason: string }
+  // Während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen, der Eintrag kennt sie nicht mehr
+  | { readonly status: "deleted"; readonly files: readonly string[] }
   | { readonly status: "skipped" };
 
 const DISPLAY_WIDTH = 1440;
@@ -74,6 +76,11 @@ export const processUpload = async (
   const [row] = await db.select().from(media).where(eq(media.id, mediaId));
   // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
   if (row?.status === "ready") return { status: "ready", media: row };
+  // Schon abgelehnt: ebenso, und den Upload löschen, falls genau das beim früheren Versuch gescheitert ist
+  if (row?.status === "rejected") {
+    await storage.remove([row.uploadKey]);
+    return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
+  }
   if (!row || row.status !== "processing") return { status: "skipped" };
 
   const reject = async (reason: string): Promise<ProcessOutcome> => {
@@ -128,11 +135,7 @@ export const processUpload = async (
     .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
     .where(eq(media.id, row.id))
     .returning();
-  if (!updated) {
-    // Während der Verarbeitung gelöscht: die eben abgelegten Dateien kennt sonst niemand mehr
-    await discardMedia(db, storage, { ...row, displayKey, thumbKey });
-    return { status: "skipped" };
-  }
+  if (!updated) return { status: "deleted", files: [displayKey, thumbKey] };
   return { status: "ready", media: updated };
 };
 

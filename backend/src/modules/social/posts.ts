@@ -55,7 +55,7 @@ export const createPost = async (
 
 // Vom worker nach der Bildverarbeitung aufgerufen: Text prüfen und veröffentlichen oder ausblenden.
 export const finalizePostMedia = async (db: Db, moderate: Moderate, outcome: ProcessOutcome): Promise<void> => {
-  if (outcome.status === "skipped") return;
+  if (outcome.status === "skipped" || outcome.status === "deleted") return;
   const [post] = await db.select().from(posts).where(eq(posts.mediaId, outcome.media.id));
   if (!post || post.status !== "processing") return;
   let status: PostRow["status"] = "published";

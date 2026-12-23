@@ -129,9 +129,11 @@ export const followCounts = async (
   const [row] = await db
     .select({
       followers: sql<number>`count(*) filter (where ${follows.followeeId} = ${userId})::int`,
-      following: sql<number>`count(*) filter (where ${follows.followerId} = ${userId})::int`
+      // Wie in listFollowing: unbestätigte Konten zählen nicht mit
+      following: sql<number>`count(*) filter (where ${follows.followerId} = ${userId} and ${users.emailVerified})::int`
     })
     .from(follows)
+    .innerJoin(users, eq(users.id, follows.followeeId))
     .where(or(eq(follows.followeeId, userId), eq(follows.followerId, userId)));
   return { followers: row?.followers ?? 0, following: row?.following ?? 0 };
 };
