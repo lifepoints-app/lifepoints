@@ -31,9 +31,13 @@ jest.mock("@/components/ui/SectionHeader", () => {
 });
 
 jest.mock("@/components/home/FeedItem", () => {
-  const { View } = require("react-native");
-  return function FeedItem({ id }) {
-    return <View testID={`feed-item-${id}`} />;
+  const { Text } = require("react-native");
+  return function FeedItem({ id, title, isLoading }) {
+    return (
+      <Text testID={`feed-item-${id}`} accessibilityState={{ busy: isLoading }}>
+        {title}
+      </Text>
+    );
   };
 });
 
@@ -70,7 +74,13 @@ describe("HomeScreen", () => {
 
     await render(<HomeScreen />);
 
-    expect(screen.getByTestId("feed-item-1")).toBeTruthy();
-    expect(screen.getByTestId("feed-item-2")).toBeTruthy();
+    // Jeder Post bekommt seine eigenen Daten und ist kein Skeleton mehr
+    [
+      ["feed-item-1", "First Post"],
+      ["feed-item-2", "Second Post"]
+    ].forEach(([testId, title]) => {
+      expect(screen.getByTestId(testId)).toHaveTextContent(title);
+      expect(screen.getByTestId(testId)).toHaveProp("accessibilityState", { busy: false });
+    });
   });
 });

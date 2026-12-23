@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, userEvent } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
 import { authClient } from "@/api/client/authClient";
@@ -73,10 +73,17 @@ describe("ResetPasswordScreen", () => {
   it("should explain that the old password cannot be reused and keep the form", async () => {
     authClient.resetPassword.mockResolvedValueOnce({ data: null, error: { code: "PASSWORD_REUSED", status: 400 } });
     const utils = await setup();
-    await fillAndSubmit(utils);
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände die Handler auch in den Props von AppInput/AppButton
+    const user = userEvent.setup();
+    await user.type(utils.passwordInput, "Password123!");
+    await user.type(utils.repeatPasswordInput, "Password123!");
+    await user.press(utils.saveButton);
 
     expect(await utils.findByText("Your new password must be different from your old one.")).toBeTruthy();
     expect(utils.queryByRole("button", { name: /request a new link/i })).toBeNull();
+    // Das Formular bleibt ausgefüllt und lässt sich weiter bearbeiten
+    expect(utils.passwordInput).toHaveDisplayValue("Password123!");
+    expect(utils.repeatPasswordInput).toHaveDisplayValue("Password123!");
 
     // Verschwindet, sobald ein anderes Passwort eingegeben wird
     await fireEvent.changeText(utils.passwordInput, "Another123!");

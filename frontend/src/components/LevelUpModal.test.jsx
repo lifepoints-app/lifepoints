@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { render, screen, userEvent } from "@testing-library/react-native";
 
 import LevelUpModal from "@/components/LevelUpModal";
 
@@ -8,12 +8,16 @@ describe("LevelUpModal", () => {
 
     await render(<LevelUpModal visible level={7} onTransitionEnd={onTransitionEnd} />);
 
-    expect(screen.getByText("LEVEL UP!")).toBeTruthy();
-    expect(screen.getByText("7")).toBeTruthy();
-    expect(screen.queryByText("You unlocked:")).toBeNull();
-    expect(screen.queryByText("Collect")).toBeNull();
+    // Alle sichtbaren Texte und Buttons: jeder zusätzliche fällt auf
+    expect(screen.getAllByText(/./).map((element) => element.children.join(""))).toEqual([
+      "LEVEL UP!",
+      "7",
+      "Continue"
+    ]);
+    expect(screen.getAllByRole("button")).toHaveLength(1);
 
-    await fireEvent.press(screen.getByText("Continue"));
+    // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von AppButton
+    await userEvent.press(screen.getByRole("button", { name: "Continue" }));
     expect(onTransitionEnd).toHaveBeenCalledTimes(1);
   });
 });

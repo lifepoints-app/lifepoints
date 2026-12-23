@@ -39,11 +39,18 @@ describe("createProfileSlice", () => {
     });
 
     it("should update specific profile data via updateProfile", () => {
-      store.getState().updateProfile({ name: "TestName", username: "test_user" });
-      const state = store.getState();
+      store.getState().updateProfile({ description: "Hallo", avatar: "https://cdn.test/a.webp", friends: ["user-2"] });
 
-      expect(state.profile.name).toBe("TestName");
-      expect(state.profile.username).toBe("test_user");
+      store.getState().updateProfile({ name: "TestName", username: "test_user" });
+
+      // Nur die übergebenen Felder ändern sich, alle anderen bleiben erhalten
+      expect(store.getState().profile).toEqual({
+        name: "TestName",
+        username: "test_user",
+        description: "Hallo",
+        avatar: "https://cdn.test/a.webp",
+        friends: ["user-2"]
+      });
     });
 
     // Deckt ab: der Logout-Reset ersetzt das Profil komplett, auch Felder außerhalb des Startzustands

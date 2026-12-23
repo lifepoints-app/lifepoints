@@ -1,6 +1,6 @@
 import { AppState, Linking, Platform } from "react-native";
 
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { router } from "expo-router";
@@ -107,11 +107,16 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
     // Deckt ab: Tippen auf ein Foto zeigt es in der Vorschau / wählt es.
     // Ablauf: Tippen auf p3 → Entwurf enthält p3 mit Maßen; p3 markiert, p1 nicht mehr.
     it("selects another photo when it is tapped", async () => {
+      // Wie in der App dasselbe t bei jedem Rendern. Der globale Mock liefert jedes Mal ein neues, dadurch zeichnet die
+      // Galerie immer neu und eine vergessene Abhängigkeit (Markierung wandert nicht mit) fiele nicht auf
+      const translation = { t: (key) => key, i18n: {} };
+      jest.spyOn(jest.requireMock("react-i18next"), "useTranslation").mockReturnValue(translation);
       grantAccess();
       await render(<CreatePostScreen />);
       await screen.findByTestId("gallery-tile-p3");
 
-      await fireEvent.press(screen.getByTestId("gallery-tile-p3"));
+      // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von AppPressable
+      await userEvent.press(screen.getByTestId("gallery-tile-p3"));
 
       expect(useStore.getState().postDraft.media).toEqual(
         expect.objectContaining({ uri: "file://photos/p3.jpg", width: 1080, height: 1350 })
@@ -270,25 +275,29 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
     });
 
     // Deckt ab: Kompletter Weg: Menü öffnen, erledigten Task wählen, aus dem Sheet weiter zu Screen 2.
-    // Ablauf: Menü öffnen, „Joggen“ wählen → Entwurf hat t-1; „Continue“ im Sheet-Kopf aktiv und führt zu /post/details.
+    // Ablauf: Menü öffnen, „Joggen“ wählen → Entwurf hat t-1; „Continue“ im Sheet-Kopf aktiv und führt zu /post/details;
+    // das Menü schließt sich (es läge sonst als Modal über Screen 2).
     it("chooses a completed task in the menu and continues to the description", async () => {
       grantAccess();
       await render(<CreatePostScreen />);
       await waitFor(() => expect(useStore.getState().postDraft.media).not.toBeNull());
 
-      // Aktion: Menü öffnen und einen erledigten Task wählen
-      const header = await openTaskMenu();
-      await fireEvent.press(screen.getByRole("button", { name: "Joggen" }));
+      // Aktion: Menü öffnen und einen erledigten Task wählen (userEvent löst nur an nativen Elementen aus)
+      const user = userEvent.setup();
+      await user.press(screen.getByRole("button", { name: "Select task" }));
+      await waitFor(() => expect(screen.queryByTestId("task-picker-header")).toBeTruthy());
+      const header = screen.getByTestId("task-picker-header");
+      await user.press(screen.getByRole("button", { name: "Joggen" }));
 
       // Erwartung: Task im Entwurf, Pfeil im Sheet-Kopf aktiv
-
       expect(useStore.getState().postDraft.taskId).toBe("t-1");
       const arrow = within(header).getByRole("button", { name: "Continue" });
       expect(arrow).toBeEnabled();
 
       // Aktion + Erwartung: weiter zu Screen 2
-      await fireEvent.press(arrow);
+      await user.press(arrow);
       expect(router.push).toHaveBeenCalledWith("/post/details");
+      await waitFor(() => expect(screen.queryByTestId("task-picker-header")).toBeNull());
     });
 
     // Deckt ab: „Neu posten“: der Task ist gewählt, auch wenn das geladene Journal ihn nicht enthält.
