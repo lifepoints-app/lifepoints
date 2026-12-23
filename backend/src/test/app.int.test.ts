@@ -49,6 +49,15 @@ const failStorageRemove = (nth: number) => {
   };
 };
 
+// Führt die Lösch-Jobs aus, die während der Aktion angelegt wurden (sonst macht das der worker)
+const withDeleteJobs = async (action: () => Promise<unknown>) => {
+  const start = t.sent.length;
+  await action();
+  for (const job of t.sent.slice(start)) {
+    if (job.name === "media.delete") await t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
+  }
+};
+
 // Öffentlich abrufbar ist nur, was unter media/ liegt
 const publicFilesOf = (user: TestUser) =>
   [...t.storage.objects.keys()].filter((key) => key.startsWith(`media/${user.id}/`));
@@ -856,22 +865,44 @@ describe("wiederholte bildverarbeitung", () => {
     };
     await process(await choose());
 
-    // Upload löschen klappt, erst das Entfernen des alten Avatars scheitert
     const shown = await choose();
-    failStorageRemove(2);
-    await expect(process(shown)).rejects.toThrow("speicher");
+    await process(shown);
 
     const rejected = await choose();
     t.storage.objects.set(`uploads/${u.id}/${rejected}`, Buffer.from("kein bild"));
+    // Der Job des angezeigten Avatars läuft ein zweites Mal
     await process(shown);
     await expectShown(shown);
     await process(rejected);
     await expectShown(shown);
 
     const newest = await choose();
-    await process(newest);
+    await withDeleteJobs(() => process(newest));
     await expectShown(newest);
     expect(publicFilesOf(u).filter((k) => k.includes(shown))).toEqual([]);
+  });
+
+  it("entfernt den alten Avatar auch, wenn der Speicher dabei zuerst ausfällt", async () => {
+    const u = await signUp(t);
+    const change = async () => {
+      const mediaId = await upload(u, "avatar");
+      await api(t, u).patch("/me", { avatarMediaId: mediaId });
+      await t.handlers["media.process"]({ mediaId });
+      return mediaId;
+    };
+    const old = await change();
+    const start = t.sent.length;
+    // Der erste Löschaufruf gilt dem Upload, der zweite dem alten Avatar
+    failStorageRemove(2);
+    const current = await change();
+
+    const job = t.sent.slice(start).find((j) => j.name === "media.delete")!;
+    const runJob = () => t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
+    await expect(runJob()).rejects.toThrow("speicher");
+    expect(publicFilesOf(u).filter((k) => k.includes(old))).toHaveLength(2);
+    await runJob();
+    expect(publicFilesOf(u).filter((k) => k.includes(old))).toEqual([]);
+    expect(publicFilesOf(u).filter((k) => k.includes(current))).toHaveLength(2);
   });
 });
 
@@ -1022,15 +1053,6 @@ describe("dateien aufräumen", () => {
     return { user, post, files };
   };
 
-  // Führt die Lösch-Jobs aus, die während der Aktion angelegt wurden (sonst macht das der worker)
-  const withDeleteJobs = async (action: () => Promise<unknown>) => {
-    const start = t.sent.length;
-    await action();
-    for (const job of t.sent.slice(start)) {
-      if (job.name === "media.delete") await t.handlers["media.delete"](job.data as JobPayloads["media.delete"]);
-    }
-  };
-
   const expectUntouched = async ({ user, post, files }: Awaited<ReturnType<typeof accountWithFiles>>) => {
     expect(filesOf(user)).toEqual([...files.avatar, ...files.others].sort());
     expect((await api(t, user).get("/me")).body.image).toContain(files.avatar[0]);
@@ -1097,7 +1119,10 @@ describe("dateien aufräumen", () => {
     const foreign = await accountWithFiles();
     const outdated = await upload(own.user, "avatar");
     await api(t, own.user).patch("/me", { avatarMediaId: outdated });
-    const newId = await setAvatar(own.user);
+    let newId = "";
+    await withDeleteJobs(async () => {
+      newId = await setAvatar(own.user);
+    });
     // Der Job des überholten Avatars läuft erst nach dem des neueren
     await t.handlers["media.process"]({ mediaId: outdated });
 
@@ -1174,7 +1199,7 @@ describe("review-fixes", () => {
     await api(t, u).patch("/me", { avatarMediaId: second });
     // Bis der neue verarbeitet ist, bleibt der alte sichtbar
     expect((await api(t, u).get("/me")).body.image).toBe(firstUrl);
-    await t.handlers["media.process"]({ mediaId: second });
+    await withDeleteJobs(() => t.handlers["media.process"]({ mediaId: second }));
     expect((await api(t, u).get("/me")).body.image).toContain(second);
     expect([...t.storage.objects.keys()].some((k) => k.includes(first))).toBe(false);
     expect(await t.deps.database.db.select().from(media).where(eq(media.id, first))).toHaveLength(0);

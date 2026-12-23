@@ -1,5 +1,5 @@
 import type { Env } from "../config/env.js";
-import type { Database } from "../db/client.js";
+import { type Database, withTransaction } from "../db/client.js";
 import type { SendMail } from "../modules/email/index.js";
 import Media, { type Storage } from "../modules/media/index.js";
 import type { Moderate } from "../modules/moderation/index.js";
@@ -36,8 +36,13 @@ export const createHandlers = (deps: WorkerDeps): Handlers => ({
       const { ownerId, id, displayKey } = outcome.media;
       const url = deps.storage.publicUrl(displayKey);
       const applied = await Users.applyAvatar(deps.database.db, ownerId, id, url);
-      // Erst jetzt den alten Avatar entfernen, damit nie ein leeres Bild angezeigt wird
-      if (applied) await deps.storage.remove(await Media.retireAvatars(deps.database.db, ownerId, id));
+      // Erst jetzt den alten Avatar entfernen, damit nie ein leeres Bild angezeigt wird. Eintrag und Lösch-Job in einer
+      // Transaktion: Scheitert der Speicher, wiederholt der Lösch-Job, und keine Datei bleibt ohne Eintrag liegen.
+      if (applied)
+        await withTransaction(deps.database, async (tx, sql) => {
+          const keys = await Media.retireAvatars(tx, ownerId, id);
+          if (keys.length > 0) await deps.send("media.delete", { keys }, sql);
+        });
       // Inzwischen entfernt oder durch einen neueren Avatar ersetzt: die Dateien braucht niemand. Ausnahme bei einem
       // Wiederholversuch: Das Bild wird noch angezeigt, bis der neuere Avatar fertig ist; der räumt es dann weg.
       else if ((await Users.getUser(deps.database.db, ownerId))?.image !== url)
