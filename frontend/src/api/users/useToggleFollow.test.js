@@ -1,6 +1,6 @@
 import React from "react";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider, QueryObserver } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 
 import { postsKeys } from "@/api/posts/postsOptions";
@@ -100,6 +100,31 @@ describe("useToggleFollow", () => {
     [usersKeys.all, postsKeys.feed, profileKeys.me].forEach((queryKey) =>
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey })
     );
+  });
+
+  // Die Antwort auf das erste Laden kann den Stand vor dem Folgen enthalten
+  it("restarts a list that is still loading for the first time", async () => {
+    queryClient.invalidateQueries.mockRestore();
+    queryClient.removeQueries({ queryKey: usersKeys.suggestions });
+    const answers = [];
+    const observer = new QueryObserver(queryClient, {
+      queryKey: usersKeys.suggestions,
+      queryFn: () => new Promise((resolve) => answers.push(resolve))
+    });
+    const unsubscribe = observer.subscribe(() => {});
+    expect(answers).toHaveLength(1);
+    mockApiRequest.mockResolvedValue(null);
+    const { result } = await renderHook(() => useToggleFollow(), { wrapper });
+
+    await act(() => result.current.mutateAsync({ user: jonas, follow: true }));
+    await waitFor(() => expect(answers).toHaveLength(2));
+    await act(async () => {
+      answers[0]([jonas]);
+      answers[1]([user("b", true)]);
+    });
+
+    await waitFor(() => expect(read(usersKeys.suggestions)).toEqual([user("b", true)]));
+    unsubscribe();
   });
 
   it("follows with POST and no body", async () => {

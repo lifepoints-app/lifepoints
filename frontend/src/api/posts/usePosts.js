@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
@@ -13,14 +13,28 @@ import { profileKeys } from "../profile/profileOptions";
 // Alle geladenen Seiten als eine Liste (Reihenfolge des Servers, neueste zuerst).
 // loadMore lädt am Listenende die nächste Seite; nach einem Fehler erst wieder über retryNextPage, sonst würde
 // die Liste am Ende endlos neu anfragen.
+// Lädt die Liste gerade neu, wartet die nächste Seite: fetchNextPage bräche das Neuladen sonst ab, neue Posts fehlten.
 const usePostList = (options) => {
   const query = useInfiniteQuery(options);
-  const { data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
+  const { data, hasNextPage, isFetching, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = query;
   const posts = useMemo(() => (data?.pages || []).flatMap((page) => page.posts), [data]);
+  const isNextPageWaiting = useRef(false);
+
+  const retryNextPage = useCallback(() => {
+    if (isFetching) isNextPageWaiting.current = true;
+    else fetchNextPage();
+  }, [isFetching, fetchNextPage]);
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
-  const retryNextPage = useCallback(() => fetchNextPage(), [fetchNextPage]);
+    if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) retryNextPage();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, retryNextPage]);
+
+  // Neuladen fertig: die wartende nächste Seite holen
+  useEffect(() => {
+    if (isFetching || !isNextPageWaiting.current) return;
+    isNextPageWaiting.current = false;
+    if (hasNextPage) fetchNextPage();
+  }, [isFetching, hasNextPage, fetchNextPage]);
+
   return { ...query, posts, loadMore, retryNextPage };
 };
 

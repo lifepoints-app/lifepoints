@@ -100,6 +100,41 @@ describe("usePosts", () => {
     expect(mockApiRequest).toHaveBeenCalledTimes(3);
   });
 
+  // Ans Ende gescrollt, während der Feed neu lädt (z. B. nach dem Folgen): neue Posts und nächste Seite kommen beide an
+  it("waits for a running refetch before it loads the next page", async () => {
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p2")],
+      pagination: { nextCursor: "p2", hasNextPage: true }
+    });
+    const { result } = await renderHook(() => useFeed(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    let answerRefetch;
+    mockApiRequest.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRefetch = resolve;
+        })
+    );
+    await act(async () => {
+      queryClient.invalidateQueries({ queryKey: postsKeys.feed });
+    });
+    await waitFor(() => expect(result.current.isFetching).toBe(true));
+    await act(async () => result.current.loadMore());
+    expect(mockApiRequest).toHaveBeenCalledTimes(2);
+
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p1")],
+      pagination: { nextCursor: null, hasNextPage: false }
+    });
+    await act(async () =>
+      answerRefetch({ data: [postDto("p3"), postDto("p2")], pagination: { nextCursor: "p2", hasNextPage: true } })
+    );
+
+    await waitFor(() => expect(result.current.posts.map((post) => post.id)).toEqual(["p3", "p2", "p1"]));
+    expect(mockApiRequest).toHaveBeenCalledTimes(3);
+  });
+
   it("loads the posts of another user once the id is known", async () => {
     mockApiRequest.mockResolvedValue({ data: [postDto("p1")], pagination: { nextCursor: null, hasNextPage: false } });
     const { result, rerender } = await renderHook(({ userId }) => useUserPosts(userId), {

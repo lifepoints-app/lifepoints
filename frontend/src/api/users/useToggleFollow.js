@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { usersKeys } from "./usersOptions";
 import { apiRequest } from "../client/api";
-import { cancelFetches } from "../client/cancelFetches";
+import { cancelFetches, cancelFirstFetches } from "../client/cancelFetches";
 import { removePostsOfAuthor } from "../posts/postsCache";
 import { postsKeys } from "../posts/postsOptions";
 import { profileKeys } from "../profile/profileOptions";
@@ -71,9 +71,10 @@ export const useToggleFollow = () => {
     onSettled: () => {
       // Erst nach der letzten Anfrage nachladen, sonst überschreibt die Antwort noch wartende Änderungen
       if (queryClient.isMutating({ mutationKey: usersKeys.follow }) > 1) return;
-      queryClient.invalidateQueries({ queryKey: usersKeys.all });
-      queryClient.invalidateQueries({ queryKey: postsKeys.feed });
-      queryClient.invalidateQueries({ queryKey: profileKeys.me });
+      [usersKeys.all, postsKeys.feed, profileKeys.me].forEach((queryKey) => {
+        cancelFirstFetches(queryClient, queryKey);
+        queryClient.invalidateQueries({ queryKey });
+      });
     }
   });
 };

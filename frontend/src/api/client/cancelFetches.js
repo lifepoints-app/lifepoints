@@ -13,3 +13,11 @@ export const cancelFetches = async (queryClient, queryKey) => {
   await queryClient.cancelQueries(filters);
   return hashes;
 };
+
+// Nach einer Änderung: Abfragen, die noch zum ersten Mal laden, abbrechen. Ihre Antwort kann den Stand davor enthalten,
+// und invalidateQueries startet eine laufende Abfrage ohne Daten nicht neu. Direkt danach invalidateQueries aufrufen.
+export const cancelFirstFetches = (queryClient, queryKey) =>
+  queryClient.cancelQueries({
+    queryKey,
+    predicate: ({ state }) => state.data === undefined && state.fetchStatus !== "idle"
+  });
