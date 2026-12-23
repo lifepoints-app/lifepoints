@@ -5,6 +5,7 @@ import { authClient } from "@/api/client/authClient";
 import { clearLocalSession } from "@/api/client/session";
 import ResetPasswordScreen from "@/app/auth/reset-password";
 import useStore from "@/store/useStore";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 jest.mock("@/api/client/session", () => ({
   clearLocalSession: jest.fn()
@@ -53,7 +54,7 @@ describe("ResetPasswordScreen", () => {
 
     expect(await utils.findByText("You can now log in with your new password.")).toBeTruthy();
     expect(authClient.resetPassword).toHaveBeenCalledWith({ newPassword: "Password123!", token: "valid-token" });
-    expect(router.replace).not.toHaveBeenCalled();
+    expectNoNavigation(router);
 
     await fireEvent.press(utils.getByRole("button", { name: /back to login/i }));
     expect(router.replace).toHaveBeenCalledWith("/auth/login");
@@ -115,7 +116,7 @@ describe("ResetPasswordScreen", () => {
       expect(authClient.signOut.mock.invocationCallOrder[0]).toBeLessThan(
         clearLocalSession.mock.invocationCallOrder[0]
       );
-      expect(router.replace).not.toHaveBeenCalled();
+      expectNoNavigation(router);
     });
 
     it("should clear the local session even if signing out fails", async () => {

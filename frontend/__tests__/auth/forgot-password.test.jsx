@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 
 import { authClient } from "@/api/client/authClient";
 import ForgotPasswordScreen from "@/app/auth/forgot-password";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 const setup = async () => {
   const utils = await render(<ForgotPasswordScreen />);
@@ -42,7 +43,7 @@ describe("ForgotPasswordScreen", () => {
       email: "test@test.test",
       redirectTo: "lifepoints://auth/reset-password"
     });
-    expect(router.replace).not.toHaveBeenCalled();
+    expectNoNavigation(router);
 
     await fireEvent.press(getByRole("button", { name: /back to login/i }));
     expect(router.replace).toHaveBeenCalledWith("/auth/login");

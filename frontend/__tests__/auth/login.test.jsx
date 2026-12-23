@@ -4,6 +4,7 @@ import { router } from "expo-router";
 
 import { authClient } from "@/api/client/authClient";
 import LoginScreen from "@/app/auth/login";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 const mockLogin = jest.fn();
 
@@ -78,7 +79,7 @@ describe("LoginScreen", () => {
   });
 
   // Deckt ab: Login setzt nur den Status, die Umleitung nach /home übernimmt der Guard im Root-Layout (keine doppelte Navigation)
-  // Ablauf: gültige Daten absenden, signIn und login() aufgerufen, kein router.replace/push
+  // Ablauf: gültige Daten absenden, signIn und login() aufgerufen, keine Navigation
   it("should successfully log in with valid credentials", async () => {
     const { mailInput, passwordInput, loginButton } = await setup();
     await fillAndSubmitForm(mailInput, passwordInput, loginButton);
@@ -87,8 +88,7 @@ describe("LoginScreen", () => {
       expect(authClient.signIn.email).toHaveBeenCalledWith({ email: "test@test.test", password: "Password123!" });
       expect(mockLogin).toHaveBeenCalledTimes(1);
     });
-    expect(router.replace).not.toHaveBeenCalled();
-    expect(router.push).not.toHaveBeenCalled();
+    expectNoNavigation(router);
   });
 
   // Deckt ab: Ein neues Konto (onboardingCompletedAt null) kommt nach dem ersten Login ins Onboarding,
