@@ -29,14 +29,19 @@ describe("LevelUpHost", () => {
   });
 
   // Ticket 258: das Fenster erscheint dort, wo man aufsteigt (z. B. Tasks-Tab), nicht erst auf Home
-  it("shows the new level from GET /me on any screen once a level-up is flagged", async () => {
-    useStore.setState({ showLevelUpModal: true });
+  // Nicht nur auf den Tabs: Task-Abschluss auf der Detailseite, Journal und fremde Profile liegen außerhalb
+  it.each(["/home", "/tasks", "/task/abc", "/journal", "/user/anna"])(
+    "shows the new level from GET /me on any screen once a level-up is flagged (%s)",
+    async (pathname) => {
+      usePathname.mockReturnValue(pathname);
+      useStore.setState({ showLevelUpModal: true });
 
-    await render(<LevelUpHost />);
+      await render(<LevelUpHost />);
 
-    expect(screen.getByTestId("level-up-modal")).toBeTruthy();
-    expect(screen.getByTestId("level-up-level")).toHaveTextContent("5");
-  });
+      expect(screen.getByTestId("level-up-modal")).toBeTruthy();
+      expect(screen.getByTestId("level-up-level")).toHaveTextContent("5");
+    }
+  );
 
   it("shows nothing without a level-up", async () => {
     await render(<LevelUpHost />);

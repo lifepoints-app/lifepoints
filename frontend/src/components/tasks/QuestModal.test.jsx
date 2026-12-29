@@ -30,6 +30,16 @@ jest.mock("@/components/ui/BaseBottomSheet", () => {
   };
 });
 
+// Echte QuestItem, merkt sich nur ihre Props: So lässt sich der Handler des Modals auch bei gesperrtem Button aufrufen
+const mockQuestItemProps = {};
+jest.mock("@/components/tasks/QuestItem", () => {
+  const QuestItem = jest.requireActual("@/components/tasks/QuestItem").default;
+  return function QuestItemWithRecordedProps(props) {
+    mockQuestItemProps[props.quest.id] = props;
+    return <QuestItem {...props} />;
+  };
+});
+
 const quest = (overrides = {}) => ({
   id: "q_daily_01",
   title: "Log 2 tasks",
@@ -214,10 +224,31 @@ describe("QuestModal", () => {
 
   it("disables a claimed quest", async () => {
     setQuests({ data: [quest({ currentProgress: 2, completed: true, collected: true })] });
-    const { getByText } = await renderModal();
+    const onClose = jest.fn();
+    const { getByRole } = await renderModal({ onClose });
 
-    await fireEvent.press(getByText("Done"));
+    const button = getByRole("button", { name: "Done" });
+    expect(button).toBeDisabled();
+    await userEvent.press(button);
 
+    // Ohne Sperre schlösse der Tipp das Modal, eingelöst würde wegen der Prüfung im Handler trotzdem nicht
+    expect(onClose).not.toHaveBeenCalled();
     expect(mockClaimQuest).not.toHaveBeenCalled();
+  });
+
+  // Zweite Sperre für sich: Der gesperrte Button verdeckt sie, deshalb hier direkt der Handler des Modals
+  it("does not claim a claimed quest again even without the disabled button", async () => {
+    const claimable = quest({ currentProgress: 2, completed: true });
+    const claimed = quest({ id: "q_daily_02", currentProgress: 2, completed: true, collected: true });
+    setQuests({ data: [claimable, claimed] });
+    await renderModal();
+
+    await act(() => mockQuestItemProps[claimed.id].onStart());
+    expect(mockClaimQuest).not.toHaveBeenCalled();
+
+    // Gegenprobe: Noch nicht eingelöst, löst derselbe Aufruf die Quest ein
+    await act(() => mockQuestItemProps[claimable.id].onStart());
+    expect(mockClaimQuest).toHaveBeenCalledTimes(1);
+    expect(mockClaimQuest).toHaveBeenCalledWith(claimable.id, expect.any(Object));
   });
 });

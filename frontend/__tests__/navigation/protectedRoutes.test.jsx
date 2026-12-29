@@ -358,14 +358,33 @@ describe("Root-Layout mit Stack.Protected", () => {
   // Ticket: Splash und Fallback bei kaputtem Speicher (hydrationFailed) bleiben erhalten
   describe("Hydration und Splash", () => {
     // Deckt ab: Solange der gespeicherte Zustand nicht geladen ist, rendert die App keinen Screen und der Splash bleibt
-    // Ablauf: hasHydrated false, kein hydrationFailed, Start auf / und /home, kein Screen, hideAsync nie aufgerufen
+    // Ablauf: hasHydrated false, Standardstatus (ausgeloggt, wie in der App vor dem Laden), Start auf / und /home,
+    // kein Screen, hideAsync nie aufgerufen; danach lädt der Status "eingeloggt": Home, der Login war nie zu sehen
     it.each(["/", "/home"])("vor der Hydration (%s): kein Screen, Splash bleibt", async (url) => {
+      const hydrationListeners = [];
+      jest.spyOn(useStore.persist, "onFinishHydration").mockImplementation((listener) => {
+        hydrationListeners.push(listener);
+        return () => {};
+      });
       useStore.persist.hasHydrated.mockReturnValue(false);
-      setStatus(LOGGED_IN);
-      await renderAt(url);
+      // Nicht LOGGED_IN: Dann hielte schon das Warten auf den Session-Check die Screens zurück
+      setStatus(LOGGED_OUT);
+      const router = await renderAt(url);
 
       expect(renderedScreens).toEqual([]);
       expect(SplashScreen.hideAsync).not.toHaveBeenCalled();
+
+      // Gegenprobe: Mit dem geladenen Status startet die App
+      await act(async () => {
+        useStore.persist.hasHydrated.mockReturnValue(true);
+        setStatus(LOGGED_IN);
+        hydrationListeners.forEach((listener) => listener());
+      });
+      await flush();
+
+      expect(router).toHavePathname("/home");
+      expect([...new Set(renderedScreens)]).toEqual(["(tabs)/home"]);
+      expect(SplashScreen.hideAsync).toHaveBeenCalled();
     });
 
     // Deckt ab: Kaputter Speicher (hydrationFailed) blockiert die App nicht, sie startet mit Standardwerten (ausgeloggt)

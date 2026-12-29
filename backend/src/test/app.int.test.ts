@@ -659,12 +659,26 @@ describe("profil, folgen und suche", () => {
     const byUsername = await api(t, a).get(`/users/search?q=${encodeURIComponent(`@OKKA_${stamp}`)}`);
     expect(byUsername.body.data.map((x: { id: string }) => x.id)).toEqual([c.id]);
 
-    const suggestions = await api(t, a).get("/users/suggestions?limit=5");
-    expect(suggestions.body.data[0].id).toBe(c.id);
-    expect(suggestions.body.data.map((x: { id: string }) => x.id)).not.toContain(b.id);
+    // Dora folgt Bernd und Carla: So ist auch Bernd ein Freund eines Freundes und stünde ohne den Ausschluss bereits
+    // Gefolgter in der Liste. Carla hat zwei gemeinsame Kontakte und steht damit immer vorn
+    const d = await signUp(t, { name: `Dora ${stamp}` });
+    for (const [follower, followee] of [
+      [a, d],
+      [d, b],
+      [d, c]
+    ] as const) {
+      expect((await api(t, follower).post(`/users/${followee.id}/follow`)).status).toBe(204);
+    }
+    const suggestedIds = async () =>
+      (await api(t, a).get("/users/suggestions?limit=5")).body.data.map((x: { id: string }) => x.id);
+    const suggested = await suggestedIds();
+    expect(suggested[0]).toBe(c.id);
+    expect(suggested).not.toContain(b.id);
 
     await api(t, a).del(`/users/${b.id}/follow`);
     expect((await api(t, a).get(`/users/${b.id}`)).body.isFollowing).toBe(false);
+    // Gegenprobe: Nicht mehr gefolgt, wird Bernd vorgeschlagen
+    expect(await suggestedIds()).toContain(b.id);
   });
 });
 
