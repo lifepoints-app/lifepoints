@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { fireEvent, render, userEvent } from "@testing-library/react-native";
 
 import { Colors } from "@/constants/Colors";
+import { queryAllByType } from "@/test/queryAllByType";
 
 import AppButton from "./AppButton";
 
@@ -46,6 +47,11 @@ describe("AppButton", () => {
 
     expect(handlePress).not.toHaveBeenCalled();
     expect(queryByText("Locked")).toBe(null);
+
+    // Spinner in der Textfarbe des Buttons, sonst wäre er auf der Fläche nicht zu sehen
+    const spinners = queryAllByType(button, "ActivityIndicator");
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0]).toHaveProp("color", Colors.textOnAccent);
   });
 
   it("should render icon when provided", async () => {
@@ -60,9 +66,20 @@ describe("AppButton", () => {
   });
 
   it("link zeigt den Text in Akzentfarbe ohne Hintergrund", async () => {
-    const { getByText, getByRole } = await render(<AppButton variant="link" title="Link" />);
+    const { getByText, getByRole } = await render(
+      <>
+        <AppButton variant="link" title="Link" />
+        <AppButton title="Primary" />
+      </>
+    );
+    const link = getByRole("button", { name: "Link" });
+    const primary = getByRole("button", { name: "Primary" });
     expect(StyleSheet.flatten(getByText("Link").props.style).color).toBe(Colors.accent);
-    expect(StyleSheet.flatten(getByRole("button").props.style).backgroundColor).toBe("transparent");
+    expect(StyleSheet.flatten(link.props.style).backgroundColor).toBe("transparent");
+
+    // Der Hintergrund von primary ist ein Farbverlauf und keine backgroundColor: link darf auch den nicht haben
+    expect(queryAllByType(primary, /LinearGradient/)).toHaveLength(1);
+    expect(queryAllByType(link, /LinearGradient/)).toHaveLength(0);
   });
 
   it("danger hat einen Rand in der Fehlerfarbe und normalen Text", async () => {

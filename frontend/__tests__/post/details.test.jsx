@@ -1,9 +1,10 @@
-import { fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import { ImageManipulator } from "expo-image-manipulator";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { router } from "expo-router";
 
 import PostDetailsScreen from "@/app/post/details";
+import { Radius } from "@/constants/Radius";
 import { useKeyboardVisible } from "@/hooks/useKeyboardVisible";
 import useStore from "@/store/useStore";
 
@@ -234,9 +235,12 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
     useKeyboardVisible.mockReturnValue(true);
     await render(<PostDetailsScreen />);
 
-    expect(screen.getByTestId("post-image-compact")).toBeTruthy();
+    // Kleines Vorschaubild des gewählten Fotos: 64 × 64 pt
+    const image = screen.getByTestId("post-image-compact");
+    expect(image).toHaveStyle({ width: 64, height: 64, borderRadius: Radius.sm });
+    expect(image).toHaveProp("source", [{ uri: DRAFT.media.uri }]);
     expect(screen.queryByTestId("post-image")).toBeNull();
-    expect(screen.getByRole("button", { name: "Share" })).toBeTruthy();
+    expect(within(screen.getByRole("button", { name: "Share" })).getByText("Share")).toBeTruthy();
   });
 
   // Deckt ab: Edge-Case: Screen 2 ohne vollständigen Entwurf (z. B. Deep Link, App-Neustart).

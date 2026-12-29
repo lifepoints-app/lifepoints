@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import OnboardingScreen from "@/app/onboarding";
@@ -36,12 +36,14 @@ describe("OnboardingScreen", () => {
   });
 
   // Deckt ab: Onboarding liegt unter src/app/onboarding.jsx und zeigt die Folien
-  // Ablauf: Screen mit drei Folien rendern, erste Folie und "Continue" sichtbar
+  // Ablauf: Screen mit drei Folien rendern, alle drei stehen mit Titel und Text in der Liste, "Continue" steht im Button
   it("zeigt die Folien und den Weiter-Button", async () => {
-    const { getByText, getByRole } = await render(<OnboardingScreen />);
+    const { getAllByText, getByRole } = await render(<OnboardingScreen />);
+    const texts = (pattern) => getAllByText(pattern).map((element) => element.children.join(""));
 
-    expect(getByText("Slide 1")).toBeTruthy();
-    expect(getByRole("button", { name: "Continue" })).toBeTruthy();
+    expect(texts(/^Slide /)).toEqual(["Slide 1", "Slide 2", "Slide 3"]);
+    expect(texts(/^Text /)).toEqual(["Text 1", "Text 2", "Text 3"]);
+    expect(within(getByRole("button", { name: "Continue" })).getByText("Continue")).toBeTruthy();
   });
 
   // Deckt ab: Vor der letzten Folie wird das Onboarding nicht abgeschlossen und nicht navigiert

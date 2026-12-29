@@ -3,7 +3,8 @@
 const React = require("react");
 const { View } = require("react-native");
 
-const RemixIcon = ({ name, size = 24 }) =>
-  React.createElement(View, { testID: `remix-icon-${name}`, style: { width: size, height: size } });
+// Größe und Farbe stehen im Stil, damit Tests sie prüfen können
+const RemixIcon = ({ name, size = 24, color }) =>
+  React.createElement(View, { testID: `remix-icon-${name}`, style: { width: size, height: size, color } });
 
 module.exports = { __esModule: true, default: RemixIcon };

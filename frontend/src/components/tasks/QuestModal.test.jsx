@@ -3,6 +3,8 @@ import { AppState } from "react-native";
 import { act, fireEvent, render, userEvent } from "@testing-library/react-native";
 
 import QuestModal from "@/components/tasks/QuestModal";
+import { Colors } from "@/constants/Colors";
+import { queryAllByType } from "@/test/queryAllByType";
 import { triggerHaptic } from "@/utils/haptics";
 
 // Quests aus GET /quests (Form von mapQuest)
@@ -115,8 +117,11 @@ describe("QuestModal", () => {
 
   it("shows a spinner while loading instead of an empty list", async () => {
     setQuests({ data: undefined });
-    const { queryByText } = await renderModal();
+    const { getByTestId, queryByText } = await renderModal();
 
+    const spinners = queryAllByType(getByTestId("quest-sheet"), "ActivityIndicator");
+    expect(spinners).toHaveLength(1);
+    expect(spinners[0]).toHaveProp("color", Colors.accent);
     expect(queryByText("Log 2 tasks")).toBeNull();
     expect(queryByText("Could not load challenges")).toBeNull();
   });

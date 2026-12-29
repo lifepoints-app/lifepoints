@@ -1,7 +1,7 @@
 import React from "react";
 import { Text } from "react-native";
 
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 import { useRouter } from "expo-router";
 
 import DetailScreen from "./DetailScreen";
@@ -13,8 +13,8 @@ jest.mock("expo-router", () => ({
 
 jest.mock("@/components/ui/AppSkeleton", () => {
   const { View } = require("react-native");
-  return function AppSkeleton() {
-    return <View testID="skeleton" />;
+  return function AppSkeleton({ width = "100%", height }) {
+    return <View testID="skeleton" style={{ width, height }} />;
   };
 });
 
@@ -27,12 +27,15 @@ describe("DetailScreen", () => {
 
   it("renders a skeleton instead of content while loading", async () => {
     const { getByTestId, queryByText } = await render(
-      <DetailScreen isLoading footer={<Text>CTA</Text>}>
+      <DetailScreen isLoading heroHeight={200} footer={<Text>CTA</Text>}>
         <Text>Inhalt</Text>
       </DetailScreen>
     );
 
-    expect(getByTestId("detail-screen-skeleton")).toBeTruthy();
+    // Oben ein Platzhalter für das Hero-Bild in dessen Größe, darunter Platzhalter für den Inhalt
+    const [hero, ...content] = within(getByTestId("detail-screen-skeleton")).getAllByTestId("skeleton");
+    expect(hero).toHaveStyle({ width: "100%", height: 200 });
+    expect(content.length).toBeGreaterThan(0);
     expect(queryByText("Inhalt")).toBeNull();
     expect(queryByText("CTA")).toBeNull();
   });

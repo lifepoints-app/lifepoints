@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react-native";
+import { fireEvent, render, within } from "@testing-library/react-native";
 
 import PostActionBar from "./PostActionBar";
 
@@ -10,17 +10,18 @@ const setup = (props = {}) =>
 // Ticket „Aktionsleiste (schwebend)“: Task-Auswahl links, „→“ rechts.
 describe("PostActionBar", () => {
   // Deckt ab: Beschriftung ohne Task: „Task auswählen“.
-  // Ablauf: Ohne taskTitle → Button „Select task“.
+  // Ablauf: Ohne taskTitle → im Button steht „Select task“ (sichtbar, nicht nur für Screenreader).
   it("asks for a task while none is selected", async () => {
     const { getByRole } = await setup();
-    expect(getByRole("button", { name: "Select task" })).toBeTruthy();
+    expect(within(getByRole("button", { name: "Select task" })).getByText("Select task")).toBeTruthy();
   });
 
   // Deckt ab: Beschriftung mit Task: Titel des gewählten Tasks.
-  // Ablauf: taskTitle gesetzt → Button heißt wie der Task, „Select task“ ist weg.
+  // Ablauf: taskTitle gesetzt → im Button steht der Task, „Select task“ ist weg (sichtbar und für Screenreader).
   it("shows the title of the selected task", async () => {
-    const { getByRole, queryByRole } = await setup({ taskTitle: "Müll sammeln" });
-    expect(getByRole("button", { name: "Müll sammeln" })).toBeTruthy();
+    const { getByRole, queryByRole, queryByText } = await setup({ taskTitle: "Müll sammeln" });
+    expect(within(getByRole("button", { name: "Müll sammeln" })).getByText("Müll sammeln")).toBeTruthy();
+    expect(queryByText("Select task")).toBeNull();
     expect(queryByRole("button", { name: "Select task" })).toBeNull();
   });
 
