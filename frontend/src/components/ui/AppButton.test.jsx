@@ -48,10 +48,11 @@ describe("AppButton", () => {
     expect(handlePress).not.toHaveBeenCalled();
     expect(queryByText("Locked")).toBe(null);
 
-    // Spinner in der Textfarbe des Buttons, sonst wäre er auf der Fläche nicht zu sehen
+    // Beim Laden fehlt der Farbverlauf: Auf der dunklen Fläche wäre textOnAccent nicht zu sehen
+    expect(queryAllByType(button, /LinearGradient/)).toHaveLength(0);
     const spinners = queryAllByType(button, "ActivityIndicator");
     expect(spinners).toHaveLength(1);
-    expect(spinners[0]).toHaveProp("color", Colors.textOnAccent);
+    expect(spinners[0]).toHaveProp("color", Colors.accent);
   });
 
   it("should render icon when provided", async () => {
