@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 
 import TaskDetailScreen from "@/app/task/[id]";
-import { formatHistoryDate } from "@/utils/dateHelpers";
 
 const TASK_ID = "0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e";
 
@@ -120,11 +119,16 @@ describe("TaskDetailScreen", () => {
   // Deckt ab (Regression): mit erledigten Durchläufen stürzte die Seite ab, weil `subtitle` eine Funktion war
   // („Functions are not valid as a React child“)
   it("shows the date of every completed run in the history", async () => {
-    mockHistory = [{ id: "run-1", runId: "run-1", taskId: TASK_ID, time: "2026-12-09T08:30:00.000Z", points: 75 }];
+    mockHistory = [
+      { id: "run-2", runId: "run-2", taskId: TASK_ID, time: "2026-12-09T08:30:00.000Z", points: 75 },
+      { id: "run-1", runId: "run-1", taskId: TASK_ID, time: "2026-11-23T09:15:00.000Z", points: 75 }
+    ];
 
     await render(<TaskDetailScreen />);
 
     expect(screen.getByText("Bed Boost")).toBeTruthy();
-    expect(screen.getByText(formatHistoryDate("2026-12-09T08:30:00.000Z"))).toBeTruthy();
+    // Ortszeit Berlin; Tag und Monat je nach Sprache des Rechners in beiden Reihenfolgen
+    expect(screen.getByText(/^(0?9[./]12|12[./]0?9)[./]2026 • 0?9:30/)).toBeTruthy();
+    expect(screen.getByText(/^(23[./]11|11[./]23)[./]2026 • 10:15/)).toBeTruthy();
   });
 });

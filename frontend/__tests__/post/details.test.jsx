@@ -202,7 +202,8 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
     ["something_else", "Your post could not be published. Please try again."]
   ])("shows the error for %s and keeps the draft", async (code, message) => {
     jest.spyOn(console, "error").mockImplementation(() => {});
-    mockCreatePost.mockRejectedValue(Object.assign(new Error(code), { code }));
+    // Wie apiRequest: Der Code steht in err.code, err.message ist ein anderer Text
+    mockCreatePost.mockRejectedValue(Object.assign(new Error(`API error: 422 (${code})`), { status: 422, code }));
     await render(<PostDetailsScreen />);
 
     await fireEvent.press(screen.getByRole("button", { name: "Share" }));

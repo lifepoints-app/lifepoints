@@ -1,8 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
+import { createStore } from "zustand/vanilla";
 
-import { AVATAR_PROCESSING_MAX_AGE_MS, AVATAR_REFETCH_MS, profileKeys } from "@/api/profile/profileOptions";
+import { AVATAR_REFETCH_MS, profileKeys } from "@/api/profile/profileOptions";
 import { useSyncProfile } from "@/hooks/useSyncProfile";
+import { createProfileSlice } from "@/store/slices/createProfileSlice";
 import useStore from "@/store/useStore";
 
 let mockProfileData;
@@ -37,6 +39,7 @@ jest.mock("@/store/useStore", () => {
 describe("useSyncProfile", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUpdateProfile.mockReset();
     mockProfileData = undefined;
     queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity } } });
   });
@@ -81,11 +84,15 @@ describe("useSyncProfile", () => {
   });
 
   it("overwrites an old avatar with null when the backend has none", async () => {
+    // Echter Profil-Slice mit altem Bild: Es zählt, was danach im Store steht
+    const store = createStore(createProfileSlice);
+    store.getState().updateProfile({ avatar: "https://cdn/alt.webp" });
+    mockUpdateProfile.mockImplementation(store.getState().updateProfile);
     mockProfileData = { name: "Tom", username: "tom_h", description: "", avatar: null };
 
     await renderSync();
 
-    expect(mockUpdateProfile).toHaveBeenCalledWith(expect.objectContaining({ avatar: null }));
+    expect(store.getState().profile).toMatchObject({ username: "tom_h", avatar: null });
   });
 
   it("refetches GET /me only while a new avatar is being processed", async () => {
@@ -116,10 +123,14 @@ describe("useSyncProfile", () => {
     });
 
     await renderSync();
-    expect(queryClient.getQueryData(profileKeys.avatarUpload)).not.toBeNull();
+    // Höchstdauer: 2 Minuten. Eine Millisekunde vorher steht die Vorschau noch
+    await act(async () => {
+      jest.advanceTimersByTime(2 * 60 * 1000 - 1);
+    });
+    expect(queryClient.getQueryData(profileKeys.avatarUpload)).toMatchObject({ uri: "file://neu.jpg" });
 
     await act(async () => {
-      jest.advanceTimersByTime(AVATAR_PROCESSING_MAX_AGE_MS);
+      jest.advanceTimersByTime(1);
     });
 
     expect(queryClient.getQueryData(profileKeys.avatarUpload)).toBeNull();

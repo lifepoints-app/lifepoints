@@ -165,12 +165,9 @@ describe("uploadImage", () => {
   it("uploads an image of exactly 10 MB", async () => {
     Platform.OS = "ios";
 
-    const mediaId = await uploadImage(
-      { uri: "file:///a.jpg", mimeType: "image/jpeg", fileSize: MAX_UPLOAD_BYTES },
-      "post"
-    );
-
-    expect(mediaId).toBe("media-1");
+    await expect(
+      uploadImage({ uri: "file:///a.jpg", mimeType: "image/jpeg", fileSize: 10 * 1024 * 1024 }, "post")
+    ).resolves.toBe("media-1");
     expect(mockApiRequest).toHaveBeenCalledTimes(1);
   });
 

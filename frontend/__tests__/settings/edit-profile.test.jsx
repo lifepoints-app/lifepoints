@@ -111,8 +111,19 @@ describe("EditProfileScreen", () => {
     await changeUsernameAndSave();
     expect(await screen.findByText("Profile could not be saved.")).toBeTruthy();
 
-    mockUpdateProfile.mockRejectedValueOnce(new TypeError("Network request failed"));
-    await fireEvent.press(screen.getByRole("button", { name: "Save changes" }));
+    // Zweiter Versuch: Die alte Meldung verschwindet beim Start, erst der Netzwerkfehler bringt sie zurück
+    let failSecondTry;
+    mockUpdateProfile.mockReturnValueOnce(
+      new Promise((_, reject) => {
+        failSecondTry = () => reject(new TypeError("Network request failed"));
+      })
+    );
+    // fireEvent würde auf das Ende des Speicherns warten, userEvent nicht
+    await userEvent.press(screen.getByRole("button", { name: "Save changes" }));
+    expect(mockUpdateProfile).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText("Profile could not be saved.")).toBeNull();
+
+    await act(async () => failSecondTry());
     expect(await screen.findByText("Profile could not be saved.")).toBeTruthy();
     expect(router.back).not.toHaveBeenCalled();
   });

@@ -20,7 +20,13 @@ describe("formatClockTime", () => {
   });
 });
 
+// Erwartet Ortszeit Europe/Berlin (UTC+2 im Sommer), siehe jest.globalSetup.js. Das Format hängt von der Sprache des
+// Rechners ab: Uhrzeit mit oder ohne „AM“, Tag und Monat in beiden Reihenfolgen.
 describe("formatTimeOrDate", () => {
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it("should return an empty string if no isoString is provided", () => {
     expect(formatTimeOrDate(null)).toBe("");
     expect(formatTimeOrDate(undefined)).toBe("");
@@ -28,19 +34,13 @@ describe("formatTimeOrDate", () => {
   });
 
   it("should return a time string if the date is today", () => {
-    const todayIso = new Date().toISOString();
-    const result = formatTimeOrDate(todayIso);
+    jest.useFakeTimers({ now: new Date("2026-08-14T12:00:00.000Z") });
 
-    expect(result).toMatch(/\d{1,2}:\d{2}/);
+    expect(formatTimeOrDate("2026-08-14T07:05:00.000Z")).toMatch(/^0?9:05(\sAM)?$/);
   });
 
   it("should return a date string if the date is in the past", () => {
-    const pastIso = "2020-05-22T10:00:00.000Z";
-    const result = formatTimeOrDate(pastIso);
-
-    expect(typeof result).toBe("string");
-    expect(result.length).toBeGreaterThan(0);
-    expect(result).toMatch(/\d/);
+    expect(formatTimeOrDate("2020-05-22T10:00:00.000Z")).toMatch(/^(22[./]0?5|0?5[./]22)[./]2020$/);
   });
 });
 
@@ -83,8 +83,8 @@ describe("groupDataByDate", () => {
     expect(result[1].data).toHaveLength(1);
     expect(result[1].data[0].id).toBe(3);
 
-    expect(result[2].title).not.toBe("Today");
-    expect(result[2].title).not.toBe("Yesterday");
+    // Nur das Datum, je nach Sprache des Rechners in beiden Reihenfolgen
+    expect(result[2].title).toMatch(/^(0?1[./]0?8|0?8[./]0?1)[./]2026$/);
     expect(result[2].data).toHaveLength(1);
     expect(result[2].data[0].id).toBe(4);
   });

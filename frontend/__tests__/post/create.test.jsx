@@ -99,7 +99,10 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
       await render(<CreatePostScreen />);
 
       await waitFor(() => expect(useStore.getState().postDraft.media?.uri).toBe("file://photos/p1.jpg"));
-      expect(MediaLibrary.getAssetsAsync).toHaveBeenCalledWith(expect.objectContaining({ mediaType: "photo" }));
+      // Die Reihenfolge bestimmt die Mediathek: false = absteigend, also neuestes Foto zuerst
+      expect(MediaLibrary.getAssetsAsync).toHaveBeenCalledWith(
+        expect.objectContaining({ mediaType: "photo", sortBy: [["creationTime", false]] })
+      );
       expect(screen.getByTestId("gallery-tile-p1")).toBeSelected();
       expect(screen.getByTestId("gallery-tile-p2")).not.toBeSelected();
     });
@@ -126,7 +129,7 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
     });
 
     // Deckt ab: „Fotos werden seitenweise nachgeladen.“
-    // Ablauf: Ende der Liste erreicht → zweite Seite mit Cursor c1 geladen, p4 erscheint.
+    // Ablauf: Ende der Liste erreicht → zweite Seite mit Cursor c1 geladen, p4 erscheint hinter den Fotos der ersten Seite.
     it("loads the next page when scrolled to the end", async () => {
       grantAccess();
       await render(<CreatePostScreen />);
@@ -137,6 +140,12 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
       });
 
       expect(await screen.findByTestId("gallery-tile-p4")).toBeTruthy();
+      expect(screen.getAllByTestId(/^gallery-tile-/).map((tile) => tile.props.testID)).toEqual([
+        "gallery-tile-p1",
+        "gallery-tile-p2",
+        "gallery-tile-p3",
+        "gallery-tile-p4"
+      ]);
       expect(MediaLibrary.getAssetsAsync).toHaveBeenLastCalledWith(expect.objectContaining({ after: "c1" }));
     });
 

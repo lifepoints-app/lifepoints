@@ -110,6 +110,7 @@ describe("QuestModal", () => {
 
     expect(getByText("Complete 3 tasks")).toBeTruthy();
     expect(getByText("1/3")).toBeTruthy();
+    expect(queryByText("Log 2 tasks")).toBeNull();
   });
 
   it("shows a spinner while loading instead of an empty list", async () => {

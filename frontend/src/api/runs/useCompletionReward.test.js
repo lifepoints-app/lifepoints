@@ -120,8 +120,12 @@ describe("useCompletionReward", () => {
 
   // Tageslimit: der Erfolgsscreen braucht den Code, um den Grund anzuzeigen
   it("returns the error code of a rejected completion", async () => {
+    // Wie apiRequest: Der Code steht in error.code, error.message ist ein anderer Text
     mockApiRequest.mockRejectedValue(
-      Object.assign(new Error("daily_task_limit_reached"), { status: 429, code: "daily_task_limit_reached" })
+      Object.assign(new Error("API error: 429 (daily_task_limit_reached)"), {
+        status: 429,
+        code: "daily_task_limit_reached"
+      })
     );
     const { result } = await renderHook(() => useHarness("ref-1"), { wrapper });
 

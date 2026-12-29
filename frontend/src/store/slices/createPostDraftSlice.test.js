@@ -15,7 +15,7 @@ describe("createPostDraftSlice", () => {
   });
 
   // Deckt ab: „←“ zurück zu Screen 1: Bild und Task bleiben gewählt.
-  // Ablauf: Alle drei Felder setzen; danach Bild wechseln → Task und Beschreibung bleiben erhalten.
+  // Ablauf: Alle drei Felder setzen; danach Bild, Task und Beschreibung einzeln wechseln → die anderen bleiben erhalten.
   it("keeps image, task and caption independently", () => {
     store.getState().setPostDraftMedia({ uri: "file://a.jpg", width: 1080, height: 1350 });
     store.getState().setPostDraftTask("t-1");
@@ -29,8 +29,16 @@ describe("createPostDraftSlice", () => {
     });
 
     store.getState().setPostDraftMedia({ uri: "file://b.jpg" });
-    expect(store.getState().postDraft.taskId).toBe("t-1");
-    expect(store.getState().postDraft.caption).toBe("Heute 5 km gelaufen");
+    expect(store.getState().postDraft).toMatchObject({ taskId: "t-1", caption: "Heute 5 km gelaufen" });
+
+    store.getState().setPostDraftTask("t-2");
+    expect(store.getState().postDraft).toMatchObject({
+      media: { uri: "file://b.jpg" },
+      caption: "Heute 5 km gelaufen"
+    });
+
+    store.getState().setPostDraftCaption("Heute 10 km gelaufen");
+    expect(store.getState().postDraft).toMatchObject({ media: { uri: "file://b.jpg" }, taskId: "t-2" });
   });
 
   // Deckt ab: Beschreibung höchstens 500 Zeichen.
