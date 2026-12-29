@@ -29,10 +29,10 @@ const AppPressable = memo(
           onPress={onPress}
           accessibilityRole={role}
           accessibilityState={{ disabled, ...accessibilityState }}
-          style={(state) => [
-            typeof style === "function" ? style(state) : style,
-            state.pressed && feedback === "opacity" && { opacity: Press.opacity },
-            state.pressed && feedback === "highlight" && { backgroundColor: MyTheme.glass }
+          style={({ pressed }) => [
+            style,
+            pressed && feedback === "opacity" && { opacity: Press.opacity },
+            pressed && feedback === "highlight" && { backgroundColor: MyTheme.glass }
           ]}
           {...rest}
         />

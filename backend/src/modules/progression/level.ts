@@ -3,7 +3,7 @@
 export const BASE_LEVEL_LP = 1000;
 export const LEVEL_LP_INCREMENT = 350;
 
-export const lpRequiredForNextLevel = (level: number): number => BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;
+const lpRequiredForNextLevel = (level: number): number => BASE_LEVEL_LP + (level - 1) * LEVEL_LP_INCREMENT;
 
 export type LevelState = {
   readonly level: number;

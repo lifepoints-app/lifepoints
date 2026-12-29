@@ -27,16 +27,9 @@ describe("createUISlice", () => {
   });
 
   it("should set isAuthenticated to true on login", () => {
-    store.getState().login();
+    store.getState().login({ needsOnboarding: false });
 
     expect(store.getState().isAuthenticated).toBeTruthy();
-  });
-
-  // Ohne Angabe gilt das Onboarding als erledigt (bestehendes Konto)
-  it("should not require the onboarding on a plain login", () => {
-    store.getState().login();
-
-    expect(store.getState().needsOnboarding).toBe(false);
   });
 
   it("should take the onboarding status of the account on login", () => {

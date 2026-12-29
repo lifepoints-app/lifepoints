@@ -1,6 +1,6 @@
 # LifePoints Design System
 
-This file describes the design of the LifePoints app as it is built. **The code is the source of truth**: values live in the token files below, and if this file and the code disagree, the code wins and this file must be fixed. `src/constants/designDocCoverage.test.js` fails when a token is missing here or its value in a table differs from the code (function values such as `Curve` and `glow(color)` are checked by name only).
+This file describes the design of the LifePoints app as it is built. **The code is the source of truth**: values live in the token files below, and if this file and the code disagree, the code wins and this file must be fixed. `src/constants/designDocCoverage.test.js` fails when a token is missing here or its value in a table differs from the code (function values such as `Curve` are checked by name only).
 
 ## 1. Principles
 
@@ -25,7 +25,7 @@ This file describes the design of the LifePoints app as it is built. **The code 
 | `src/constants/Shadows.js` | `Shadows` | Shadows as `boxShadow` strings |
 | `src/constants/Motion.js` | `Duration`, `Curve`, `Spring`, `Press` | Animation durations, easing, springs, press feedback |
 
-Helpers: `addOpacity`, `getContrastRatio`, `ensureContrast` in `src/utils/colorHelpers.js`.
+Helpers: `addOpacity`, `getContrastRatio` in `src/utils/colorHelpers.js`.
 
 ## 3. Color
 
@@ -33,7 +33,7 @@ Helpers: `addOpacity`, `getContrastRatio`, `ensureContrast` in `src/utils/colorH
 
 | Token | Value | Role |
 |---|---|---|
-| `background` | `rgb(15, 23, 41)` | Screen background (top of the gradient), toolbar, modals, sheets, popup menu |
+| `background` | `rgb(15, 23, 41)` | Screen background (top of the gradient), toolbar, modals, sheets |
 | `backgroundBottom` | `rgb(18, 18, 18)` | Bottom of the screen gradient (`ScreenWrapper`) |
 | `surface` | `rgb(26, 34, 53)` | Cards (at 60 % opacity), avatar background |
 | `surfaceRaised` | `rgb(36, 53, 82)` | Card border (70 %), raised surfaces, progress tracks |
@@ -44,7 +44,6 @@ Helpers: `addOpacity`, `getContrastRatio`, `ensureContrast` in `src/utils/colorH
 | `accent` | `rgb(47, 196, 146)` | The only accent: CTAs, active tabs, focus and selected borders, progress, links |
 | `success` | `rgb(0, 240, 160)` | Success states (password rules, success screens, support status dot). Its own role, not an alias of `accent` |
 | `error` | `rgb(255, 90, 90)` | Errors, validation, destructive actions, unread dot |
-| `gold` | `#FFD700` | Levels and rewards |
 | `border` | `rgba(255, 255, 255, 0.08)` | Dividers, outline badges, disabled button fill |
 | `borderStrong` | `rgba(255, 255, 255, 0.1)` | Input border |
 | `shadow` | `rgb(0, 0, 0)` | Base color for all shadows (opacity via `addOpacity`) |
@@ -60,7 +59,7 @@ Derived tints use `addOpacity(token, alpha)`, for example the selected card (`ac
 - No color literals outside `Colors.js` (`noHardcodedColors.test.js`).
 - Data palettes are not theme colors and are exempt: level tiers (`src/constants/Progression.js`).
 - Text on an accent surface is always `textOnAccent`, never white (white on mint is 2.1:1).
-- Contrast (WCAG AA, 4.5:1) is tested in `Colors.test.js`: `text`, `textMuted`, `accent`, `success`, `error` and `gold` on both `background` and `surface`, plus `textOnAccent` on `accent`. A new text color role needs a contrast test.
+- Contrast (WCAG AA, 4.5:1) is tested in `Colors.test.js`: `text`, `textMuted`, `accent`, `success` and `error` on both `background` and `surface`, plus `textOnAccent` on `accent`. A new text color role needs a contrast test.
 
 ## 4. Typography
 
@@ -125,7 +124,7 @@ Rules:
 |---|---|---|
 | `xs` | 4 | Small clips (number animation) |
 | `sm` | 8 | Icon boxes, checkbox, skeleton |
-| `md` | 12 | Popup menu |
+| `md` | 12 | Notice and error boxes, skeletons in the profile form |
 | `lg` | 20 | Cards, inputs, sheets (top corners), modals |
 | `full` | 9999 | Buttons, badges, chips, avatars, navbar, every circle |
 
@@ -139,11 +138,11 @@ Layers from back to front: screen gradient → card (`surface` 60 %, border `sur
 |---|---|---|
 | `card` | `-2px 0px 5px` black 20 % | Cards and inputs (side offset is intended) |
 | `raised` | `0px 2px 5px` black 30 % | Toolbar, sticky headers, rows above content |
-| `floating` | `0px 8px 20px` black 40 % | Navbar, popup menu |
+| `floating` | `0px 8px 20px` black 40 % | Navbar, post action bar |
 | `sheet` | `0px -6px 10px` black 60 % | Bottom sheet (casts upward) |
 
 - Scrims: `scrim` (modal), `scrimSheet` (bottom sheet), `scrimStrong` (level-up), `overlay` (controls on photos).
-- Real blur (`expo-blur`) is used only in the navbar and in `AppInput` with the `blur` prop. Modals, sheets, the popup menu and the toolbar are opaque `background`.
+- Real blur (`expo-blur`) is used only in the navbar and in `AppInput` with the `blur` prop. Modals, sheets and the toolbar are opaque `background`.
 
 ## 8. Components
 
@@ -184,12 +183,11 @@ Disabled: `border` fill, `textMuted` text, 70 % opacity. Icon-only buttons need 
 | `AppBadge` | Pill, `caption` bold uppercase; variants `glass` (default: `background`, `border`, `accent` text), `primary` (`accent`, `textOnAccent`), `outline` (`border`, `textMuted`) |
 | `AppModal` | `background`, `Radius.lg`, 80 % width, on `scrim`, fade (none with Reduce Motion) |
 | `BaseBottomSheet` | `background`, top corners `Radius.lg`, max 80 % height, `Shadows.sheet`, drag handle 40×4 in `textMuted`, on `scrimSheet` |
-| `AppPopupMenu` | `background`, `border`, `Radius.md`, `Shadows.floating`, items in `bodySmall` |
 | `Avatar` | Circle on `surface`, sizes `small` 36, `medium` 40, `big` 120; initials in `accent` |
 | `AppSkeleton` | `surfaceRaised` fill pulsing to `Pulse.dimOpacity` (one cycle = `Duration.pulse`, Reanimated), static with Reduce Motion |
 | `LpLoadingAnimation` | Start loader (`StartupLoader` in the root layout, only on app start, appears after `Duration.loaderDelay`; once visible it always plays the drawing to the end at normal speed (never accelerated), then fades out; blocks touches meanwhile). Full-screen or section loader: the real LP logo (with shading and depth) is revealed along its ribbon like a streamer (L, then P), then pulses gently (`Duration.pulse`, opacity only, −15 %; no scaling, it makes the masked SVG jitter) until the loading ends; static finished logo with Reduce Motion. Prop `size` (default 96) |
 
-Further primitives: `AppText`, `AppCheckbox`, `AppImage`, `AppLoadingSpinner`, `EmptyView`, `HistoryCard`, `SectionHeader`, `ScreenTitle`, `Separator`, `SelectableOptionCard`, `CategoryButtons`, `LpPoints`, `LpLogo`, `LpLoadingAnimation`, `AnimatedLpReward`, `BackButton`, `CloseButton`, `ConfirmableIcon`.
+Further primitives: `AppText`, `AppCheckbox`, `AppImage`, `AppLoadingSpinner`, `EmptyView`, `HistoryCard`, `SectionHeader`, `ScreenTitle`, `Separator`, `SelectableOptionCard`, `LpPoints`, `LpLogo`, `LpLoadingAnimation`, `AnimatedLpReward`, `BackButton`, `CloseButton`, `ConfirmableIcon`.
 
 ## 9. Global elements
 

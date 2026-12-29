@@ -6,7 +6,7 @@ const AA_TEXT = 4.5;
 
 describe("Colors Kontrast (WCAG AA)", () => {
   describe.each(["background", "surface"])("auf %s", (bg) => {
-    it.each(["text", "textMuted", "accent", "success", "error", "gold"])("%s erreicht 4.5:1", (token) => {
+    it.each(["text", "textMuted", "accent", "success", "error"])("%s erreicht 4.5:1", (token) => {
       expect(getContrastRatio(Colors[token], Colors[bg])).toBeGreaterThanOrEqual(AA_TEXT);
     });
   });
