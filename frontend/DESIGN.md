@@ -138,7 +138,7 @@ Layers from back to front: screen gradient → card (`surface` 60 %, border `sur
 |---|---|---|
 | `card` | `-2px 0px 5px` black 20 % | Cards and inputs (side offset is intended) |
 | `raised` | `0px 2px 5px` black 30 % | Toolbar, sticky headers, rows above content |
-| `floating` | `0px 8px 20px` black 40 % | Navbar |
+| `floating` | `0px 8px 20px` black 40 % | Navbar, post action bar |
 | `sheet` | `0px -6px 10px` black 60 % | Bottom sheet (casts upward) |
 
 - Scrims: `scrim` (modal), `scrimSheet` (bottom sheet), `scrimStrong` (level-up), `overlay` (controls on photos).
