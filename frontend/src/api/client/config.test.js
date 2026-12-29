@@ -9,6 +9,13 @@ describe("resolveApiUrl", () => {
     ).toBe("https://api.example.com/api/v1");
   });
 
+  // Deckt ab: Mit Schrägstrich am Ende der Variable gehen API-Aufrufe nicht an /api/v1//me
+  it("entfernt den Schrägstrich am Ende von EXPO_PUBLIC_API_URL", () => {
+    expect(resolveApiUrl({ ...dev, envUrl: "https://api.example.com/api/v1/", platform: "web" })).toBe(
+      "https://api.example.com/api/v1"
+    );
+  });
+
   it("nutzt auf dem Handy den Host des Metro-Servers", () => {
     expect(resolveApiUrl({ ...dev, platform: "android", hostUri: "192.168.0.10:8081" })).toBe(
       "http://192.168.0.10:6767/api/v1"

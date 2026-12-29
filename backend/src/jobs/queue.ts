@@ -6,7 +6,7 @@ import type { SqlExecutor } from "../db/client.js";
 // als Job gespeichert (Outbox-Prinzip), der worker arbeitet sie mit Wiederholversuchen ab.
 export type JobPayloads = {
   "email.send": { readonly to: string; readonly subject: string; readonly html: string; readonly text: string };
-  "media.process": { readonly mediaId: string };
+  "media.process": { readonly mediaId: string; readonly ownerId?: string };
   "media.delete": { readonly keys: readonly string[] };
   // Geplanter Job (täglich): unbenutzte Uploads aufräumen
   "media.cleanup": Record<string, never>;

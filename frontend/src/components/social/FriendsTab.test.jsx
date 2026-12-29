@@ -1,7 +1,7 @@
 import React from "react";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import FriendsTab from "./FriendsTab";
@@ -167,8 +167,12 @@ describe("FriendsTab", () => {
 
   it("follows a user from the search results and lists them under Following", async () => {
     await renderTab();
-    await search("pixel");
-    await fireEvent.press(await screen.findByLabelText("Follow Jan Pixel"));
+    // userEvent löst nur an nativen Elementen aus, fireEvent fände die Handler auch in den Props von AppInput/AppButton
+    const user = userEvent.setup();
+    await user.type(screen.getByPlaceholderText("Search by name or username"), "pixel");
+    // Jan Pixel steht auch ohne Suche in den Vorschlägen: erst die Trefferliste zeigt, dass die Suche läuft
+    expect(await screen.findByText("Search results (1)")).toBeTruthy();
+    await user.press(screen.getByLabelText("Follow Jan Pixel"));
 
     expect(await screen.findByLabelText("Unfollow Jan Pixel")).toBeTruthy();
     expect(mockApiRequest).toHaveBeenCalledWith("/users/b/follow", { method: "POST" });

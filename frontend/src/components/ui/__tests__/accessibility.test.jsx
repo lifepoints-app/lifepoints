@@ -104,10 +104,14 @@ describe("Barrierefreiheit der UI-Primitive", () => {
       </>
     );
 
-    await fireEvent.press(getByRole("button", { name: "Einstellungen" }));
+    await userEvent.press(getByRole("button", { name: "Einstellungen" }));
     expect(onPress).toHaveBeenCalledTimes(1);
-    const hidden = findInTree(toJSON(), (props) => props.importantForAccessibility === "no-hide-descendants");
-    expect(hidden.length).toBe(1);
+
+    // Android und iOS verstecken ein Element über je eine eigene Prop
+    const hiddenOnAndroid = findInTree(toJSON(), (props) => props.importantForAccessibility === "no-hide-descendants");
+    const hiddenOnIos = findInTree(toJSON(), (props) => props.accessibilityElementsHidden === true);
+    expect(hiddenOnAndroid).toHaveLength(1);
+    expect(hiddenOnIos).toEqual(hiddenOnAndroid);
   });
 });
 

@@ -46,6 +46,8 @@ describe("getImageContentType", () => {
 // Ersatz für das XMLHttpRequest von React Native: merkt sich die Anfrage und antwortet wie in respond festgelegt
 let xhrRequests;
 let respond;
+// Angehängte Teile je Formular. sentParts hält den Stand beim Absenden fest: später Angehängtes käme nie an
+let partsByForm;
 class MockXMLHttpRequest {
   constructor() {
     xhrRequests.push(this);
@@ -56,6 +58,7 @@ class MockXMLHttpRequest {
   }
   send(body) {
     this.body = body;
+    this.sentParts = [...(partsByForm.get(body) ?? [])];
     Promise.resolve().then(() => respond(this));
   }
 }
@@ -79,7 +82,11 @@ describe("uploadImage", () => {
     respond = answerWith(204);
     global.XMLHttpRequest = MockXMLHttpRequest;
     appended = [];
-    jest.spyOn(global.FormData.prototype, "append").mockImplementation((...args) => appended.push(args));
+    partsByForm = new Map();
+    jest.spyOn(global.FormData.prototype, "append").mockImplementation(function (...args) {
+      appended.push(args);
+      partsByForm.set(this, [...(partsByForm.get(this) ?? []), args]);
+    });
   });
 
   afterEach(() => {
@@ -101,13 +108,17 @@ describe("uploadImage", () => {
       method: "POST",
       body: JSON.stringify({ purpose: "post", contentType: "image/jpeg" })
     });
-    expect(appended.map(([key]) => key)).toEqual(["key", "Content-Type", "Policy", "file"]);
-    expect(appended[3][1]).toEqual({ uri: "file:///photo.jpg", name: "upload.jpeg", type: "image/jpeg" });
     expect(xhrRequests).toHaveLength(1);
+    // Genau das gesendete Formular, mit unveränderten Werten (sonst passt die Signatur nicht)
+    expect(xhrRequests[0].sentParts).toEqual([
+      ["key", "uploads/media-1"],
+      ["Content-Type", "image/jpeg"],
+      ["Policy", "abc"],
+      ["file", { uri: "file:///photo.jpg", name: "upload.jpeg", type: "image/jpeg" }]
+    ]);
     expect(xhrRequests[0]).toMatchObject({
       method: "POST",
       url: uploadResponse.upload.url,
-      body: expect.any(FormData),
       // Eigenes Limit, sonst hängt ein Upload bei stockendem Netz ohne Ende
       timeout: UPLOAD_TIMEOUT_MS
     });

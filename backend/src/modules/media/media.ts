@@ -2,7 +2,8 @@ import { and, eq, inArray, lt, ne } from "drizzle-orm";
 import sharp, { type Metadata, type Sharp } from "sharp";
 
 import { type ImageDto, MAX_UPLOAD_BYTES } from "../../contracts/media.js";
-import type { Db, Tx } from "../../db/client.js";
+import { type Database, type Db, type Tx, withTransaction } from "../../db/client.js";
+import type { SendJob } from "../../jobs/queue.js";
 import { newId } from "../../lib/ids.js";
 import { err, ok, type Result } from "../../lib/result.js";
 import type { Moderate } from "../moderation/moderate.js";
@@ -16,6 +17,12 @@ export type MediaPurpose = MediaRow["purpose"];
 const uploadKeyFor = (ownerId: string, id: string) => `uploads/${ownerId}/${id}`;
 const publicKeyFor = (ownerId: string, id: string, variant: "display" | "thumb") =>
   `media/${ownerId}/${id}/${variant}.webp`;
+// Alle Dateien, die es zu einem Medium geben kann. Unabhängig vom Eintrag, denn der worker legt die Bilder ab, bevor er sie dort vermerkt.
+const allKeysFor = (ownerId: string, id: string): readonly string[] => [
+  uploadKeyFor(ownerId, id),
+  publicKeyFor(ownerId, id, "display"),
+  publicKeyFor(ownerId, id, "thumb")
+];
 
 export const createUpload = async (
   db: Db,
@@ -59,7 +66,7 @@ export const claimUpload = async (
 export type ProcessOutcome =
   | { readonly status: "ready"; readonly media: MediaRow }
   | { readonly status: "rejected"; readonly media: MediaRow; readonly reason: string }
-  // Während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen, der Eintrag kennt sie nicht mehr
+  // Eintrag vor oder während der Verarbeitung gelöscht: Der Aufrufer muss diese Dateien entfernen
   | { readonly status: "deleted"; readonly files: readonly string[] }
   | { readonly status: "skipped" };
 
@@ -68,29 +75,40 @@ const THUMB_WIDTH = 480;
 
 // Worker: Bild prüfen, neu kodieren (entfernt EXIF inkl. GPS), Thumbnail erzeugen, optional automatisch prüfen.
 export const processUpload = async (
-  db: Db,
-  storage: Storage,
-  moderate: Moderate,
-  mediaId: string
+  deps: {
+    readonly database: Database;
+    readonly storage: Storage;
+    readonly moderate: Moderate;
+    readonly send: SendJob;
+  },
+  mediaId: string,
+  // Fehlt nur bei Jobs, die vor Einführung des Felds angelegt wurden
+  ownerId?: string
 ): Promise<ProcessOutcome> => {
-  const [row] = await db.select().from(media).where(eq(media.id, mediaId));
-  // Schon verarbeitet: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der Job den Rest nachholt.
+  const { database, storage, moderate, send } = deps;
+  const [row] = await database.db.select().from(media).where(eq(media.id, mediaId));
+  // Ein früherer Versuch kann Bilder abgelegt haben, bevor er scheiterte
+  if (!row && ownerId) return { status: "deleted", files: allKeysFor(ownerId, mediaId) };
+  // Schon verarbeitet oder abgelehnt: Ein früherer Versuch ist erst danach gescheitert. Nur das Ergebnis melden, damit der
+  // Job den Rest nachholt. Das Löschen übernimmt der Job, der mit dem Status gespeichert wurde.
   if (row?.status === "ready") return { status: "ready", media: row };
-  // Schon abgelehnt: ebenso, und den Upload löschen, falls genau das beim früheren Versuch gescheitert ist
-  if (row?.status === "rejected") {
-    await storage.remove([row.uploadKey]);
-    return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
-  }
+  if (row?.status === "rejected") return { status: "rejected", media: row, reason: row.rejectReason ?? "" };
   if (!row || row.status !== "processing") return { status: "skipped" };
 
+  // Ergebnis und Lösch-Job in einer Transaktion: Das Original bleibt für einen Wiederholversuch, bis der Status gespeichert
+  // ist, und ein Fehler beim Löschen hält weder den Post noch den Avatar auf.
+  const finish = (result: Partial<MediaRow>, obsolete: readonly string[]): Promise<MediaRow | undefined> =>
+    withTransaction(database, async (tx, sql) => {
+      const [updated] = await tx.update(media).set(result).where(eq(media.id, row.id)).returning();
+      if (updated) await send("media.delete", { keys: obsolete }, sql);
+      return updated;
+    });
+  const deleted: ProcessOutcome = { status: "deleted", files: filesOfMedia(row) };
+
   const reject = async (reason: string): Promise<ProcessOutcome> => {
-    const [updated] = await db
-      .update(media)
-      .set({ status: "rejected", rejectReason: reason })
-      .where(eq(media.id, row.id))
-      .returning();
-    await storage.remove([row.uploadKey]);
-    return updated ? { status: "rejected", media: updated, reason } : { status: "skipped" };
+    // Auch die Bilder löschen: Ein früherer Versuch kann sie schon öffentlich abgelegt haben
+    const updated = await finish({ status: "rejected", rejectReason: reason }, filesOfMedia(row));
+    return updated ? { status: "rejected", media: updated, reason } : deleted;
   };
 
   const original = await storage.get(row.uploadKey);
@@ -129,14 +147,11 @@ export const processUpload = async (
   const thumbKey = publicKeyFor(row.ownerId, row.id, "thumb");
   await storage.put(displayKey, display.data, "image/webp");
   await storage.put(thumbKey, thumb, "image/webp");
-  await storage.remove([row.uploadKey]);
-  const [updated] = await db
-    .update(media)
-    .set({ status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height })
-    .where(eq(media.id, row.id))
-    .returning();
-  if (!updated) return { status: "deleted", files: [displayKey, thumbKey] };
-  return { status: "ready", media: updated };
+  const updated = await finish(
+    { status: "ready", displayKey, thumbKey, width: display.info.width, height: display.info.height },
+    [row.uploadKey]
+  );
+  return updated ? { status: "ready", media: updated } : deleted;
 };
 
 export const toImageDto = (
@@ -163,15 +178,12 @@ export const getMediaByIds = async (db: Db, ids: readonly string[]): Promise<Rea
 
 // Alle Dateien eines Users (für die Kontolöschung)
 export const filesOfUser = async (db: Db, ownerId: string): Promise<readonly string[]> => {
-  const rows = await db
-    .select({ uploadKey: media.uploadKey, displayKey: media.displayKey, thumbKey: media.thumbKey })
-    .from(media)
-    .where(eq(media.ownerId, ownerId));
-  return rows.flatMap((r) => [r.uploadKey, r.displayKey, r.thumbKey]).filter((k): k is string => k !== null);
+  const rows = await db.select({ id: media.id, ownerId: media.ownerId }).from(media).where(eq(media.ownerId, ownerId));
+  return rows.flatMap(filesOfMedia);
 };
 
-export const filesOfMedia = (row: Pick<MediaRow, "uploadKey" | "displayKey" | "thumbKey">): readonly string[] =>
-  [row.uploadKey, row.displayKey, row.thumbKey].filter((k): k is string => k !== null);
+export const filesOfMedia = (row: Pick<MediaRow, "id" | "ownerId">): readonly string[] =>
+  allKeysFor(row.ownerId, row.id);
 
 // Löscht den Eintrag eines Mediums und gibt seine Dateien zurück, die der worker entfernen soll.
 export const deleteMedia = async (tx: Tx, mediaId: string): Promise<readonly string[]> =>

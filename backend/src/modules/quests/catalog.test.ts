@@ -8,6 +8,7 @@ const weekly = QUESTS.find((q) => q.period === "week")!;
 describe("quests", () => {
   it("beginnt Wochen am Montag", () => {
     expect(periodStart("week", "2026-11-28")).toBe("2026-11-23"); // Samstag → Montag
+    expect(periodStart("week", "2026-11-29")).toBe("2026-11-23"); // Sonntag → Montag davor
     expect(periodStart("week", "2026-11-23")).toBe("2026-11-23");
     expect(periodStart("day", "2026-11-28")).toBe("2026-11-28");
   });

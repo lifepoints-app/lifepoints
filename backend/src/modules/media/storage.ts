@@ -89,12 +89,18 @@ export const createS3Storage = (env: Env): Storage => {
       );
     },
     remove: async (keys) => {
+      const failed: string[] = [];
       for (let i = 0; i < keys.length; i += 1000) {
         const chunk = keys.slice(i, i + 1000);
-        await internal.send(
+        const { Errors = [] } = await internal.send(
           new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: chunk.map((Key) => ({ Key })), Quiet: true } })
         );
+        // S3 antwortet auch dann mit 200, wenn einzelne Dateien nicht gelöscht wurden. Schon gelöschte sind kein Fehler.
+        for (const { Key, Code } of Errors) if (Code !== "NoSuchKey") failed.push(`${Key}: ${Code}`);
       }
+      // Werfen, damit der Job wiederholt wird
+      if (failed.length > 0)
+        throw new Error(`${failed.length} Dateien nicht gelöscht, z. B. ${failed.slice(0, 3).join(", ")}`);
     },
     publicUrl: (key) => `${mediaBase}/${key}`
   };

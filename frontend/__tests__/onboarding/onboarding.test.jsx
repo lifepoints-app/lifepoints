@@ -2,6 +2,7 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { router } from "expo-router";
 
 import OnboardingScreen from "@/app/onboarding";
+import { expectNoNavigation } from "@/test/expectNoNavigation";
 
 const mockSetNeedsOnboarding = jest.fn();
 const mockSaveOnboarding = jest.fn();
@@ -57,7 +58,7 @@ describe("OnboardingScreen", () => {
 
   // Deckt ab: Letzte Folie speichert den Abschluss am Konto (POST /me/onboarding) und setzt nur den Status,
   // die Umleitung nach Home übernimmt der Guard (keine doppelte Navigation)
-  // Ablauf: je eine Folie mit anderem Inhalt, "Let's go" drücken, gespeichert, Status false, kein router.replace/push
+  // Ablauf: je eine Folie mit anderem Inhalt, "Let's go" drücken, gespeichert, Status false, keine Navigation
   it.each([
     ["Folie A", [slide("A")]],
     ["Folie B", [slide("B")]]
@@ -69,7 +70,6 @@ describe("OnboardingScreen", () => {
     expect(mockSaveOnboarding).toHaveBeenCalledTimes(1);
     expect(mockSetNeedsOnboarding).toHaveBeenCalledTimes(1);
     expect(mockSetNeedsOnboarding).toHaveBeenCalledWith(false);
-    expect(router.replace).not.toHaveBeenCalled();
-    expect(router.push).not.toHaveBeenCalled();
+    expectNoNavigation(router);
   });
 });

@@ -178,13 +178,13 @@ const headers = { Cookie: authClient.getCookie() };
 
 ## Jobs (worker)
 
-| Job              | Auslöser                      | Aufgabe                                              |
-| ---------------- | ----------------------------- | ---------------------------------------------------- |
-| `email.send`     | Registrierung, Passwort-Reset | SMTP-Versand (lokal Mailpit, Produktion EU-Anbieter) |
-| `media.process`  | Post erstellt, Avatar gesetzt | Neukodieren, Thumbnail, Moderation, Veröffentlichen  |
-| `media.delete`   | Post/Konto gelöscht           | Dateien entfernen                                    |
-| `media.cleanup`  | täglich 03:17 (Europe/Berlin) | Nie benutzte Uploads entfernen                       |
-| `task.completed` | Abschluss (Outbox)            | Analytics an PostHog EU (nur mit `POSTHOG_KEY`)      |
+| Job              | Auslöser                                                                                  | Aufgabe                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `email.send`     | Registrierung, Passwort-Reset                                                             | SMTP-Versand (lokal Mailpit, Produktion EU-Anbieter)         |
+| `media.process`  | Post erstellt, Avatar gesetzt                                                             | Neukodieren, Thumbnail, Moderation, Veröffentlichen          |
+| `media.delete`   | Post/Konto gelöscht, Avatar ersetzt/entfernt, Bild verarbeitet/abgelehnt, `media.cleanup` | Dateien entfernen                                            |
+| `media.cleanup`  | täglich 03:17 (Europe/Berlin)                                                             | Nie benutzte Uploads entfernen (Dateien über `media.delete`) |
+| `task.completed` | Abschluss (Outbox)                                                                        | Analytics an PostHog EU (nur mit `POSTHOG_KEY`)              |
 
 ## Abweichungen von den Architekturentscheidungen (geprüft)
 

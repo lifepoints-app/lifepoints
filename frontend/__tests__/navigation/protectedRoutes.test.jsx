@@ -562,11 +562,15 @@ describe("Root-Layout mit Stack.Protected", () => {
         expect(renderedScreens).toEqual([]);
 
         await act(async () => jest.advanceTimersByTime(1));
+        // Der Pfad steht schon in der Start-URL: erst der gerenderte Screen zeigt, dass die App wirklich startet
+        expect(screen.getByText("Screen:(tabs)/home")).toBeTruthy();
         await flush();
 
         expect(router).toHavePathname("/home");
         expect(useStore.getState().isAuthenticated).toBe(true);
         expect(SplashScreen.hideAsync).toHaveBeenCalled();
+        // Der Start-Loader liegt nicht mehr über Home
+        expect(screen.queryByRole("progressbar")).toBeNull();
       });
 
       // Deckt ab: Bewusste Grenze des Timeouts: eine späte Abmeldung nach dem Start leitet noch zum Login um
@@ -604,7 +608,7 @@ describe("Root-Layout mit Stack.Protected", () => {
     });
 
     // Deckt ab: Backend nicht erreichbar oder Serverfehler ändert den Login-Status nicht
-    // Ablauf: Status eingeloggt, getSession wirft bzw. liefert 500, Start auf /home, Pfad bleibt /home
+    // Ablauf: Status eingeloggt, getSession wirft bzw. liefert 500, Start auf /home, Pfad bleibt /home, Home sichtbar
     it.each([
       ["offline", () => authClient.getSession.mockRejectedValue(new Error("offline"))],
       ["Serverfehler", () => authClient.getSession.mockResolvedValue({ data: null, error: { status: 500 } })]
@@ -614,6 +618,8 @@ describe("Root-Layout mit Stack.Protected", () => {
       const router = await renderAt("/home");
 
       expect(router).toHavePathname("/home");
+      // Der Pfad allein genügt nicht: ohne fertigen Start bliebe er gleich, aber kein Screen wäre zu sehen
+      expect(screen.getByText("Screen:(tabs)/home")).toBeTruthy();
       expect(useStore.getState().isAuthenticated).toBe(true);
     });
   });

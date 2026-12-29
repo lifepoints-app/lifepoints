@@ -56,7 +56,7 @@ describe("SecurityScreen", () => {
     await fireEvent.changeText(utils.next, "ganz-neu-456");
     await fireEvent.changeText(utils.confirm, "ganz-neu-456");
     await fireEvent.press(utils.updateButton);
-    expect(await utils.findByText("auth:Something went wrong. Please try again.")).toBeTruthy();
+    expect(await utils.findByText("auth:Wrong password.")).toBeTruthy();
 
     authClient.changePassword.mockRejectedValueOnce(new Error("offline"));
     await fireEvent.changeText(utils.confirm, "ganz-neu-456");
@@ -116,7 +116,7 @@ describe("SecurityScreen", () => {
     await fireEvent.press(getByRole("button", { name: "Permanently delete account" }));
     await fireEvent.press(await findByRole("button", { name: "Delete forever" }));
 
-    expect(await findByText("auth:Something went wrong. Please try again.")).toBeTruthy();
+    expect(await findByText("auth:Wrong password.")).toBeTruthy();
     expect(getByRole("button", { name: "Delete forever" })).toBeEnabled();
     expect(clearLocalSession).not.toHaveBeenCalled();
     expect(router.replace).not.toHaveBeenCalled();

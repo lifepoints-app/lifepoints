@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen, userEvent, waitFor, within } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
 
@@ -90,9 +90,18 @@ describe("EditProfileScreen", () => {
     mockUpdateProfile.mockRejectedValueOnce(apiError(422, "content_flagged"));
     await render(<EditProfileScreen />);
 
-    await changeUsernameAndSave();
+    await fireEvent.changeText(screen.getByDisplayValue("anna"), "anna_neu");
+    // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von AppButton
+    await userEvent.press(screen.getByRole("button", { name: "Save changes" }));
 
-    expect(await screen.findByText("Name or bio contains content that is not allowed.")).toBeTruthy();
+    const text = "Name or bio contains content that is not allowed.";
+    await waitFor(() => expect(screen.queryByText(text)).toBeTruthy());
+
+    // Meldung und Button stehen im selben Bereich (Footer), die Meldung als erstes Element
+    const message = screen.getByText(text);
+    const footer = message.parent;
+    expect(within(footer).queryByRole("button", { name: "Save changes" })).toBeTruthy();
+    expect(footer.children[0]).toBe(message);
     expect(screen.getByDisplayValue("anna_neu").props.accessibilityHint).toBeUndefined();
   });
 

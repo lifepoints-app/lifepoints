@@ -28,7 +28,7 @@ const originalFetch = global.fetch;
 const mockFetch = jest.fn();
 global.fetch = (...args) => mockFetch(...args);
 
-const { authClient } = require("./authClient");
+const { appLink, authClient } = require("./authClient");
 
 const jsonResponse = (body, headers = {}) =>
   new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json", ...headers } });
@@ -52,6 +52,17 @@ const signIn = async () => {
   await authClient.signIn.email({ email: "a@example.com", password: "geheim123" });
   expect(await authClient.getCookie()).toContain("better-auth.session_token=session-a");
 };
+
+// Deckt ab: Links in Bestätigungs- und Passwort-Mails behalten ihren Pfad; die Screen-Tests ersetzen appLink durch einen Mock
+// Ablauf: echte Funktion mit den beiden Zielen der Mails aufrufen, Adresse exakt vergleichen
+describe("appLink", () => {
+  it.each([
+    ["/auth/login", "lifepoints://auth/login"],
+    ["/auth/reset-password", "lifepoints://auth/reset-password"]
+  ])("öffnet %s in der App", (path, expected) => {
+    expect(appLink(path)).toBe(expected);
+  });
+});
 
 describe("authClient.signOut ohne Netz (natives Gerät)", () => {
   beforeEach(() => {

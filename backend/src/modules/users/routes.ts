@@ -134,7 +134,7 @@ export const userRoutes = (app: App, deps: Deps, ports: UserRoutePorts): void =>
         if (!claimed.ok) return claimed;
         await Users.setAvatarMedia(tx, req.user.id, avatarMediaId);
         // Das Bild erscheint, sobald der worker es verarbeitet hat; dann wird der alte Avatar entfernt.
-        await deps.send("media.process", { mediaId: avatarMediaId }, sql);
+        await deps.send("media.process", { mediaId: avatarMediaId, ownerId: req.user.id }, sql);
         return ok(true);
       });
       if (!result.ok) return sendError(reply, result.error);

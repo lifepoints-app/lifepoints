@@ -25,10 +25,10 @@ export type Handlers = { readonly [N in JobName]: (data: JobPayloads[N]) => Prom
 export const createHandlers = (deps: WorkerDeps): Handlers => ({
   "email.send": (mail) => deps.sendMail(mail),
 
-  "media.process": async ({ mediaId }) => {
-    const outcome = await Media.processUpload(deps.database.db, deps.storage, deps.moderate, mediaId);
+  "media.process": async ({ mediaId, ownerId }) => {
+    const outcome = await Media.processUpload(deps, mediaId, ownerId);
     if (outcome.status === "skipped") return;
-    // Eigener Job: Ein Wiederholversuch von media.process fände den Eintrag nicht mehr und würde nichts aufräumen
+    // Eigener Job: Scheitert der Speicher, wird nur das Löschen wiederholt
     if (outcome.status === "deleted") return deps.send("media.delete", { keys: outcome.files });
     if (outcome.media.purpose === "post") {
       await Social.finalizePostMedia(deps.database.db, deps.moderate, outcome);
@@ -53,8 +53,11 @@ export const createHandlers = (deps: WorkerDeps): Handlers => ({
   "media.delete": ({ keys }) => deps.storage.remove(keys),
 
   "media.cleanup": async () => {
-    const keys = await Media.removeUnusedUploads(deps.database.db, new Date(Date.now() - UNUSED_UPLOAD_TTL_MS));
-    if (keys.length > 0) await deps.storage.remove(keys);
+    // Eintrag und Lösch-Job in einer Transaktion: Scheitert der Speicher, wiederholt der Lösch-Job
+    await withTransaction(deps.database, async (tx, sql) => {
+      const keys = await Media.removeUnusedUploads(tx, new Date(Date.now() - UNUSED_UPLOAD_TTL_MS));
+      if (keys.length > 0) await deps.send("media.delete", { keys }, sql);
+    });
   },
 
   // TaskCompleted: Analytics (Retention nach Kernaktionen). Weitere Reaktionen (Trophäen, Jackpot, Truhen) folgen nach dem MVP.

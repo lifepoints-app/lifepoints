@@ -1,6 +1,6 @@
 import { AppState } from "react-native";
 
-import { act, fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render, userEvent } from "@testing-library/react-native";
 
 import QuestModal from "@/components/tasks/QuestModal";
 import { triggerHaptic } from "@/utils/haptics";
@@ -149,9 +149,13 @@ describe("QuestModal", () => {
     mockClaimQuest.mockImplementation((_id, { onError }) => onError({ code: "internal_error" }));
     const { getByText } = await renderModal();
 
-    await fireEvent.press(getByText("+50 LP"));
+    // userEvent löst nur am nativen Element aus, fireEvent fände den Handler auch in den Props von AppButton
+    await userEvent.press(getByText("+50 LP"));
 
     expect(getByText("The reward could not be claimed. Please try again.")).toBeTruthy();
+    // Die Meldung ersetzt die Liste nicht: Quest und Button bleiben für einen neuen Versuch stehen
+    expect(getByText("Log 2 tasks")).toBeTruthy();
+    expect(getByText("+50 LP")).toBeTruthy();
     console.error.mockRestore();
   });
 

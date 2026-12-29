@@ -286,6 +286,15 @@ describe("useTaskActions", () => {
 
     expect(first).toMatchObject({ completionRef: expect.any(String) });
     expect(second).toBeNull();
+    // Die erste Anfrage ist jetzt beim Server, die Antwort steht noch aus
+    expect(mockCompleteRun).toHaveBeenCalledTimes(1);
+
+    let whileRunning;
+    await act(async () => {
+      whileRunning = result.current.completeTask(serverTask);
+    });
+
+    expect(whileRunning).toBeNull();
     expect(mockCompleteRun).toHaveBeenCalledTimes(1);
     expect(mockStartRun).not.toHaveBeenCalled();
 
