@@ -24,14 +24,9 @@ describe("tasksMappers", () => {
         title: "Bed Boost",
         category: ["home", "habits"],
         lifepoints: 10,
-        lp: 10,
-        requiresInput: false
+        lp: 10
       })
     );
-  });
-
-  it("marks tasks with an input unit as requiring input", () => {
-    expect(mapTask({ ...dto, inputUnit: "km" }).requiresInput).toBe(true);
   });
 
   it("recognizes backend ids (UUID) only", () => {

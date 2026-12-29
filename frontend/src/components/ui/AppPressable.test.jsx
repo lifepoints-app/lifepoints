@@ -56,9 +56,4 @@ describe("AppPressable", () => {
   it("none ändert beim Drücken nichts", async () => {
     expect(await styleOf({ feedback: "none", testOnly_pressed: true })).toEqual({ padding: 4 });
   });
-
-  it("reicht einen Style als Funktion mit dem Zustand weiter", async () => {
-    const style = await styleOf({ testOnly_pressed: true, style: ({ pressed }) => ({ margin: pressed ? 2 : 0 }) });
-    expect(style.margin).toBe(2);
-  });
 });

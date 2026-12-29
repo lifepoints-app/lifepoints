@@ -9,7 +9,6 @@ export const mapTask = (dto) => ({
   image: dto.image,
   substeps: dto.substeps,
   estimatedMinutes: dto.estimatedMinutes,
-  requiresInput: Boolean(dto.inputUnit),
   lifepoints: dto.lifepoints,
   lp: dto.lifepoints
 });

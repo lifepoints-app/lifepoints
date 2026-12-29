@@ -768,7 +768,7 @@ describe("Root-Layout mit Stack.Protected", () => {
       setStatus(LOGGED_OUT);
       const router = await renderAt(url);
 
-      await act(async () => useStore.getState().login());
+      await act(async () => useStore.getState().login({ needsOnboarding: false }));
       await flush();
 
       expect(router).toHavePathname("/home");

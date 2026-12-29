@@ -10,5 +10,5 @@ export const createUISlice = (set) => ({
   setNeedsOnboarding: (value) => set({ needsOnboarding: value }),
   setTrackError: (trackError) => set({ trackError }),
   // Aufruf nur über startLocalSession(user): leitet needsOnboarding aus dem Konto ab
-  login: ({ needsOnboarding = false } = {}) => set({ isAuthenticated: true, needsOnboarding })
+  login: ({ needsOnboarding }) => set({ isAuthenticated: true, needsOnboarding })
 });

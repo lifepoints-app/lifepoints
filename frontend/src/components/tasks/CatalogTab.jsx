@@ -81,7 +81,6 @@ const CatalogTab = ({ scrollY, onOpenInstaTracking }) => {
           lp={item.lifepoints}
           progress={item.progress}
           icon={item.icon}
-          requiresInput={item.requiresInput}
           onTrack={() => trackTask(item)}
           onInstaTrack={() => {
             if (showInstaTrackingModal) {

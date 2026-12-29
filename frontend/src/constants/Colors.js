@@ -18,7 +18,6 @@ export const Colors = {
   accent: "rgb(47, 196, 146)", // einziger Akzent: CTAs, aktive Zustände, Fortschritt, Links
   success: "rgb(0, 240, 160)",
   error: "rgb(255, 90, 90)", // Fehler, destruktive Aktionen, Unread-Punkt
-  gold: "#FFD700", // Level und Belohnungen
 
   // Ränder
   border: "rgba(255, 255, 255, 0.08)",

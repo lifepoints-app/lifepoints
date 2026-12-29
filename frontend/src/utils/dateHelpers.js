@@ -65,30 +65,6 @@ export const isSameDay = (dateString1, dateString2) => {
   return d1.getFullYear() === d2.getFullYear() && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 };
 
-export const getDateLabel = (dateString, t, locale = "de-DE") => {
-  if (!dateString) return "";
-  const date = new Date(dateString);
-  if (isNaN(date.getTime())) return "";
-  const now = new Date();
-
-  const dateMidnight = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  const nowMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
-  const diffTime = nowMidnight.getTime() - dateMidnight.getTime();
-  const diffDays = Math.round(diffTime / (1000 * 3600 * 24));
-
-  if (diffDays === 0) return t("Today");
-  if (diffDays === 1) return t("Yesterday");
-
-  if (diffDays > 1 && diffDays < 7) {
-    return new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
-  }
-
-  const options = { weekday: "short", day: "numeric", month: "short" };
-  const formatted = new Intl.DateTimeFormat(locale, options).format(date);
-
-  return formatted.replace(",", "");
-};
 // To Test
 export const formatHistoryDate = (isoString, locale) => {
   if (!isoString || typeof isoString !== "string") return "";
