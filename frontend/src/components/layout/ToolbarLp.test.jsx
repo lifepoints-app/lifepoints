@@ -33,7 +33,7 @@ describe("ToolbarLp", () => {
 
     await render(<ToolbarLp />);
 
-    expect(screen.queryByTestId("toolbar-lp-skeleton")).toBeNull();
-    expect(screen.queryByText("0")).toBeNull();
+    // Weder „0“ noch ein Platzhalter, der endlos weiter pulsiert
+    expect(screen.toJSON()).toBeNull();
   });
 });

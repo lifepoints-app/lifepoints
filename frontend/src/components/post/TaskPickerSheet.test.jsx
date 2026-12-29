@@ -1,5 +1,8 @@
 import { fireEvent, render, within } from "@testing-library/react-native";
 
+import { Colors } from "@/constants/Colors";
+import { Press } from "@/constants/Motion";
+
 import TaskPickerSheet from "./TaskPickerSheet";
 
 const recent = [
@@ -46,15 +49,26 @@ const setup = (props = {}) => {
   return utils.then((rendered) => ({ ...rendered, ...handlers }));
 };
 
+// Icons sind für Screenreader ausgeblendet (die Beschriftung sitzt an der Zeile), sichtbar sind sie trotzdem
+const HIDDEN = { includeHiddenElements: true };
+
 // Ticket „Task-Menü (Bottom-Sheet)“.
 describe("TaskPickerSheet", () => {
   // Deckt ab: Zwei Abschnitte: „Zuletzt erledigt · 24 h“ oben, „Alle Tasks“ darunter.
-  // Ablauf: Beide Überschriften und alle vier Tasks sind sichtbar.
+  // Ablauf: Überschriften und Tasks stehen von oben nach unten in der richtigen Reihenfolge, jeder Task ist ein Button.
   it("lists recently completed tasks on top and all other tasks below", async () => {
-    const { getByText, getByRole } = await setup();
+    const { getByTestId, getByRole } = await setup();
+    const expected = [
+      "Recently completed · 24 h",
+      "Joggen",
+      "Müll sammeln",
+      "All tasks",
+      "Fahrrad statt Auto",
+      "Joga am Morgen"
+    ];
 
-    expect(getByText("Recently completed · 24 h")).toBeTruthy();
-    expect(getByText("All tasks")).toBeTruthy();
+    const shown = within(getByTestId("task-picker-list")).getAllByText(new RegExp(`^(${expected.join("|")})$`));
+    expect(shown.map((element) => element.children.join(""))).toEqual(expected);
     for (const task of [...recent, ...all]) {
       expect(getByRole("button", { name: task.title })).toBeTruthy();
     }
@@ -79,10 +93,17 @@ describe("TaskPickerSheet", () => {
   });
 
   // Deckt ab: Entscheidung: nicht erledigte Tasks sind ausgegraut und nicht wählbar.
-  // Ablauf: Zeile ist deaktiviert, Tippen wählt nichts.
+  // Ablauf: Zeile ist blasser mit grauem Text und Icon (eine erledigte nicht), deaktiviert, Tippen wählt nichts.
   it("greys out tasks that were not completed and does not select them", async () => {
     const { getByRole, onSelectTask } = await setup();
     const row = getByRole("button", { name: "Fahrrad statt Auto" });
+    const doneRow = getByRole("button", { name: "Joggen" });
+
+    expect(row).toHaveStyle({ opacity: Press.disabledOpacity });
+    expect(within(row).getByText("Fahrrad statt Auto")).toHaveStyle({ color: Colors.textMuted });
+    expect(within(row).getByTestId(/^remix-icon-/, HIDDEN)).toHaveStyle({ color: Colors.textMuted });
+    expect(doneRow).not.toHaveStyle({ opacity: Press.disabledOpacity });
+    expect(within(doneRow).getByText("Joggen")).toHaveStyle({ color: Colors.text });
 
     expect(row).toBeDisabled();
     await fireEvent.press(row);
@@ -90,13 +111,21 @@ describe("TaskPickerSheet", () => {
   });
 
   // Deckt ab: Gewählter Task ist markiert (Häkchen/Hervorhebung).
-  // Ablauf: selectedTaskId t-1 → Zeile „Joggen“ selected, andere nicht.
+  // Ablauf: selectedTaskId t-1 → Zeile „Joggen“ selected, mit Rand und Häkchen in Akzentfarbe, andere nicht.
   it("marks the selected task", async () => {
     const { getByTestId } = await setup({ selectedTaskId: "t-1" });
     const list = within(getByTestId("task-picker-list"));
 
-    expect(list.getByRole("button", { name: "Joggen" })).toBeSelected();
-    expect(list.getByRole("button", { name: "Müll sammeln" })).not.toBeSelected();
+    const selected = list.getByRole("button", { name: "Joggen" });
+    const other = list.getByRole("button", { name: "Müll sammeln" });
+
+    expect(selected).toBeSelected();
+    expect(selected).toHaveStyle({ borderWidth: 1, borderColor: Colors.accent });
+    expect(within(selected).getByTestId("remix-icon-check-line", HIDDEN)).toHaveStyle({ color: Colors.accent });
+
+    expect(other).not.toBeSelected();
+    expect(other).not.toHaveStyle({ borderColor: Colors.accent });
+    expect(within(other).queryByTestId("remix-icon-check-line", HIDDEN)).toBeNull();
   });
 
   // Deckt ab: Suchfeld filtert beide Abschnitte.

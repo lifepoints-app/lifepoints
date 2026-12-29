@@ -111,7 +111,7 @@ const AppButton = memo(
           )}
 
           {loading ? (
-            <AppLoadingSpinner size={"small"} color={isPrimary ? MyTheme.textOnAccent : undefined} />
+            <AppLoadingSpinner size="small" />
           ) : (
             <View style={[styles.content, iconPosition === "right" && styles.contentReverse]}>
               {icon && icon}

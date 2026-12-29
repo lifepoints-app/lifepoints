@@ -4,8 +4,10 @@ import { act, render } from "@testing-library/react-native";
 
 import { Duration } from "@/constants/Motion";
 import { advanceInSteps } from "@/test/advanceInSteps";
+import { queryAllByType } from "@/test/queryAllByType";
 
 import LpLoadingAnimation from "./LpLoadingAnimation";
+import { LP_LOGO_URI } from "./LpLogo";
 
 // Jede Animation startet erst nach dem Rendern und meldet ihr Ende selbst, also ein paar Frames später
 const FRAME_SLACK_MS = 100;
@@ -21,7 +23,11 @@ describe("LpLoadingAnimation", () => {
 
   it("rendert einen beschrifteten Ladeindikator", async () => {
     const { getByRole } = await render(<LpLoadingAnimation />);
-    expect(getByRole("progressbar")).toBeTruthy();
+    const loader = getByRole("progressbar", { name: "Loading" });
+
+    // Zu sehen ist das LP-Logo in seinen zwei Abschnitten
+    const logoParts = queryAllByType(loader, "RNSVGImage");
+    expect(logoParts.map((part) => part.props.src.uri === LP_LOGO_URI)).toEqual([true, true]);
   });
 
   it("zeichnet nach Ladeende in normaler Geschwindigkeit zu Ende, bevor es onFinished meldet", async () => {

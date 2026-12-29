@@ -1,7 +1,7 @@
 import React from "react";
 import { AccessibilityInfo, Pressable, Text } from "react-native";
 
-import { fireEvent, render, renderHook, userEvent, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, renderHook, userEvent, waitFor, within } from "@testing-library/react-native";
 
 import { Icon } from "@/components/icons/Icon";
 import NavbarItem from "@/components/layout/NavbarItem";
@@ -55,7 +55,12 @@ describe("Barrierefreiheit der UI-Primitive", () => {
       />
     );
 
-    await fireEvent.press(getByRole("button", { name: "Passwort anzeigen" }));
+    // Das Label sitzt am Button selbst, das sichtbare Icon darin ist nur Dekoration
+    const button = getByRole("button", { name: "Passwort anzeigen" });
+    expect(button).toHaveProp("accessibilityLabel", "Passwort anzeigen");
+    expect(within(button).getByTestId("remix-icon-eye-line", { includeHiddenElements: true })).toBeTruthy();
+
+    await fireEvent.press(button);
     expect(onRightIconPress).toHaveBeenCalledTimes(1);
   });
 
@@ -70,16 +75,23 @@ describe("Barrierefreiheit der UI-Primitive", () => {
     );
 
     // Neben dem modalen Inhalt ist das Backdrop für Screenreader ausgeblendet (Schließen per Escape-Geste).
-    await fireEvent.press(getByRole("button", { name: "close", includeHiddenElements: true }));
+    const backdrop = getByRole("button", { name: "close", includeHiddenElements: true });
+    await fireEvent.press(backdrop);
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    // Buttons im Inhalt dürfen nicht im Backdrop-Element aufgehen.
+    // Der Inhalt liegt neben dem Backdrop, nicht darin: sonst wäre er für Screenreader nicht einzeln erreichbar.
+    expect(within(backdrop).queryByText("Inhalt", { includeHiddenElements: true })).toBeNull();
     await fireEvent.press(getByRole("button", { name: "Verstanden" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(1);
 
     const modalContent = findInTree(toJSON(), (props) => props.accessibilityViewIsModal === true);
-    expect(modalContent.length).toBeGreaterThan(0);
+    expect(modalContent).toHaveLength(1);
+    // Modal ist nur der Inhalt, ohne das Backdrop
+    const labelsInModal = findInTree(modalContent, (props) => props.accessibilityLabel).map(
+      (node) => node.props.accessibilityLabel
+    );
+    expect(labelsInModal).toEqual(["Verstanden"]);
   });
 
   it("Klickbares Icon ist ein beschrifteter Button, dekoratives Icon ist versteckt", async () => {

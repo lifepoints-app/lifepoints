@@ -4,9 +4,10 @@
 import { Text } from "react-native";
 
 import { Tabs } from "expo-router";
-import { act, fireEvent, renderRouter, screen, userEvent } from "expo-router/testing-library";
+import { act, fireEvent, renderRouter, screen, userEvent, within } from "expo-router/testing-library";
 
 import Navbar from "@/components/layout/Navbar.jsx";
+import { Colors } from "@/constants/Colors";
 
 // Echter Router; Safe-Area über den globalen Mock (__mocks__/react-native-safe-area-context.js)
 jest.unmock("expo-router");
@@ -53,8 +54,18 @@ describe("Navbar", () => {
   it("zeigt alle vier Tabs", async () => {
     await renderAt("/home");
 
+    // Der aktive Tab ist gefüllt und in Akzentfarbe, die anderen sind Umrisse in Textfarbe.
+    // Icons sind für Screenreader ausgeblendet (die Beschriftung sitzt am Tab), sichtbar sind sie trotzdem.
+    const icons = {
+      home: ["home-fill", Colors.accent],
+      tasks: ["heart-add-2-line", Colors.text],
+      social: ["user-community-line", Colors.text],
+      profile: ["user-line", Colors.text]
+    };
     for (const name of TAB_NAMES) {
-      expect(screen.getByTestId(`tab-${name}`)).toBeTruthy();
+      const [icon, color] = icons[name];
+      const tab = within(screen.getByTestId(`tab-${name}`));
+      expect(tab.getByTestId(`remix-icon-${icon}`, { includeHiddenElements: true })).toHaveStyle({ color });
     }
   });
 
