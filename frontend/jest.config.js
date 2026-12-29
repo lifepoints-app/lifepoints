@@ -25,5 +25,5 @@ module.exports = {
   transformIgnorePatterns: [
     "node_modules/(?!(jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@unimodules/.*|unimodules|sentry-expo|native-base|react-native-svg|@react-native-async-storage|better-auth|@better-auth/.*|@better-fetch/.*|nanostores|better-call|jose|defu|rou3|uncrypto|@noble/.*)/"
   ],
-  coveragePathIgnorePatterns: ["/node_modules/", "/public/assets/", "/src/constants/", "/src/mocks/"]
+  coveragePathIgnorePatterns: ["/node_modules/", "/public/assets/", "/src/constants/"]
 };

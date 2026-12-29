@@ -37,12 +37,15 @@ describe("postsMappers", () => {
     expect(mapPost(postDto())).toEqual({
       id: "0190a5c4-0000-7000-8000-000000000001",
       type: "image",
+      authorId: "user-1",
+      hasProfile: true,
       username: "mira.lp",
       avatar: "http://localhost:9000/m/avatar.webp",
       description: "Bett gemacht",
       image: "http://localhost:9000/m/post.webp",
       status: "published",
-      initialLikes: 4,
+      likeCount: 4,
+      likedByMe: false,
       taskId: "0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d6e",
       taskName: "Bed Boost",
       taskPoints: 50,
@@ -58,7 +61,13 @@ describe("postsMappers", () => {
     const post = mapPost(
       postDto({ status: "processing", image: null, author: { ...postDto().author, username: null, image: null } })
     );
-    expect(post).toMatchObject({ status: "processing", image: null, username: "Mira", avatar: undefined });
+    expect(post).toMatchObject({
+      status: "processing",
+      image: null,
+      username: "Mira",
+      hasProfile: false,
+      avatar: undefined
+    });
   });
 
   it("builds the body for POST /posts with a trimmed caption", () => {

@@ -79,5 +79,18 @@
   "Check the spelling or invite your friends to LifePoints.": "Prüfe die Schreibweise oder lade deine Freunde zu LifePoints ein.",
   "Could not load your journal": "Dein Logbuch konnte nicht geladen werden",
   "Please check your internet connection and try again.": "Bitte überprüfe deine Internetverbindung und versuche es erneut.",
-  "Try again": "Erneut versuchen"
+  "Try again": "Erneut versuchen",
+  "Your change could not be saved. Please try again.": "Deine Änderung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+  "Search is not available right now": "Die Suche ist gerade nicht verfügbar",
+  "Could not load who you follow": "Die Liste konnte nicht geladen werden",
+  "Could not load suggestions": "Vorschläge konnten nicht geladen werden",
+  "No suggestions right now": "Gerade keine Vorschläge",
+  "Search for friends by name or invite them to LifePoints.": "Suche Freunde nach Namen oder lade sie zu LifePoints ein.",
+  "Profile not found": "Profil nicht gefunden",
+  "This profile does not exist or is no longer available.": "Dieses Profil gibt es nicht oder nicht mehr.",
+  "Could not load the profile": "Das Profil konnte nicht geladen werden",
+  "Posts": "Posts",
+  "Could not load the posts": "Posts konnten nicht geladen werden",
+  "No posts yet": "Noch keine Posts",
+  "Shared good deeds will appear here.": "Hier erscheinen geteilte gute Taten."
 }

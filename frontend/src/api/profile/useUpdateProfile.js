@@ -4,6 +4,8 @@ import { mapMe, toUpdateMeBody } from "./profileMappers";
 import { profileKeys } from "./profileOptions";
 import { apiRequest } from "../client/api";
 import { uploadImage } from "../media/uploadImage";
+import { postsKeys } from "../posts/postsOptions";
+import { usersKeys } from "../users/usersOptions";
 
 // PATCH /me: Name, Benutzername, Bio und optional ein neues Profilbild.
 // avatarImage (Asset aus dem ImagePicker): erst hochladen (POST /media/uploads + Direkt-Upload), dann ein PATCH mit
@@ -34,6 +36,9 @@ export const useUpdateProfile = () => {
         queryClient.setQueryData(profileKeys.avatarAttempt, true);
       }
       queryClient.setQueryData(profileKeys.me, profile);
+      // Eigene Posts und das eigene Profil unter user/[username] zeigen Name und Benutzernamen vom Server
+      queryClient.invalidateQueries({ queryKey: postsKeys.all });
+      queryClient.invalidateQueries({ queryKey: usersKeys.profile(profile.username) });
     }
   });
 };

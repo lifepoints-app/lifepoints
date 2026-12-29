@@ -14,13 +14,6 @@ jest.mock("@/api/posts/usePosts", () => ({
   }
 }));
 
-jest.mock("@/mocks/FeedData", () => ({
-  mockFeedItems: [
-    { id: 1, type: "video" },
-    { id: 2, type: "image" }
-  ]
-}));
-
 const setFeed = (changes = {}) => {
   mockFeed = {
     data: { pages: [{ posts: [{ id: "p1", type: "image" }] }] },
@@ -28,9 +21,10 @@ const setFeed = (changes = {}) => {
     isLoading: false,
     isError: false,
     refetch: jest.fn().mockResolvedValue(),
-    fetchNextPage: jest.fn(),
-    hasNextPage: false,
+    loadMore: jest.fn(),
+    retryNextPage: jest.fn(),
     isFetchingNextPage: false,
+    isFetchNextPageError: false,
     ...changes
   };
 };
@@ -38,28 +32,23 @@ const setFeed = (changes = {}) => {
 describe("useHome", () => {
   beforeEach(() => setFeed());
 
-  // Entscheidung: Posts aus GET /feed oben, Mock-Posts (ohne Videos) darunter
-  it("shows the server posts above the mock posts", async () => {
+  it("shows only the posts from GET /feed", async () => {
     const { result } = await renderHook(() => useHome());
 
-    expect(result.current.feedItems.map((item) => item.id)).toEqual(["p1", 2]);
+    expect(result.current.feedItems.map((item) => item.id)).toEqual(["p1"]);
   });
 
-  it("loads the next feed page when there is one", async () => {
-    setFeed({ hasNextPage: true });
+  // Wann geladen wird (weitere Seite da, keine Anfrage unterwegs), prüft usePosts.test.js
+  it("passes on loading and retrying the next feed page", async () => {
+    setFeed({ isFetchingNextPage: true });
     const { result } = await renderHook(() => useHome());
 
     await act(() => result.current.loadMore());
+    await act(() => result.current.retryNextPage());
 
-    expect(mockFeed.fetchNextPage).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not load more on the last feed page", async () => {
-    const { result } = await renderHook(() => useHome());
-
-    await act(() => result.current.loadMore());
-
-    expect(mockFeed.fetchNextPage).not.toHaveBeenCalled();
+    expect(mockFeed.loadMore).toHaveBeenCalledTimes(1);
+    expect(mockFeed.retryNextPage).toHaveBeenCalledTimes(1);
+    expect(result.current.isFetchingNextPage).toBe(true);
   });
 
   // Die Tabs bleiben gemountet: verlässt man Home, hört das Nachladen eines geprüften Posts auf
@@ -103,13 +92,14 @@ describe("useHome", () => {
     const { result } = await renderHook(() => useHome());
 
     expect(result.current.isError).toBe(false);
-    expect(result.current.feedItems.map((item) => item.id)).toEqual(["p1", 2]);
+    expect(result.current.feedItems.map((item) => item.id)).toEqual(["p1"]);
   });
 
-  it("hides the error when the next feed page fails", async () => {
-    setFeed({ isError: true, isFetchNextPageError: true, hasNextPage: true });
+  it("reports a failed next feed page only at the end of the list", async () => {
+    setFeed({ isError: true, isFetchNextPageError: true });
     const { result } = await renderHook(() => useHome());
 
     expect(result.current.isError).toBe(false);
+    expect(result.current.isNextPageError).toBe(true);
   });
 });

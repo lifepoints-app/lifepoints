@@ -64,8 +64,9 @@ const useStore = create(
         // Version 2: Onboarding-Status pro Gerät (hasCompletedOnboarding) ersetzt durch needsOnboarding am Konto.
         // Version 3: Profilbild nur noch als URL vom Backend; lokal gewählte Bilder (file://, blob:, data:) fallen weg.
         // Version 4: Profil ohne Trophäen, Customizables (Rahmen), Push-Felder und ungenutzte Onboarding-/Liga-Felder.
+        // Version 5: Folgen liegt auf dem Server; die lokale Liste friends fällt weg.
         // Gespeicherte Stände älterer App-Versionen verlieren diese Felder beim Laden.
-        version: 4,
+        version: 5,
         migrate: (persistedState) => {
           const {
             hasCompletedOnboarding,
@@ -92,6 +93,7 @@ const useStore = create(
             rankIndex,
             hasSeenNotificationPrompt,
             pushToken,
+            friends,
             ...profile
           } = rest.profile;
           return { ...rest, profile: { ...profile, avatar: toBackendAvatar(profile.avatar) } };

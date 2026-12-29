@@ -3,9 +3,9 @@ const initialUserState = {
   username: "newuser",
   description: "",
   // Nur eine URL vom Backend (GET /me) oder null, nie ein lokaler Dateipfad
-  avatar: null,
-  // LP, Level und XP stehen nicht im Store: einzige Quelle ist GET /me (progress)
-  friends: []
+  avatar: null
+  // LP, Level und XP stehen nicht im Store: einzige Quelle ist GET /me (progress).
+  // Wem ich folge, steht nur auf dem Server (src/api/users).
 };
 
 // Profil komplett auf den Startzustand (auch Felder, die nicht in initialUserState stehen)
@@ -14,7 +14,7 @@ export const getProfileResetState = () => ({
   showLevelUpModal: false
 });
 
-export const createProfileSlice = (set, get) => ({
+export const createProfileSlice = (set) => ({
   profile: initialUserState,
 
   showInstaTrackingModal: true,
@@ -27,25 +27,5 @@ export const createProfileSlice = (set, get) => ({
       profile: { ...state.profile, ...newData }
     })),
 
-  disableInstaTrackingModal: () => set({ showInstaTrackingModal: false }),
-
-  addFriend: (userId) => {
-    const { profile } = get();
-    if (profile.friends.includes(userId)) return;
-    set((state) => ({
-      profile: {
-        ...state.profile,
-        friends: [...state.profile.friends, userId]
-      }
-    }));
-  },
-
-  // MVP: einseitiges Folgen – `friends` enthält die IDs der Nutzer, denen man folgt
-  removeFriend: (userId) =>
-    set((state) => ({
-      profile: {
-        ...state.profile,
-        friends: state.profile.friends.filter((id) => id !== userId)
-      }
-    }))
+  disableInstaTrackingModal: () => set({ showInstaTrackingModal: false })
 });

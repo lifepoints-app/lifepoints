@@ -13,7 +13,7 @@ jest.mock("@/store/useStore", () => {
     selector({
       disableInstaTrackingModal: jest.fn(),
       completeTask: jest.fn(),
-      profile: { friends: [], username: "me" }
+      profile: { username: "me" }
     })
   );
   return { __esModule: true, default: store };

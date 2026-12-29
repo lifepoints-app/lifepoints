@@ -1,27 +1,22 @@
 import { useCallback, useRef, useState } from "react";
 import { Animated, Platform, Share } from "react-native";
 
+import { useToggleLike } from "@/api/posts/useToggleLike";
 import { Duration, Spring } from "@/constants/Motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const DOUBLE_PRESS_DELAY = 300;
 
-export const useFeedItem = ({ initialLikes, username, description }) => {
-  const [isLiked, setIsLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(initialLikes);
+// isLiked kommt aus dem Post im Query-Cache; useToggleLike ändert ihn dort sofort
+export const useFeedItem = ({ id, isLiked, username, description }) => {
+  const { mutate: toggleLike, isError: isLikeError } = useToggleLike(id);
   const lastTap = useRef(0);
   const reduceMotion = useReducedMotion();
 
   const [heartScale] = useState(() => new Animated.Value(0));
   const [heartOpacity] = useState(() => new Animated.Value(0));
 
-  const handleLike = useCallback(() => {
-    setIsLiked((prevLiked) => {
-      const nextLiked = !prevLiked;
-      setLikesCount((count) => (nextLiked ? count + 1 : count - 1));
-      return nextLiked;
-    });
-  }, []);
+  const handleLike = useCallback(() => toggleLike({ liked: !isLiked }), [toggleLike, isLiked]);
 
   const handleShare = useCallback(async () => {
     try {
@@ -49,10 +44,7 @@ export const useFeedItem = ({ initialLikes, username, description }) => {
     let isDoubleTap = false;
     if (now - lastTap.current < DOUBLE_PRESS_DELAY) {
       isDoubleTap = true;
-      setIsLiked((prevLiked) => {
-        if (!prevLiked) setLikesCount((count) => count + 1);
-        return true;
-      });
+      if (!isLiked) toggleLike({ liked: true });
 
       // Das Herz ist reine Deko: mit "Bewegung reduzieren" entfällt es, das Like selbst bleibt
       if (reduceMotion) {
@@ -76,11 +68,10 @@ export const useFeedItem = ({ initialLikes, username, description }) => {
     }
     lastTap.current = now;
     return isDoubleTap;
-  }, [heartOpacity, heartScale, reduceMotion]);
+  }, [heartOpacity, heartScale, isLiked, reduceMotion, toggleLike]);
 
   return {
-    isLiked,
-    likesCount,
+    isLikeError,
     heartScale,
     heartOpacity,
     handleLike,

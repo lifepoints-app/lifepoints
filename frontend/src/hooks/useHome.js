@@ -1,12 +1,10 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 
 import { useFocusEffect } from "expo-router";
 
 import { useFeed } from "@/api/posts/usePosts";
-import { mockFeedItems } from "@/mocks/FeedData";
 
-// Home-Feed: echte Posts aus GET /feed oben (eigene und gefolgte), die Mock-Posts darunter,
-// bis Folgen und Feed vollständig angebunden sind.
+// Home-Feed: eigene und gefolgte Posts aus GET /feed
 export const useHome = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Bezugszeitpunkt für "vor X Minuten": wird nur beim Fokus und beim Aktualisieren neu gesetzt
@@ -22,9 +20,17 @@ export const useHome = () => {
     }, [])
   );
 
-  const { data, posts, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeed({
-    poll: isFocused
-  });
+  const {
+    data,
+    posts,
+    isLoading,
+    isError,
+    refetch,
+    loadMore,
+    retryNextPage,
+    isFetchingNextPage,
+    isFetchNextPageError
+  } = useFeed({ poll: isFocused });
 
   const refreshHomeData = useCallback(async () => {
     setIsRefreshing(true);
@@ -36,18 +42,8 @@ export const useHome = () => {
     }
   }, [refetch]);
 
-  // Weitere Seiten von GET /feed beim Scrollen ans Listenende
-  const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
-
-  // Server-Posts zuerst, nur Bild-Posts
-  const visibleFeedItems = useMemo(() => {
-    return [...posts, ...mockFeedItems].filter((item) => item.type !== "video");
-  }, [posts]);
-
   return {
-    feedItems: visibleFeedItems,
+    feedItems: posts,
     isLoading,
     // Fehler nur ohne geladene Posts; scheitert ein Nachladen (Aktualisieren, nächste Seite), bleibt der letzte Stand stehen
     isError: isError && !data,
@@ -55,6 +51,9 @@ export const useHome = () => {
     isRefreshing,
     now,
     refreshHomeData,
-    loadMore
+    loadMore,
+    retryNextPage,
+    isFetchingNextPage,
+    isNextPageError: isFetchNextPageError
   };
 };

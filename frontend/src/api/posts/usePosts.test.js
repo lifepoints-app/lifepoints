@@ -10,7 +10,7 @@ import {
   PROCESSING_POLL_MAX_AGE_MS,
   PROCESSING_REFETCH_MS
 } from "@/api/posts/postsOptions";
-import { useCreatePost, useDeletePost, useFeed } from "@/api/posts/usePosts";
+import { useCreatePost, useDeletePost, useFeed, useUserPosts } from "@/api/posts/usePosts";
 import { profileKeys } from "@/api/profile/profileOptions";
 
 const mockApiRequest = jest.fn();
@@ -71,6 +71,82 @@ describe("usePosts", () => {
     await waitFor(() => expect(result.current.posts.map((post) => post.id)).toEqual(["p2", "p1"]));
     expect(mockApiRequest).toHaveBeenLastCalledWith("/feed?limit=20&cursor=p2");
     expect(result.current.hasNextPage).toBe(false);
+  });
+
+  // Am Listenende meldet die Liste mehrfach „Ende erreicht“: nach einem Fehler nicht endlos neu anfragen
+  it("loads the next page at the end of the list and waits for a retry after an error", async () => {
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p2")],
+      pagination: { nextCursor: "p2", hasNextPage: true }
+    });
+    const { result } = await renderHook(() => useFeed(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    mockApiRequest.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => result.current.loadMore());
+    await waitFor(() => expect(result.current.isFetchNextPageError).toBe(true));
+    await act(async () => result.current.loadMore());
+    expect(mockApiRequest).toHaveBeenCalledTimes(2);
+    expect(result.current.posts.map((post) => post.id)).toEqual(["p2"]);
+
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p1")],
+      pagination: { nextCursor: null, hasNextPage: false }
+    });
+    await act(async () => result.current.retryNextPage());
+    await waitFor(() => expect(result.current.posts.map((post) => post.id)).toEqual(["p2", "p1"]));
+
+    await act(async () => result.current.loadMore());
+    expect(mockApiRequest).toHaveBeenCalledTimes(3);
+  });
+
+  // Ans Ende gescrollt, während der Feed neu lädt (z. B. nach dem Folgen): neue Posts und nächste Seite kommen beide an
+  it("waits for a running refetch before it loads the next page", async () => {
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p2")],
+      pagination: { nextCursor: "p2", hasNextPage: true }
+    });
+    const { result } = await renderHook(() => useFeed(), { wrapper });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    let answerRefetch;
+    mockApiRequest.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          answerRefetch = resolve;
+        })
+    );
+    await act(async () => {
+      queryClient.invalidateQueries({ queryKey: postsKeys.feed });
+    });
+    await waitFor(() => expect(result.current.isFetching).toBe(true));
+    await act(async () => result.current.loadMore());
+    expect(mockApiRequest).toHaveBeenCalledTimes(2);
+
+    mockApiRequest.mockResolvedValueOnce({
+      data: [postDto("p1")],
+      pagination: { nextCursor: null, hasNextPage: false }
+    });
+    await act(async () =>
+      answerRefetch({ data: [postDto("p3"), postDto("p2")], pagination: { nextCursor: "p2", hasNextPage: true } })
+    );
+
+    await waitFor(() => expect(result.current.posts.map((post) => post.id)).toEqual(["p3", "p2", "p1"]));
+    expect(mockApiRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it("loads the posts of another user once the id is known", async () => {
+    mockApiRequest.mockResolvedValue({ data: [postDto("p1")], pagination: { nextCursor: null, hasNextPage: false } });
+    const { result, rerender } = await renderHook(({ userId }) => useUserPosts(userId), {
+      wrapper,
+      initialProps: { userId: undefined }
+    });
+    expect(mockApiRequest).not.toHaveBeenCalled();
+
+    await rerender({ userId: "user-1" });
+
+    await waitFor(() => expect(result.current.posts.map((post) => post.id)).toEqual(["p1"]));
+    expect(mockApiRequest).toHaveBeenCalledWith("/users/user-1/posts?limit=20");
   });
 
   describe("polling while a post is processing", () => {
@@ -176,6 +252,20 @@ describe("usePosts", () => {
       expect(feedIds()).toEqual([["p3"], ["p1"]]);
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.feed });
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me });
+    });
+
+    it("removes the post from the own profile page too", async () => {
+      mockApiRequest.mockResolvedValue(null);
+      queryClient.setQueryData(postsKeys.ofUser("me"), {
+        pages: [{ posts: [{ id: "p2" }, { id: "p1" }], pagination: { hasNextPage: false } }],
+        pageParams: [null]
+      });
+      const { result } = await renderHook(() => useDeletePost(), { wrapper });
+
+      await act(() => result.current.mutateAsync("p2"));
+
+      expect(queryClient.getQueryData(postsKeys.ofUser("me")).pages[0].posts).toEqual([{ id: "p1" }]);
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: postsKeys.ofUser() });
     });
 
     it("treats an already deleted post as deleted", async () => {

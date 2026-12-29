@@ -1,46 +1,46 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, StyleSheet, View } from "react-native";
 
-import FormError from "@/components/auth/FormError";
+import { router } from "expo-router";
+
 import FeedItem from "@/components/home/FeedItem";
+import FeedListFooter from "@/components/home/FeedListFooter";
 import AnimatedScreenList from "@/components/layout/AnimatedScreenList";
 import ScreenWrapper from "@/components/layout/ScreenWrapper";
-import AppButton from "@/components/ui/AppButton";
+import EmptyView from "@/components/ui/EmptyView";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { Spacing } from "@/constants/Spacing";
+import { useAppTheme } from "@/hooks/useAppTheme";
 import { useHome } from "@/hooks/useHome";
 
 const SKELETON_ITEMS = [1, 2, 3];
 
 export default function HomeScreen() {
   const { t } = useTranslation("home");
-  const { feedItems, isLoading, isError, retry, isRefreshing, now, refreshHomeData, loadMore } = useHome();
-  const [displayedItems, setDisplayedItems] = useState([]);
+  const MyTheme = useAppTheme();
+  const {
+    feedItems,
+    isLoading,
+    isError,
+    retry,
+    isRefreshing,
+    now,
+    refreshHomeData,
+    loadMore,
+    retryNextPage,
+    isFetchingNextPage,
+    isNextPageError
+  } = useHome();
   const scrollY = useMemo(() => new Animated.Value(0), []);
 
-  useEffect(() => {
-    if (feedItems?.length > 0) {
-      setDisplayedItems(feedItems);
-    }
-  }, [feedItems]);
-
-  // GET /feed fehlgeschlagen: Hinweis mit „Erneut versuchen“ über den (Mock-)Posts
   const renderHeader = useMemo(
     () => (
-      <View style={[styles.paddedContent, styles.feedHeaderOffset, styles.header]}>
+      <View style={[styles.paddedContent, styles.feedHeaderOffset]}>
         <SectionHeader title={"Feed"} />
-        {isError && (
-          <View style={styles.errorRow}>
-            <View style={styles.errorText}>
-              <FormError message={t("Posts could not be loaded.")} />
-            </View>
-            <AppButton size="sm" variant="outline" title={t("Try again")} onPress={() => retry()} />
-          </View>
-        )}
       </View>
     ),
-    [isError, retry, t]
+    []
   );
 
   const renderItem = useCallback(
@@ -48,16 +48,42 @@ export default function HomeScreen() {
     [isLoading, now]
   );
 
-  const renderFooter = useCallback(() => <View style={styles.emptyFooter} />, []);
+  // GET /feed fehlgeschlagen oder noch keine eigenen und gefolgten Posts
+  const emptyView = isError ? (
+    <EmptyView
+      icon="infoCircle"
+      iconColor={MyTheme.error}
+      title={t("Posts could not be loaded.")}
+      description={t("Please check your internet connection and try again.")}
+      actionTitle={t("Try again")}
+      onAction={() => retry()}
+    />
+  ) : (
+    <EmptyView
+      icon="social"
+      iconColor={MyTheme.accent}
+      title={t("Your feed is still empty")}
+      description={t("Follow friends or share your first good deed.")}
+      actionTitle={t("Find friends")}
+      onAction={() => router.push("/social")}
+    />
+  );
 
   return (
     <ScreenWrapper variant="list" scrollY={scrollY} scrollable={false}>
       <AnimatedScreenList
         scrollY={scrollY}
-        data={isLoading ? SKELETON_ITEMS : displayedItems}
+        data={isLoading ? SKELETON_ITEMS : feedItems}
         keyExtractor={(item, index) => (isLoading ? `skel-${index}` : String(item.id))}
         ListHeaderComponent={renderHeader}
-        ListFooterComponent={renderFooter}
+        ListEmptyComponent={emptyView}
+        ListFooterComponent={
+          <FeedListFooter
+            isFetchingNextPage={isFetchingNextPage}
+            isNextPageError={isNextPageError}
+            onRetry={retryNextPage}
+          />
+        }
         onRefresh={refreshHomeData}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
@@ -76,19 +102,5 @@ const styles = StyleSheet.create({
   // Abstand zur Toolbar
   feedHeaderOffset: {
     marginTop: Spacing.md
-  },
-  header: {
-    gap: Spacing.sm
-  },
-  errorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.md
-  },
-  errorText: {
-    flex: 1
-  },
-  emptyFooter: {
-    height: Spacing.xl
   }
 });
