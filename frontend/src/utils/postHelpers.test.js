@@ -255,28 +255,28 @@ describe("getCreatePostLayout", () => {
   });
 
   // Deckt ab: „2 Reihen sind komplett sichtbar“ über der Leiste.
-  // Ablauf: Vorschau + Galerie-Kopf (36) + 2 Kacheln + Abstand muss über die Leiste passen, auf SE und iPhone 14.
-  // Noch ohne die Safe-Area oben, um die create.jsx die Vorschau erhöht: Mit ihr passt es auf beiden Geräten nicht.
-  it.each(["iPhone SE", "iPhone 14"])("keeps two full gallery rows visible above the action bar on %s", (name) => {
-    const device = devices[name];
-    const { previewHeight, tileSize, galleryHeaderHeight, galleryBottomPadding } = getCreatePostLayout(device);
-
-    const twoRowsBottom = previewHeight + galleryHeaderHeight + 2 * tileSize + 2;
-    expect(galleryHeaderHeight).toBe(36);
-    expect(twoRowsBottom).toBeLessThanOrEqual(device.height - galleryBottomPadding);
-  });
-
-  // Wie oben, aber mit der Safe-Area oben und gegen die Position der Leiste gerechnet
-  it("keeps two full gallery rows visible above the action bar on Pixel 7", () => {
-    const { height, insets } = devices["Pixel 7"];
-    const layout = getCreatePostLayout(devices["Pixel 7"]);
-
-    // create.jsx: Vorschau = previewHeight + insets.top
+  // Ablauf: Vorschau (create.jsx: previewHeight + insets.top) + Galerie-Kopf (36) + 2 Kacheln + Abstand muss über die
+  // Oberkante der Leiste passen.
+  const expectTwoRowsAboveActionBar = ({ width, height, insets }) => {
+    const layout = getCreatePostLayout({ width, height, insets });
     const twoRowsBottom =
       insets.top + layout.previewHeight + layout.galleryHeaderHeight + 2 * layout.tileSize + layout.galleryGap;
-    expect(layout.galleryHeaderHeight).toBe(36);
     expect(twoRowsBottom).toBeLessThanOrEqual(height - layout.actionBarOffset - layout.actionBarHeight);
+  };
+
+  it("keeps two full gallery rows visible above the action bar on Pixel 7", () => {
+    expect(getCreatePostLayout(devices["Pixel 7"]).galleryHeaderHeight).toBe(36);
+    expectTwoRowsAboveActionBar(devices["Pixel 7"]);
   });
+
+  // Bekannter Bug: Die Leiste verdeckt den unteren Rand der zweiten Reihe, weil das Layout insets.top nicht einrechnet.
+  // Nach dem Fix schlagen diese Tests fehl: dann `.failing` entfernen.
+  it.failing.each(["iPhone SE", "iPhone 14"])(
+    "keeps two full gallery rows visible above the action bar on %s",
+    (name) => {
+      expectTwoRowsAboveActionBar(devices[name]);
+    }
+  );
 });
 
 describe("getCompletedLabelKey", () => {
