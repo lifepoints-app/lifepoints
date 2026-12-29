@@ -49,6 +49,7 @@ export default function EditProfileScreen() {
   const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
   const router = useRouter();
   const { t } = useTranslation("settings");
+  const { t: tc } = useTranslation("common");
   const { data: profileData, isLoading } = useProfileView();
   const { mutateAsync: updateProfile, isPending } = useUpdateProfile();
 
@@ -158,7 +159,7 @@ export default function EditProfileScreen() {
               onPress={handleChangeAvatar}
               style={styles.avatarContainer}
               accessibilityRole="button"
-              accessibilityLabel={t("common:Change profile picture")}
+              accessibilityLabel={tc("Change profile picture")}
             >
               <Avatar
                 source={avatarSource}

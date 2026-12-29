@@ -176,7 +176,7 @@ describe("EditProfileScreen", () => {
     ImagePicker.requestMediaLibraryPermissionsAsync.mockResolvedValueOnce({ status: "denied" });
     await render(<EditProfileScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "common:Change profile picture" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change profile picture" }));
 
     expect(await screen.findByText("We need access to your photos to change your profile picture.")).toBeTruthy();
     expect(ImagePicker.launchImageLibraryAsync).not.toHaveBeenCalled();
@@ -191,7 +191,7 @@ describe("EditProfileScreen", () => {
     mockUpdateProfile.mockResolvedValueOnce({});
     await render(<EditProfileScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "common:Change profile picture" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change profile picture" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Save changes" }));
 
     expect(screen.queryByText("We need access to your photos to change your profile picture.")).toBeNull();
@@ -215,7 +215,7 @@ describe("EditProfileScreen", () => {
     mockUpdateProfile.mockRejectedValueOnce(Object.assign(new Error(code), { code }));
     await render(<EditProfileScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "common:Change profile picture" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change profile picture" }));
     await fireEvent.press(await screen.findByRole("button", { name: "Save changes" }));
 
     expect(await screen.findByText(message)).toBeTruthy();
@@ -239,7 +239,7 @@ describe("EditProfileScreen", () => {
     ImagePicker.launchImageLibraryAsync.mockResolvedValueOnce({ canceled: false, assets: [asset] });
     await render(<EditProfileScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "common:Change profile picture" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change profile picture" }));
 
     expect(await screen.findByText(message)).toBeTruthy();
     expect(mockUpdateProfile).not.toHaveBeenCalled();
@@ -254,7 +254,7 @@ describe("EditProfileScreen", () => {
     });
     await render(<EditProfileScreen />);
 
-    await fireEvent.press(screen.getByRole("button", { name: "common:Change profile picture" }));
+    await fireEvent.press(screen.getByRole("button", { name: "Change profile picture" }));
     expect(await screen.findByRole("button", { name: "Save changes" })).toBeTruthy();
     await act(async () => mockImageProps.onError());
 
