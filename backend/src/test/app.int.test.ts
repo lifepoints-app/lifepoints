@@ -329,6 +329,17 @@ describe("runs, punkte und level", () => {
     expect(future).toMatchObject({ status: 422, body: { error: "completed_in_future" } });
     expect((await a.post(`/runs/${started.body.run.id}/abandon`)).body.status).toBe("abandoned");
     expect((await a.post(`/runs/${started.body.run.id}/complete`, {})).body.error).toBe("run_not_active");
+
+    // Gesamtlimit: mit den 3 Abschlüssen von oben 30 am Tag, der 31. scheitert auch mit einem noch nicht erledigten Task
+    for (let i = 3; i < 12; i += 1) {
+      for (let n = 0; n < 3; n += 1) {
+        expect((await a.post("/runs", { taskId: task(i).id, complete: true })).status).toBe(201);
+      }
+    }
+    expect(await a.post("/runs", { taskId: task(12).id, complete: true })).toMatchObject({
+      status: 429,
+      body: { error: "daily_limit_reached" }
+    });
   });
 
   // Ein zweites Konto kennt die Run-ID, darf den Durchlauf aber weder verändern noch von seiner Existenz erfahren
@@ -630,7 +641,7 @@ describe("profil, folgen und suche", () => {
     const stamp = Date.now().toString(36);
     const a = await signUp(t, { name: `Anna ${stamp}` });
     const b = await signUp(t, { name: `Bernd ${stamp}` });
-    const c = await signUp(t, { name: `Carla ${stamp}` });
+    const c = await signUp(t, { name: `Carla ${stamp}`, username: `quokka_${stamp}` });
     expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204);
     expect((await api(t, a).post(`/users/${b.id}/follow`)).status).toBe(204);
     expect((await api(t, a).post(`/users/${a.id}/follow`)).body.error).toBe("cannot_follow_self");
@@ -644,6 +655,9 @@ describe("profil, folgen und suche", () => {
 
     const found = await api(t, a).get(`/users/search?q=${encodeURIComponent(`rnd ${stamp}`)}`);
     expect(found.body.data.map((x: { id: string }) => x.id)).toEqual([b.id]);
+    // Teil, der nur im Benutzernamen steht, in anderer Schreibweise
+    const byUsername = await api(t, a).get(`/users/search?q=${encodeURIComponent(`@OKKA_${stamp}`)}`);
+    expect(byUsername.body.data.map((x: { id: string }) => x.id)).toEqual([c.id]);
 
     const suggestions = await api(t, a).get("/users/suggestions?limit=5");
     expect(suggestions.body.data[0].id).toBe(c.id);
@@ -729,7 +743,18 @@ describe("posts, feed und likes", () => {
       "run_not_found"
     );
 
-    const created = await api(t, author).post("/posts", { mediaId, taskRunId: run.id, caption: "verboten" });
+    // Posten geht bis 24 h nach dem Abschluss: eine Minute danach nicht mehr, eine Minute davor noch
+    const at = (minutes: number) => new Date(Date.parse(run.completedAt) + minutes * 60_000);
+    let created: Awaited<ReturnType<ReturnType<typeof api>["post"]>>;
+    try {
+      t.setNow(at(24 * 60 + 1));
+      expect((await api(t, author).post("/posts", { mediaId, taskRunId: run.id })).body.error).toBe("run_too_old");
+      t.setNow(at(24 * 60 - 1));
+      created = await api(t, author).post("/posts", { mediaId, taskRunId: run.id, caption: "verboten" });
+      expect(created.status).toBe(201);
+    } finally {
+      t.setNow(null);
+    }
     await t.handlers["media.process"]({ mediaId });
     expect((await api(t, author).get(`/posts/${created.body.id}`)).body.status).toBe("hidden");
     expect((await api(t, other).get(`/posts/${created.body.id}`)).status).toBe(404);
@@ -1404,6 +1429,7 @@ describe("review-fixes", () => {
     const [row] = await t.deps.database.db.select({ image: users.image }).from(users).where(eq(users.email, email));
     expect(row!.image).toBeNull();
     expect((await api(t, u).patch("/me", { bio: "das ist verboten" })).body.error).toBe("content_flagged");
+    expect((await api(t, u).patch("/me", { name: "das ist verboten" })).body.error).toBe("content_flagged");
   });
 });
 
