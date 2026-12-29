@@ -99,20 +99,28 @@ const SPECS = [
   { name: "Pulse", tokens: Pulse, section: "Motion and haptics", column: "Value", expected: String }
 ];
 
-// Werte, die Funktionen sind (z. B. Easing-Kurven), lassen sich nicht vergleichen;
-// für sie wird nur geprüft, dass der Name dokumentiert ist.
-const valueEntries = (tokens) => Object.entries(tokens).filter(([, value]) => typeof value !== "function");
+const isFunction = (value) => typeof value === "function";
+
+// Werte, die Funktionen sind (z. B. Easing-Kurven), lassen sich nicht vergleichen.
+const valueEntries = (tokens) => Object.entries(tokens).filter(([, value]) => !isFunction(value));
 
 // --- Tests --------------------------------------------------------------------------------------
 
-describe("DESIGN.md nennt jeden Token", () => {
+// Nur Token ohne Wertetest: Funktionen und Gruppen ohne Eintrag in SPECS. Für alle anderen verlangt
+// der Wertetest unten bereits eine Tabellenzeile mit dem Namen.
+describe("DESIGN.md nennt jeden Token ohne Wertetest", () => {
   const TOKENS = { Colors, Typography, FontFamily, Spacing, Radius, Shadows, Duration, Curve, Spring, Press, Pulse };
   const documented = (key) => new RegExp("`" + key + "(\\([^`]*\\))?`").test(DOC);
+  const hasValueTest = (tokens, value) => !isFunction(value) && SPECS.some((spec) => spec.tokens === tokens);
 
-  describe.each(Object.entries(TOKENS))("%s", (_, group) => {
-    it.each(Object.keys(group))("%s", (key) => {
-      expect(documented(key)).toBe(true);
-    });
+  const nameOnly = Object.entries(TOKENS).flatMap(([group, tokens]) =>
+    Object.entries(tokens)
+      .filter(([, value]) => !hasValueTest(tokens, value))
+      .map(([key]) => [group, key])
+  );
+
+  it.each(nameOnly)("%s > %s", (_, key) => {
+    expect(documented(key)).toBe(true);
   });
 });
 

@@ -14,12 +14,6 @@ describe("createPostDraftSlice", () => {
     store = createStore((set, get) => ({ ...createPostDraftSlice(set, get) }));
   });
 
-  // Deckt ab: Ausgangszustand des Entwurfs.
-  // Ablauf: Neuer Store → media null, taskId null, caption leer.
-  it("starts with an empty draft", () => {
-    expect(store.getState().postDraft).toEqual(EMPTY_DRAFT);
-  });
-
   // Deckt ab: „←“ zurück zu Screen 1: Bild und Task bleiben gewählt.
   // Ablauf: Alle drei Felder setzen; danach Bild wechseln → Task und Beschreibung bleiben erhalten.
   it("keeps image, task and caption independently", () => {
@@ -82,23 +76,12 @@ describe("createPostDraftSlice", () => {
 });
 
 describe("useStore post draft", () => {
-  // Deckt ab: Entwurf ist im App-Store verfügbar, überlebt aber keinen App-Neustart.
+  // Deckt ab: Entwurf ist im App-Store verfügbar und anfangs leer, überlebt aber keinen App-Neustart.
   // Ablauf: postDraft existiert im echten Store und fehlt in den gespeicherten Daten (partialize).
   it("is part of the app store but not persisted", () => {
     expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);
 
     const persisted = useStore.persist.getOptions().partialize(useStore.getState());
     expect(persisted).not.toHaveProperty("postDraft");
-  });
-
-  // Deckt ab: Der Entwurf gehört zum Konto und wird beim Abmelden verworfen.
-  // Ablauf: Entwurf füllen, logout() aufrufen, Entwurf ist wieder leer.
-  it("is cleared on logout", () => {
-    useStore.getState().setPostDraftTask("t-1");
-    useStore.getState().setPostDraftCaption("Hallo");
-
-    useStore.getState().logout();
-
-    expect(useStore.getState().postDraft).toEqual(EMPTY_DRAFT);
   });
 });

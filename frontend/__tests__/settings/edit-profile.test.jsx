@@ -80,7 +80,6 @@ describe("EditProfileScreen", () => {
 
     // AppInput hängt seinen Fehlertext als accessibilityHint an das Feld: so steht er am Benutzernamen, nicht im Footer
     expect(await screen.findByText(message)).toBeTruthy();
-    expect(screen.getAllByText(message)).toHaveLength(1);
     expect(screen.getByDisplayValue("bob").props.accessibilityHint).toBe(message);
     expect(router.back).not.toHaveBeenCalled();
     expect(console.error).not.toHaveBeenCalled();

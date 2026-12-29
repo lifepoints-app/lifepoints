@@ -1,4 +1,4 @@
-import { mapPost, toCreatePostBody } from "./postsMappers";
+import { mapPost } from "./postsMappers";
 
 const postDto = (overrides = {}) => ({
   id: "0190a5c4-0000-7000-8000-000000000001",
@@ -67,14 +67,6 @@ describe("postsMappers", () => {
       username: "Mira",
       hasProfile: false,
       avatar: undefined
-    });
-  });
-
-  it("builds the body for POST /posts with a trimmed caption", () => {
-    expect(toCreatePostBody({ mediaId: "media-1", taskRunId: "run-1", caption: "  Bett gemacht  " })).toEqual({
-      mediaId: "media-1",
-      taskRunId: "run-1",
-      caption: "Bett gemacht"
     });
   });
 });

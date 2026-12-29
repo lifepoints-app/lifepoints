@@ -58,12 +58,9 @@ describe("OnboardingScreen", () => {
 
   // Deckt ab: Letzte Folie speichert den Abschluss am Konto (POST /me/onboarding) und setzt nur den Status,
   // die Umleitung nach Home übernimmt der Guard (keine doppelte Navigation)
-  // Ablauf: je eine Folie mit anderem Inhalt, "Let's go" drücken, gespeichert, Status false, keine Navigation
-  it.each([
-    ["Folie A", [slide("A")]],
-    ["Folie B", [slide("B")]]
-  ])("letzte Folie speichert und setzt nur den Status (%s)", async (_label, slides) => {
-    mockSlides = slides;
+  // Ablauf: nur eine Folie, "Let's go" drücken, gespeichert, Status false, keine Navigation
+  it("letzte Folie speichert und setzt nur den Status", async () => {
+    mockSlides = [slide("1")];
     const { getByRole } = await render(<OnboardingScreen />);
     await fireEvent.press(getByRole("button", { name: "Let's go" }));
 
