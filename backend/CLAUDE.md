@@ -12,6 +12,7 @@ Fastify 5 · PostgreSQL (Drizzle ORM) · better-auth · pg-boss · zod 4 · Type
 - Unit tests (no DB): `npm run test:unit`
 - All tests incl. integration (Postgres from the Docker stack running):
   `TEST_DATABASE_URL=postgres://lifepoints:lifepoints@localhost:5432/postgres npm test`
+- Storage tests against RustFS from the Docker stack: add `TEST_S3_ENDPOINT=http://localhost:9000`; without it (also in CI) `src/test/storage.int.test.ts` is skipped.
 - Single test: `npx vitest run src/modules/runs/rules.test.ts`
 - New migration after schema change: `npm run db:generate`; apply: `npm run migrate`
 - Minimal check after every code change: `npm run lint && npm run typecheck && npm run test:unit`; add the integration run when routes, DB or jobs changed.

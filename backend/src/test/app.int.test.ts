@@ -1,9 +1,11 @@
 import { eq, sql } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
-import { media, pointTransactions, taskRuns, users } from "../db/schema.js";
+import { media, pointTransactions, sessions, taskRuns, tasks, users } from "../db/schema.js";
+import { buildApp } from "../http/app.js";
 import type { JobPayloads } from "../jobs/queue.js";
 import { scheduleJobs } from "../jobs/register.js";
+import { newId } from "../lib/ids.js";
 import Moderation, { type Moderate } from "../modules/moderation/index.js";
 import { NEW_TASK_BONUS } from "../modules/points/formula.js";
 import {
@@ -90,6 +92,46 @@ describe("auth", () => {
 
   it("verlangt eine Session", async () => {
     expect((await api(t, null).get("/me")).status).toBe(401);
+  });
+
+  // Der Login lässt unbestätigte Konten nicht herein. Eine schon bestehende Session muss aber ebenfalls gesperrt sein.
+  it("sperrt eine bestehende Session, solange die E-Mail nicht bestätigt ist", async () => {
+    const u = await signUp(t);
+    const setVerified = (emailVerified: boolean) =>
+      t.deps.database.db.update(users).set({ emailVerified }).where(eq(users.id, u.id));
+    const denied = { status: 403, body: { error: "email_not_verified" } };
+
+    await setVerified(false);
+    expect(await api(t, u).get("/me")).toMatchObject(denied);
+    expect(await api(t, u).post("/runs", { taskId: task(0).id })).toMatchObject(denied);
+
+    // Gegenprobe: dieselbe Session gilt nach der Bestätigung, und der abgelehnte Start hat nichts angelegt
+    await setVerified(true);
+    expect((await api(t, u).get("/me")).status).toBe(200);
+    expect((await api(t, u).get("/runs")).body.data).toEqual([]);
+  });
+
+  // Das Rate Limit von better-auth zählt pro Adresse. In Tests ist es aus; die Session speichert dieselbe Adresse.
+  it("ermittelt die Adresse des Clients selbst, statt einem mitgeschickten Header zu glauben", async () => {
+    const u = await signUp(t);
+    const login = await t.app.inject({
+      method: "POST",
+      url: "/api/auth/sign-in/email",
+      remoteAddress: "10.9.9.9",
+      headers: {
+        "content-type": "application/json",
+        origin: "http://localhost:6767",
+        "x-lifepoints-client-ip": "6.6.6.6",
+        "x-forwarded-for": "7.7.7.7"
+      },
+      payload: { email: u.email, password: "sehr-geheim-123" }
+    });
+    expect(login.statusCode).toBe(200);
+    const [session] = await t.deps.database.db
+      .select({ ip: sessions.ipAddress })
+      .from(sessions)
+      .where(eq(sessions.token, login.json<{ token: string }>().token));
+    expect(session).toEqual({ ip: "10.9.9.9" });
   });
 
   it("verschickt eine Bestätigungsmail und lässt unbestätigte Konten nicht herein", async () => {
@@ -312,6 +354,64 @@ describe("runs, punkte und level", () => {
 
     // Gegenprobe: derselbe Aufruf klappt für den Besitzer
     expect((await owner.post(`/runs/${run.id}/${action}`)).status).toBe(200);
+  });
+
+  // Eine App mit altem Katalog bietet den Task noch an
+  it("nimmt für archivierte Tasks weder Start noch Insta-Track an", async () => {
+    const a = api(t, await signUp(t));
+    const archived = { id: newId(), slug: `archiviert-${Date.now()}`, archivedAt: new Date() };
+    await t.deps.database.db.insert(tasks).values({
+      ...archived,
+      title: "Archiviert",
+      description: "Nicht mehr im Katalog",
+      categories: ["test"],
+      pointsEasy: 10,
+      pointsMiddle: 20,
+      pointsHard: 30
+    });
+
+    for (const complete of [false, true]) {
+      expect(await a.post("/runs", { taskId: archived.id, complete })).toMatchObject({
+        status: 422,
+        body: { error: "task_archived" }
+      });
+    }
+    expect((await a.get("/runs")).body.data).toEqual([]);
+    expect((await a.get("/me")).body.progress.lifepoints).toBe(0);
+  });
+
+  it("gibt den New-Task-Bonus, solange man den Task selbst noch nie erledigt hat", async () => {
+    const tk = task(9);
+    const bonusFor = async (user: ReturnType<typeof api>) =>
+      (await user.post("/runs", { taskId: tk.id, complete: true })).body.reward.breakdown.newTaskBonus;
+    const first = api(t, await signUp(t));
+    expect(await bonusFor(first)).toBe(NEW_TASK_BONUS);
+
+    // Weder der Abschluss eines anderen Kontos noch ein eigener abgebrochener Durchlauf zählt
+    const second = api(t, await signUp(t));
+    const { run } = (await second.post("/runs", { taskId: tk.id })).body;
+    expect((await second.post(`/runs/${run.id}/abandon`)).status).toBe(200);
+    expect(await bonusFor(second)).toBe(NEW_TASK_BONUS);
+    expect(await bonusFor(second)).toBe(1);
+  });
+
+  // Tageslimits und Streaks hängen an diesem Tag
+  it.each([
+    ["kurz nach Mitternacht in Berlin", "Europe/Berlin", "2026-12-10T23:30:00Z", "2026-12-11"],
+    ["am Vorabend in Los Angeles", "America/Los_Angeles", "2026-12-11T05:00:00Z", "2026-12-10"]
+  ])("bucht einen Abschluss auf den Kalendertag des Users: %s", async (_label, timezone, completedAt, day) => {
+    const a = api(t, await signUp(t, { timezone }));
+    try {
+      t.setNow(new Date(completedAt));
+      const { run } = (await a.post("/runs", { taskId: task(10).id })).body;
+      // Der Abschluss kommt erst zwölf Stunden später an (offline erledigt): Es zählt trotzdem der Tag des Abschlusses
+      t.setNow(new Date(Date.parse(completedAt) + 12 * 3_600_000));
+      const res = await a.post(`/runs/${run.id}/complete`, { completedAt });
+      expect(res.status).toBe(200);
+      expect(res.body.run.completedOn).toBe(day);
+    } finally {
+      t.setNow(null);
+    }
   });
 
   it("zählt Streaks über Tage und berechnet Level aus den verdienten LP", async () => {
@@ -1321,6 +1421,34 @@ describe("cors", () => {
     expect(res.statusCode).toBe(204);
     expect(res.headers["access-control-allow-origin"]).toBe("http://localhost:8081");
     expect(String(res.headers["access-control-allow-methods"]).split(/,\s*/)).toContain(method);
+  });
+
+  describe("in Produktion", () => {
+    const allowedOrigin = async (trusted: string[], origin: string) => {
+      const env = { ...t.deps.env, NODE_ENV: "production", LOG_LEVEL: "silent", TRUSTED_ORIGINS: trusted } as const;
+      const app = await buildApp({ ...t.deps, env });
+      try {
+        const res = await app.inject({ method: "GET", url: "/health", headers: { origin } });
+        expect(res.statusCode).toBe(200);
+        return res.headers["access-control-allow-origin"];
+      } finally {
+        await app.close();
+      }
+    };
+
+    // Cookies sind erlaubt (credentials): Eine fremde Seite könnte sonst Antworten im Namen des Users lesen
+    it.each([
+      ["eine fremde Seite", "https://evil.example"],
+      ["eine Adresse, die nur so ähnlich heißt", "https://app.example.evil.example"]
+    ])("gibt %s nicht frei", async (_label, origin) => {
+      expect(await allowedOrigin(["https://app.example"], origin)).toBeUndefined();
+      // Gegenprobe
+      expect(await allowedOrigin(["https://app.example"], "https://app.example")).toBe("https://app.example");
+    });
+
+    it("gibt ohne eingetragene Seiten keine frei", async () => {
+      expect(await allowedOrigin([], "https://evil.example")).toBeUndefined();
+    });
   });
 });
 

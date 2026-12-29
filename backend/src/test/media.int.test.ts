@@ -1,8 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import type { PoolClient } from "pg";
+import sharp from "sharp";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
-import { media } from "../db/schema.js";
+import { media, posts } from "../db/schema.js";
 import { api, createTestApp, jobsFor, runDeleteJobs, runJob, signUp, type TestApp, testJpeg } from "./helpers.js";
 
 // Der worker schreibt in Speicher und Datenbank ohne gemeinsame Transaktion. Hier fällt jeder dieser Schritte einmal aus,
@@ -271,17 +272,88 @@ describe("der Speicher löscht nichts", () => {
   });
 });
 
+// Die Bilder sind öffentlich abrufbar: Aufnahmeort und Kameradaten des Originals dürfen nicht darin stehen
+describe("Metadaten des Originals", () => {
+  const exif = {
+    IFD0: { Copyright: "geheim", Model: "Kamera-geheim" },
+    IFD3: { GPSLatitudeRef: "N", GPSLatitude: "52/1 31/1 12/1", GPSLongitudeRef: "E", GPSLongitude: "13/1 24/1 18/1" }
+  };
+  const GPS_POINTER = Buffer.from([0x25, 0x88]); // EXIF-Tag 0x8825, little endian
+
+  it.each(["jpeg", "png", "webp"] as const)("stehen bei %s weder im Anzeige- noch im Vorschaubild", async (format) => {
+    const author = await signUp(t);
+    const { mediaId, upload } = (
+      await api(t, author).post("/media/uploads", { purpose: "avatar", contentType: `image/${format}` })
+    ).body;
+    const original = await sharp(await testJpeg())
+      .withExif(exif)
+      .toFormat(format)
+      .toBuffer();
+    // Gegenprobe: Das Original enthält alles
+    const originalExif = (await sharp(original).metadata()).exif!;
+    expect(originalExif.includes("Kamera-geheim")).toBe(true);
+    expect(originalExif.includes(GPS_POINTER)).toBe(true);
+    t.storage.objects.set(upload.fields.key, original);
+    expect((await api(t, author).patch("/me", { avatarMediaId: mediaId })).status).toBe(200);
+    await runJob(t, "media.process", mediaId);
+
+    const files = filesOf({ mediaId }).filter((key) => key.startsWith("media/"));
+    expect(files).toEqual([`media/${author.id}/${mediaId}/display.webp`, `media/${author.id}/${mediaId}/thumb.webp`]);
+    for (const key of files) {
+      const file = t.storage.objects.get(key)!;
+      const { exif: kept, xmp, iptc } = await sharp(file).metadata();
+      expect({ key, kept, xmp, iptc }).toEqual({ key, kept: undefined, xmp: undefined, iptc: undefined });
+      expect(file.includes("geheim")).toBe(false);
+    }
+  });
+});
+
+// Post und Verarbeitungs-Job gehören zusammen: Ohne Job bliebe der Post für immer „processing“, ein Job ohne Post
+// verarbeitete ein Bild, das niemand sieht.
+describe("Anlegen eines Posts scheitert am Verarbeitungs-Job", () => {
+  it.each(["davor", "danach"] as const)("%s: weder Post noch Job bleiben, ein neuer Versuch gelingt", async (when) => {
+    const author = await signUp(t);
+    const { run } = (await api(t, author).post("/runs", { taskId, complete: true })).body;
+    const { mediaId, upload } = (
+      await api(t, author).post("/media/uploads", { purpose: "post", contentType: "image/jpeg" })
+    ).body;
+    t.storage.objects.set(upload.fields.key, await testJpeg());
+    const create = () => api(t, author).post("/posts", { mediaId, taskRunId: run.id });
+    const state = async () => ({
+      posts: (await t.deps.database.db.select().from(posts).where(eq(posts.mediaId, mediaId))).length,
+      jobs: (await jobsFor(t, "media.process", mediaId)).length
+    });
+
+    const send = t.boss.send;
+    t.boss.send = (async (...args: Parameters<typeof send>) => {
+      const isProcessJob = (args[0] as unknown) === "media.process";
+      if (isProcessJob && when === "davor") throw outage;
+      const id = await send.apply(t.boss, args);
+      if (isProcessJob) throw outage;
+      return id;
+    }) as typeof send;
+    restore = () => {
+      t.boss.send = send;
+      restore = () => undefined;
+    };
+    expect((await create()).status).toBe(500);
+    restore();
+    expect(await state()).toEqual({ posts: 0, jobs: 0 });
+
+    expect((await create()).status).toBe(201);
+    expect(await state()).toEqual({ posts: 1, jobs: 1 });
+  });
+});
+
 describe("nie benutzte Uploads aufräumen", () => {
   const cleanup = () => t.handlers["media.cleanup"]({});
 
-  const oldUpload = async (purpose: "post" | "avatar" = "post") => {
+  const oldUpload = async (purpose: "post" | "avatar" = "post", age = "2 days") => {
     const user = await signUp(t);
     const { mediaId, upload } = (await api(t, user).post("/media/uploads", { purpose, contentType: "image/jpeg" }))
       .body;
     t.storage.objects.set(upload.fields.key, await testJpeg());
-    await t.deps.database.db.execute(
-      sql`update media set created_at = now() - interval '2 days' where id = ${mediaId}`
-    );
+    await t.deps.database.db.execute(sql`update media set created_at = now() - ${age}::interval where id = ${mediaId}`);
     return { user, mediaId: mediaId as string };
   };
   type Upload = Awaited<ReturnType<typeof oldUpload>>;
@@ -293,6 +365,18 @@ describe("nie benutzte Uploads aufräumen", () => {
   };
   const useAsAvatar = async ({ user, mediaId }: Upload) =>
     (await api(t, user).patch("/me", { avatarMediaId: mediaId })).status;
+
+  // Wer gerade erst ein Bild gewählt hat, schreibt vielleicht noch am Text
+  it.each(["post", "avatar"] as const)("löscht nach 24 Stunden, nicht früher (%s)", async (purpose) => {
+    const [fresh, expired] = [await oldUpload(purpose, "23 hours"), await oldUpload(purpose, "25 hours")];
+    await cleanup();
+    for (const { mediaId } of [fresh, expired]) await runDeleteJobs(t, mediaId);
+
+    expect(await mediaRowsOf(fresh)).toHaveLength(1);
+    expect(filesOf(fresh)).toHaveLength(1);
+    expect(await mediaRowsOf(expired)).toEqual([]);
+    expect(filesOf(expired)).toEqual([]);
+  });
 
   it("löscht die Datei auch, wenn der Speicher zuerst ausfällt", async () => {
     const upload = await oldUpload();

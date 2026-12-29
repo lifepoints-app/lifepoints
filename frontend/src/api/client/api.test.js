@@ -36,9 +36,25 @@ describe("apiRequest", () => {
     expect(clearLocalSession).not.toHaveBeenCalled();
   });
 
-  it("keeps the session on other errors", async () => {
-    global.fetch = jest.fn(() => respond(409, { error: "task_already_active" }));
-    await expect(apiRequest("/runs")).rejects.toMatchObject({ status: 409, code: "task_already_active" });
+  // Deckt ab: Nur 401 heißt „Session ungültig“. Ein Verbot (403), ein Limit oder ein Serverfehler meldet nicht ab.
+  it.each([
+    [400, "validation_failed"],
+    [403, "email_not_verified"],
+    [404, "not_found"],
+    [409, "task_already_active"],
+    [422, "task_archived"],
+    [429, "daily_limit_reached"],
+    [500, "internal_error"],
+    [503, undefined]
+  ])("keeps the session on %s", async (status, code) => {
+    global.fetch = jest.fn(() => respond(status, code && { error: code }));
+    await expect(apiRequest("/runs")).rejects.toMatchObject({ status, code });
+    expect(clearLocalSession).not.toHaveBeenCalled();
+  });
+
+  it("keeps the session when the backend cannot be reached", async () => {
+    global.fetch = jest.fn(() => Promise.reject(new TypeError("Network request failed")));
+    await expect(apiRequest("/runs")).rejects.toThrow("Network request failed");
     expect(clearLocalSession).not.toHaveBeenCalled();
   });
 });

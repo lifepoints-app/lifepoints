@@ -80,6 +80,26 @@ describe("CatalogTab", () => {
     expect(screen.queryByText("No tasks available")).toBeNull();
   });
 
+  // Deckt ab: Ein Task mit mehreren Kategorien steht in jeder davon, auch wenn er der einzige Task einer Kategorie ist
+  it("shows a task with several categories under each of them", async () => {
+    const meal = taskDto("0190a5c4-7d1e-7c3a-9b2e-1f2a3b4c5d71", "Share a Meal", ["selfcare", "community"], 30);
+    responses["/tasks?limit=200"] = { data: [bed, meal, thanks] };
+    await renderCatalog();
+    await screen.findByText("Bed Boost");
+
+    // Überschriften und Karten in der Reihenfolge auf dem Bildschirm
+    const texts = screen.getAllByText(/^(Selfcare|Community|Digital|Bed Boost|Share a Meal|Digital Thanks)$/);
+    expect(texts.map((element) => element.props.children)).toEqual([
+      "Selfcare",
+      "Bed Boost",
+      "Share a Meal",
+      "Community",
+      "Share a Meal",
+      "Digital",
+      "Digital Thanks"
+    ]);
+  });
+
   // Deckt ab: Die Karte öffnet genau ihren Task. userEvent löst nur am nativen Element aus,
   // eine Karte ohne Handler fiele mit fireEvent nicht auf.
   it("opens the detail page of the pressed task", async () => {
