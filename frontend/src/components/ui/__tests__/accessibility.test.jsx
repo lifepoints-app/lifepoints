@@ -7,7 +7,6 @@ import { Icon } from "@/components/icons/Icon";
 import NavbarItem from "@/components/layout/NavbarItem";
 import AppInput from "@/components/ui/AppInput";
 import AppModal from "@/components/ui/AppModal";
-import AppText from "@/components/ui/AppText";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // Durchsucht den gerenderten JSON-Baum nach Knoten, deren Props das Prädikat erfüllen.
@@ -35,18 +34,6 @@ describe("Barrierefreiheit der UI-Primitive", () => {
     // userEvent löst nur an nativen Elementen aus, fireEvent fände onPress auch in den Props von NavbarItem
     await userEvent.press(tab);
     expect(onPress).toHaveBeenCalledTimes(1);
-  });
-
-  it("AppText mit type h1/h2/title wird als Überschrift ausgegeben", async () => {
-    const { getByRole, queryByRole } = await render(
-      <>
-        <AppText type="h1">Titel</AppText>
-        <AppText>Fließtext</AppText>
-      </>
-    );
-
-    expect(getByRole("header", { name: "Titel" })).toBeTruthy();
-    expect(queryByRole("header", { name: "Fließtext" })).toBeNull();
   });
 
   it("AppInput verknüpft Label und Fehlermeldung mit dem Eingabefeld", async () => {

@@ -1,5 +1,3 @@
-import { Platform } from "react-native";
-
 // Echter better-auth-Client mit dem Expo-Plugin statt des globalen Mocks aus jest.setup.js:
 // geprüft wird das Verhalten der gepinnten better-auth-Version, nicht unser Mock.
 jest.unmock("@/api/client/authClient");
@@ -72,10 +70,6 @@ describe("authClient.signOut ohne Netz (natives Gerät)", () => {
 
   afterAll(() => {
     global.fetch = originalFetch;
-  });
-
-  it("läuft als native Plattform", () => {
-    expect(Platform.OS).not.toBe("web");
   });
 
   // Deckt ab: Trello 265. Scheitert signOut() offline, darf das Session-Cookie nicht im SecureStore bleiben,

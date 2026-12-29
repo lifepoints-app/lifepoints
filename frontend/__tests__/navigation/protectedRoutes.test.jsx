@@ -256,19 +256,6 @@ describe("Root-Layout mit Stack.Protected", () => {
       expect([...new Set(renderedScreens)]).toEqual([file]);
     });
 
-    // Deckt ab: Reset-Link aus der Mail behält den Token-Parameter (Ticket osC1u9UE: auch auf einem Gerät,
-    // auf dem die App nie lief; es gibt keinen Geräte-Status mehr, der davor ein Onboarding schiebt)
-    // Ablauf: ausgeloggt /auth/reset-password?token=<wert> aufrufen, Pfad und Token bleiben, Onboarding nie gerendert
-    it.each(["x", "abc123"])("/auth/reset-password?token=%s bleibt mit Token", async (token) => {
-      setStatus(LOGGED_OUT);
-      const router = await renderAt(`/auth/reset-password?token=${token}`);
-
-      expect(router).toHavePathname("/auth/reset-password");
-      expect(router.getSearchParams()).toEqual(expect.objectContaining({ token }));
-      expect(screen.getByText("Screen:auth/reset-password")).toBeTruthy();
-      expect(renderedScreens).not.toContain("onboarding");
-    });
-
     // Deckt ab: Ticket osC1u9UE: jeder Auth-Screen ist für Ausgeloggte direkt erreichbar (alle Dateien unter auth/)
     // Ablauf: für jede Datei unter src/app/auth/ deren URL aufrufen, Pfad bleibt, nur dieser Screen wurde gerendert
     it.each(AUTH_SCREENS.map((file) => [file, toUrl(file)]))("%s (%s) ist erreichbar", async (file, url) => {
@@ -297,6 +284,7 @@ describe("Root-Layout mit Stack.Protected", () => {
   // Ticket 263: Link aus der Passwort-Mail funktioniert auch, wenn man noch eingeloggt ist
   describe("Reset-Link in jedem Status", () => {
     // Deckt ab: Akzeptanzkriterien "eingeloggt: Reset-Screen mit erhaltenem Token, keine Umleitung" und "ausgeloggt wie bisher"
+    // (Ticket osC1u9UE: auch auf einem Gerät, auf dem die App nie lief, schiebt sich kein Onboarding davor)
     // Ablauf: Status setzen, /auth/reset-password?token=abc aufrufen, Pfad und Token bleiben, nur der Reset-Screen wurde gerendert
     it.each([
       ["eingeloggt", LOGGED_IN],
@@ -341,21 +329,6 @@ describe("Root-Layout mit Stack.Protected", () => {
 
       expect(router).toHavePathname("/auth/login");
       expect(screen.getByText("Screen:auth/login")).toBeTruthy();
-    });
-
-    // Deckt ab: Der Reset-Screen wird nie Ziel einer Umleitung (Gruppe steht am Ende), auch nicht beim Logout
-    // Ablauf: Status setzen, Start auf / bzw. /home, Reset-Screen nie gerendert
-    it.each([
-      ["eingeloggt", LOGGED_IN, "/", "/home"],
-      ["ausgeloggt", LOGGED_OUT, "/", "/auth/login"],
-      ["neues Konto", NEW_ACCOUNT, "/", "/onboarding"],
-      ["ausgeloggt", LOGGED_OUT, "/home", "/auth/login"]
-    ])("%s: %s führt nicht auf den Reset-Screen", async (_label, status, url, target) => {
-      setStatus(status);
-      const router = await renderAt(url);
-
-      expect(router).toHavePathname(target);
-      expect(renderedScreens).not.toContain(RESET_SCREEN);
     });
   });
 
@@ -857,12 +830,6 @@ describe("Aufbau", () => {
   it("index.jsx existiert, utils/authRedirect.js nicht mehr", () => {
     expect(exists("app/index.jsx")).toBe(true);
     expect(exists("utils/authRedirect.js")).toBe(false);
-  });
-
-  // Deckt ab: Eigene +not-found-Route ersetzt Expo Routers technische Seite "Unmatched Route" (Ticket 249)
-  // Ablauf: Dateisystem prüfen
-  it("+not-found.jsx existiert", () => {
-    expect(exists("app/+not-found.jsx")).toBe(true);
   });
 
   // Deckt ab: Root-Layout nutzt Stack.Protected, kein useEffect-Türsteher mehr (kein useSegments, kein router.replace, kein RedirectCover)

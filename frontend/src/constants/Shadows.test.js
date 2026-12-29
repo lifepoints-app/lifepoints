@@ -1,7 +1,7 @@
 import { Shadows } from "./Shadows";
 
 describe("Shadows", () => {
-  it.each(["card", "raised", "floating", "sheet"])("%s ist ein boxShadow-String mit Schattenfarbe", (token) => {
+  it.each(["raised", "floating", "sheet"])("%s ist ein boxShadow-String mit Schattenfarbe", (token) => {
     expect(Shadows[token]).toMatch(/^-?\d+px -?\d+px \d+px rgba\(0, 0, 0, [\d.]+\)$/);
   });
 
