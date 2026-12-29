@@ -2,6 +2,7 @@ import fs from "fs";
 import { createInstance } from "i18next";
 import path from "path";
 
+import { settingsSections } from "../constants/SettingsConfig";
 import { findViolations, listSourceFiles } from "../constants/sourceFiles.testUtils";
 
 const LOCALES = path.join(__dirname, "../../public/locales");
@@ -15,6 +16,13 @@ const namespaces = localeFiles.map((file) => path.basename(file, ".json"));
 describe("Übersetzungen", () => {
   it.each(localeFiles)("%s hat in de und en dieselben Keys", (file) => {
     expect(Object.keys(read("de", file)).sort()).toEqual(Object.keys(read("en", file)).sort());
+  });
+
+  // SettingsRow übersetzt t(setting.label): Keys aus Variablen sieht die Suche im Code unten nicht
+  it.each(LANGUAGES)("alle Texte aus SettingsConfig existieren in settings.json (%s)", (language) => {
+    const keys = settingsSections.flatMap(({ title, data }) => [title, ...data.map(({ label }) => label)]);
+    const texts = read(language, "settings.json");
+    expect(keys.filter((key) => !(key in texts))).toEqual([]);
   });
 });
 
@@ -33,7 +41,11 @@ const createI18n = (resources) => {
   return i18n;
 };
 
-const stripComments = (source) => source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|\s)\/\/.*$/gm, "$1");
+// Strings werden mit erkannt und bleiben stehen, damit "image/*" oder "a // b" keinen Kommentar beginnt
+const STRING_OR_COMMENT =
+  /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm;
+const stripComments = (source) =>
+  source.replace(STRING_OR_COMMENT, (_, string, lineStart) => string ?? lineStart ?? "");
 
 // Zerlegt die Argumente eines Aufrufs ab der öffnenden Klammer: erstes Argument und der Rest
 const readArguments = (source, start) => {
@@ -53,9 +65,9 @@ const readArguments = (source, start) => {
   return { first: "", rest: "" };
 };
 
-// Feste Texte im ersten Argument, auch in t(isNew ? "A" : "B") und t(ERRORS[code] || "Fallback")
+// Feste Texte im ersten Argument, auch in t(isNew ? "A" : "B"), t(ERRORS[code] || "Fallback") und t(hasError && "A")
 const literalKeys = (argument) =>
-  [...argument.matchAll(new RegExp(`(?:^|[?:]|\\|\\|)\\s*(${STRING.source})`, "g"))]
+  [...argument.matchAll(new RegExp(`(?:^|[?:]|\\|\\||&&)\\s*(${STRING.source})`, "g"))]
     .map((match) => match[1])
     .filter((literal) => !(literal.startsWith("`") && literal.includes("${")))
     .map((literal) => literal.slice(1, -1).replace(/\\(.)/g, "$1"));
@@ -80,7 +92,7 @@ const findMissingKeys = (i18n, rawSource) => {
   }
 
   return [...new Set(["t", ...hooks.map((hook) => hook.name)])].flatMap((name) =>
-    [...source.matchAll(new RegExp(`(?<![\\w$.])${name}\\(`, "g"))].flatMap((call) => {
+    [...source.matchAll(new RegExp(`(?<![\\w$.])${name}(?:\\?\\.)?\\(`, "g"))].flatMap((call) => {
       // Es gilt der letzte Hook davor: Eine Datei kann mehrere Komponenten mit eigenem Namespace enthalten
       const hook = hooks.findLast((candidate) => candidate.name === name && candidate.index < call.index);
       const { first, rest } = readArguments(source, call.index + call[0].length);
@@ -147,6 +159,12 @@ describe("verwendete Übersetzungs-Keys", () => {
       ["Anführungszeichen", `const { t } = useTranslation("common"); t('Say "hi"');`, ['Say "hi"']],
       ["Bedingung", `const { t } = useTranslation("common"); t(a === "x" ? "Save" : "Nope");`, ["Nope"]],
       ["Fallback", `const { t } = useTranslation("common"); t(E[code] || "Nope");`, ["Nope"]],
+      ["Und-Verknüpfung", `const { t } = useTranslation("common"); t(hasError && "Nope");`, ["Nope"]],
+      ["optionaler Aufruf", `const { t } = useTranslation("common"); t?.("Nope");`, ["Nope"]],
+      ["// in einem String", `const { t } = useTranslation("common"); x("a // b"); t("Nope");`, ["Nope"]],
+      ["/* in einem String", `const { t } = useTranslation("common"); x("image/*"); t("Nope"); /* y */`, ["Nope"]],
+      ["Apostroph im Kommentar", `const { t } = useTranslation(); // don't\n/* t("Nope") isn't */`, []],
+      ["Apostroph im JSX-Text", `const { t } = useTranslation(); <A>Don't</A>;\n// t('Nope')`, []],
       [
         "Plural",
         `const { t } = useTranslation("home"); t("{{count}} days", { count: n }); t("{{count}} hours", { count: n });`,
