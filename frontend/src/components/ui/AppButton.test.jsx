@@ -55,6 +55,26 @@ describe("AppButton", () => {
     expect(spinners[0]).toHaveProp("color", Colors.accent);
   });
 
+  // Deckt ab: Spinnerfarbe hängt weder von der Variante noch von disabled ab.
+  // Ablauf: Jede Variante lädt, einmal nur mit loading, einmal zusätzlich mit disabled → ein Spinner in Akzentfarbe.
+  it.each(["primary", "secondary", "outline", "ghost", "link", "danger"])(
+    "%s zeigt beim Laden einen Spinner in Akzentfarbe, auch mit disabled",
+    async (variant) => {
+      const { getByRole } = await render(
+        <>
+          <AppButton variant={variant} title="Loading" loading />
+          <AppButton variant={variant} title="Loading and disabled" loading disabled />
+        </>
+      );
+
+      for (const name of ["Loading", "Loading and disabled"]) {
+        const spinners = queryAllByType(getByRole("button", { name }), "ActivityIndicator");
+        expect(spinners).toHaveLength(1);
+        expect(spinners[0]).toHaveProp("color", Colors.accent);
+      }
+    }
+  );
+
   it("should render icon when provided", async () => {
     const handlePress = jest.fn();
     const mockIcon = <View testID="button-icon" />;

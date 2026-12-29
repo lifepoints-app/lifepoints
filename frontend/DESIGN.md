@@ -172,7 +172,7 @@ Pill (`Radius.full`). Sizes: `sm` (text `small`, padding 6/12, icon-only 32 px w
 | `link` | Transparent, `accent` text | Inline links (login, reset, section header) |
 | `danger` | 1 px `error` border, `text` | Destructive actions (delete account) |
 
-Disabled: `border` fill, `textMuted` text, 70 % opacity. Icon-only buttons need an `accessibilityLabel` (dev warning).
+Disabled: `border` fill, `textMuted` text, 70 % opacity. Loading: same fill and opacity (no gradient), an `accent` spinner replaces the content in every variant. Icon-only buttons need an `accessibilityLabel` (dev warning).
 
 ### Other primitives
 
