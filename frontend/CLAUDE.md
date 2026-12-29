@@ -39,7 +39,7 @@ Expo 58 · React Native 0.88 · expo-router 58 · JavaScript (JSX) · Zustand ·
 - Users: `src/api/users/` (`useFollowing`, `useSuggestions`, `useUserSearch` with typing pause, `usePublicProfile`); screens: `FriendsTab` and `src/app/user/[username].jsx`.
 - Layout: `ScreenWrapper` with a `variant` from `SCREEN_VARIANTS` (`src/components/layout/ScreenWrapper.jsx`); segmented tabs `SegmentedTabScreen`; image-hero detail pages `DetailScreen` (handles loading/not-found).
 - UI primitives: `src/components/ui/` (`AppText`, `AppButton`, `BaseCard`, …); theme via `useAppTheme()` + tokens in `src/constants/` (`Colors.js`, `Typography.js`, `Spacing.js`, `Radius.js`, `Shadows.js`, `Motion.js`); roles and rules in `DESIGN.md`.
-- i18n: `src/utils/i18n.js` statically imports namespaces from `public/locales/{de,en}/*.json`.
+- i18n: `src/utils/i18n.js` statically imports namespaces from `public/locales/{de,en}/*.json`. For a second namespace call `useTranslation` again (`const { t: tAuth } = useTranslation("auth")`); a prefix like `t("auth:Wrong password.")` fails for keys with spaces (the user sees the raw key). `src/utils/locales.test.js` checks that every literal key in the code exists in `de` and `en`.
 - Static data: `src/constants/` catalogs (no mock data in the app); game logic in `src/utils/*Helpers.js`.
 
 ## Tests
