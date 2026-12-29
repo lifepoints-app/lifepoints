@@ -22,6 +22,7 @@ export default function SecurityScreen() {
   const MyTheme = useAppTheme();
   const styles = useMemo(() => getStyles(MyTheme), [MyTheme]);
   const { t } = useTranslation("settings");
+  const { t: tAuth } = useTranslation("auth");
   const [isBiometricsEnabled, setIsBiometricsEnabled] = useState(true);
   const [isTwoFactorEnabled, setIsTwoFactorEnabled] = useState(false);
 
@@ -62,18 +63,18 @@ export default function SecurityScreen() {
         revokeOtherSessions: true
       });
       if (error) {
-        setPasswordError(t(`auth:${authErrorKey(error)}`));
+        setPasswordError(tAuth(authErrorKey(error)));
         return;
       }
       setPasswords({ current: "", new: "", confirm: "" });
       setIsPasswordChanged(true);
     } catch (error) {
       console.error("Passwort ändern fehlgeschlagen:", error);
-      setPasswordError(t("auth:Something went wrong. Please try again."));
+      setPasswordError(tAuth("Something went wrong. Please try again."));
     } finally {
       setIsSaving(false);
     }
-  }, [passwords, t]);
+  }, [passwords, tAuth]);
 
   // Zur Sicherheit verlangt better-auth beim Löschen das aktuelle Passwort.
   // Die Rückfrage steht direkt unter dem Button (statt Alert mit Buttons, der im Web nie erscheint).
@@ -92,7 +93,7 @@ export default function SecurityScreen() {
     try {
       const { error } = await authClient.deleteUser({ password: passwords.current });
       if (error) {
-        setDeleteError(t(`auth:${authErrorKey(error)}`));
+        setDeleteError(tAuth(authErrorKey(error)));
         setIsDeleting(false);
         return;
       }
@@ -100,10 +101,10 @@ export default function SecurityScreen() {
       clearLocalSession();
     } catch (error) {
       console.error("Konto löschen fehlgeschlagen:", error);
-      setDeleteError(t("auth:Something went wrong. Please try again."));
+      setDeleteError(tAuth("Something went wrong. Please try again."));
       setIsDeleting(false);
     }
-  }, [passwords, t]);
+  }, [passwords, tAuth]);
 
   return (
     <ScreenWrapper variant="stack">
@@ -123,7 +124,7 @@ export default function SecurityScreen() {
           secureTextEntry
           value={passwords.new}
           onChangeText={(txt) => updatePassword("new", txt)}
-          error={isSamePassword ? t("auth:Your new password must be different from your old one.") : null}
+          error={isSamePassword ? tAuth("Your new password must be different from your old one.") : null}
         />
         <View style={{ height: Spacing.md }} />
         <AppInput
@@ -132,7 +133,7 @@ export default function SecurityScreen() {
           secureTextEntry
           value={passwords.confirm}
           onChangeText={(txt) => updatePassword("confirm", txt)}
-          error={isConfirmMismatch ? t("auth:The passwords don't match.") : null}
+          error={isConfirmMismatch ? tAuth("The passwords don't match.") : null}
         />
         <View style={{ height: Spacing.sm }} />
         <FormError message={passwordError} />
