@@ -71,7 +71,6 @@ describe("uploadImage", () => {
   const originalFetch = global.fetch;
   const originalXMLHttpRequest = global.XMLHttpRequest;
   const originalOS = Platform.OS;
-  let appended;
 
   beforeEach(() => {
     mockApiRequest.mockReset();
@@ -81,10 +80,8 @@ describe("uploadImage", () => {
     xhrRequests = [];
     respond = answerWith(204);
     global.XMLHttpRequest = MockXMLHttpRequest;
-    appended = [];
     partsByForm = new Map();
     jest.spyOn(global.FormData.prototype, "append").mockImplementation(function (...args) {
-      appended.push(args);
       partsByForm.set(this, [...(partsByForm.get(this) ?? []), args]);
     });
   });
@@ -129,10 +126,14 @@ describe("uploadImage", () => {
   it("sends the file as a blob on the web without reading the cross-origin response", async () => {
     Platform.OS = "web";
     const blob = { size: 1000 };
+    let sentParts;
     global.fetch = jest
       .fn()
       .mockResolvedValueOnce({ blob: () => Promise.resolve(blob) })
-      .mockResolvedValueOnce({ ok: false, status: 0, type: "opaque" });
+      .mockImplementationOnce((_url, { body }) => {
+        sentParts = [...(partsByForm.get(body) ?? [])];
+        return Promise.resolve({ ok: false, status: 0, type: "opaque" });
+      });
 
     const mediaId = await uploadImage({ uri: "blob:http://localhost:8081/1", mimeType: "image/png" }, "post");
 
@@ -143,7 +144,13 @@ describe("uploadImage", () => {
       body: expect.any(FormData),
       mode: "no-cors"
     });
-    expect(appended[3]).toEqual(["file", blob, "upload.png"]);
+    // Genau das gesendete Formular: alle Felder, zuletzt die Datei
+    expect(sentParts).toEqual([
+      ["key", "uploads/media-1"],
+      ["Content-Type", "image/jpeg"],
+      ["Policy", "abc"],
+      ["file", blob, "upload.png"]
+    ]);
   });
 
   it("rejects unsupported formats before asking the server", async () => {

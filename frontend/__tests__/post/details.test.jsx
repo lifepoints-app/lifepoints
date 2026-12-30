@@ -92,7 +92,8 @@ describe("PostDetailsScreen (Beschreiben und teilen)", () => {
   it("shows the image with a chip for the chosen task", async () => {
     await render(<PostDetailsScreen />);
 
-    expect(screen.getByTestId("post-image")).toBeTruthy();
+    // Das Foto aus dem Entwurf, nicht nur eine leere Bildkarte
+    expect(screen.getByTestId("post-image")).toHaveProp("source", [{ uri: DRAFT.media.uri }]);
     expect(screen.getByText("Müll sammeln")).toBeTruthy();
     expect(screen.getByText("+40 LP")).toBeTruthy();
     expect(screen.queryByText("Joggen")).toBeNull();

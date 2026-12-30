@@ -104,7 +104,7 @@ describe("ProfileScreen", () => {
     await render(<ProfileScreen />);
 
     expect(screen.getByTestId("screen-wrapper")).toBeTruthy();
-    expect(screen.getByTestId("profile-header")).toBeTruthy();
+    expect(screen.getByTestId("profile-header")).toHaveProp("accessibilityState", { busy: true });
   });
 
   it("should render all profile child components with correct data when profile data is loaded", async () => {

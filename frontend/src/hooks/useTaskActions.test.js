@@ -332,9 +332,9 @@ describe("useTaskActions", () => {
     const expectWarned = expectSyncWarning();
     queryClient.setQueryData(runsKeys.active, [activeRun]);
     mockCompleteRun.mockRejectedValue({ status: 500, code: "internal_error" });
-    const releasedOnReload = [];
-    queryClient.invalidateQueries.mockImplementation(() => {
-      releasedOnReload.push(!getRunSync(queryClient).completing.has(serverTask.id));
+    const reloads = [];
+    queryClient.invalidateQueries.mockImplementation((filters) => {
+      reloads.push({ filters, released: !getRunSync(queryClient).completing.has(serverTask.id) });
       return Promise.resolve();
     });
     const { result } = await renderActions();
@@ -343,7 +343,8 @@ describe("useTaskActions", () => {
       result.current.completeTask(serverTask.id);
     });
 
-    expect(releasedOnReload).toEqual([true]);
+    // Genau die laufenden Tasks (Today), nicht z. B. das Journal
+    expect(reloads).toEqual([{ filters: { queryKey: runsKeys.active }, released: true }]);
     expectWarned("abschließen", "internal_error");
   });
 
