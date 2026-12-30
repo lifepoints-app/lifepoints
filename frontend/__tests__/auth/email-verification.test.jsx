@@ -11,14 +11,19 @@ const setup = async () => {
   return { ...utils, resendButton: utils.getByRole("button", { name: RESEND }) };
 };
 
-// Der Button "Resend email" ist erst nach dem 30-Sekunden-Timer aktiv
-const waitForTimer = async () => {
-  for (let i = 0; i < 31; i += 1) {
+const RESEND_LOCK_SECONDS = 30;
+
+// Jede Sekunde ein eigenes act: Erst nach dem Rendern startet der Timer für die nächste Sekunde
+const waitSeconds = async (seconds) => {
+  for (let i = 0; i < seconds; i += 1) {
     await act(async () => {
       jest.advanceTimersByTime(1000);
     });
   }
 };
+
+// Der Button "Resend email" ist erst nach dem 30-Sekunden-Timer aktiv
+const waitForTimer = () => waitSeconds(RESEND_LOCK_SECONDS);
 
 describe("EmailVerification", () => {
   beforeEach(() => {
@@ -33,10 +38,22 @@ describe("EmailVerification", () => {
     jest.restoreAllMocks();
   });
 
+  // Ablauf: direkt nach dem Öffnen, nach 29 s und 1 ms vor Ablauf der 30 s noch gesperrt, danach frei
   it("should keep the resend button disabled until the timer has run out", async () => {
     const { resendButton } = await setup();
     expect(resendButton).toBeDisabled();
-    await waitForTimer();
+
+    await waitSeconds(RESEND_LOCK_SECONDS - 1);
+    expect(resendButton).toBeDisabled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(999);
+    });
+    expect(resendButton).toBeDisabled();
+
+    await act(async () => {
+      jest.advanceTimersByTime(1);
+    });
     expect(resendButton).toBeEnabled();
   });
 

@@ -21,6 +21,7 @@ describe("StartupLoader", () => {
     jest.useRealTimers();
   });
 
+  // Ablauf: direkt nach dem Start und 1 ms vor Ablauf der Verzögerung nichts zu sehen und nichts gemeldet, danach beides
   it("zeigt den Loader erst nach der Verzögerung und meldet es", async () => {
     const onShown = jest.fn();
     const { queryByRole } = await render(<StartupLoader ready={false} onShown={onShown} />);
@@ -29,9 +30,14 @@ describe("StartupLoader", () => {
     expect(onShown).not.toHaveBeenCalled();
 
     await act(async () => {
-      jest.advanceTimersByTime(Duration.loaderDelay);
+      jest.advanceTimersByTime(Duration.loaderDelay - 1);
     });
+    expect(queryByRole("progressbar")).toBeNull();
+    expect(onShown).not.toHaveBeenCalled();
 
+    await act(async () => {
+      jest.advanceTimersByTime(1);
+    });
     expect(queryByRole("progressbar")).toBeTruthy();
     expect(onShown).toHaveBeenCalledTimes(1);
   });

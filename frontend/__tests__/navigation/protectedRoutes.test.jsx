@@ -612,9 +612,13 @@ describe("Root-Layout mit Stack.Protected", () => {
         const respond = deferSession();
         setStatus(LOGGED_IN);
         const router = await renderWithoutTimeout("/home");
+        expect(renderedScreens).toEqual([]);
+
         await act(async () => jest.advanceTimersByTime(1));
         await flush();
         expect(router).toHavePathname("/home");
+        // Der Pfad steht schon in der Start-URL: erst der gerenderte Screen zeigt, dass die App ohne Antwort läuft
+        expect(screen.getByText("Screen:(tabs)/home")).toBeTruthy();
 
         await act(async () => respond({ data: null, error: null }));
         await flush();

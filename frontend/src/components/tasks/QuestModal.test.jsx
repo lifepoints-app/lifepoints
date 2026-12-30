@@ -59,6 +59,9 @@ const setQuests = (changes = {}) => {
 
 const renderModal = (props = {}) => render(<QuestModal visible onClose={jest.fn()} {...props} />);
 
+// Im Jest-Mock von react-native ist AppState.currentState eine Funktion
+const { currentState: mockedCurrentState } = AppState;
+
 describe("QuestModal", () => {
   let appStateListeners;
   let removeAppStateListener;
@@ -67,6 +70,8 @@ describe("QuestModal", () => {
     jest.clearAllMocks();
     setQuests();
     mockClaim = { mutate: mockClaimQuest, isPending: false, variables: undefined };
+    // Wie auf dem Gerät: Die App ist im Vordergrund, wenn das Modal aufgeht
+    AppState.currentState = "active";
     appStateListeners = [];
     removeAppStateListener = jest.fn();
     jest.spyOn(AppState, "addEventListener").mockImplementation((_type, listener) => {
@@ -77,6 +82,7 @@ describe("QuestModal", () => {
 
   afterEach(() => {
     AppState.addEventListener.mockRestore();
+    AppState.currentState = mockedCurrentState;
   });
 
   const changeAppState = (nextState) => act(() => appStateListeners.forEach((listener) => listener(nextState)));

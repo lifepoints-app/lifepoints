@@ -86,13 +86,21 @@ describe("useTaskActions", () => {
   });
 
   // Deckt ab: Tracken zeigt den Task sofort im Today-Tab und startet den Durchlauf im Backend
+  // Ablauf: Antwort auf den Start zurückhalten, Eintrag steht schon im Cache; nach der Antwort bleibt es bei dem einen
+  // (die Run-ID schreibt useStartRun hinein, hier gemockt)
   it("adds the task to the active runs right away and starts a run", async () => {
+    const start = deferred();
+    mockStartRun.mockReturnValue(start.promise);
     const { result } = await renderActions();
+    const trackedRun = expect.objectContaining({ id: serverTask.id, title: "Bed Boost", runId: null });
 
     await act(async () => result.current.trackTask(serverTask));
 
-    expect(activeRuns()).toEqual([expect.objectContaining({ id: serverTask.id, title: "Bed Boost", runId: null })]);
+    expect(activeRuns()).toEqual([trackedRun]);
     expect(mockStartRun).toHaveBeenCalledWith({ taskId: serverTask.id });
+
+    await act(async () => start.resolve({ run: { id: "run-1" } }));
+    expect(activeRuns()).toEqual([trackedRun]);
   });
 
   it("does not track a task twice", async () => {
