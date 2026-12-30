@@ -67,6 +67,12 @@ describe("useHome", () => {
 
     await act(() => onBlur());
     expect(mockFeedArgs).toEqual({ poll: false });
+
+    // Zurück auf Home: Erst hier zeigt sich, dass der Fokus das Nachladen einschaltet (am Anfang ist es schon an)
+    await act(() => {
+      onFocus();
+    });
+    expect(mockFeedArgs).toEqual({ poll: true });
     useFocusEffect.mockReset();
   });
 
