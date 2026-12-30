@@ -49,13 +49,14 @@ const weeklyDto = questDto({
   reward: 300,
   completed: false
 });
+// LP bewusst nicht Cache + Belohnung (100 + 50): eine lokale Rechnung fiele sonst nicht auf
 const progress = (level) => ({
-  lifepoints: 150,
-  totalEarnedLifepoints: 150,
+  lifepoints: 180,
+  totalEarnedLifepoints: 420,
   level,
-  currentXp: 50,
+  currentXp: 70,
   nextLevelXp: 200,
-  streak: 1
+  streak: 4
 });
 
 describe("useQuests", () => {
@@ -96,7 +97,15 @@ describe("useQuests", () => {
         questsKeys.all,
         [questDto(), weeklyDto].map((dto) => ({ id: dto.id, collected: false }))
       );
-      queryClient.setQueryData(profileKeys.me, { name: "Tester", level: 1, profileXp: 0, maxXp: 100, lifepoints: 100 });
+      queryClient.setQueryData(profileKeys.me, {
+        name: "Tester",
+        level: 1,
+        profileXp: 0,
+        maxXp: 100,
+        lifepoints: 100,
+        totalEarnedLifepoints: 340,
+        streak: 3
+      });
       jest.spyOn(queryClient, "invalidateQueries").mockResolvedValue();
     });
 
@@ -109,11 +118,31 @@ describe("useQuests", () => {
       // Der Hook-Status folgt per Timer; abwarten, damit kein Update außerhalb von act() landet
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-      expect(mockApiRequest).toHaveBeenCalledWith("/quests/q_daily_01/claim", { method: "POST", body: "{}" });
-      const quests = queryClient.getQueryData(questsKeys.all);
-      expect(quests[0]).toMatchObject({ id: "q_daily_01", collected: true, points: 50 });
-      expect(quests[1]).toEqual({ id: "q_weekly_03", collected: false });
-      expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ name: "Tester", lifepoints: 150, level: 1 });
+      expect(mockApiRequest.mock.calls).toEqual([["/quests/q_daily_01/claim", { method: "POST", body: "{}" }]]);
+      expect(queryClient.getQueryData(questsKeys.all)).toEqual([
+        {
+          id: "q_daily_01",
+          title: "Log 2 tasks",
+          period: "day",
+          target: 2,
+          currentProgress: 2,
+          points: 50,
+          completed: true,
+          collected: true,
+          periodStart: "2026-12-10",
+          resetsOn: "2026-12-11"
+        },
+        { id: "q_weekly_03", collected: false }
+      ]);
+      expect(queryClient.getQueryData(profileKeys.me)).toEqual({
+        name: "Tester",
+        level: 1,
+        profileXp: 70,
+        maxXp: 200,
+        lifepoints: 180,
+        totalEarnedLifepoints: 420,
+        streak: 4
+      });
       expect(useStore.getState().showLevelUpModal).toBe(false);
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: profileKeys.me });
       expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: questsKeys.all });
@@ -127,6 +156,7 @@ describe("useQuests", () => {
       // Der Hook-Status folgt per Timer; abwarten, damit kein Update außerhalb von act() landet
       await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
+      expect(queryClient.getQueryData(profileKeys.me)).toMatchObject({ level: 2 });
       expect(useStore.getState().showLevelUpModal).toBe(true);
       expect(triggerHaptic).toHaveBeenCalledWith("success");
     });

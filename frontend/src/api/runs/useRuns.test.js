@@ -66,12 +66,22 @@ describe("useRuns", () => {
     expect(mockApiRequest).toHaveBeenLastCalledWith("/runs?status=done&limit=20&cursor=run-1");
   });
 
+  // Deckt ab: Die Detailseite zeigt zu jedem Eintrag Datum (time) und LP (points)
   it("loads the history of a backend task", async () => {
-    mockApiRequest.mockResolvedValue({ data: [doneRun("run-1", "2026-12-10T08:00:00.000Z")] });
+    mockApiRequest.mockResolvedValue({
+      data: [
+        doneRun("run-2", "2026-12-10T08:00:00.000Z"),
+        { ...doneRun("run-1", "2026-12-09T18:30:00.000Z"), lifepointsAwarded: 40 }
+      ]
+    });
     const { result } = await renderHook(() => useTaskHistory(TASK_ID), { wrapper });
 
-    await waitFor(() => expect(result.current.data).toHaveLength(1));
-    expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${TASK_ID}&limit=50`);
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+    expect(mockApiRequest.mock.calls).toEqual([[`/runs?status=done&taskId=${TASK_ID}&limit=50`]]);
+    expect(result.current.data).toEqual([
+      expect.objectContaining({ id: "run-2", time: "2026-12-10T08:00:00.000Z", points: 75 }),
+      expect.objectContaining({ id: "run-1", time: "2026-12-09T18:30:00.000Z", points: 40 })
+    ]);
   });
 
   // Deckt ab: Status eines einzelnen Tasks; verschwindet, sobald der Cache ihn nicht mehr enthält (Abschluss)

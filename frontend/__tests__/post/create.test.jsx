@@ -341,7 +341,8 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
     });
 
     // Deckt ab: Leerer Zustand mit Link zum Katalog.
-    // Ablauf: Leeres Journal → „Go to catalog“ navigiert zu /tasks.
+    // Ablauf: Leeres Journal → „Go to catalog“ navigiert zu /tasks; das Menü schließt sich (es läge sonst als Modal
+    // über dem Katalog).
     it("leads to the catalog when nothing was completed", async () => {
       grantAccess();
       mockJournal = [];
@@ -350,7 +351,8 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
 
       await fireEvent.press(screen.getByRole("button", { name: "Go to catalog" }));
 
-      expect(router.push).toHaveBeenCalledWith("/tasks");
+      expect(router.push.mock.calls).toEqual([["/tasks"]]);
+      await waitFor(() => expect(screen.queryByTestId("task-picker-header")).toBeNull());
     });
 
     // Deckt ab: Edge-Case: leere Galerie, Task schon gewählt.
