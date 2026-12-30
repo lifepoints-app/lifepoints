@@ -12,13 +12,14 @@ import { advanceInSteps } from "@/test/advanceInSteps";
 const mockApiRequest = jest.fn();
 jest.mock("@/api/client/api", () => ({ apiRequest: (...args) => mockApiRequest(...args) }));
 
-// Antwort von GET /me (MeDto)
+// Auszug aus der Antwort von GET /me (MeDto): nur die Felder, die hier zählen
 const me = {
   id: "user-1",
   name: "Tom",
   username: "tom_h",
   bio: "Hi",
   image: null,
+  avatarStatus: null,
   progress: { lifepoints: 120, totalEarnedLifepoints: 150, level: 3, currentXp: 40, nextLevelXp: 100, streak: 2 }
 };
 
@@ -77,6 +78,7 @@ describe("useSyncProfile", () => {
   });
 
   it("takes over the avatar from the backend", async () => {
+    // bio ist laut MeDto immer ein String; null prüft nur die Absicherung im Hook (leerer Text statt null im Store)
     mockApiRequest.mockResolvedValue({ ...me, bio: null, image: "https://cdn/a.png" });
 
     await renderSync();
