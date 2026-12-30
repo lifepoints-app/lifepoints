@@ -1,6 +1,6 @@
 <!--
-Chore-PR (`chore/…`): Tooling, CI, Doku, Abhängigkeiten, Claude-Code-Setup.
-Titel auf Englisch als Conventional Commit, z. B. „chore: …“ oder „docs: …“.
+Chore-PR (`chore/…`, `test/…`): Tooling, CI, Doku, Abhängigkeiten, Claude-Code-Setup, reine Test-Änderungen.
+Titel auf Englisch als Conventional Commit, z. B. „chore: …“, „docs: …“ oder „test: …“.
 Text auf Deutsch. Nicht zutreffende Abschnitte und Checklistenpunkte löschen, diese Kommentare auch.
 -->
 
