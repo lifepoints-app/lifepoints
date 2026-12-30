@@ -4,6 +4,8 @@ import { Text } from "react-native";
 import { fireEvent, render, within } from "@testing-library/react-native";
 import { useRouter } from "expo-router";
 
+import { expectNoNavigation } from "@/test/expectNoNavigation";
+
 import DetailScreen from "./DetailScreen";
 
 jest.mock("expo-router", () => ({
@@ -53,6 +55,21 @@ describe("DetailScreen", () => {
 
     await fireEvent.press(getByText("back"));
     expect(router.back).toHaveBeenCalledTimes(1);
+    // Nur zurück: kein zusätzliches replace("/home") o. Ä.
+    router.back.mockClear();
+    expectNoNavigation(router);
+  });
+
+  // Gegenprobe: Ohne Historie (z. B. Link direkt auf die Seite) führt dieselbe Aktion nach Home statt zurück
+  it("goes home from the not-found state when there is no history", async () => {
+    router.canGoBack.mockReturnValue(false);
+    const { getByText } = await render(<DetailScreen isNotFound notFoundTitle="Task not found" />);
+
+    await fireEvent.press(getByText("back"));
+
+    expect(router.replace.mock.calls).toEqual([["/home"]]);
+    router.replace.mockClear();
+    expectNoNavigation(router);
   });
 
   it("renders hero, content and footer when data is available", async () => {

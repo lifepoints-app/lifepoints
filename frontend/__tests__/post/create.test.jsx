@@ -251,6 +251,8 @@ describe("CreatePostScreen (Bild und Task wählen)", () => {
     // Ablauf: Platform web → Button „Choose image“ öffnet den Picker, Ergebnis landet im Entwurf, Mediathek wird nicht abgefragt.
     it("uses the system picker on the web, where there is no photo library", async () => {
       jest.replaceProperty(Platform, "OS", "web");
+      // Mit Zugriff würde die Galerie ohne die Web-Sperre laden (wie in „loads photos and preselects the newest one“)
+      grantAccess();
       ImagePicker.launchImageLibraryAsync.mockResolvedValue({
         canceled: false,
         assets: [{ uri: "blob:web-image", width: 800, height: 1000, mimeType: "image/png", fileSize: 1234 }]
