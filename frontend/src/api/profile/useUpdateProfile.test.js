@@ -44,6 +44,7 @@ describe("useUpdateProfile", () => {
   });
 
   afterEach(() => {
+    jest.restoreAllMocks();
     queryClient.clear();
   });
 
@@ -76,7 +77,11 @@ describe("useUpdateProfile", () => {
     expect(queryClient.getQueryState(usersKeys.profile("anna")).isInvalidated).toBe(true);
   });
 
+  // Deckt ab: genau ein Upload und ein PATCH mit allen Feldern; startedAt in Millisekunden, sonst gilt der Upload
+  // sofort als zu alt und die Vorschau erscheint nie
   it("uploads a new picture first and sends its mediaId in the same PATCH", async () => {
+    const now = Date.parse("2026-12-10T08:00:00.000Z");
+    jest.spyOn(Date, "now").mockReturnValue(now);
     queryClient.setQueryData(profileKeys.me, { avatar: "https://cdn/alt.webp" });
     uploadImage.mockResolvedValueOnce("media-1");
     // Der worker ist noch nicht fertig: PATCH /me liefert noch das alte Bild
@@ -86,7 +91,8 @@ describe("useUpdateProfile", () => {
     await act(() => result.current.mutateAsync({ ...form, avatarImage: image }));
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(uploadImage).toHaveBeenCalledWith(image, "avatar");
+    expect(uploadImage.mock.calls).toEqual([[image, "avatar"]]);
+    expect(mockApiRequest.mock.calls).toEqual([["/me", { method: "PATCH", body: expect.any(String) }]]);
     expect(JSON.parse(mockApiRequest.mock.calls[0][1].body)).toEqual({
       name: "Anna",
       username: "anna",
@@ -98,7 +104,7 @@ describe("useUpdateProfile", () => {
     expect(queryClient.getQueryData(profileKeys.avatarUpload)).toEqual({
       uri: "file://bild.jpg",
       previousAvatar: "https://cdn/alt.webp",
-      startedAt: expect.any(Number)
+      startedAt: now
     });
   });
 

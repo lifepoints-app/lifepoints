@@ -92,13 +92,20 @@ describe("runsOptions", () => {
     ).toBeUndefined();
   });
 
+  // Deckt ab: Die Detailseite zeigt zu jedem Eintrag Datum (time) und LP (points)
   it("loads the history of one task", async () => {
-    mockApiRequest.mockResolvedValue({ data: [doneRun("run-1")] });
+    mockApiRequest.mockResolvedValue({
+      data: [doneRun("run-2"), { ...doneRun("run-1"), completedAt: "2026-12-09T18:30:00.000Z", lifepointsAwarded: 40 }]
+    });
     const options = createTaskHistoryQueryOptions(task.id);
 
-    await options.queryFn();
+    const history = await options.queryFn();
 
     expect(options.queryKey).toEqual(runsKeys.taskHistory(task.id));
-    expect(mockApiRequest).toHaveBeenCalledWith(`/runs?status=done&taskId=${task.id}&limit=50`);
+    expect(mockApiRequest.mock.calls).toEqual([[`/runs?status=done&taskId=${task.id}&limit=50`]]);
+    expect(history).toEqual([
+      expect.objectContaining({ id: "run-2", time: "2026-12-10T08:00:00.000Z", points: 75 }),
+      expect.objectContaining({ id: "run-1", time: "2026-12-09T18:30:00.000Z", points: 40 })
+    ]);
   });
 });
