@@ -2,7 +2,7 @@
 Standardvorlage für alle PRs. Titel auf Englisch als Conventional Commit, Text auf Deutsch.
 Nicht Zutreffendes löschen, diese Kommentare auch.
 Ausführlichere Vorlagen: an die URL dieser Seite `?expand=1&template=feature.md` (`mvp/…`),
-`?expand=1&template=fix.md` (`fix/…`) oder `?expand=1&template=chore.md` (`chore/…`) anhängen (enthält die URL
+`?expand=1&template=fix.md` (`fix/…`) oder `?expand=1&template=chore.md` (`chore/…`, `test/…`) anhängen (enthält die URL
 schon ein `?`, stattdessen `&template=…`) und neu laden.
 Claude Code nimmt die passende Vorlage nach Branch-Präfix selbst.
 -->
